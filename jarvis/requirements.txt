@@ -1,0 +1,12 @@
+# J.A.R.V.I.S. — Dependencies
+# Core (required)
+httpx>=0.24.0
+pyyaml>=6.0
+flask>=3.0
+ddgs>=9.0
+
+# Voice (optional — uncomment to enable)
+# pyttsx3>=2.90          # Cross-platform TTS
+# openai-whisper>=20230314  # Speech-to-text
+# sounddevice>=0.4       # Microphone input
+

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J.A.R.V.I.S. — Neural Interface</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="hud-container">
+    <!-- Top HUD Navigation / Telemetry Bar -->
+    <header class="hud-header">
+      <div class="hud-brand">
+        <div class="arc-reactor" id="arcReactor" title="Arc Reactor Core Status">
+          <div class="arc-core"></div>
+          <div class="arc-ring ring-1"></div>
+          <div class="arc-ring ring-2"></div>
+        </div>
+        <div class="brand-text">
+          <h1>J.A.R.V.I.S.</h1>
+          <span class="subtext">MARK I // LOCAL PROTOCOL</span>
+        </div>
+      </div>
+
+      <div class="hud-telemetry">
+        <div class="telemetry-item">
+          <span class="label">CORE:</span>
+          <span class="value" id="statusCore">INITIALIZING...</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="label">MODEL:</span>
+          <span class="value cyan" id="statusModel">--</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="label">MEMORY:</span>
+          <span class="value" id="statusMemory">0 TURNS</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="label">FACTS:</span>
+          <span class="value" id="statusFacts">0 STORED</span>
+        </div>
+        <div class="telemetry-actions">
+          <button id="sensorToggleBtn" class="hud-btn cyan" title="Toggle Tactical Vision & Motion Sensor HUD">
+            <span class="icon">👁️</span> SENSOR HUD
+          </button>
+          <button id="handsFreeBtn" class="hud-btn" title="Continuous Hands-Free Voice Protocol">
+            <span class="icon">🎙️</span> <span id="handsFreeLabel">HANDS-FREE OFF</span>
+          </button>
+          <button id="voiceToggleBtn" class="hud-btn" title="Toggle Vocal Feedback">
+            <span class="icon">🔊</span> <span id="voiceLabel">VOICE ON</span>
+          </button>
+          <button id="clearBtn" class="hud-btn danger" title="Clear Conversation Buffer">
+            <span class="icon">⚡</span> CLEAR
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tactical Sensor & Vision Matrix Panel (Collapsible) -->
+    <section class="sensor-hud-panel hidden" id="sensorHudPanel">
+      <div class="sensor-hud-header">
+        <div class="sensor-title">
+          <span class="sensor-pulse"></span>
+          <span>TACTICAL SENSOR MATRIX // OPTICAL TRACKING & BIOMETRICS</span>
+        </div>
+        <div class="sensor-stats">
+          <span class="stat-badge cyan" id="bioStatusBadge">BIOMETRIC LOCK: TYLER CELOTTA</span>
+          <span class="stat-badge green" id="motionStatusBadge">MOTION: TRACKING NOMINAL</span>
+          <span class="stat-badge" id="cameraStatusBadge">FEED: ACTIVE</span>
+        </div>
+      </div>
+      <div class="sensor-hud-body">
+        <div class="sensor-viewport-container">
+          <video id="sensorVideo" autoplay playsinline muted class="sensor-video"></video>
+          <canvas id="sensorOverlay" class="sensor-canvas"></canvas>
+          <div class="hud-grid-lines"></div>
+          <div class="hud-corner top-left"></div>
+          <div class="hud-corner top-right"></div>
+          <div class="hud-corner bottom-left"></div>
+          <div class="hud-corner bottom-right"></div>
+        </div>
+        <div class="sensor-controls">
+          <button id="scanSectorBtn" class="hud-btn cyan">
+            <span class="icon">🎯</span> SCAN SECTOR (OBJECT RECOGNITION)
+          </button>
+          <button id="enrollBioBtn" class="hud-btn">
+            <span class="icon">👤</span> ENROLL BIOMETRIC SNAPSHOT
+          </button>
+          <button id="screenScanBtn" class="hud-btn">
+            <span class="icon">💻</span> ANALYZE DISPLAY SCREEN
+          </button>
+          <div class="sensor-log" id="sensorLog">
+            [SENSOR TELEMETRY INITIALIZED] // Optical Differencing: Active // Face Reticle: Active
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Action Subsystems Bar -->
+    <div class="quick-bar">
+      <span class="quick-title">COMMANDS:</span>
+      <button class="pill-btn" data-cmd="/briefing">/briefing</button>
+      <button class="pill-btn" data-cmd="/clip">/clip</button>
+      <button class="pill-btn" data-cmd="/git status">/git</button>
+      <button class="pill-btn" data-cmd="/screen">/screen</button>
+      <button class="pill-btn" data-cmd="/objects">/objects</button>
+      <button class="pill-btn" data-cmd="/motion">/motion</button>
+      <button class="pill-btn" data-cmd="/face">/face</button>
+      <button class="pill-btn" data-cmd="/music">/music</button>
+      <button class="pill-btn" data-cmd="/web ">/web</button>
+      <button class="pill-btn" data-cmd="/fetch ">/fetch</button>
+      <button class="pill-btn" data-cmd="/timer 5m Focus Interval">/timer</button>
+      <button class="pill-btn" data-cmd="/volume 75">/volume</button>
+      <button class="pill-btn" data-cmd="/debug ">/debug</button>
+      <button class="pill-btn" data-cmd="/write ">/write</button>
+      <button class="pill-btn" data-cmd="/mv ">/mv</button>
+      <button class="pill-btn" data-cmd="/chmod ">/chmod</button>
+      <button class="pill-btn" data-cmd="/diag">/diag</button>
+      <button class="pill-btn" data-cmd="/sysinfo">/sysinfo</button>
+      <button class="pill-btn" data-cmd="/context">/context</button>
+      <button class="pill-btn" data-cmd="/time">/time</button>
+      <button class="pill-btn" data-cmd="/help">/help</button>
+    </div>
+
+    <!-- Main Message Terminal -->
+    <main class="chat-viewport" id="chatViewport">
+      <div class="message-feed" id="messageFeed">
+        <!-- Greeting will be injected here on load -->
+      </div>
+    </main>
+
+    <!-- Interactive Command Input Deck -->
+    <footer class="hud-footer">
+      <form class="input-form" id="chatForm">
+        <div class="input-wrapper">
+          <span class="prompt-symbol">▶</span>
+          <textarea
+            id="userInput"
+            rows="1"
+            placeholder="Address J.A.R.V.I.S. naturally or execute /command..."
+            autocomplete="off"
+            autofocus
+          ></textarea>
+        </div>
+        <button type="button" id="micBtn" class="mic-btn" title="Vocal Dictation (Click to Speak or Enable Hands-Free)">
+          <span class="mic-icon">🎙️</span>
+        </button>
+        <button type="submit" id="sendBtn" class="send-btn" title="Transmit Directive">
+          <span class="send-icon">▲</span>
+          <span class="send-text">TRANSMIT</span>
+        </button>
+      </form>
+      <div class="hud-footer-status">
+        <span id="typingIndicator" class="typing-indicator hidden">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span> J.A.R.V.I.S. ANALYSING TELEMETRY...
+        </span>
+        <span class="hud-hint">Autonomous Tool Resolution: Active. Shift+Enter for newline.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
