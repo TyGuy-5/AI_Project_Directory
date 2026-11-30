@@ -1,5 +1,5 @@
 import Foundation
-import AVFoundation
+@preconcurrency import AVFoundation
 import Vision
 import CoreImage
 import Observation
@@ -133,7 +133,7 @@ final class TacticalVisionManager: NSObject {
         }
     }
 
-    private func configureSession(session: AVCaptureSession, front: Bool) {
+    private nonisolated func configureSession(session: AVCaptureSession, front: Bool) {
         session.beginConfiguration()
         session.sessionPreset = .hd1280x720
 

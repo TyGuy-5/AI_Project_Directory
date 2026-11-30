@@ -226,7 +226,7 @@ final class VoiceService: NSObject {
             if playbackOnly {
                 try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
             } else {
-                try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
+                try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetoothA2DP])
             }
             try session.setActive(true, options: .notifyOthersOnDeactivation)
         } catch {
