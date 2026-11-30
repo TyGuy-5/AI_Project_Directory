@@ -30,6 +30,10 @@
 		D7E034E44303C29EE1C06224 /* VoiceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2688DD3F1F0ECBE13ED27C6 /* VoiceService.swift */; };
 		EB46ADE756B8745F96DFF039 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C052118C6439002B5AA17FC /* CameraPreviewView.swift */; };
 		EE20449CD4FD243797C0E636 /* OfflineBrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54ADE62170554A1C6EE0ACA /* OfflineBrain.swift */; };
+		B1B2C3D40000000000000201 /* LocalLLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B2C3D40000000000000202 /* LocalLLMService.swift */; };
+		B1B2C3D40000000000000211 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = B1B2C3D40000000000000212 /* MLXLLM */; };
+		B1B2C3D40000000000000213 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = B1B2C3D40000000000000214 /* MLXLMCommon */; };
+		B1B2C3D40000000000000215 /* MLXHuggingFace in Frameworks */ = {isa = PBXBuildFile; productRef = B1B2C3D40000000000000216 /* MLXHuggingFace */; };
 		A1B2C3D40000000000000001 /* SensorHubCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000101 /* SensorHubCore.swift */; };
 		A1B2C3D40000000000000002 /* SensorHubUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000102 /* SensorHubUI.swift */; };
 		A1B2C3D40000000000000003 /* InstrumentPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000103 /* InstrumentPlugin.swift */; };
@@ -64,6 +68,7 @@
 		D63270CD88AA1963394CD4EE /* SensorTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorTools.swift; sourceTree = "<group>"; };
 		F2C5B33075AEB8DD4A529EF8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F54ADE62170554A1C6EE0ACA /* OfflineBrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineBrain.swift; sourceTree = "<group>"; };
+		B1B2C3D40000000000000202 /* LocalLLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalLLMService.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000101 /* SensorHubCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorHubCore.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000102 /* SensorHubUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorHubUI.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000103 /* InstrumentPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstrumentPlugin.swift; sourceTree = "<group>"; };
@@ -77,6 +82,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B1B2C3D40000000000000211 /* MLXLLM in Frameworks */,
+				B1B2C3D40000000000000213 /* MLXLMCommon in Frameworks */,
+				B1B2C3D40000000000000215 /* MLXHuggingFace in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -99,6 +107,7 @@
 				8DFAF3547B5CEB51E06FC583 /* MemoryStore.swift */,
 				4975D23180647C61B98577CC /* DirectiveDispatcher.swift */,
 				F54ADE62170554A1C6EE0ACA /* OfflineBrain.swift */,
+				B1B2C3D40000000000000202 /* LocalLLMService.swift */,
 				A37ECB72929F6DDC5C75431C /* JarvisEngine.swift */,
 			);
 			path = Core;
@@ -216,6 +225,11 @@
 			dependencies = (
 			);
 			name = JARVIS;
+			packageProductDependencies = (
+				B1B2C3D40000000000000212 /* MLXLLM */,
+				B1B2C3D40000000000000214 /* MLXLMCommon */,
+				B1B2C3D40000000000000216 /* MLXHuggingFace */,
+			);
 			productName = JARVIS;
 			productReference = 9375B9B0390733705EC8A2A0 /* JARVIS.app */;
 			productType = "com.apple.product-type.application";
@@ -244,6 +258,9 @@
 				Base,
 			);
 			mainGroup = DF891E785808226D241F246E;
+			packageReferences = (
+				B1B2C3D40000000000000210 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
+			);
 			productRefGroup = 5151B46607EBC8890D8DFCC2 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -276,6 +293,7 @@
 				30AA9201F870B69AB6A6DADD /* MemoryStore.swift in Sources */,
 				907DD57B4A36C0647080BA25 /* DirectiveDispatcher.swift in Sources */,
 				EE20449CD4FD243797C0E636 /* OfflineBrain.swift in Sources */,
+				B1B2C3D40000000000000201 /* LocalLLMService.swift in Sources */,
 				87AA5C0A2351A437C9539F8D /* JarvisEngine.swift in Sources */,
 				8FB3C3AE89458279E5C112FE /* JarvisTool.swift in Sources */,
 				6279F259E4CF3C05685616DA /* SystemTools.swift in Sources */,
@@ -417,6 +435,35 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B1B2C3D40000000000000210 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.21.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B1B2C3D40000000000000212 /* MLXLLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1B2C3D40000000000000210 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLLM;
+		};
+		B1B2C3D40000000000000214 /* MLXLMCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1B2C3D40000000000000210 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLMCommon;
+		};
+		B1B2C3D40000000000000216 /* MLXHuggingFace */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1B2C3D40000000000000210 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXHuggingFace;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = ECABC2CBB980B14098AD12B0 /* Project object */;
 }

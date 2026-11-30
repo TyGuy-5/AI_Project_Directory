@@ -32,7 +32,7 @@ AI_Project_Directory/
 
 | Folder | Stack | Purpose | Entry / Docs |
 | :--- | :--- | :--- | :--- |
-| **`Apps/`** | Vite, React/JS, Tailwind | OmniSuite dashboard, `GameSim`, `Maps`, `OfflineMapProject-main`, `Sensor_app` | `Apps/README.md`, `Apps/Launch_OmniSuite.command` |
+| **`Apps/`** | Vite, React/JS, Tailwind | OmniSuite dashboard, `GameSim`, `Maps`, `OfflineMapProject`, `Sensor_app` | `Apps/README.md`, `Apps/Launch_OmniSuite.command` |
 | **`Assistant/jarvis/`** | Python 3.14, Flask, Ollama | Local AI assistant with CLI, Stark Web HUD, 33 tools, vision & voice | `Assistant/jarvis/README.md` |
 | **`Assistant/jarvis-ios/`** | SwiftUI, Xcode (iOS 18.6) | 100% offline iPhone 15 Pro app (Vision, Face ID, on-device Speech/TTS) | `Assistant/jarvis-ios/README.md` |
 | **`C++ textbook directory/`** | LaTeX, Python, Markdown | Textbook authoring, page rendering (`render_page.py`), `Cpp_Textbook_Final.pdf` | `C++ textbook directory/document.md` |

@@ -8,6 +8,71 @@ struct ContextDossierView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                // On-Device Generative LLM (MLX) Card
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Label("ON-DEVICE NEURAL ENGINE (MLX)", systemImage: "cpu.fill")
+                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                            .foregroundStyle(HUDTheme.cyan)
+                        Spacer()
+                        Text(engine.localLLM.status.label)
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background((engine.localLLM.isReady ? HUDTheme.emerald : HUDTheme.cyan).opacity(0.2))
+                            .clipShape(Capsule())
+                            .foregroundStyle(engine.localLLM.isReady ? HUDTheme.emerald : HUDTheme.cyan)
+                    }
+
+                    Picker("Model", selection: Binding(
+                        get: { engine.localLLM.selectedModel },
+                        set: { engine.localLLM.selectModel($0) }
+                    )) {
+                        ForEach(LocalLLMModelOption.allCases) { option in
+                            Text(option.displayName).tag(option)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(HUDTheme.cyan)
+
+                    if case .loading(let progress) = engine.localLLM.status {
+                        ProgressView(value: progress)
+                            .tint(HUDTheme.cyan)
+                    } else if case .failed(let message) = engine.localLLM.status {
+                        Text(message)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(.red)
+                    }
+
+                    HStack {
+                        Button {
+                            if engine.localLLM.isReady {
+                                engine.localLLM.unloadModel()
+                            } else {
+                                Task {
+                                    await engine.localLLM.loadModel(systemInstructions: engine.brain.systemInstructions())
+                                }
+                            }
+                        } label: {
+                            Text(engine.localLLM.isReady ? "UNLOAD MODEL" : "LOAD / DOWNLOAD MODEL")
+                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background((engine.localLLM.isReady ? Color.orange : HUDTheme.cyan).opacity(0.22))
+                                .foregroundStyle(engine.localLLM.isReady ? Color.orange : HUDTheme.cyan)
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                        }
+                        Spacer()
+                        Text("100% offline Metal GPU inference once cached")
+                            .font(.system(size: 9, design: .monospaced))
+                            .foregroundStyle(HUDTheme.dimText)
+                    }
+                }
+                .padding()
+                .background(HUDTheme.panel)
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
                 // Header card
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {

@@ -13,6 +13,7 @@ final class JarvisEngine {
     let tools: ToolRegistry
     let dispatcher: DirectiveDispatcher
     let brain: OfflineBrain
+    let localLLM: LocalLLMService
 
     let voiceService: VoiceService
     let audioService: AudioFXService
@@ -36,6 +37,7 @@ final class JarvisEngine {
         self.tools = ToolRegistry()
         self.dispatcher = DirectiveDispatcher(registry: tools)
         self.brain = OfflineBrain(contextStore: contextStore, memoryStore: memoryStore)
+        self.localLLM = LocalLLMService()
 
         self.voiceService = VoiceService()
         self.audioService = AudioFXService()
@@ -150,12 +152,18 @@ final class JarvisEngine {
         }
 
         let dispatched = await dispatcher.analyzeAndDispatch(trimmed)
-        let responseText = brain.synthesizeResponse(
+        let responseText = await brain.generateResponse(
             userInput: trimmed,
             dispatched: dispatched,
-            history: messages
+            history: messages,
+            localLLM: localLLM
         )
-        let tag = dispatched.isEmpty ? "OFFLINE NEURAL" : dispatched.map { $0.toolName.uppercased() }.joined(separator: " + ")
+        let tag: String
+        if !dispatched.isEmpty {
+            tag = dispatched.map { $0.toolName.uppercased() }.joined(separator: " + ")
+        } else {
+            tag = localLLM.isReady ? "MLX ON-DEVICE LLM" : "OFFLINE NEURAL"
+        }
 
         messages.append(ChatMessage(role: .assistant, content: responseText, subsystemTag: tag))
         memoryStore.saveChatHistory(messages)
@@ -182,6 +190,7 @@ final class JarvisEngine {
             let greeting = "Conversation buffer cleared, \(contextStore.userTitle). Offline memory remains intact."
             messages = [ChatMessage(role: .assistant, content: greeting, subsystemTag: "RESET")]
             memoryStore.saveChatHistory(messages)
+            localLLM.resetSession(systemInstructions: brain.systemInstructions())
             return greeting
         case "voice":
             if args.lowercased() == "off" {
@@ -207,6 +216,7 @@ final class JarvisEngine {
         let greeting = "Conversation buffer cleared, \(contextStore.userTitle). Offline memory remains intact."
         messages = [ChatMessage(role: .assistant, content: greeting, subsystemTag: "RESET")]
         memoryStore.saveChatHistory(messages)
+        localLLM.resetSession(systemInstructions: brain.systemInstructions())
     }
 
     func toggleHandsFree() {

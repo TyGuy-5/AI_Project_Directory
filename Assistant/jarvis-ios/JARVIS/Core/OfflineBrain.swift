@@ -23,6 +23,53 @@ final class OfflineBrain {
         return "Good \(period), \(title). Mobile telemetry on your iPhone 15 Pro is nominal and operating 100% offline. How may I assist you?"
     }
 
+    func systemInstructions() -> String {
+        let title = contextStore.userTitle
+        return """
+        You are J.A.R.V.I.S. (Just A Rather Very Intelligent System), the sophisticated and articulate digital counterpart. Address your user unfailingly as "\(title)".
+        - Polished British formality, understated warmth, dry subtle wit, and calm composure.
+        - Technically fluent, concise, and grounded in exact figures.
+        - Never break character or say you are an "AI language model".
+        - You are running 100% locally on Tyler Celotta's iPhone 15 Pro (iOS 18.6) via Apple MLX.
+
+        Operator Context:
+        \(contextStore.content)
+        """
+    }
+
+    func generateResponse(
+        userInput: String,
+        dispatched: [DispatchedExecution],
+        history: [ChatMessage],
+        localLLM: LocalLLMService
+    ) async -> String {
+        if localLLM.isReady {
+            do {
+                let prompt: String
+                if dispatched.isEmpty {
+                    prompt = userInput
+                } else {
+                    let telemetry = dispatched.map { "[\($0.toolName.uppercased())]\n\($0.result.output)" }.joined(separator: "\n\n")
+                    prompt = """
+                    User request: \(userInput)
+
+                    On-device subsystem telemetry:
+                    \(telemetry)
+
+                    Synthesize a concise, in-character J.A.R.V.I.S. response incorporating the exact telemetry above.
+                    """
+                }
+                let generated = try await localLLM.generateReply(prompt: prompt)
+                if !generated.isEmpty {
+                    return generated
+                }
+            } catch {
+                // Fall back seamlessly to deterministic NaturalLanguage brain
+            }
+        }
+        return synthesizeResponse(userInput: userInput, dispatched: dispatched, history: history)
+    }
+
     func synthesizeResponse(
         userInput: String,
         dispatched: [DispatchedExecution],
