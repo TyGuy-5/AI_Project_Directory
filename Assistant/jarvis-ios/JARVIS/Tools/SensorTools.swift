@@ -135,7 +135,10 @@ struct VisionObjectsTool: JarvisTool {
                     output: "No camera frame cached yet. Open the **SENSOR** tab to activate the iPhone 15 Pro optical feed and tap **SCAN SECTOR**."
                 )
             }
-            let lines = results.map { String(format: "  [TARGET] %-22s | Conf: %.1f%%", ($0.label as NSString).utf8String ?? "", $0.confidence * 100) }
+            let lines = results.map { item in
+                let padded = item.label.padding(toLength: 22, withPad: " ", startingAt: 0)
+                return String(format: "  [TARGET] %@ | Conf: %.1f%%", padded, item.confidence * 100)
+            }
             return ToolResult(success: true, output: "── On-Device Vision Object Classification ──\n" + lines.joined(separator: "\n"))
         case .ocr:
             let textLines = await visionManager.recognizeTextInLatestFrame()

@@ -228,7 +228,7 @@ struct DailyBriefingTool: JarvisTool {
     }
 }
 
-// MARK: - Calculator Tool
+// MARK: - Calculator Tool (Safe Pure-Swift Recursive-Descent Evaluator)
 
 @MainActor
 struct CalculatorTool: JarvisTool {
@@ -242,34 +242,154 @@ struct CalculatorTool: JarvisTool {
             return ToolResult(success: false, output: "", error: "Usage: /calc <expression>")
         }
 
-        // Normalize common operators for NSExpression
-        let sanitized = raw
-            .replacingOccurrences(of: "^", with: "**")
+        do {
+            var parser = MathParser(raw)
+            let value = try parser.evaluate()
+            let formatted = value.truncatingRemainder(dividingBy: 1) == 0 && abs(value) < 1e15
+                ? String(format: "%.0f", value)
+                : String(format: "%.6g", value)
+            return ToolResult(success: true, output: "\(raw) = \(formatted)")
+        } catch {
+            return ToolResult(success: false, output: "", error: "Math evaluation error: \(error.localizedDescription)")
+        }
+    }
+}
+
+private struct MathParser {
+    private let chars: [Character]
+    private var idx: Int = 0
+
+    enum ParseError: LocalizedError {
+        case unexpected(String)
+        case divisionByZero
+        var errorDescription: String? {
+            switch self {
+            case .unexpected(let msg): msg
+            case .divisionByZero: "Division by zero."
+            }
+        }
+    }
+
+    init(_ input: String) {
+        let normalized = input
+            .replacingOccurrences(of: "**", with: "^")
             .replacingOccurrences(of: "×", with: "*")
             .replacingOccurrences(of: "÷", with: "/")
+        self.chars = Array(normalized.filter { !$0.isWhitespace })
+    }
 
-        // Validate allowed characters strictly
-        let allowed = CharacterSet(charactersIn: "0123456789.+-*/()% ,sqrtabslogceifloorpow")
-        guard sanitized.unicodeScalars.allSatisfy({ allowed.contains($0) }) else {
-            return ToolResult(success: false, output: "", error: "Expression contains unsupported symbols.")
+    mutating func evaluate() throws -> Double {
+        let result = try parseAddSub()
+        if idx < chars.count {
+            throw ParseError.unexpected("Unexpected token '\(chars[idx])'.")
+        }
+        return result
+    }
+
+    private mutating func parseAddSub() throws -> Double {
+        var val = try parseMulDiv()
+        while idx < chars.count && (chars[idx] == "+" || chars[idx] == "-") {
+            let op = chars[idx]; idx += 1
+            let rhs = try parseMulDiv()
+            val = op == "+" ? val + rhs : val - rhs
+        }
+        return val
+    }
+
+    private mutating func parseMulDiv() throws -> Double {
+        var val = try parsePower()
+        while idx < chars.count && (chars[idx] == "*" || chars[idx] == "/" || chars[idx] == "%") {
+            let op = chars[idx]; idx += 1
+            let rhs = try parsePower()
+            if (op == "/" || op == "%") && rhs == 0 {
+                throw ParseError.divisionByZero
+            }
+            switch op {
+            case "*": val *= rhs
+            case "/": val /= rhs
+            default: val = val.truncatingRemainder(dividingBy: rhs)
+            }
+        }
+        return val
+    }
+
+    private mutating func parsePower() throws -> Double {
+        let base = try parseUnary()
+        if idx < chars.count && chars[idx] == "^" {
+            idx += 1
+            let exp = try parsePower()
+            return pow(base, exp)
+        }
+        return base
+    }
+
+    private mutating func parseUnary() throws -> Double {
+        if idx < chars.count && chars[idx] == "-" {
+            idx += 1
+            return try -parseUnary()
+        }
+        if idx < chars.count && chars[idx] == "+" {
+            idx += 1
+            return try parseUnary()
+        }
+        return try parsePrimary()
+    }
+
+    private mutating func parsePrimary() throws -> Double {
+        guard idx < chars.count else {
+            throw ParseError.unexpected("Unexpected end of expression.")
         }
 
-        // Convert integer tokens to floating point so division like 5/2 yields 2.5
-        let floatReady = sanitized.replacingOccurrences(
-            of: #"(?<![\.\d])(\d+)(?![\.\d])"#,
-            with: "$1.0",
-            options: .regularExpression
-        )
-
-        let expr = NSExpression(format: floatReady)
-        if let val = expr.expressionValue(with: nil, context: nil) as? NSNumber {
-            let d = val.doubleValue
-            let formatted = d.truncatingRemainder(dividingBy: 1) == 0 && abs(d) < 1e15
-                ? String(format: "%.0f", d)
-                : String(format: "%.6g", d)
-            return ToolResult(success: true, output: "\(raw) = \(formatted)")
+        if chars[idx] == "(" {
+            idx += 1
+            let val = try parseAddSub()
+            guard idx < chars.count && chars[idx] == ")" else {
+                throw ParseError.unexpected("Missing closing ')'.")
+            }
+            idx += 1
+            return val
         }
-        return ToolResult(success: false, output: "", error: "Unable to evaluate '\(raw)'.")
+
+        if chars[idx].isLetter {
+            let start = idx
+            while idx < chars.count && chars[idx].isLetter { idx += 1 }
+            let ident = String(chars[start..<idx]).lowercased()
+            if ident == "pi" { return Double.pi }
+            if ident == "e" { return M_E }
+
+            guard idx < chars.count && chars[idx] == "(" else {
+                throw ParseError.unexpected("Unknown symbol '\(ident)'.")
+            }
+            idx += 1
+            let arg = try parseAddSub()
+            guard idx < chars.count && chars[idx] == ")" else {
+                throw ParseError.unexpected("Missing ')' after '\(ident)'.")
+            }
+            idx += 1
+            switch ident {
+            case "sqrt": return sqrt(arg)
+            case "abs": return abs(arg)
+            case "sin": return sin(arg)
+            case "cos": return cos(arg)
+            case "tan": return tan(arg)
+            case "log": return log10(arg)
+            case "ln": return log(arg)
+            case "ceil": return ceil(arg)
+            case "floor": return floor(arg)
+            default: throw ParseError.unexpected("Unsupported function '\(ident)'.")
+            }
+        }
+
+        let start = idx
+        var seenDot = false
+        while idx < chars.count && (chars[idx].isNumber || (chars[idx] == "." && !seenDot)) {
+            if chars[idx] == "." { seenDot = true }
+            idx += 1
+        }
+        guard idx > start, let num = Double(String(chars[start..<idx])) else {
+            throw ParseError.unexpected("Invalid number near '\(chars[idx])'.")
+        }
+        return num
     }
 }
 
