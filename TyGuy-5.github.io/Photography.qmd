@@ -110,6 +110,6 @@
 
 <div style="padding: 1rem 0 2.5rem;">
   <a href="mailto:tylercelotta@reed.edu" class="tc-cta-link tc-cta-filled">Book a Session →</a>
-  <a href="index.qmd" class="tc-cta-link">← Home</a>
+  <a href="index.html" class="tc-cta-link">← Home</a>
 </div>
 ```

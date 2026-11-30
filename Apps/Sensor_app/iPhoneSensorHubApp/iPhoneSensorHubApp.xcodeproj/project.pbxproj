@@ -273,7 +273,7 @@
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Reads and writes 13.56 MHz NFC and HF RFID tags.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Scans nearby Bluetooth 5.3 peripherals and measures live RSSI signal strength.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Streams live LiDAR depth bitmaps and measures per-lens light intensity (Lux).";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Discovers local Bonjour, Matter, Thread, UWB, and Multipeer devices on your Wi-Fi network.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Displays live dual-frequency GPS coordinates, altitude, speed, and compass heading.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL) and 24-band FFT frequency spectrum.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Reads barometer air pressure, relative altitude, and live pedometer step data.";
@@ -317,7 +317,7 @@
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Reads and writes 13.56 MHz NFC and HF RFID tags.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Scans nearby Bluetooth 5.3 peripherals and measures live RSSI signal strength.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Streams live LiDAR depth bitmaps and measures per-lens light intensity (Lux).";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Discovers local Bonjour, Matter, Thread, UWB, and Multipeer devices on your Wi-Fi network.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Displays live dual-frequency GPS coordinates, altitude, speed, and compass heading.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL) and 24-band FFT frequency spectrum.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Reads barometer air pressure, relative altitude, and live pedometer step data.";

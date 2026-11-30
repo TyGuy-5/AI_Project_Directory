@@ -3,6 +3,7 @@ import SwiftUI
 enum HUDTab: String, CaseIterable {
     case terminal = "TERMINAL"
     case sensor = "SENSOR"
+    case instruments = "INSTRUMENTS"
     case dossier = "DOSSIER"
 }
 
@@ -16,6 +17,21 @@ struct ContentView: View {
         ("/briefing", "/briefing", true),
         ("/diag", "/diag", true),
         ("/sysinfo", "/sysinfo", true),
+        ("/gps", "/gps", true),
+        ("/lidar", "/lidar", true),
+        ("/audio", "/audio", true),
+        ("/power", "/power", true),
+        ("/weather", "/weather", true),
+        ("/atomic", "/atomic", true),
+        ("/sat", "/sat", true),
+        ("/baro", "/baro", true),
+        ("/level", "/level", true),
+        ("/ble", "/ble", true),
+        ("/lan", "/lan", true),
+        ("/net", "/net", true),
+        ("/torch", "/torch", true),
+        ("/nfc", "/nfc", true),
+        ("/snapshot", "/snapshot", true),
         ("/motion", "/motion", true),
         ("/face", "/face verify", true),
         ("/objects", "/objects", true),
@@ -40,6 +56,8 @@ struct ContentView: View {
                     terminalViewport
                 case .sensor:
                     TacticalSensorView(engine: engine)
+                case .instruments:
+                    SensorHubDashboardView(suite: engine.sensorSuite)
                 case .dossier:
                     ContextDossierView(engine: engine)
                 }

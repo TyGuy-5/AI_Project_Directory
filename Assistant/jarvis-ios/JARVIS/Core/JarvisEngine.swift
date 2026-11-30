@@ -17,6 +17,7 @@ final class JarvisEngine {
     let voiceService: VoiceService
     let audioService: AudioFXService
     let visionManager: TacticalVisionManager
+    let sensorSuite: SensorSuiteCoordinator
 
     var messages: [ChatMessage] = []
     var activeTimers: [ActiveTimerItem] = []
@@ -39,6 +40,7 @@ final class JarvisEngine {
         self.voiceService = VoiceService()
         self.audioService = AudioFXService()
         self.visionManager = TacticalVisionManager()
+        self.sensorSuite = SensorSuiteCoordinator()
 
         registerTools()
         wireVoiceCallbacks()
@@ -104,6 +106,26 @@ final class JarvisEngine {
         tools.register(DeleteNoteTool(memoryStore: memoryStore))
         tools.register(RememberTool(memoryStore: memoryStore))
         tools.register(RecallTool(memoryStore: memoryStore))
+
+        // Full Sensor Hub Suite (18 Hardware, Optical, RF & Telemetry Instruments)
+        tools.register(AtomicTimeTool(suite: sensorSuite))
+        tools.register(PowerTelemetryTool(suite: sensorSuite))
+        tools.register(ThermalWeatherTool(suite: sensorSuite))
+        tools.register(GNSSTool(suite: sensorSuite))
+        tools.register(SatelliteRadarTool(suite: sensorSuite))
+        tools.register(SpiritLevelTool(suite: sensorSuite))
+        tools.register(BarometerEMFTool(suite: sensorSuite))
+        tools.register(AirPodsIMUTool(suite: sensorSuite))
+        tools.register(AcousticTool(suite: sensorSuite))
+        tools.register(TapticTool(suite: sensorSuite))
+        tools.register(NetworkSpeedTool(suite: sensorSuite))
+        tools.register(BLEScannerTool(suite: sensorSuite))
+        tools.register(LANRadarTool(suite: sensorSuite))
+        tools.register(LocalRadioTool(suite: sensorSuite))
+        tools.register(TorchMorseTool(suite: sensorSuite))
+        tools.register(LiDARTool(suite: sensorSuite))
+        tools.register(NFCTool(suite: sensorSuite))
+        tools.register(TelemetrySnapshotTool(suite: sensorSuite))
     }
 
     // MARK: - Input Handling

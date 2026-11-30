@@ -185,6 +185,7 @@ struct TacticalSensorView: View {
             .padding(.bottom, 8)
         }
         .onAppear {
+            engine.sensorSuite.pauseOpticalPipelinesForTacticalHUD()
             Task { await vision.start() }
         }
         .onDisappear {

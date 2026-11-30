@@ -4,10 +4,21 @@ A native SwiftUI hardware telemetry workbench and multi-instrument dashboard for
 
 ## Architecture
 
-The project is split into two primary Swift files designed for personal Xcode deployment (iOS 17.0+, verified on iOS 18.6.2 and iOS 27.2):
+The project uses a **Drop-In Plugin Architecture (Option A)** on top of the core workbench (`iOS 18.6+`, verified with `iPhoneOS 26.2 SDK`):
 
-- `SensorHubCore.swift` — Design tokens (`LabTheme`), persistent layout store (`DashboardLayoutStore`), and all hardware/DSP/network managers.
+- `SensorHubCore.swift` — Design tokens (`LabTheme`), persistent layout store (`DashboardLayoutStore`), and the 17 core hardware/DSP/network managers.
 - `SensorHubUI.swift` — `@main` app entry point, main customizable dashboard, fullscreen viewfinders (LiDAR, Celestial Sky Map, Color-Temperature Lightbox), 3D orthographic wireframe globe, finger-scrubbing Local Data Viewer, and 1024x1024 flat dial App Icon PNG exporter.
+- `PluginSystem/InstrumentPlugin.swift` — `InstrumentPlugin` protocol, `SharedSensorContext` (shared live sensor access + hardware exclusivity helpers), and `PluginWidgetCard`.
+- `PluginSystem/InstrumentRegistry.swift` — Single central registry list (`plugins`) where drop-in instruments are registered.
+- `Instruments/` — Self-contained drop-in `.swift` files (34 expansion instruments across 5 hardware domains). To add a future instrument, drop one `.swift` file into `Instruments/` and append one line to `InstrumentRegistry.plugins`.
+
+## Expansion Instrument Plugins (34 Modules in `Instruments/`)
+
+- **RF, Wireless & Spatial Connectivity**: `UWBRadarPlugin` (`NearbyInteraction` + `MultipeerConnectivity`), `BLEGATTExplorerPlugin`, `BLEBeaconSimulatorPlugin`, `NetworkDiagnosticsPlugin` (DNS/TCP/TLS/HTTP/WoL/Subnet Sweep), `MDNSInspectorPlugin`.
+- **Optics, Computer Vision & Computational Imaging**: `LiDARMeshScannerPlugin` (`.obj`/`.stl`/`.usdz` + Quick Look), `ARCaliperPlugin`, `VideoScopesPlugin` (RGB Parade, Luma Wave, Vectorscope, Zebras, Sobel Focus Peaking), `ProRAWInspectorPlugin`, `OpticalColorimeterPlugin` (CIE $L^*a^*b^*$/XYZ/HEX + Lee/Rosco/RAL match), `PPGHeartRatePlugin`, `StrobeTachometerPlugin`, `VisionOCRBarcodePlugin`, `MacroFocusStackPlugin`.
+- **Acoustics & DSP Signal Processing**: `WaterfallSpectrogramPlugin`, `SignalGeneratorPlugin` (Stereo Sine/Square/Tri/Saw/Chirp/White/Pink/Brown), `RoomRT60Plugin`, `UltrasonicSonarPlugin`, `DTMFModemPlugin` (Goertzel DTMF + Morse + FSK), `SpatialMicMatrixPlugin`.
+- **Motion, Physics & Field Navigation**: `VibrationFFTPlugin` (100 Hz 3-axis accel FFT), `VehicleGGTimerPlugin` (G-G friction circle + 0–60/0–100/1/4-mile), `VariometerQNHPlugin`, `MagneticAnomalyPlugin`, `IndoorPDRPlugin`, `GPXTrackCompassPlugin`, `PhysicsLabPlugin` (Free-Fall drop timer & Pendulum $g$).
+- **Silicon, External I/O & System Integrations**: `MetalNeuralBenchPlugin`, `USBExternalIOPlugin`, `LiveActivitiesPlugin` (`ActivityKit`), `ActionButtonIntentsPlugin` (`AppIntents`), `MultipeerArrayPlugin`, `TelemetryStreamerPlugin` (UDP/TCP JSON & OSC), `AnomalyLoggerPlugin`.
 
 ## Instrument Inventory (17 Modules)
 

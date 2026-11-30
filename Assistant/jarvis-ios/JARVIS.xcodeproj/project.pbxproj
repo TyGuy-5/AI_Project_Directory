@@ -30,6 +30,12 @@
 		D7E034E44303C29EE1C06224 /* VoiceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2688DD3F1F0ECBE13ED27C6 /* VoiceService.swift */; };
 		EB46ADE756B8745F96DFF039 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C052118C6439002B5AA17FC /* CameraPreviewView.swift */; };
 		EE20449CD4FD243797C0E636 /* OfflineBrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54ADE62170554A1C6EE0ACA /* OfflineBrain.swift */; };
+		A1B2C3D40000000000000001 /* SensorHubCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000101 /* SensorHubCore.swift */; };
+		A1B2C3D40000000000000002 /* SensorHubUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000102 /* SensorHubUI.swift */; };
+		A1B2C3D40000000000000003 /* InstrumentPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000103 /* InstrumentPlugin.swift */; };
+		A1B2C3D40000000000000004 /* InstrumentRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000104 /* InstrumentRegistry.swift */; };
+		A1B2C3D40000000000000005 /* SensorSuiteCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000105 /* SensorSuiteCoordinator.swift */; };
+		A1B2C3D40000000000000006 /* SensorHubTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000106 /* SensorHubTools.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -58,6 +64,12 @@
 		D63270CD88AA1963394CD4EE /* SensorTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorTools.swift; sourceTree = "<group>"; };
 		F2C5B33075AEB8DD4A529EF8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F54ADE62170554A1C6EE0ACA /* OfflineBrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineBrain.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000101 /* SensorHubCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorHubCore.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000102 /* SensorHubUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorHubUI.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000103 /* InstrumentPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstrumentPlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000104 /* InstrumentRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstrumentRegistry.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000105 /* SensorSuiteCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorSuiteCoordinator.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000106 /* SensorHubTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorHubTools.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -128,6 +140,7 @@
 				410188F9DC6E499FEC68BCF6 /* Core */,
 				B023CA8F0F68491740229B47 /* Tools */,
 				648172A3DE4E588D5C94A791 /* Vision */,
+				A1B2C3D40000000000000201 /* Sensors */,
 				A542EFC9A02CDDAC24061E51 /* Voice */,
 				58492F208780FA5EF3807E8F /* Views */,
 				A024F06580C79B7582C3806A /* Resources */,
@@ -162,8 +175,21 @@
 				B87FC2DDA4696EC64AB033A3 /* FileAndCodeTools.swift */,
 				78A13AABDB3019A6FB7EEBBA /* NoteTools.swift */,
 				D63270CD88AA1963394CD4EE /* SensorTools.swift */,
+				A1B2C3D40000000000000106 /* SensorHubTools.swift */,
 			);
 			path = Tools;
+			sourceTree = "<group>";
+		};
+		A1B2C3D40000000000000201 /* Sensors */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D40000000000000101 /* SensorHubCore.swift */,
+				A1B2C3D40000000000000102 /* SensorHubUI.swift */,
+				A1B2C3D40000000000000103 /* InstrumentPlugin.swift */,
+				A1B2C3D40000000000000104 /* InstrumentRegistry.swift */,
+				A1B2C3D40000000000000105 /* SensorSuiteCoordinator.swift */,
+			);
+			path = Sensors;
 			sourceTree = "<group>";
 		};
 		DF891E785808226D241F246E = {
@@ -265,6 +291,12 @@
 				C9ABEB702A44D3EC5869B462 /* TacticalSensorView.swift in Sources */,
 				6DCC858B38721C7D21195707 /* ContextDossierView.swift in Sources */,
 				75765D88FD7F719998267802 /* ContentView.swift in Sources */,
+				A1B2C3D40000000000000001 /* SensorHubCore.swift in Sources */,
+				A1B2C3D40000000000000002 /* SensorHubUI.swift in Sources */,
+				A1B2C3D40000000000000003 /* InstrumentPlugin.swift in Sources */,
+				A1B2C3D40000000000000004 /* InstrumentRegistry.swift in Sources */,
+				A1B2C3D40000000000000005 /* SensorSuiteCoordinator.swift in Sources */,
+				A1B2C3D40000000000000006 /* SensorHubTools.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

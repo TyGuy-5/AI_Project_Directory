@@ -1,6 +1,11 @@
 [
   {
     "listing": "/Blog.html",
-    "items": []
+    "items": [
+      "/Posts/firstpost.html",
+      "/Posts/secondpost.html",
+      "/Posts/thirdpost.html",
+      "/Posts/fourthpost.html"
+    ]
   }
 ]

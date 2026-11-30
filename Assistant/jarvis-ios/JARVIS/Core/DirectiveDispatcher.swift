@@ -116,7 +116,74 @@ final class DirectiveDispatcher {
             await run("ls")
         }
 
-        // 13. Semantic fallback via Apple NaturalLanguage when no explicit rule matched
+        // 13. Full Sensor Suite Natural Language Directives
+        if containsAny(lower, ["atomic time", "atomic clock", "solar position", "sun position", "moon phase", "lunar phase", "ephemeris"]) {
+            await run("atomic")
+        }
+        if containsAny(lower, ["wattage", "pmu", "power draw", "battery watts", "charging power"]) {
+            await run("power")
+        }
+        if containsAny(lower, ["weather", "ambient temp", "outside temp", "air temperature", "humidity", "dew point"]) {
+            await run("weather")
+        }
+        if containsAny(lower, ["gps", "gnss", "coordinates", "my location", "where am i", "compass heading", "altitude"]) {
+            await run("gps")
+        }
+        if containsAny(lower, ["satellite", "orbital radar", "leo relay", "starlink", "globalstar"]) {
+            await run("sat")
+        }
+        if containsAny(lower, ["spirit level", "bubble level", "inclinometer", "is it level"]) {
+            await run("level")
+        } else if containsAny(lower, ["calibrate level", "zero level"]) {
+            await run("level", args: "zero")
+        }
+        if containsAny(lower, ["barometer", "barometric", "air pressure", "magnetometer", "emf", "magnetic field", "pedometer", "step count"]) {
+            await run("baro")
+        }
+        if containsAny(lower, ["airpods", "headphone imu", "head tracking"]) {
+            await run("airpods")
+        }
+        if containsAny(lower, ["sound level", "decibels", "spl", "fft", "audio spectrum", "tuner", "pitch", "frequency"]) {
+            await run("audio")
+        }
+        if containsAny(lower, ["taptic", "resonance sweep", "haptic sweep", "vibrate"]) {
+            await run("taptic", args: lower.contains("sweep") ? "sweep" : (lower.contains("sos") ? "sos" : "pulse"))
+        }
+        if containsAny(lower, ["speed test", "internet speed", "bandwidth", "latency test"]) {
+            await run("net", args: "speedtest")
+        } else if containsAny(lower, ["cpu load", "promotion", "refresh rate", "ip address", "network status"]) {
+            await run("net")
+        }
+        if containsAny(lower, ["bluetooth", "ble scan", "nearby devices", "rssi"]) {
+            await run("ble")
+        }
+        if containsAny(lower, ["lan radar", "bonjour", "local network", "mdns", "matter devices"]) {
+            await run("lan")
+        }
+        if containsAny(lower, ["local radio", "radio stations", "fm radio", "broadcast"]) {
+            await run("radio")
+        }
+        if containsAny(lower, ["turn off flashlight", "flashlight off", "torch off", "light off"]) {
+            await run("torch", args: "off")
+        } else if containsAny(lower, ["morse code", "transmit morse"]) {
+            let msg = extractAfter(lower: lower, original: trimmed, prefixes: ["morse code ", "transmit morse "]) ?? "SOS"
+            await run("torch", args: "morse \(msg)")
+        } else if containsAny(lower, ["strobe", "strobe light"]) {
+            await run("torch", args: "strobe 8")
+        } else if containsAny(lower, ["flashlight", "turn on torch", "torch on", "led torch"]) {
+            await run("torch", args: "on")
+        }
+        if containsAny(lower, ["lidar", "depth scan", "distance", "lux", "light meter", "kelvin", "ev100"]) {
+            await run("lidar", args: lower.contains("lux") || lower.contains("light meter") ? "lux" : "start")
+        }
+        if containsAny(lower, ["scan nfc", "read nfc", "rfid", "nfc tag"]) {
+            await run("nfc")
+        }
+        if containsAny(lower, ["sensor snapshot", "black box snapshot", "capture telemetry"]) {
+            await run("snapshot")
+        }
+
+        // 14. Semantic fallback via Apple NaturalLanguage when no explicit rule matched
         if results.isEmpty, let emb = embedding {
             let semanticIntents: [(tool: String, anchor: String)] = [
                 ("briefing", "give me my morning status report weather battery schedule"),
@@ -125,6 +192,12 @@ final class DirectiveDispatcher {
                 ("motion", "check accelerometer gyroscope physical movement telemetry"),
                 ("face", "authenticate biometric operator identity face recognition"),
                 ("objects", "identify objects in camera view vision scan"),
+                ("gps", "current gps latitude longitude coordinates altitude compass"),
+                ("weather", "local ambient air temperature weather humidity pressure"),
+                ("power", "battery wattage pmu power draw charging rate"),
+                ("lidar", "lidar depth distance light meter lux kelvin"),
+                ("audio", "microphone sound decibels frequency spectrum fft"),
+                ("net", "cpu load ram promotion refresh rate network ip"),
             ]
             var bestTool: String?
             var bestDist = Double.greatestFiniteMagnitude

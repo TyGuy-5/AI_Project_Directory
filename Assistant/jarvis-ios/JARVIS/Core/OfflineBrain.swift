@@ -87,6 +87,7 @@ final class OfflineBrain {
             return """
             I am operating completely offline on your iPhone 15 Pro (iOS 18.6), \(title). Available subsystems include:
             • **Tactical Vision Sensor**: Real-time camera optical motion tracking, Vision Face detection, object classification, and live OCR.
+            • **17-Instrument Sensor Suite (`INSTRUMENTS` tab)**: LiDAR 3D scanning & `.ply`/`.xyz` export, Manual Photonic Camera, Dual-Freq GNSS & 3D Globe, Celestial Sky Planetarium, Satellite Orbital Radar, Atomic SNTP Time, PMU Wattage, Acoustic 4096-pt FFT & Lock-In Amp, Taptic Resonance Lab, BLE 5.3 & Bonjour LAN Radar, Local Radio, 13.56 MHz NFC/RFID, Torch/Morse Lab, and Black-Box Telemetry Recorder.
             • **Biometric Security**: Hardware Face ID (`ALPHA-1` operator verification).
             • **Offline Voice**: On-device speech recognition with wake-word (`"Jarvis"`) and British vocal synthesis.
             • **Mobile Diagnostics & Telemetry**: Battery, thermal state, RAM, storage, CoreMotion accelerometer/gyroscope.
