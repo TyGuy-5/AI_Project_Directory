@@ -1,0 +1,146 @@
+import Foundation
+import NaturalLanguage
+
+/// 100% Offline On-Device Neural Brain for J.A.R.V.I.S. (iPhone 15 Pro / iOS 18.6).
+/// Uses Apple's NaturalLanguage framework (NLEmbedding, NLTagger, sentiment analysis)
+/// combined with Tyler Celotta's running context dossier and tool telemetry synthesis.
+/// Zero network calls required.
+@MainActor
+final class OfflineBrain {
+    private let contextStore: ContextStore
+    private let memoryStore: MemoryStore
+    private lazy var embedding: NLEmbedding? = NLEmbedding.sentenceEmbedding(for: .english)
+
+    init(contextStore: ContextStore, memoryStore: MemoryStore) {
+        self.contextStore = contextStore
+        self.memoryStore = memoryStore
+    }
+
+    func generateGreeting() -> String {
+        let hour = Calendar.current.component(.hour, from: Date())
+        let period = hour < 12 ? "morning" : (hour < 17 ? "afternoon" : "evening")
+        let title = contextStore.userTitle
+        return "Good \(period), \(title). Mobile telemetry on your iPhone 15 Pro is nominal and operating 100% offline. How may I assist you?"
+    }
+
+    func synthesizeResponse(
+        userInput: String,
+        dispatched: [DispatchedExecution],
+        history: [ChatMessage]
+    ) -> String {
+        let title = contextStore.userTitle
+        let lower = userInput.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // 1. If autonomous tools executed, synthesize telemetry cleanly in character
+        if !dispatched.isEmpty {
+            if dispatched.count == 1, let single = dispatched.first {
+                let prefix = single.result.success
+                    ? "Telemetry acquired, \(title)."
+                    : "I encountered an irregularity with the \(single.toolName) subsystem, \(title)."
+                return "\(prefix)\n\n\(single.result.output)"
+            } else {
+                let names = dispatched.map { $0.toolName.uppercased() }.joined(separator: ", ")
+                let body = dispatched.map { "[\($0.toolName.uppercased())]\n\($0.result.output)" }.joined(separator: "\n\n")
+                return "Multi-subsystem directive executed (\(names)), \(title).\n\n\(body)"
+            }
+        }
+
+        // 2. Identity & Context Grounding checks (Tyler Celotta — NOT Tony Stark)
+        if lower.contains("who am i") || lower.contains("my name") || lower.contains("stark") {
+            return "You are Tyler Celotta — software developer, system builder, and engineer. For the record, \(title), we are operating cleanly in the real world on your iPhone 15 Pro rather than inside a fictional Stark Industries lab."
+        }
+
+        if lower.contains("who are you") || lower.contains("what are you") {
+            return "I am J.A.R.V.I.S. — Just A Rather Very Intelligent System — configured as your dedicated offline mobile counterpart on iOS 18.6. All speech recognition, vision classification, memory recall, and telemetry run locally on your A17 Pro hardware."
+        }
+
+        // 3. Conversational greetings & pleasantries
+        if matchesGreeting(lower) {
+            let hour = Calendar.current.component(.hour, from: Date())
+            let period = hour < 12 ? "morning" : (hour < 17 ? "afternoon" : "evening")
+            return "Good \(period), \(title). All 18 mobile subsystems are standing by offline. Shall we inspect telemetry, open the tactical vision sensor, or work through code?"
+        }
+
+        if lower.contains("thank") {
+            return "At your service, \(title). Always a pleasure."
+        }
+
+        // 4. Memory recall via Apple NaturalLanguage semantic embedding
+        if let recalled = memoryStore.recallFact(key: userInput) {
+            return "According to your offline memory archive, \(title): **\(recalled.key)** is recorded as `\(recalled.value)`."
+        }
+
+        let matchingNotes = memoryStore.searchNotes(query: userInput)
+        if !matchingNotes.isEmpty {
+            let top = matchingNotes.prefix(3).map { "• [#\($0.id)] \($0.text)" }.joined(separator: "\n")
+            return "I located relevant entries in your offline notes, \(title):\n\(top)"
+        }
+
+        // 5. Sentiment & Tone Calibration via NaturalLanguage
+        let sentiment = analyzeSentiment(userInput)
+        if sentiment < -0.4 {
+            return "I detect some frustration in your input, \(title). Let's break the problem down systematically — feel free to paste code for `/debug`, capture a note with `/note`, or run `/diag` to verify hardware stability."
+        }
+
+        // 6. Engineering / Offline Capability Guidance
+        if lower.contains("help") || lower.contains("what can you do") || lower.contains("capabilities") {
+            return """
+            I am operating completely offline on your iPhone 15 Pro (iOS 18.6), \(title). Available subsystems include:
+            • **Tactical Vision Sensor**: Real-time camera optical motion tracking, Vision Face detection, object classification, and live OCR.
+            • **Biometric Security**: Hardware Face ID (`ALPHA-1` operator verification).
+            • **Offline Voice**: On-device speech recognition with wake-word (`"Jarvis"`) and British vocal synthesis.
+            • **Mobile Diagnostics & Telemetry**: Battery, thermal state, RAM, storage, CoreMotion accelerometer/gyroscope.
+            • **Workspace & Code**: Sandboxed Files-app document tools (`/write`, `/read`, `/ls`, `/mv`) and `/debug` static code checker.
+            • **Memory & Timers**: Semantic offline notes, key-value facts, and background alerts.
+            """
+        }
+
+        // 7. Semantic Fallback (Offline conversational acknowledgment with persona)
+        let intentHint = detectIntentTopic(lower)
+        switch intentHint {
+        case .coding:
+            return "Understood, \(title). While I am running in zero-cloud offline mode without an external generative model attached, you can inspect or validate snippets directly via `/debug <code>` or store technical notes via `/note`."
+        case .status:
+            return "I recommend running `/briefing` or `/diag` for a complete real-time telemetry sweep of your iPhone 15 Pro, \(title)."
+        case .vision:
+            return "Tap the **SENSOR** tab above (or say *\"scan sector\"*) to engage the live camera optical motion tracker, Face ID reticle, and Vision object recognition, \(title)."
+        case .general:
+            return "Noted, \(title). Running in 100% offline deterministic mode — if you'd like me to log that into persistent memory, try *\"Remember that ...\"*, set a `/timer`, or run `/help` to view all offline tools."
+        }
+    }
+
+    private func matchesGreeting(_ lower: String) -> Bool {
+        let greetings = ["hello", "hi", "hey", "hey jarvis", "good morning", "good afternoon", "good evening", "yo", "status report"]
+        return greetings.contains { lower == $0 || lower.hasPrefix($0 + " ") }
+    }
+
+    private func analyzeSentiment(_ text: String) -> Double {
+        let tagger = NLTagger(tagSchemes: [.sentimentScore])
+        tagger.string = text
+        let (tag, _) = tagger.tag(at: text.startIndex, unit: .paragraph, scheme: .sentimentScore)
+        return Double(tag?.rawValue ?? "0") ?? 0.0
+    }
+
+    private enum TopicHint {
+        case coding, status, vision, general
+    }
+
+    private func detectIntentTopic(_ lower: String) -> TopicHint {
+        if let emb = embedding {
+            let anchors: [(TopicHint, String)] = [
+                (.coding, "python swift code function bug compile error script"),
+                (.status, "battery storage memory cpu status report device"),
+                (.vision, "camera see look picture face motion object"),
+            ]
+            var best: (TopicHint, Double) = (.general, 0.95)
+            for (hint, anchor) in anchors {
+                let d = emb.distance(between: lower, and: anchor)
+                if d < best.1 {
+                    best = (hint, d)
+                }
+            }
+            return best.0
+        }
+        return .general
+    }
+}

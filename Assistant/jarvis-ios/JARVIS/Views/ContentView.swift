@@ -1,0 +1,338 @@
+import SwiftUI
+
+enum HUDTab: String, CaseIterable {
+    case terminal = "TERMINAL"
+    case sensor = "SENSOR"
+    case dossier = "DOSSIER"
+}
+
+struct ContentView: View {
+    @Bindable var engine: JarvisEngine
+    @State private var selectedTab: HUDTab = .terminal
+    @State private var inputText: String = ""
+    @FocusState private var isInputFocused: Bool
+
+    private let quickCommands: [(label: String, cmd: String, autoSubmit: Bool)] = [
+        ("/briefing", "/briefing", true),
+        ("/diag", "/diag", true),
+        ("/sysinfo", "/sysinfo", true),
+        ("/motion", "/motion", true),
+        ("/face", "/face verify", true),
+        ("/objects", "/objects", true),
+        ("/clip", "/clip", true),
+        ("/ls", "/ls", true),
+        ("/timer", "/timer 5m Focus", false),
+        ("/calc", "/calc ", false),
+        ("/debug", "/debug ", false),
+        ("/help", "/help", true),
+    ]
+
+    var body: some View {
+        ZStack {
+            HUDTheme.obsidian.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                headerBar
+                tabSwitcher
+
+                switch selectedTab {
+                case .terminal:
+                    terminalViewport
+                case .sensor:
+                    TacticalSensorView(engine: engine)
+                case .dossier:
+                    ContextDossierView(engine: engine)
+                }
+            }
+        }
+        .onAppear {
+            engine.startup()
+        }
+    }
+
+    // MARK: - Top Telemetry Header
+
+    private var headerBar: some View {
+        HStack(spacing: 12) {
+            ArcReactorView(state: engine.reactorState, size: 42)
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text("J.A.R.V.I.S.")
+                        .font(.system(size: 17, weight: .black, design: .monospaced))
+                        .foregroundStyle(.white)
+                    Text("OFFLINE")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(HUDTheme.emerald.opacity(0.2))
+                        .foregroundStyle(HUDTheme.emerald)
+                        .clipShape(Capsule())
+                }
+                Text("\(engine.reactorState.rawValue) // iOS 18.6")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(HUDTheme.cyan)
+            }
+
+            Spacer()
+
+            // Hands-Free Wake-Word Toggle
+            Button {
+                engine.toggleHandsFree()
+            } label: {
+                Image(systemName: engine.handsFreeEnabled ? "waveform.circle.fill" : "waveform.circle")
+                    .font(.title3)
+                    .foregroundStyle(engine.handsFreeEnabled ? HUDTheme.emerald : HUDTheme.dimText)
+            }
+
+            // TTS Vocal Output Toggle
+            Button {
+                engine.toggleVoiceOutput()
+            } label: {
+                Image(systemName: engine.voiceOutputEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    .font(.body)
+                    .foregroundStyle(engine.voiceOutputEnabled ? HUDTheme.cyan : HUDTheme.dimText)
+            }
+
+            // Clear Buffer
+            Button {
+                engine.clearConversation()
+            } label: {
+                Image(systemName: "bolt.slash.fill")
+                    .font(.body)
+                    .foregroundStyle(HUDTheme.amber)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(HUDTheme.panel.opacity(0.95))
+        .overlay(Rectangle().frame(height: 1).foregroundStyle(HUDTheme.cyan.opacity(0.25)), alignment: .bottom)
+    }
+
+    // MARK: - Mode Switcher
+
+    private var tabSwitcher: some View {
+        HStack(spacing: 8) {
+            ForEach(HUDTab.allCases, id: \.self) { tab in
+                Button {
+                    engine.triggerHaptic(.light)
+                    selectedTab = tab
+                } label: {
+                    Text(tab.rawValue)
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
+                        .background(selectedTab == tab ? HUDTheme.cyan.opacity(0.18) : Color.clear)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(selectedTab == tab ? HUDTheme.cyan : HUDTheme.cyan.opacity(0.2), lineWidth: 1)
+                        )
+                        .foregroundStyle(selectedTab == tab ? HUDTheme.cyan : HUDTheme.dimText)
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color.black.opacity(0.35))
+    }
+
+    // MARK: - Terminal Chat View
+
+    private var terminalViewport: some View {
+        VStack(spacing: 0) {
+            // Quick Command Pills
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(quickCommands, id: \.label) { item in
+                        Button {
+                            if item.autoSubmit {
+                                Task { await engine.submitInput(item.cmd) }
+                            } else {
+                                inputText = item.cmd
+                                isInputFocused = true
+                            }
+                        } label: {
+                            Text(item.label)
+                                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(HUDTheme.starkBlue.opacity(0.16))
+                                .overlay(Capsule().stroke(HUDTheme.starkBlue.opacity(0.45), lineWidth: 1))
+                                .foregroundStyle(Color(red: 0.48, green: 0.72, blue: 1.0))
+                        }
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+            }
+            .background(Color.black.opacity(0.25))
+
+            // Message Feed
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing: 12) {
+                        ForEach(engine.messages) { msg in
+                            MessageBubbleView(message: msg, userTitle: engine.contextStore.userTitle)
+                                .id(msg.id)
+                        }
+                    }
+                    .padding(14)
+                }
+                .onChange(of: engine.messages.count) { _, _ in
+                    if let last = engine.messages.last {
+                        withAnimation(.easeOut(duration: 0.25)) {
+                            proxy.scrollTo(last.id, anchor: .bottom)
+                        }
+                    }
+                }
+                .onTapGesture {
+                    isInputFocused = false
+                }
+            }
+
+            // Live Speech Dictation Banner
+            if engine.voiceService.isListening {
+                HStack(spacing: 8) {
+                    Circle().fill(HUDTheme.crimson).frame(width: 8, height: 8)
+                    Text(engine.voiceService.liveTranscript.isEmpty ? "Listening offline on-device..." : engine.voiceService.liveTranscript)
+                        .font(.system(size: 12, design: .monospaced))
+                        .foregroundStyle(HUDTheme.cyan)
+                        .lineLimit(2)
+                    Spacer()
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(HUDTheme.panel)
+            }
+
+            // Input Command Bar
+            HStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    Text("▶")
+                        .font(.system(size: 12, design: .monospaced))
+                        .foregroundStyle(HUDTheme.cyan)
+
+                    TextField("Address J.A.R.V.I.S. or /command...", text: $inputText, axis: .vertical)
+                        .font(.system(size: 14, design: .monospaced))
+                        .foregroundStyle(.white)
+                        .lineLimit(1...4)
+                        .focused($isInputFocused)
+                        .onSubmit {
+                            sendCurrentInput()
+                        }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(Color.black.opacity(0.55))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(HUDTheme.cyan.opacity(0.35), lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                // Push-to-Talk Mic Button
+                Button {
+                    if engine.voiceService.isListening {
+                        engine.voiceService.stopListening()
+                    } else {
+                        engine.voiceService.startListening(continuous: false)
+                    }
+                } label: {
+                    Image(systemName: engine.voiceService.isListening ? "mic.fill" : "mic")
+                        .font(.system(size: 18))
+                        .frame(width: 42, height: 42)
+                        .background((engine.voiceService.isListening ? HUDTheme.crimson : HUDTheme.cyan).opacity(0.18))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(engine.voiceService.isListening ? HUDTheme.crimson : HUDTheme.cyan.opacity(0.5), lineWidth: 1))
+                        .foregroundStyle(engine.voiceService.isListening ? HUDTheme.crimson : HUDTheme.cyan)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+
+                // Transmit Button
+                Button {
+                    sendCurrentInput()
+                } label: {
+                    Image(systemName: "arrow.up.circle.fill")
+                        .font(.system(size: 20))
+                        .frame(width: 42, height: 42)
+                        .background(HUDTheme.starkBlue.opacity(0.3))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(HUDTheme.cyan.opacity(0.6), lineWidth: 1))
+                        .foregroundStyle(HUDTheme.cyan)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+                .disabled(inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(HUDTheme.panel)
+        }
+    }
+
+    private func sendCurrentInput() {
+        let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        inputText = ""
+        isInputFocused = false
+        Task {
+            await engine.submitInput(text)
+        }
+    }
+}
+
+private struct MessageBubbleView: View {
+    let message: ChatMessage
+    let userTitle: String
+
+    private var senderLabel: String {
+        switch message.role {
+        case .user: userTitle.uppercased()
+        case .assistant: "J.A.R.V.I.S."
+        case .command: "DIRECTIVE EXECUTION"
+        case .system: "SYSTEM ALERT"
+        }
+    }
+
+    private var borderColor: Color {
+        switch message.role {
+        case .user: HUDTheme.starkBlue
+        case .assistant: HUDTheme.cyan
+        case .command: HUDTheme.emerald
+        case .system: HUDTheme.amber
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(senderLabel)
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .foregroundStyle(borderColor)
+
+                if let tag = message.subsystemTag {
+                    Text(tag)
+                        .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(borderColor.opacity(0.16))
+                        .foregroundStyle(borderColor)
+                        .clipShape(Capsule())
+                }
+
+                Spacer()
+
+                Text(message.timestamp, style: .time)
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundStyle(HUDTheme.dimText)
+            }
+
+            Text(message.content)
+                .font(.system(size: 13, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.95))
+                .textSelection(.enabled)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(borderColor.opacity(0.08))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(borderColor.opacity(0.35), lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+}
