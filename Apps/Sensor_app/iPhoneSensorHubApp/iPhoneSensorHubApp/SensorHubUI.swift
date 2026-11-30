@@ -43,6 +43,8 @@ struct SensorHubDashboardView: View {
     @StateObject private var satellite = SatelliteRadarManager()
     @StateObject private var recorder = TelemetryRecorderManager()
     @StateObject private var logLibrary = LocalLogLibraryManager()
+    @StateObject private var registry = InstrumentRegistry()
+    @StateObject private var sharedContext = SharedSensorContext()
 
     @State private var isAllPaused: Bool = false
     @State private var showCustomizeSheet: Bool = false
@@ -63,6 +65,19 @@ struct SensorHubDashboardView: View {
     private let slowTick = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
 
     var body: some View {
+        let _ = sharedContext.bindIfNeeded(
+            atomicTime: atomicTime,
+            location: location,
+            motion: motion,
+            power: power,
+            temperature: temperature,
+            sysRadio: sysRadio,
+            audio: audio,
+            optical: optical,
+            manualCam: manualCam,
+            flashlight: flashlight,
+            recorder: recorder
+        )
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 14) {
@@ -87,7 +102,7 @@ struct SensorHubDashboardView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) { trailingToolbarButtons }
             }
             .sheet(isPresented: $showCustomizeSheet) {
-                CustomizeWidgetsSheet(layout: layout)
+                CustomizeWidgetsSheet(layout: layout, registry: registry)
             }
             .sheet(isPresented: $showRecorderSheet) {
                 TelemetryRecorderSheet(
@@ -107,7 +122,7 @@ struct SensorHubDashboardView: View {
                 AppIconExporterSheet()
             }
             .sheet(isPresented: $showAllGuideSheet) {
-                AllSensorsGuideSheet()
+                AllSensorsGuideSheet(registry: registry)
             }
             .fullScreenCover(isPresented: $showStarMapPage) {
                 StarMapView(location: location, motion: motion, atomicTime: atomicTime)
@@ -119,6 +134,7 @@ struct SensorHubDashboardView: View {
                 LightboxFullscreenView(flashlight: flashlight)
             }
             .onAppear {
+                layout.syncPlugins(registry.plugins)
                 motion.onVibrationSample = { [weak taptic] vibG in
                     taptic?.recordChassisVibration(vibG)
                 }
@@ -155,7 +171,7 @@ struct SensorHubDashboardView: View {
 
             Menu("Apply Instrument Preset") {
                 ForEach(DashboardPreset.allCases) { preset in
-                    Button(preset.rawValue) { layout.applyPreset(preset) }
+                    Button(preset.rawValue) { layout.applyPreset(preset, plugins: registry.plugins) }
                 }
             }
 
@@ -258,7 +274,7 @@ struct SensorHubDashboardView: View {
                 }
                 StatusPill(
                     icon: "square.grid.2x2",
-                    text: "\(layout.visibleWidgets.count)/\(SensorWidgetID.allCases.count)",
+                    text: "\(layout.visibleWidgets.count)/\(SensorWidgetID.allCases.count + registry.plugins.count)",
                     color: LabTheme.navy
                 )
             }
@@ -296,24 +312,33 @@ struct SensorHubDashboardView: View {
 
     @ViewBuilder
     private func widgetView(for config: SensorWidgetConfig) -> some View {
-        switch config.id {
-        case .atomicTime:   atomicTimeCard(compact: config.isCompact)
-        case .skyMap:       starMapEntryCard(compact: config.isCompact)
-        case .powerPMU:     powerAndPMUCard(compact: config.isCompact)
-        case .temperature:  temperatureCard(compact: config.isCompact)
-        case .opticalDepth: opticalDepthCard(compact: config.isCompact)
-        case .manualCamera: manualCameraCard(compact: config.isCompact)
-        case .gnssLocation: gnssLocationCard(compact: config.isCompact)
-        case .satellite:    satelliteCard(compact: config.isCompact)
-        case .level:        levelCard(compact: config.isCompact)
-        case .motionIMU:    motionAndBarometerCard(compact: config.isCompact)
-        case .headphoneIMU: headphoneIMUCard(compact: config.isCompact)
-        case .acousticFFT:  acousticAnalyzerCard(compact: config.isCompact)
-        case .tapticLab:    tapticResonanceCard(compact: config.isCompact)
-        case .computeNet:   computeAndNetworkCard(compact: config.isCompact)
-        case .radiosBLE:    radiosAndSystemCard(compact: config.isCompact)
-        case .nfcRfid:      nfcRfidCard(compact: config.isCompact)
-        case .flashlight:   flashlightCard(compact: config.isCompact)
+        if let builtIn = SensorWidgetID(rawValue: config.id) {
+            switch builtIn {
+            case .atomicTime:   atomicTimeCard(compact: config.isCompact)
+            case .skyMap:       starMapEntryCard(compact: config.isCompact)
+            case .powerPMU:     powerAndPMUCard(compact: config.isCompact)
+            case .temperature:  temperatureCard(compact: config.isCompact)
+            case .opticalDepth: opticalDepthCard(compact: config.isCompact)
+            case .manualCamera: manualCameraCard(compact: config.isCompact)
+            case .gnssLocation: gnssLocationCard(compact: config.isCompact)
+            case .satellite:    satelliteCard(compact: config.isCompact)
+            case .level:        levelCard(compact: config.isCompact)
+            case .motionIMU:    motionAndBarometerCard(compact: config.isCompact)
+            case .headphoneIMU: headphoneIMUCard(compact: config.isCompact)
+            case .acousticFFT:  acousticAnalyzerCard(compact: config.isCompact)
+            case .tapticLab:    tapticResonanceCard(compact: config.isCompact)
+            case .computeNet:   computeAndNetworkCard(compact: config.isCompact)
+            case .radiosBLE:    radiosAndSystemCard(compact: config.isCompact)
+            case .nfcRfid:      nfcRfidCard(compact: config.isCompact)
+            case .flashlight:   flashlightCard(compact: config.isCompact)
+            }
+        } else if let plugin = registry.plugin(for: config.id) {
+            PluginWidgetCard(
+                plugin: plugin,
+                layout: layout,
+                context: sharedContext,
+                isCompact: config.isCompact
+            )
         }
     }
 
@@ -2613,12 +2638,14 @@ struct SensorHubDashboardView: View {
             radioScanner.stopPlayback()
             flashlight.stopAll()
             sysRadio.stop()
+            registry.pauseAll()
         } else {
             atomicTime.start()
             power.start()
             location.start()
             motion.start()
             sysRadio.start()
+            registry.resumeAll()
         }
     }
 
@@ -3245,6 +3272,7 @@ struct StatusPill: View {
 
 struct CustomizeWidgetsSheet: View {
     @ObservedObject var layout: DashboardLayoutStore
+    @ObservedObject var registry: InstrumentRegistry
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -3254,7 +3282,7 @@ struct CustomizeWidgetsSheet: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(DashboardPreset.allCases) { preset in
-                                Button(preset.rawValue) { layout.applyPreset(preset) }
+                                Button(preset.rawValue) { layout.applyPreset(preset, plugins: registry.plugins) }
                                     .font(.system(size: 12, weight: .bold))
                                     .padding(.horizontal, 12)
                                     .frame(minHeight: 38)
@@ -3270,17 +3298,18 @@ struct CustomizeWidgetsSheet: View {
 
                 Section("Drag to Reorder | Toggle Visibility & Size") {
                     ForEach($layout.widgets) { $item in
+                        let meta = metadata(for: item.id)
                         HStack(spacing: 10) {
-                            Image(systemName: item.id.icon)
+                            Image(systemName: meta.icon)
                                 .font(.system(size: 16, weight: .bold))
-                                .foregroundStyle(item.id.accent)
+                                .foregroundStyle(meta.accent)
                                 .frame(width: 24)
 
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(item.id.title)
+                                Text(meta.title)
                                     .font(.system(size: 13, weight: .bold))
                                     .foregroundStyle(LabTheme.primaryText)
-                                Text(item.id.subtitle)
+                                Text(meta.subtitle)
                                     .font(.system(size: 11))
                                     .foregroundStyle(LabTheme.secondaryText)
                                     .lineLimit(1)
@@ -3301,7 +3330,7 @@ struct CustomizeWidgetsSheet: View {
 
                             Toggle("", isOn: $item.isEnabled)
                                 .labelsHidden()
-                                .tint(item.id.accent)
+                                .tint(meta.accent)
                         }
                     }
                     .onMove { src, dst in layout.moveWidgets(fromOffsets: src, toOffset: dst) }
@@ -3311,10 +3340,20 @@ struct CustomizeWidgetsSheet: View {
             .navigationTitle("Customize Instruments")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Reset") { layout.resetToDefault() } }
+                ToolbarItem(placement: .topBarLeading) { Button("Reset") { layout.resetToDefault(plugins: registry.plugins) } }
                 ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() }.fontWeight(.bold) }
             }
         }
+    }
+
+    private func metadata(for id: String) -> (title: String, subtitle: String, icon: String, accent: Color) {
+        if let builtIn = SensorWidgetID(rawValue: id) {
+            return (builtIn.title, builtIn.subtitle, builtIn.icon, builtIn.accent)
+        }
+        if let plugin = registry.plugin(for: id) {
+            return (plugin.title, plugin.subtitle, plugin.icon, plugin.accent)
+        }
+        return (id, "Plugin", "puzzlepiece.extension", LabTheme.slate)
     }
 }
 
@@ -3443,19 +3482,39 @@ struct WidgetInfoSheet: View {
 }
 
 struct AllSensorsGuideSheet: View {
+    @ObservedObject var registry: InstrumentRegistry
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            List(SensorWidgetID.allCases) { item in
-                VStack(alignment: .leading, spacing: 6) {
-                    Label(item.title, systemImage: item.icon)
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(item.accent)
-                    Text(item.infoOverview).font(.system(size: 13)).foregroundStyle(LabTheme.primaryText)
-                    Text(item.hardwareSource).font(.system(size: 11, design: .monospaced)).foregroundStyle(LabTheme.secondaryText)
+            List {
+                Section("Core Instruments (\(SensorWidgetID.allCases.count))") {
+                    ForEach(SensorWidgetID.allCases) { item in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label(item.title, systemImage: item.icon)
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(item.accent)
+                            Text(item.infoOverview).font(.system(size: 13)).foregroundStyle(LabTheme.primaryText)
+                            Text(item.hardwareSource).font(.system(size: 11, design: .monospaced)).foregroundStyle(LabTheme.secondaryText)
+                        }
+                        .padding(.vertical, 6)
+                    }
                 }
-                .padding(.vertical, 6)
+
+                if !registry.plugins.isEmpty {
+                    Section("Drop-In Instrument Plugins (\(registry.plugins.count))") {
+                        ForEach(registry.plugins, id: \.id) { plugin in
+                            VStack(alignment: .leading, spacing: 6) {
+                                Label(plugin.title, systemImage: plugin.icon)
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(plugin.accent)
+                                Text(plugin.infoOverview).font(.system(size: 13)).foregroundStyle(LabTheme.primaryText)
+                                Text(plugin.hardwareSource).font(.system(size: 11, design: .monospaced)).foregroundStyle(LabTheme.secondaryText)
+                            }
+                            .padding(.vertical, 6)
+                        }
+                    }
+                }
             }
             .navigationTitle("All Instruments Guide")
             .navigationBarTitleDisplayMode(.inline)

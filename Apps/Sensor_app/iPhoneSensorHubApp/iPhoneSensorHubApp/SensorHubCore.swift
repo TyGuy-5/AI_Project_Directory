@@ -238,7 +238,7 @@ enum SensorWidgetID: String, CaseIterable, Identifiable, Codable {
 }
 
 struct SensorWidgetConfig: Identifiable, Codable, Equatable {
-    let id: SensorWidgetID
+    let id: String
     var isEnabled: Bool
     var isCompact: Bool
 }
@@ -259,7 +259,9 @@ final class DashboardLayoutStore: ObservableObject {
         didSet { save() }
     }
 
-    private let storageKey = "iPhoneSensorHub.WidgetLayout.v3"
+    private let storageKey = "iPhoneSensorHub.WidgetLayout.v4"
+    private let legacyStorageKey = "iPhoneSensorHub.WidgetLayout.v3"
+    private var knownPlugins: [any InstrumentPlugin] = []
 
     init() {
         load()
@@ -269,74 +271,131 @@ final class DashboardLayoutStore: ObservableObject {
         widgets.filter { $0.isEnabled }
     }
 
-    func toggleEnabled(_ id: SensorWidgetID) {
+    func syncPlugins(_ plugins: [any InstrumentPlugin]) {
+        knownPlugins = plugins
+        let builtInIDs = Set(SensorWidgetID.allCases.map(\.rawValue))
+        let pluginIDs = Set(plugins.map(\.id))
+        let validIDs = builtInIDs.union(pluginIDs)
+
+        var updated = widgets.filter { validIDs.contains($0.id) }
+        var present = Set(updated.map(\.id))
+
+        for builtIn in SensorWidgetID.allCases where !present.contains(builtIn.rawValue) {
+            updated.append(SensorWidgetConfig(id: builtIn.rawValue, isEnabled: true, isCompact: false))
+            present.insert(builtIn.rawValue)
+        }
+        for plugin in plugins where !present.contains(plugin.id) {
+            updated.append(SensorWidgetConfig(id: plugin.id, isEnabled: true, isCompact: false))
+            present.insert(plugin.id)
+        }
+
+        if updated != widgets {
+            widgets = updated
+        }
+    }
+
+    func toggleEnabled(_ id: String) {
         guard let idx = widgets.firstIndex(where: { $0.id == id }) else { return }
         widgets[idx].isEnabled.toggle()
     }
 
-    func toggleCompact(_ id: SensorWidgetID) {
+    func toggleEnabled(_ id: SensorWidgetID) {
+        toggleEnabled(id.rawValue)
+    }
+
+    func toggleCompact(_ id: String) {
         guard let idx = widgets.firstIndex(where: { $0.id == id }) else { return }
         widgets[idx].isCompact.toggle()
     }
 
-    func isCompact(_ id: SensorWidgetID) -> Bool {
+    func toggleCompact(_ id: SensorWidgetID) {
+        toggleCompact(id.rawValue)
+    }
+
+    func isCompact(_ id: String) -> Bool {
         widgets.first(where: { $0.id == id })?.isCompact ?? false
+    }
+
+    func isCompact(_ id: SensorWidgetID) -> Bool {
+        isCompact(id.rawValue)
     }
 
     func moveWidgets(fromOffsets source: IndexSet, toOffset destination: Int) {
         widgets.move(fromOffsets: source, toOffset: destination)
     }
 
-    func moveWidget(_ id: SensorWidgetID, direction: Int) {
+    func moveWidget(_ id: String, direction: Int) {
         guard let idx = widgets.firstIndex(where: { $0.id == id }) else { return }
         let target = idx + direction
         guard target >= 0 && target < widgets.count else { return }
         widgets.swapAt(idx, target)
     }
 
-    func applyPreset(_ preset: DashboardPreset) {
+    func moveWidget(_ id: SensorWidgetID, direction: Int) {
+        moveWidget(id.rawValue, direction: direction)
+    }
+
+    func applyPreset(_ preset: DashboardPreset, plugins: [any InstrumentPlugin]? = nil) {
+        let activePlugins = plugins ?? knownPlugins
         let enabledSet: Set<SensorWidgetID>
         let compactSet: Set<SensorWidgetID>
+        let enabledPluginCategories: Set<InstrumentCategory>
 
         switch preset {
         case .allSensors:
             enabledSet = Set(SensorWidgetID.allCases)
             compactSet = []
+            enabledPluginCategories = Set(InstrumentCategory.allCases)
         case .fieldNav:
             enabledSet = [.atomicTime, .gnssLocation, .satellite, .level, .temperature, .flashlight, .skyMap, .motionIMU]
             compactSet = []
+            enabledPluginCategories = [.motionPhysics]
         case .opticalPhoto:
             enabledSet = [.opticalDepth, .manualCamera, .level, .flashlight, .gnssLocation]
             compactSet = []
+            enabledPluginCategories = [.opticsVision]
         case .rfHardware:
             enabledSet = [.computeNet, .radiosBLE, .nfcRfid, .powerPMU, .temperature, .acousticFFT, .tapticLab]
             compactSet = []
+            enabledPluginCategories = [.rfConnectivity, .acousticsDSP, .siliconSystem]
         case .lowPower:
             enabledSet = [.atomicTime, .powerPMU, .temperature, .level]
             compactSet = [.atomicTime]
+            enabledPluginCategories = []
         }
 
-        widgets = SensorWidgetID.allCases.map { id in
-            SensorWidgetConfig(id: id, isEnabled: enabledSet.contains(id), isCompact: compactSet.contains(id))
+        var next = SensorWidgetID.allCases.map { id in
+            SensorWidgetConfig(id: id.rawValue, isEnabled: enabledSet.contains(id), isCompact: compactSet.contains(id))
         }
+        for plugin in activePlugins {
+            next.append(
+                SensorWidgetConfig(
+                    id: plugin.id,
+                    isEnabled: enabledPluginCategories.contains(plugin.category),
+                    isCompact: false
+                )
+            )
+        }
+        widgets = next
     }
 
-    func resetToDefault() {
-        applyPreset(.allSensors)
+    func resetToDefault(plugins: [any InstrumentPlugin]? = nil) {
+        applyPreset(.allSensors, plugins: plugins)
     }
 
     private func load() {
-        if let data = UserDefaults.standard.data(forKey: storageKey),
+        let rawData = UserDefaults.standard.data(forKey: storageKey) ?? UserDefaults.standard.data(forKey: legacyStorageKey)
+        if let data = rawData,
            let decoded = try? JSONDecoder().decode([SensorWidgetConfig].self, from: data),
            !decoded.isEmpty {
             var merged = decoded
             let existingIDs = Set(decoded.map { $0.id })
-            for id in SensorWidgetID.allCases where !existingIDs.contains(id) {
-                merged.append(SensorWidgetConfig(id: id, isEnabled: true, isCompact: false))
+            for id in SensorWidgetID.allCases where !existingIDs.contains(id.rawValue) {
+                merged.append(SensorWidgetConfig(id: id.rawValue, isEnabled: true, isCompact: false))
             }
             widgets = merged
         } else {
-            widgets = SensorWidgetID.allCases.map { SensorWidgetConfig(id: $0, isEnabled: true, isCompact: false) }
+            widgets = SensorWidgetID.allCases.map { SensorWidgetConfig(id: $0.rawValue, isEnabled: true, isCompact: false) }
         }
     }
 
