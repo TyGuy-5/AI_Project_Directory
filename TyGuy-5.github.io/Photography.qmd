@@ -1,0 +1,115 @@
+```{=html}
+<div class="tc-page-hero">
+<div class="tc-page-title">Photography</div>
+<span class="tc-eyebrow">Celotta Photos</span>
+<p class="tc-page-sub">
+
+</p>
+</div>
+
+<div class="tc-section">
+<span class="tc-eyebrow">Gallery</span>
+
+<div class="tc-section-title">Portrait</div>
+<hr class="tc-rule">
+<div class="tc-photo-grid">
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_6210.JPEG" alt="Figure by fire, Lincoln City Oregon">
+    <div class="tc-photo-caption">Fire · Lincoln City, OR</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_1813.JPEG" alt="Cyclist on trail, Banff">
+    <div class="tc-photo-caption">Biking · Banff, AB</div>
+  </div>
+</div>
+
+<div class="tc-section-title">Wildlife</div>
+<hr class="tc-rule">
+<div class="tc-photo-grid">
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_1208.JPEG" alt="Bighorn sheep, Banff National Park">
+    <div class="tc-photo-caption">Bighorn Sheep · Banff, AB</div>
+  </div>
+
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_2188.JPG" alt="Clark's Nutcracker bird, Banff">
+    <div class="tc-photo-caption">Clark's Nutcracker · Banff, AB</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_1825.JPEG" alt="Ground squirrel, Banff">
+    <div class="tc-photo-caption">Squirrel · Banff, AB</div>
+  </div>
+</div>
+
+<div class="tc-section-title">Other Work</div>
+<hr class="tc-rule">
+<div class="tc-photo-grid">
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_5019.JPG" alt="Statue silhouette, Paris">
+    <div class="tc-photo-caption">Statue · Paris, France</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_6826.JPEG" alt="Cape Falcon headland, Tillamook Oregon">
+    <div class="tc-photo-caption">Cape Falcon · Tillamook, OR</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_7842.JPG" alt="Silver Falls, Oregon">
+    <div class="tc-photo-caption">Silver Falls · OR</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_27662.JPEG" alt="Street restaurant, Paris France">
+    <div class="tc-photo-caption">Restaurant · Paris, France</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_6745.JPEG" alt="BMW 535i, Portland Oregon">
+    <div class="tc-photo-caption">BMW 535i · Portland, OR</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/DSC_0723.JPG" alt="Neon sign, Ireland">
+    <div class="tc-photo-caption">Neon · Ireland</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/TC1_6925.JPEG" alt="Beach at dusk, Tillamook Oregon">
+    <div class="tc-photo-caption">Beach · Tillamook, OR</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/DSC_1228.JPG" alt="Cappuccino art, Ireland">
+    <div class="tc-photo-caption">Coffee · Ireland</div>
+  </div>
+  <div class="tc-photo-item">
+    <img src="Photos/Images/IMG_0407.JPG" alt="Moon over Minnesota">
+    <div class="tc-photo-caption">Moon · Minnesota</div>
+  </div>
+
+</div>
+</div>
+
+<div class="tc-section">
+<span class="tc-eyebrow">Approach</span>
+<div class="tc-section-title">How I Shoot</div>
+<hr class="tc-rule">
+
+<div class="tc-audience-grid">
+  <div class="tc-audience-card">
+    <span class="tc-card-audience">Style</span>
+    <div class="tc-card-title">Natural Light</div>
+    <p class="tc-card-desc">Blue or Golden hour, open shades, and window light. I work with the environment rather than against it.</p>
+  </div>
+  <div class="tc-audience-card">
+    <span class="tc-card-audience">Location</span>
+    <div class="tc-card-title">Portland & Twin Cities</div>
+    <p class="tc-card-desc">Based in Portland, OR during the school year — Minneapolis / St. Paul area in summer. Happy to travel with travel fees.</p>
+  </div>
+  <div class="tc-audience-card">
+    <span class="tc-card-audience">Booking</span>
+    <div class="tc-card-title">Let's Work Together</div>
+    <p class="tc-card-desc">Portraits, events, headshots, outdoor sessions. Reach out by email and we'll sort out the details.</p>
+  </div>
+</div>
+</div>
+
+<div style="padding: 1rem 0 2.5rem;">
+  <a href="mailto:tylercelotta@reed.edu" class="tc-cta-link tc-cta-filled">Book a Session →</a>
+  <a href="index.qmd" class="tc-cta-link">← Home</a>
+</div>
+```
