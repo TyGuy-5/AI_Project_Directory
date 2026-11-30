@@ -1,0 +1,44 @@
+Alright, let's proceed with this audit. As a rigorous engineer, I approach this with the precision demanded by the C++ Core Guidelines and the underlying hardware realities.
+
+---
+
+### Audit Report: C++ Core Guideline Violations (Raw Pointers)
+
+**Section Under Review:** "1.3 Compiler Contracts" and "1.3.1 The Imperative of Cache Locality"
+
+**Auditor:** Professor Jerry Shurman
+
+**Date:** 2023-10-27
+
+---
+
+**Analysis:**
+
+The provided text, "1.3 Compiler Contracts" and its subsection "1.3.1 The Imperative of Cache Locality," lays a foundational theoretical framework concerning the interaction between compilers, hardware architecture (specifically memory hierarchy and caching), and performance. It introduces critical concepts such as cache locality (temporal and spatial), cache lines, effective memory access time, and uses matrix multiplication as a conceptual example to illustrate the impact of access patterns. The mathematical derivation for $T_{eff}$ is correctly presented.
+
+**Regarding C++ Core Guideline Violations (specifically raw pointers):**
+
+Upon meticulous review of the provided excerpt, I find **no C++ code examples or explicit discussions involving C++ constructs, including raw pointers.** The text is entirely descriptive and theoretical, setting the stage for subsequent practical illustrations.
+
+Therefore, within the scope of *this specific text*, there are **no violations of C++ Core Guidelines related to raw pointers** to report, as no C++ code is present for evaluation.
+
+**Anticipation for Future Sections:**
+
+I anticipate that the "modern C++23 examples" promised in the introductory paragraph of Section 1.3 will appear in subsequent subsections, particularly when discussing concrete implementations of algorithms like matrix multiplication. It is in those sections that the judicious use of smart pointers (e.g., `std::unique_ptr`, `std::shared_ptr`) or views (e.g., `std::span` from C++20, which often replaces raw pointer usage for non-owning views) will be paramount.
+
+When such C++ examples are presented, I will rigorously evaluate them against the Core Guidelines, particularly:
+*   **P.5: Prefer compile-time checking to run-time checking.**
+*   **R.3: A raw pointer ($T*$) is for a single object or an array of objects allocated by `new` or `malloc`.** (Though ideally, `std::vector` or `std::unique_ptr<T[]>` should be preferred for arrays).
+*   **R.10: A raw pointer ($T*$) is not an owner.**
+*   **R.11: Avoid calling `delete` or `free` explicitly.** (This implies using smart pointers or containers).
+*   **R.12: Don't declare a `T*` that might be null and not check it.**
+*   **ES.20: Always initialize an object.** (Applies to pointers too).
+*   **ES.23: Prefer `std::span` or `gsl::span` for (byte) buffers.** (For non-owning views of contiguous memory).
+
+The discussion of memory alignment and cache lines will also be critical, and I expect to see C++23 features like `std::assume_aligned` or `alignas` specifiers, and how they interact with pointer types and memory allocation.
+
+**Conclusion:**
+
+The current text is a well-structured theoretical introduction. No C++ Core Guideline violations regarding raw pointers are present because no C++ code is provided. I look forward to the practical C++23 examples where these guidelines can be applied and enforced.
+
+---

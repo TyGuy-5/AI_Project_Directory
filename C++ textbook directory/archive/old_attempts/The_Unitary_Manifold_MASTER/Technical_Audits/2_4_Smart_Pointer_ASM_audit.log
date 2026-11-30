@@ -1,0 +1,5 @@
+Students,
+
+Your submission, "2.4 Smart Pointer ASM," presents a commendable exposition on the low-level implications of smart pointer usage, particularly concerning CPU architecture and performance. My task, however, is to rigorously audit this text through the lens of the C++ Core Guidelines, with a specific mandate to identify violations pertaining to raw pointers.
+
+### \textbf{1. Absence of Direct Code and Raw

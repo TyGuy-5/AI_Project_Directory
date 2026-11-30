@@ -1,0 +1,3 @@
+Alright, let's get down to brass tacks. As engineers, we must approach code with the same rigor we apply to circuit diagrams or structural analyses. This isn't about mere aesthetics; it's about correctness, performance, and maintainability. You've asked for an audit focusing on C++ Core Guideline violations, specifically concerning raw pointers, within the provided template code.
+
+\section

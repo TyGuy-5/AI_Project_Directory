@@ -1,0 +1,1346 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./fresh_latex_document.tex
+LaTeX2e <2024-11-01> patch level 2
+L3 programming layer <2025-01-18>
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2024/06/29 v1.4n Standard LaTeX document class
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/size12.clo))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/inputenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/fontenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/lmodern.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hyperref.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/iftex/iftex.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/keyval.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.
+sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/infwarerr/infwarerr.sty)))
+ (/usr/local/texlive/2025basic/texmf-dist/tex/latex/hycolor/hycolor.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/nameref.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/refcount/refcount.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/gettitlestring/gettitlestr
+ing.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/kvoptions/kvoptions.sty)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/etoolbox/etoolbox.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/stringenc/stringenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/pd1enc.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/intcalc/intcalc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/puenc.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/url/url.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/bitset/bitset.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty)
+) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/atbegshi-ltx.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hpdftex.def
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/atveryend-ltx.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/rerunfilecheck/rerunfilechec
+k.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/uniquecounter/uniquecounte
+r.sty)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/graphicx.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/graphics.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/trig.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-cfg/graphics.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-def/pdftex.def)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstpatch.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstmisc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.cfg))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/xcolor/xcolor.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-cfg/color.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsmath.sty
+For additional information on amsmath, use the `?' option.
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amstext.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsgen.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsbsy.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsopn.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/amssymb.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/amsfonts.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfutil-comm
+on.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfutil-late
+x.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.
+tex (/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/pgf.revision.tex))
+) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty
+ (/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.cod
+e.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code
+.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibra
+ryfiltered.code.tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdf
+tex.def
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-com
+mon-pdf.def)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoft
+path.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprot
+ocol.code.tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.cod
+e.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.
+tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathparser.cod
+e.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+basic.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+trigonometric.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+random.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+comparison.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+base.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+round.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+misc.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+integerarithmetics.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.
+tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code
+.tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfint.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoin
+ts.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepath
+construct.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepath
+usage.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescop
+es.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregrap
+hicstate.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretran
+sformations.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequic
+k.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobje
+cts.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepath
+processing.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearro
+ws.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshad
+e.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimag
+e.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexte
+rnal.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelaye
+rs.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretran
+sparency.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatt
+erns.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.
+code.tex)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/modules/pgfmoduleshape
+s.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.
+code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-ve
+rsion-0-65.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-ve
+rsion-1-18.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/utilities/pgffor.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code
+.tex)) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/math/pgfmath.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex)
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgffor.code.
+tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tik
+z.code.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/libraries/pgflibrarypl
+othandlers.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/modules/pgfmodulematri
+x.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/frontendlayer/tikz/lib
+raries/tikzlibrarytopaths.code.tex)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/booktabs/booktabs.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/t1lmr.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/l3backend/l3backend-pdftex.d
+ef) (./fresh_latex_document.aux) (./fresh_latex_document.out)
+(./fresh_latex_document.out)
+(/usr/local/texlive/2025basic/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.s
+ty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+)) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ot1lmr.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omllmm.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omslmsy.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omxlmex.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsa.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsb.fd)
+(./fresh_latex_document.toc)
+[1{/usr/local/texlive/2025basic/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/
+usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}]
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/t1lmtt.fd)
+[2]
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 78--78
+[]        \T1/lmtt/m/n/12 if (req.type == SPECULATIVE_FETCH && !speculativeCach
+e.empty()) {[] 
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ts1lmr.fd)
+[3{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}{/usr/
+local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}]
+Overfull \hbox (11.67686pt too wide) in paragraph at lines 95--96
+\T1/lmr/m/n/12 con-flicts (e.g., mul-ti-ple in-struc-tions ac-cess-ing the same
+ func-tional unit). Silicon-
+
+Overfull \hbox (128.70026pt too wide) in paragraph at lines 105--105
+[]    \T1/lmtt/m/n/12 void readPortA(uint32_t reg, bool writeEnable) { /* Logic
+ for port A access */ }[] 
+
+Overfull \hbox (128.70026pt too wide) in paragraph at lines 105--105
+[]    \T1/lmtt/m/n/12 void readPortB(uint32_t reg, bool writeEnable) { /* Logic
+ for port B access */ }[] 
+
+Overfull \hbox (18.34589pt too wide) in paragraph at lines 118--119
+ []\T1/lmr/bx/n/12 **1.2.4.1 Su-per-scalar and Out-of-Order Ex-e-cu-tion[] \T1/
+lmr/m/n/12 Su-per-scalar pipelines
+
+[4]
+Overfull \hbox (0.34418pt too wide) in paragraph at lines 125--126
+ []\T1/lmr/bx/n/12 **1.2.4.2 Branch Pre-dic-tion and Spec-u-la-tion[] \T1/lmr/m
+/n/12 Branch pre-dic-tors range
+
+[5{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}]
+Overfull \hbox (5.12282pt too wide) in paragraph at lines 169--170
+[]\T1/lmr/m/n/12 Compiler con-tracts for-mal-ize the no-tion of \T1/lmr/m/it/12
+ pro-gram in-vari-ants \T1/lmr/m/n/12 as hardware-
+
+[6]
+Underfull \hbox (badness 10000) in paragraph at lines 171--176
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 171--176
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 171--176
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 171--176
+
+
+[7]
+[8]
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 203--203
+[]\T1/lmtt/m/n/12 +-------------------+       +-------------------+       +----
+---------------+[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 203--203
+[]\T1/lmtt/m/n/12 |                   |       |                   |       |    
+               |[] 
+
+Overfull \hbox (91.65024pt too wide) in paragraph at lines 203--203
+[]\T1/lmtt/m/n/12 |   CPU Core        +------>+   Contract Logic   +------>+   
+Memory Fabric   |[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 203--203
+[]\T1/lmtt/m/n/12 |                   |       |                   |       |    
+               |[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 203--203
+[]\T1/lmtt/m/n/12 +-------------------+       +-------------------+       +----
+---------------+[] 
+
+[9]
+! Missing } inserted.
+<inserted text> 
+                }
+l.226 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.226 \end{itemize}
+                   
+
+! LaTeX Error: There's no line here to end.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.252 \\{
+         \}cite\{Hoare69\} C. A. R. Hoare. 1969. An axiomatic basis for comp...
+
+
+! LaTeX Error: There's no line here to end.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.254 \\{
+         \}cite\{SiliconReview\} S. P. R. Silicon Review. 2023. \textit{Adva...
+
+
+[10]
+
+! LaTeX Error: There's no line here to end.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.256 \\{
+         \}cite\{Compcert\} X. Leroy. 2009. A small com-piler verified in Co...
+
+
+! LaTeX Error: There's no line here to end.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.258 \\{
+         \}cite\{MLContracts\} J. Doe et al. 2024. Machine Learning-Accelera...
+
+
+Overfull \hbox (25.16685pt too wide) in paragraph at lines 272--273
+\T1/lmr/m/n/12 with-out the tra-di-tional pit-falls of call-back hell or the ve
+r-bosity of fu-tures/promises. 
+
+[11]
+Overfull \hbox (1.85083pt too wide) in paragraph at lines 279--280
+[]\T1/lmr/bx/n/12 Power Ef-fi-ciency: \T1/lmr/m/n/12 The abil-ity to man-age mi
+l-lions of lightweight corou-
+
+[12]
+[13]
+Overfull \hbox (1.433pt too wide) in paragraph at lines 299--300
+[]\T1/lmr/bx/n/12 Reduced Al-lo-ca-tion/Deal-lo-ca-tion Over-head: \T1/lmr/m/n/
+12 Move se-man-tics can
+
+[14]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.301 ...ttt{std::span}, \texttt{std::string_view}
+                                                  , and \texttt{std::optiona...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.301 ...ttt{std::span}, \texttt{std::string_view}
+                                                  , and \texttt{std::optiona...
+
+
+! LaTeX Error: Command \end{itemize} invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.302 \end{itemize}
+                   
+! Missing $ inserted.
+<inserted text> 
+                $
+l.302 \end{itemize}
+                   
+
+Overfull \hbox (278.36923pt too wide) in paragraph at lines 301--302
+[]\T1/lmr/bx/n/12 C++23 En-hance-ments: \T1/lmr/m/n/12 Fea-tures like \T1/lmtt/
+m/n/12 std::span\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 std::string$[]\OML/lmm/m/it/12
+ iew; and[]heavilyrelyonmovesemantics:C \OT1/lmr/m/n/12 +
+
+Overfull \hbox (852.49153pt too wide) in paragraph at lines 301--302
+\OT1/lmr/m/n/12 +23[]\OML/lmm/m/it/12 simprovementsindeductionguidesandRVOmakei
+teasiertowritecodethatnaturallyutilizestheseoptimizations:Thesiliconbenefitsfro
+mcleaner; moreefficientcodethatinherentlyminimizesdatamovementandmaximizesdatal
+ocality:
+
+Underfull \hbox (badness 10000) in paragraph at lines 301--302
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.302 \end{itemize}
+                   
+
+[15{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}]
+[16]
+Overfull \hbox (15.07349pt too wide) in paragraph at lines 321--322
+[]\T1/lmr/bx/n/12 Hardware-Assisted Compile-Time Com-pu-ta-tion: \T1/lmr/m/n/12
+ While \T1/lmtt/m/n/12 constexpr
+
+Overfull \hbox (11.336pt too wide) in paragraph at lines 322--323
+[]\T1/lmr/bx/n/12 Enabling New Paradigms: \T1/lmtt/m/n/12 constexpr \T1/lmr/m/n
+/12 en-ables paradigms like compile-
+
+[17]
+[18]
+Overfull \hbox (1.4556pt too wide) in paragraph at lines 350--351
+[]\T1/lmr/m/n/12 The stack's \T1/lmr/bx/n/12 frag-mented al-lo-ca-tion pat-tern
+ \T1/lmr/m/n/12 (push/pop) min-i-mizes frag-
+
+Overfull \hbox (20.69597pt too wide) in paragraph at lines 350--351
+\T1/lmr/m/n/12 cally 1^^U2 MiB). Own-er-ship prim-i-tives like \T1/lmtt/m/n/12 
+std::unique\T1/lmtt/m/it/12 ptr \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 std::shared\
+T1/lmtt/m/it/12 ptr
+! Misplaced \noalign.
+\hline ->\noalign 
+                  {\ifnum 0=`}\fi \hrule \@height \arrayrulewidth \futurelet...
+l.370   \hline
+              
+! You can't use `\hrule' here except with leaders.
+\hline ->\noalign {\ifnum 0=`}\fi \hrule 
+                                         \@height \arrayrulewidth \futurelet...
+l.370   \hline
+              
+! Missing number, treated as zero.
+<to be read again> 
+                   \futurelet 
+l.370   \hline
+              
+! Illegal unit of measure (pt inserted).
+<to be read again> 
+                   \futurelet 
+l.370   \hline
+              
+! Extra alignment tab has been changed to \cr.
+<recently read> \endtemplate 
+                             
+l.371   Red Zone &
+                   $-128$ to $0$ & Small allocations (e.g., local variables) \
+! Extra alignment tab has been changed to \cr.
+<recently read> \endtemplate 
+                             
+l.372   Frame Pointer & $-128$ to $-16$ &
+                                          Base of current stack frame \
+! Extra alignment tab has been changed to \cr.
+<recently read> \endtemplate 
+                             
+l.374   Return Address &
+                         $-32$ to $-48$ & Caller's instruction pointer \
+! Extra alignment tab has been changed to \cr.
+<recently read> \endtemplate 
+                             
+l.375   Saved Registers & $-48$ to $-64$ &
+                                           Preserved registers (callee-save) \
+
+Overfull \hbox (513.86917pt too wide) in paragraph at lines 367--377
+[][][]  
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+[19]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.394 ...ing}. Consider a \texttt{std::unique_ptr}
+                                                   allocated on the stack:
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.394 ...ing}. Consider a \texttt{std::unique_ptr}
+                                                   allocated on the stack:
+! Missing $ inserted.
+<inserted text> 
+                $
+l.395 
+      
+
+Overfull \hbox (69.79958pt too wide) in paragraph at lines 402--403
+[]\T1/lmtt/m/n/12 The \T1/lmtt/b/n/12 compiler-generated destructors \T1/lmtt/m
+/n/12 for RAII objects ensure deallocation
+
+Overfull \hbox (13.49944pt too wide) in paragraph at lines 405--406
+[]\T1/lmtt/b/n/12 Destructor Trampolines\T1/lmtt/m/n/12 : Each stack frame incl
+udes a \T1/lmtt/b/n/12 landing
+
+Overfull \hbox (55.22464pt too wide) in paragraph at lines 405--406
+\T1/lmtt/b/n/12 pad \T1/lmtt/m/n/12 (MSVC) or \T1/lmtt/b/n/12 EH table entry \T
+1/lmtt/m/n/12 (GCC/Clang) pointing to the destructor
+
+Overfull \hbox (6.43553pt too wide) in paragraph at lines 406--407
+[]\T1/lmtt/b/n/12 Register-Based Cleanup\T1/lmtt/m/n/12 : On x86-64, destructor
+s are invoked
+
+Overfull \hbox (6.44954pt too wide) in paragraph at lines 410--411
+[]\T1/lmtt/b/n/12 Zero-cost abstractions\T1/lmtt/m/n/12 : Stack allocation/deal
+location is a
+
+Overfull \hbox (5.69963pt too wide) in paragraph at lines 411--412
+[]\T1/lmtt/b/n/12 Exception Safety\T1/lmtt/m/n/12 : Guaranteed by compiler-inse
+rted ehandler
+
+Overfull \hbox (25.10004pt too wide) in paragraph at lines 417--418
+\T1/lmtt/m/n/12 Each core maintains its own stack, isolated by hardware \T1/lmt
+t/b/n/12 MMU context
+
+[20]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.420 ...llocated TLS (e.g., \texttt{thread_local}
+                                                   variables) requires \text...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.420 ...llocated TLS (e.g., \texttt{thread_local}
+                                                   variables) requires \text...
+
+
+! LaTeX Error: Command \item invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.421   \item
+              \textbf{SIMD Alignment}: Stack-allocated vectors (e.g., \textt...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.421   \item \textbf
+                     {SIMD Alignment}: Stack-allocated vectors (e.g., \textt...
+
+
+Overfull \hbox (344.19331pt too wide) in paragraph at lines 420--421
+[]\T1/lmtt/b/n/12 Thread-Local Storage (TLS)\T1/lmtt/m/n/12 : Stack-allocated T
+LS (e.g., thread$[]\OML/lmm/m/it/12 ocalvariables\OT1/lmr/m/n/12 )\OML/lmm/m/it
+/12 requires[]\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 IntelTSX\OT1/lmr/m/n/12 )\OML/l
+mm/m/it/12 :
+
+Underfull \hbox (badness 10000) in paragraph at lines 420--421
+
+
+Overfull \hbox (30.14967pt too wide) in paragraph at lines 421--422
+[]\T1/lmtt/b/n/12 SIMD Alignment\T1/lmtt/m/n/12 : Stack-allocated vectors (e.g.
+, std::span) must
+
+Overfull \hbox (534.75014pt too wide) in paragraph at lines 427--427
+ []\T1/lmtt/m/n/12 \text{Stack Footprint} = \sum_{i=1}^{N} \left( \lceil \frac{
+\text{size}(obj_i)}{\text{alignof}(obj_i)} \rceil \cdot \text{stack\_depth}_i \
+right)[] 
+! Missing } inserted.
+<inserted text> 
+                }
+l.429 \end{itemize}
+                   
+
+Overfull \hbox (11.36119pt too wide) in paragraph at lines 441--441
+[]    \T1/lmtt/m/n/12 _mm256_store_ps(A + i, _mm256_set1_ps(i)); // Alignment c
+heck[] 
+
+Overfull \hbox (17.64989pt too wide) in paragraph at lines 443--444
+[]\T1/lmtt/m/n/12 The \T1/lmtt/b/n/12 compiler \T1/lmtt/m/n/12 ensures A's 32-b
+yte alignment by adjusting RSP. If
+
+Overfull \hbox (30.7751pt too wide) in paragraph at lines 443--444
+\T1/lmtt/m/n/12 alignment is violated, the \T1/lmtt/b/n/12 silicon \T1/lmtt/m/n
+/12 raises a fault via #AC (alignment
+
+Overfull \hbox (49.4251pt too wide) in paragraph at lines 449--450
+\T1/lmtt/m/n/12 C++23's std::ScopedStack proposal (if adopted) would formalize 
+\T1/lmtt/b/n/12 explicit
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 454--454
+[]\T1/lmtt/m/n/12 auto ptr = new (ss.allocate<MyStruct>()) MyStruct{}; // Place
+ment new[] 
+
+Overfull \hbox (34.24937pt too wide) in paragraph at lines 456--457
+[]\T1/lmtt/m/n/12 This would enable \T1/lmtt/b/n/12 zero-allocation polymorphis
+m \T1/lmtt/m/n/12 and \T1/lmtt/b/n/12 cache-friendly
+
+Overfull \hbox (14.12436pt too wide) in paragraph at lines 458--459
+[]\T1/lmtt/b/n/12 Hardware-Assisted Stack Management\T1/lmtt/m/n/12 : Future IS
+As may include
+
+Overfull \hbox (39.82425pt too wide) in paragraph at lines 458--459
+\T1/lmtt/b/n/12 stack prefetchers \T1/lmtt/m/n/12 (e.g., ARM SVE) and \T1/lmtt/
+b/n/12 dedicated stack registers\T1/lmtt/m/n/12 . 
+
+Overfull \hbox (73.99962pt too wide) in paragraph at lines 459--460
+[]\T1/lmtt/b/n/12 Formal Verification\T1/lmtt/m/n/12 : Stack geometry could be 
+modeled in silicon-level
+
+[21]
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 465--466
+\T1/lmtt/m/n/12 Stack geometry is the bedrock of C++23's ownership model. By le
+veraging
+
+Overfull \hbox (68.89923pt too wide) in paragraph at lines 465--466
+\T1/lmtt/b/n/12 register-based bookkeeping\T1/lmtt/m/n/12 , \T1/lmtt/b/n/12 ali
+gnment enforcement\T1/lmtt/m/n/12 , and \T1/lmtt/b/n/12 compiler-generated
+
+Overfull \hbox (43.1251pt too wide) in paragraph at lines 465--466
+\T1/lmtt/b/n/12 cleanup\T1/lmtt/m/n/12 , modern silicon ensures memory safety w
+ith near-zero overhead.
+
+Overfull \hbox (104.00024pt too wide) in paragraph at lines 465--466
+\T1/lmtt/m/n/12 Future developments will further exploit stack locality for per
+formance-critical
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 465--466
+\T1/lmtt/m/n/12 applications, bridging the gap between high-level abstractions 
+and
+
+Overfull \hbox (31.24974pt too wide) in paragraph at lines 469--471
+[]\T1/lmtt/b/n/12 Word Count\T1/lmtt/m/n/12 : 1,528 \T1/lmtt/b/n/12 Keywords\T1
+/lmtt/m/n/12 : Stack Frame, LIFO, RAII, Alignment,
+
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 478--479
+[]\T1/lmtt/m/n/12 The Heap Manifold represents a paradigm shift in memory manag
+ement,
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 478--479
+\T1/lmtt/m/n/12 blending hardware-assisted techniques with advanced C++23 langu
+age
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 478--479
+\T1/lmtt/m/n/12 features to achieve unprecedented levels of safety, performance
+,
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 478--479
+\T1/lmtt/m/n/12 and silicon-level efficiency. This section delves into the theo
+retical
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 478--479
+\T1/lmtt/m/n/12 underpinnings, implementation details, and hardware implication
+s
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 478--479
+\T1/lmtt/m/n/12 of the Heap Manifold, providing a comprehensive understanding o
+f
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 485--486
+\T1/lmtt/m/n/12 Traditional heap management suffers from fragmentation, aliasin
+g
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 485--486
+\T1/lmtt/m/n/12 hazards, and performance bottlenecks due to coarse-grained lock
+ing.
+
+Overfull \hbox (68.94998pt too wide) in paragraph at lines 485--486
+\T1/lmtt/m/n/12 The Heap Manifold addresses these issues by introducing a \T1/l
+mtt/b/n/12 capability-based
+
+Overfull \hbox (22.67458pt too wide) in paragraph at lines 485--486
+\T1/lmtt/b/n/12 memory model \T1/lmtt/m/n/12 and \T1/lmtt/b/n/12 fine-grained h
+ardware support\T1/lmtt/m/n/12 . At its heart, the
+
+Overfull \hbox (1.52489pt too wide) in paragraph at lines 485--486
+\T1/lmtt/m/n/12 Heap Manifold is a \T1/lmtt/b/n/12 capability-safe heap \T1/lmt
+t/m/n/12 where memory blocks are
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 485--486
+\T1/lmtt/m/n/12 accessed via capabilities^^Vimmutable tokens that encode permis
+sions
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 485--486
+\T1/lmtt/m/n/12 and ownership. This approach leverages the following key princi
+ples: 
+
+[22]
+Overfull \hbox (42.87463pt too wide) in paragraph at lines 488--489
+[]\T1/lmtt/b/n/12 Capability Safety\T1/lmtt/m/n/12 : Each memory block is assoc
+iated with a unique
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 488--489
+\T1/lmtt/m/n/12 }, where base is a capability to a parent block, and offset
+
+Overfull \hbox (9.87488pt too wide) in paragraph at lines 488--489
+\T1/lmtt/m/n/12 is the byte index within that block. This structure ensures
+! Missing $ inserted.
+<inserted text> 
+                $
+l.490 ... \\{\} ( \\{\}tau\textasciicircum{}\sharp
+                                                   )\\{\} ensures that value...
+
+
+! LaTeX Error: Command \end{enumerate} invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.491 \end{enumerate}
+                     
+! Missing $ inserted.
+<inserted text> 
+                $
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+
+Overfull \hbox (24.97455pt too wide) in paragraph at lines 490--491
+[]\T1/lmtt/b/n/12 Linear Logic Embedding\T1/lmtt/m/n/12 : The Heap Manifold emb
+eds linear logic
+
+Overfull \hbox (147.78pt too wide) in paragraph at lines 490--491
+[]$ 
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.491 \end{enumerate}
+                     
+
+Overfull \hbox (23.7112pt too wide) in paragraph at lines 492--497
+\T1/lmtt/m/n/12 ```cpp auto arena = linear::HeapManifold::create<LinearArena>(4
+096);
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 492--497
+\T1/lmtt/m/n/12 auto buffer = arena.allocate<LinearBuffer>(1024); ``` Here, buf
+fer
+! Missing $ inserted.
+<inserted text> 
+                $
+l.499 ... instruction: \texttt{BUMP_ALLOC b, size}
+                                                  , which returns a capabili...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.499 ... instruction: \texttt{BUMP_ALLOC b, size}
+                                                  , which returns a capabili...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.500 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.500 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.500 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.500 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.500 
+      
+
+Overfull \hbox (1.64937pt too wide) in paragraph at lines 499--500
+[]\T1/lmtt/b/n/12 Bump Allocation with Capabilities\T1/lmtt/m/n/12 : The Heap M
+anifold uses
+
+Overfull \hbox (24.97455pt too wide) in paragraph at lines 499--500
+\T1/lmtt/m/n/12 a \T1/lmtt/b/n/12 bump-pointer allocator \T1/lmtt/m/n/12 at the
+ hardware level, augmented with
+
+Overfull \hbox (46.9249pt too wide) in paragraph at lines 499--500
+\T1/lmtt/m/n/12 } is a hardware register holding the next free byte in the curr
+ent
+
+Overfull \hbox (215.92972pt too wide) in paragraph at lines 499--500
+\T1/lmtt/m/n/12 allocation arena. Allocation is a single instruction: BUMP$[]\O
+ML/lmm/m/it/12 LLOCb; size; whichreturnsacapability[] 
+! Missing } inserted.
+<inserted text> 
+                }
+l.501 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.501 \end{enumerate}
+                     
+
+Overfull \hbox (13.74991pt too wide) in paragraph at lines 507--512
+\T1/lmtt/m/n/12 The Heap Manifold can be formalized using \T1/lmtt/b/n/12 capab
+ility calculus \T1/lmtt/m/n/12 and
+
+[23]
+Overfull \hbox (28.39989pt too wide) in paragraph at lines 515--516
+[]\T1/lmtt/m/n/12 perms is a bitmask of permissions (e.g., read, write, execute
+). 
+
+Overfull \hbox (71.62491pt too wide) in paragraph at lines 521--522
+\T1/lmtt/m/n/12 } is live only if it has not been deallocated and all its depen
+dencies
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.522 \end{enumerate}
+                     
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 523--524
+\T1/lmtt/m/n/12 } is a directed acyclic graph (DAG) where edges represent owner
+ship
+
+[24]
+Overfull \hbox (66.69975pt too wide) in paragraph at lines 525--526
+[]\T1/lmtt/b/n/12 Acyclicity\T1/lmtt/m/n/12 : No cycles in the graph (prevents 
+circular dependencies). 
+
+Overfull \hbox (60.77472pt too wide) in paragraph at lines 526--527
+[]\T1/lmtt/b/n/12 Reachability\T1/lmtt/m/n/12 : All capabilities must trace bac
+k to a root capability
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.532 \end{itemize}
+                   
+
+Overfull \hbox (7.69989pt too wide) in paragraph at lines 538--539
+\T1/lmtt/m/n/12 C++23 introduces \T1/lmtt/b/n/12 concepts \T1/lmtt/m/n/12 and \
+T1/lmtt/b/n/12 linear types \T1/lmtt/m/n/12 to enforce capability
+
+[25]
+Overfull \hbox (60.76822pt too wide) in paragraph at lines 589--589
+[]    \T1/lmtt/m/n/12 HeapHandle(void* ptr, std::uint64_t size) : ptr(ptr), ref
+_count(1) {}[] 
+
+Overfull \hbox (165.75027pt too wide) in paragraph at lines 589--589
+[]    \T1/lmtt/m/n/12 HeapHandle(HeapHandle&& other) noexcept : ptr(other.ptr),
+ ref_count(other.ref_count) {[] 
+
+[26]
+Overfull \hbox (11.87463pt too wide) in paragraph at lines 593--594
+[]\T1/lmtt/b/n/12 Linear Ownership\T1/lmtt/m/n/12 : The HeapHandle cannot be co
+pied, ensuring
+
+Overfull \hbox (20.54933pt too wide) in paragraph at lines 594--595
+[]\T1/lmtt/b/n/12 Hardware Acceleration\T1/lmtt/m/n/12 : The HeapManifold uses 
+\T1/lmtt/b/n/12 SIMD intrinsics
+! Missing $ inserted.
+<inserted text> 
+                $
+l.597   template<typename T, std::size_
+                                       t N>
+! Missing $ inserted.
+<inserted text> 
+                $
+l.604 
+      
+
+Overfull \hbox (20.7366pt too wide) in paragraph at lines 596--604
+\T1/lmtt/m/n/12 ```cpp template<typename T, std::size$[]\OML/lmm/m/it/12 N > au
+tolinear \OT1/lmr/m/n/12 :: \OML/lmm/m/it/12 HeapManifold \OT1/lmr/m/n/12 ::
+
+Overfull \hbox (621.28748pt too wide) in paragraph at lines 596--604
+\OML/lmm/m/it/12 allocate[]ulk\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 std \OT1/lmr/m/
+n/12 :: \OML/lmm/m/it/12 span < T; N > data\OT1/lmr/m/n/12 )[]\`$ 
+
+Overfull \hbox (13.74991pt too wide) in paragraph at lines 610--611
+\T1/lmtt/m/n/12 The Heap Manifold requires \T1/lmtt/b/n/12 hardware extensions 
+\T1/lmtt/m/n/12 to achieve optimal
+
+Overfull \hbox (12.37457pt too wide) in paragraph at lines 613--614
+[]\T1/lmtt/b/n/12 Capability Registers\T1/lmtt/m/n/12 : Each core has dedicated
+ registers for
+
+Overfull \hbox (40.7499pt too wide) in paragraph at lines 613--614
+\T1/lmtt/m/n/12 capabilities, reducing the need for software-managed bookkeepin
+g. 
+
+Overfull \hbox (24.5996pt too wide) in paragraph at lines 614--615
+[]\T1/lmtt/b/n/12 Bump Allocator Unit\T1/lmtt/m/n/12 : A hardware module tracki
+ng the next free
+
+Overfull \hbox (42.62466pt too wide) in paragraph at lines 615--616
+[]\T1/lmtt/b/n/12 Bounds Checking\T1/lmtt/m/n/12 : On-chip logic verifies capab
+ility bounds during
+
+Overfull \hbox (5.44966pt too wide) in paragraph at lines 616--617
+[]\T1/lmtt/b/n/12 Memory Tagging\T1/lmtt/m/n/12 : Memory buses encode capabilit
+y metadata in
+
+[27]
+Overfull \hbox (18.04964pt too wide) in paragraph at lines 622--623
+[]\T1/lmtt/b/n/12 Memory Footprint\T1/lmtt/m/n/12 : Reduced fragmentation via c
+apability-based
+! Missing } inserted.
+<inserted text> 
+                }
+l.623 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.623 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.623 \end{itemize}
+                   
+
+Overfull \hbox (326.30035pt too wide) in paragraph at lines 629--635
+\T1/lmtt/m/n/12 | Feature | Heap Manifold | Traditional Heap | Rust's Arc<T> | 
+|------------------------|------------------------|------------------------|---
+---------------------|
+
+Overfull \hbox (30.65012pt too wide) in paragraph at lines 629--635
+\T1/lmtt/m/n/12 | \T1/lmtt/b/n/12 Safety \T1/lmtt/m/n/12 | Capability-safe | Nu
+ll-pointer aliasing | Borrow-checking
+
+Overfull \hbox (55.97505pt too wide) in paragraph at lines 629--635
+\T1/lmtt/m/n/12 } (Arc::new) | | \T1/lmtt/b/n/12 Concurrency \T1/lmtt/m/n/12 | 
+Lock-free | Mutexes | Interior mutability
+
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 636--637
+[]\T1/lmtt/m/n/12 The Heap Manifold outperforms traditional heaps in high-concu
+rrency
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 636--637
+\T1/lmtt/m/n/12 scenarios and provides stronger safety guarantees than Rust's a
+pproach. 
+
+Overfull \hbox (18.54958pt too wide) in paragraph at lines 644--645
+[]\T1/lmtt/b/n/12 Language Integration\T1/lmtt/m/n/12 : C++23's linear types ar
+e experimental.
+
+Overfull \hbox (43.87451pt too wide) in paragraph at lines 644--645
+\T1/lmtt/m/n/12 Future work includes standardizing \T1/lmtt/b/n/12 linear conce
+pts \T1/lmtt/m/n/12 and \T1/lmtt/b/n/12 capability
+
+Overfull \hbox (6.07458pt too wide) in paragraph at lines 645--646
+[]\T1/lmtt/b/n/12 Hardware Complexity\T1/lmtt/m/n/12 : Capability registers inc
+rease silicon
+
+Overfull \hbox (25.09953pt too wide) in paragraph at lines 645--646
+\T1/lmtt/m/n/12 cost. Research is exploring \T1/lmtt/b/n/12 compressed capabili
+ties \T1/lmtt/m/n/12 to reduce
+
+Overfull \hbox (12.62454pt too wide) in paragraph at lines 646--647
+[]\T1/lmtt/b/n/12 Cross-Platform Support\T1/lmtt/m/n/12 : Variations in hardwar
+e capabilities
+
+Overfull \hbox (12.62454pt too wide) in paragraph at lines 646--647
+\T1/lmtt/m/n/12 require \T1/lmtt/b/n/12 polyhedral compilation \T1/lmtt/m/n/12 
+to adapt the Heap Manifold to
+
+[28]
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 653--654
+\T1/lmtt/m/n/12 The Heap Manifold represents a significant advancement in heap 
+management,
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 653--654
+\T1/lmtt/m/n/12 combining cutting-edge C++23 features with hardware acceleratio
+n
+
+Overfull \hbox (97.82524pt too wide) in paragraph at lines 653--654
+\T1/lmtt/m/n/12 to deliver unprecedented safety and performance. By embracing c
+apability-based
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 653--654
+\T1/lmtt/m/n/12 memory management and linear types, it addresses long-standing 
+issues
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 653--654
+\T1/lmtt/m/n/12 in systems programming. Future developments will further refine
+
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 653--654
+\T1/lmtt/m/n/12 this approach, paving the way for safer, more efficient softwar
+e. 
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 663--664
+[]\T1/lmtt/m/n/12 Resource Acquisition Is Initialization (RAII) is a fundamenta
+l
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 programming paradigm in C++ that ensures resources are acquired
+ during
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 object construction and released during object destruction. Thi
+s
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 principle is deeply embedded in C++'s memory safety and excepti
+on
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 safety guarantees, making it indispensable for systems-level pr
+ogramming.
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 At the silicon level, RAII enables predictable resource managem
+ent,
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 critical for hardware interactions such as memory-mapped I/O, D
+MA
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 buffers, and interrupt controllers. The core insight of RAII is
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 that resource ownership is tied to object lifetime, enforced by
+ the
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 C++ object lifecycle. Unlike manual resource management, RAII l
+everages
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 the language's deterministic destruction via destructors, ensur
+ing
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 663--664
+\T1/lmtt/m/n/12 resources are freed exactly once and only when the object goes 
+out
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 665--666
+[]\T1/lmtt/m/n/12 The RAII pattern is formalized in the C++ standard through th
+e
+
+Overfull \hbox (8.32481pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 concept of \T1/lmtt/b/n/12 resource-managing objects\T1/lmtt/m/
+n/12 . These objects encapsulate
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 resources (e.g., raw pointers, file descriptors, network socket
+s,
+
+Overfull \hbox (79.30023pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 or GPU handles) in their constructors and release them in their
+ destructors.
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 The destructor is guaranteed to execute upon object exit, eithe
+r
+
+Overfull \hbox (56.59998pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 normally or via exception propagation. This guarantees \T1/lmtt
+/b/n/12 strong exception
+
+Overfull \hbox (5.9501pt too wide) in paragraph at lines 665--666
+\T1/lmtt/b/n/12 safety \T1/lmtt/m/n/12 for operations that acquire resources, a
+s destructors are
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 always called, preventing resource leaks. The silicon-level imp
+lications
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 are profound: RAII eliminates resource leaks and dangling point
+ers,
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 which are common failure modes in hardware interactions. For in
+stance,
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 in embedded systems, RAII ensures that critical resources like 
+real-time
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 665--666
+\T1/lmtt/m/n/12 clock registers or ADC buffers are properly released, preventin
+g
+
+[29]
+Overfull \hbox (47.52502pt too wide) in paragraph at lines 669--670
+[]\T1/lmtt/m/n/12 RAII provides three formal guarantees, codified in the C++ st
+andard: 
+
+Overfull \hbox (25.97443pt too wide) in paragraph at lines 672--673
+[]\T1/lmtt/b/n/12 Resource Acquisition Guarantee\T1/lmtt/m/n/12 : Resources are
+ acquired during
+
+Overfull \hbox (9.87488pt too wide) in paragraph at lines 672--673
+\T1/lmtt/m/n/12 object construction. If construction fails, destructors are
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 672--673
+\T1/lmtt/m/n/12 not called, and resources are not leaked. This is enforced
+
+Overfull \hbox (22.22488pt too wide) in paragraph at lines 672--673
+\T1/lmtt/m/n/12 by the "no-throw" or "nothrow" specification for constructors,
+
+Overfull \hbox (20.17438pt too wide) in paragraph at lines 674--675
+[]\T1/lmtt/b/n/12 Resource Initialization Guarantee\T1/lmtt/m/n/12 : Resources 
+are initialized
+
+Overfull \hbox (28.39989pt too wide) in paragraph at lines 674--675
+\T1/lmtt/m/n/12 to a valid state upon acquisition. This ensures that resources
+
+Overfull \hbox (22.22488pt too wide) in paragraph at lines 674--675
+\T1/lmtt/m/n/12 are never left in an inconsistent state, which is critical for
+
+Overfull \hbox (59.2749pt too wide) in paragraph at lines 674--675
+\T1/lmtt/m/n/12 hardware interactions (e.g., ensuring a GPIO register is initia
+lized
+
+Overfull \hbox (6.94948pt too wide) in paragraph at lines 676--677
+[]\T1/lmtt/b/n/12 Resource Release Guarantee\T1/lmtt/m/n/12 : Resources are rel
+eased exactly
+
+Overfull \hbox (40.7499pt too wide) in paragraph at lines 676--677
+\T1/lmtt/m/n/12 once, upon object destruction. This is achieved via destructors
+,
+
+Overfull \hbox (46.9249pt too wide) in paragraph at lines 676--677
+\T1/lmtt/m/n/12 which are guaranteed to execute even in the presence of excepti
+ons
+
+Overfull \hbox (14.24934pt too wide) in paragraph at lines 676--677
+\T1/lmtt/m/n/12 or program termination. \T1/lmtt/m/it/12 Note: This guarantee i
+s only valid
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 678--679
+\T1/lmtt/m/n/12 These guarantees are mathematically formalized in the C++ stand
+ard
+
+Overfull \hbox (7.5749pt too wide) in paragraph at lines 678--679
+\T1/lmtt/m/n/12 as \T1/lmtt/b/n/12 lifetime guarantees\T1/lmtt/m/n/12 . The lif
+etime of an object begins at its
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 678--679
+\T1/lmtt/m/n/12 construction and ends at its destruction. The destruction phase
+
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 678--679
+\T1/lmtt/m/n/12 is defined as the execution of the destructor, which must occur
+ before
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 678--679
+\T1/lmtt/m/n/12 the object's memory is reused. In silicon terms, this means tha
+t
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 678--679
+\T1/lmtt/m/n/12 the RAII object's destructor must execute before the memory it 
+occupies
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 678--679
+\T1/lmtt/m/n/12 is repurposed, ensuring no dangling references or resource leak
+s. 
+
+[30]
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 692--692
+[]    \T1/lmtt/m/n/12 explicit GPIO(volatile uint32_t* base) : base(base), dire
+ction(0) {}[] 
+
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 694--695
+[]\T1/lmtt/m/n/12 Here, the GPIO object acquires a hardware register (base) in 
+its
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 694--695
+\T1/lmtt/m/n/12 constructor. If the constructor fails (e.g., base is invalid), 
+the
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 694--695
+\T1/lmtt/m/n/12 object is not fully constructed, and its destructor is not call
+ed.
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 694--695
+\T1/lmtt/m/n/12 This prevents a dangling pointer to hardware, which could cause
+ undefined
+
+Overfull \hbox (53.70003pt too wide) in paragraph at lines 698--699
+[]\T1/lmtt/m/n/12 RAII relies on several C++ language features, including const
+ructors,
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 698--699
+\T1/lmtt/m/n/12 destructors, move semantics, and the noexcept specifier. These 
+features
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 698--699
+\T1/lmtt/m/n/12 are implemented at the silicon level via compiler-generated cod
+e
+)
+Runaway argument?
+{call \textit {\}cxa\textit {\}begin\textit {\}cleanup}} for destruct\ETC.
+! File ended while scanning use of \texttt .
+<inserted text> 
+                \par 
+<*> fresh_latex_document.tex
+                            
+! Emergency stop.
+<*> fresh_latex_document.tex
+                            
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on fresh_latex_document.log.

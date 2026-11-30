@@ -1,0 +1,4526 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./fresh_latex_document.tex
+LaTeX2e <2024-11-01> patch level 2
+L3 programming layer <2025-01-18>
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2024/06/29 v1.4n Standard LaTeX document class
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/size12.clo))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/inputenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/fontenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/lmodern.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hyperref.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/iftex/iftex.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/keyval.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.
+sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/infwarerr/infwarerr.sty)))
+ (/usr/local/texlive/2025basic/texmf-dist/tex/latex/hycolor/hycolor.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/nameref.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/refcount/refcount.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/gettitlestring/gettitlestr
+ing.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/kvoptions/kvoptions.sty)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/etoolbox/etoolbox.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/stringenc/stringenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/pd1enc.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/intcalc/intcalc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/puenc.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/url/url.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/bitset/bitset.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty)
+) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/atbegshi-ltx.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hpdftex.def
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/atveryend-ltx.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/rerunfilecheck/rerunfilechec
+k.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/uniquecounter/uniquecounte
+r.sty)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/graphicx.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/graphics.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/trig.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-cfg/graphics.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-def/pdftex.def)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstpatch.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstmisc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.cfg))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/xcolor/xcolor.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-cfg/color.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsmath.sty
+For additional information on amsmath, use the `?' option.
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amstext.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsgen.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsbsy.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsopn.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/amssymb.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/amsfonts.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfutil-comm
+on.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfutil-late
+x.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.
+tex (/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/pgf.revision.tex))
+) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty
+ (/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.cod
+e.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code
+.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibra
+ryfiltered.code.tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdf
+tex.def
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-com
+mon-pdf.def)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoft
+path.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprot
+ocol.code.tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.cod
+e.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.
+tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathparser.cod
+e.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+basic.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+trigonometric.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+random.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+comparison.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+base.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+round.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+misc.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+integerarithmetics.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.
+tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code
+.tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfint.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoin
+ts.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepath
+construct.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepath
+usage.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescop
+es.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregrap
+hicstate.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretran
+sformations.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequic
+k.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobje
+cts.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepath
+processing.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearro
+ws.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshad
+e.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimag
+e.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexte
+rnal.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelaye
+rs.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretran
+sparency.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatt
+erns.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.
+code.tex)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/modules/pgfmoduleshape
+s.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.
+code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-ve
+rsion-0-65.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-ve
+rsion-1-18.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/utilities/pgffor.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code
+.tex)) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/math/pgfmath.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex)
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgffor.code.
+tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tik
+z.code.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/libraries/pgflibrarypl
+othandlers.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/modules/pgfmodulematri
+x.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/frontendlayer/tikz/lib
+raries/tikzlibrarytopaths.code.tex)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/booktabs/booktabs.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/t1lmr.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/l3backend/l3backend-pdftex.d
+ef) (./fresh_latex_document.aux) (./fresh_latex_document.out)
+(./fresh_latex_document.out)
+(/usr/local/texlive/2025basic/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.s
+ty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+)) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ot1lmr.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omllmm.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omslmsy.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omxlmex.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsa.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsb.fd)
+(./fresh_latex_document.toc)
+[1{/usr/local/texlive/2025basic/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/
+usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}]
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/t1lmtt.fd)
+[2]
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 92--92
+[]        \T1/lmtt/m/n/12 if (req.type == SPECULATIVE_FETCH && !speculativeCach
+e.empty()) {[] 
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ts1lmr.fd)
+[3{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}{/usr/
+local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}]
+Overfull \hbox (11.67686pt too wide) in paragraph at lines 109--110
+\T1/lmr/m/n/12 con-flicts (e.g., mul-ti-ple in-struc-tions ac-cess-ing the same
+ func-tional unit). Silicon-
+
+Overfull \hbox (128.70026pt too wide) in paragraph at lines 119--119
+[]    \T1/lmtt/m/n/12 void readPortA(uint32_t reg, bool writeEnable) { /* Logic
+ for port A access */ }[] 
+
+Overfull \hbox (128.70026pt too wide) in paragraph at lines 119--119
+[]    \T1/lmtt/m/n/12 void readPortB(uint32_t reg, bool writeEnable) { /* Logic
+ for port B access */ }[] 
+
+Overfull \hbox (18.34589pt too wide) in paragraph at lines 132--133
+ []\T1/lmr/bx/n/12 **1.2.4.1 Su-per-scalar and Out-of-Order Ex-e-cu-tion[] \T1/
+lmr/m/n/12 Su-per-scalar pipelines
+
+[4]
+Overfull \hbox (0.34418pt too wide) in paragraph at lines 139--140
+ []\T1/lmr/bx/n/12 **1.2.4.2 Branch Pre-dic-tion and Spec-u-la-tion[] \T1/lmr/m
+/n/12 Branch pre-dic-tors range
+
+[5{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}]
+Overfull \hbox (5.12282pt too wide) in paragraph at lines 183--184
+[]\T1/lmr/m/n/12 Compiler con-tracts for-mal-ize the no-tion of \T1/lmr/m/it/12
+ pro-gram in-vari-ants \T1/lmr/m/n/12 as hardware-
+
+[6]
+Underfull \hbox (badness 10000) in paragraph at lines 185--190
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 185--190
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 185--190
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 185--190
+
+
+[7]
+[8]
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 217--217
+[]\T1/lmtt/m/n/12 +-------------------+       +-------------------+       +----
+---------------+[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 217--217
+[]\T1/lmtt/m/n/12 |                   |       |                   |       |    
+               |[] 
+
+Overfull \hbox (91.65024pt too wide) in paragraph at lines 217--217
+[]\T1/lmtt/m/n/12 |   CPU Core        +------>+   Contract Logic   +------>+   
+Memory Fabric   |[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 217--217
+[]\T1/lmtt/m/n/12 |                   |       |                   |       |    
+               |[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 217--217
+[]\T1/lmtt/m/n/12 +-------------------+       +-------------------+       +----
+---------------+[] 
+
+[9]
+! Missing } inserted.
+<inserted text> 
+                }
+l.240 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.240 \end{itemize}
+                   
+
+! LaTeX Error: There's no line here to end.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.266 \\{
+         \}cite\{Hoare69\} C. A. R. Hoare. 1969. An axiomatic basis for comp...
+
+
+! LaTeX Error: There's no line here to end.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.268 \\{
+         \}cite\{SiliconReview\} S. P. R. Silicon Review. 2023. \textit{Adva...
+
+
+[10]
+
+! LaTeX Error: There's no line here to end.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.270 \\{
+         \}cite\{Compcert\} X. Leroy. 2009. A small com-piler verified in Co...
+
+
+! LaTeX Error: There's no line here to end.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.272 \\{
+         \}cite\{MLContracts\} J. Doe et al. 2024. Machine Learning-Accelera...
+
+
+Overfull \hbox (25.16685pt too wide) in paragraph at lines 286--287
+\T1/lmr/m/n/12 with-out the tra-di-tional pit-falls of call-back hell or the ve
+r-bosity of fu-tures/promises. 
+
+[11]
+Overfull \hbox (1.85083pt too wide) in paragraph at lines 293--294
+[]\T1/lmr/bx/n/12 Power Ef-fi-ciency: \T1/lmr/m/n/12 The abil-ity to man-age mi
+l-lions of lightweight corou-
+
+[12]
+[13]
+Overfull \hbox (1.433pt too wide) in paragraph at lines 313--314
+[]\T1/lmr/bx/n/12 Reduced Al-lo-ca-tion/Deal-lo-ca-tion Over-head: \T1/lmr/m/n/
+12 Move se-man-tics can
+
+[14]
+Overfull \hbox (10.06909pt too wide) in paragraph at lines 315--316
+[]\T1/lmr/bx/n/12 C++23 En-hance-ments: \T1/lmr/m/n/12 Fea-tures like \T1/lmtt/
+m/n/12 std::span\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 std::string_view\T1/lmr/m/n/12
+ ,
+
+[15]
+[16]
+Overfull \hbox (15.07349pt too wide) in paragraph at lines 335--336
+[]\T1/lmr/bx/n/12 Hardware-Assisted Compile-Time Com-pu-ta-tion: \T1/lmr/m/n/12
+ While \T1/lmtt/m/n/12 constexpr
+
+Overfull \hbox (11.336pt too wide) in paragraph at lines 336--337
+[]\T1/lmr/bx/n/12 Enabling New Paradigms: \T1/lmtt/m/n/12 constexpr \T1/lmr/m/n
+/12 en-ables paradigms like compile-
+
+[17]
+[18]
+Overfull \hbox (1.4556pt too wide) in paragraph at lines 364--365
+[]\T1/lmr/m/n/12 The stack's \T1/lmr/bx/n/12 frag-mented al-lo-ca-tion pat-tern
+ \T1/lmr/m/n/12 (push/pop) min-i-mizes frag-
+
+Overfull \hbox (20.69597pt too wide) in paragraph at lines 364--365
+\T1/lmr/m/n/12 cally 1^^U2 MiB). Own-er-ship prim-i-tives like \T1/lmtt/m/n/12 
+std::unique\T1/lmtt/m/it/12 ptr \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 std::shared\
+T1/lmtt/m/it/12 ptr
+! Misplaced \noalign.
+\hline ->\noalign 
+                  {\ifnum 0=`}\fi \hrule \@height \arrayrulewidth \futurelet...
+l.384   \hline
+              
+! You can't use `\hrule' here except with leaders.
+\hline ->\noalign {\ifnum 0=`}\fi \hrule 
+                                         \@height \arrayrulewidth \futurelet...
+l.384   \hline
+              
+! Missing number, treated as zero.
+<to be read again> 
+                   \futurelet 
+l.384   \hline
+              
+! Illegal unit of measure (pt inserted).
+<to be read again> 
+                   \futurelet 
+l.384   \hline
+              
+! Extra alignment tab has been changed to \cr.
+<recently read> \endtemplate 
+                             
+l.385   Red Zone &
+                   $-128$ to $0$ & Small allocations (e.g., local variables) \
+! Extra alignment tab has been changed to \cr.
+<recently read> \endtemplate 
+                             
+l.386   Frame Pointer & $-128$ to $-16$ &
+                                          Base of current stack frame \
+! Extra alignment tab has been changed to \cr.
+<recently read> \endtemplate 
+                             
+l.388   Return Address &
+                         $-32$ to $-48$ & Caller's instruction pointer \
+! Extra alignment tab has been changed to \cr.
+<recently read> \endtemplate 
+                             
+l.389   Saved Registers & $-48$ to $-64$ &
+                                           Preserved registers (callee-save) \
+
+Overfull \hbox (513.86917pt too wide) in paragraph at lines 381--391
+[][][]  
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+[19]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.408 ...ing}. Consider a \texttt{std::unique_ptr}
+                                                   allocated on the stack:
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.408 ...ing}. Consider a \texttt{std::unique_ptr}
+                                                   allocated on the stack:
+! Missing $ inserted.
+<inserted text> 
+                $
+l.409 
+      
+
+Overfull \hbox (69.79958pt too wide) in paragraph at lines 416--417
+[]\T1/lmtt/m/n/12 The \T1/lmtt/b/n/12 compiler-generated destructors \T1/lmtt/m
+/n/12 for RAII objects ensure deallocation
+
+Overfull \hbox (13.49944pt too wide) in paragraph at lines 419--420
+[]\T1/lmtt/b/n/12 Destructor Trampolines\T1/lmtt/m/n/12 : Each stack frame incl
+udes a \T1/lmtt/b/n/12 landing
+
+Overfull \hbox (55.22464pt too wide) in paragraph at lines 419--420
+\T1/lmtt/b/n/12 pad \T1/lmtt/m/n/12 (MSVC) or \T1/lmtt/b/n/12 EH table entry \T
+1/lmtt/m/n/12 (GCC/Clang) pointing to the destructor
+
+Overfull \hbox (6.43553pt too wide) in paragraph at lines 420--421
+[]\T1/lmtt/b/n/12 Register-Based Cleanup\T1/lmtt/m/n/12 : On x86-64, destructor
+s are invoked
+
+Overfull \hbox (6.44954pt too wide) in paragraph at lines 424--425
+[]\T1/lmtt/b/n/12 Zero-cost abstractions\T1/lmtt/m/n/12 : Stack allocation/deal
+location is a
+
+Overfull \hbox (5.69963pt too wide) in paragraph at lines 425--426
+[]\T1/lmtt/b/n/12 Exception Safety\T1/lmtt/m/n/12 : Guaranteed by compiler-inse
+rted ehandler
+
+Overfull \hbox (25.10004pt too wide) in paragraph at lines 431--432
+\T1/lmtt/m/n/12 Each core maintains its own stack, isolated by hardware \T1/lmt
+t/b/n/12 MMU context
+
+[20{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}]
+Overfull \hbox (56.3495pt too wide) in paragraph at lines 434--435
+[]\T1/lmtt/b/n/12 Thread-Local Storage (TLS)\T1/lmtt/m/n/12 : Stack-allocated T
+LS (e.g., thread_local
+
+Overfull \hbox (30.14967pt too wide) in paragraph at lines 435--436
+[]\T1/lmtt/b/n/12 SIMD Alignment\T1/lmtt/m/n/12 : Stack-allocated vectors (e.g.
+, std::span) must
+
+Overfull \hbox (534.75014pt too wide) in paragraph at lines 441--441
+ []\T1/lmtt/m/n/12 \text{Stack Footprint} = \sum_{i=1}^{N} \left( \lceil \frac{
+\text{size}(obj_i)}{\text{alignof}(obj_i)} \rceil \cdot \text{stack\_depth}_i \
+right)[] 
+
+Overfull \hbox (11.36119pt too wide) in paragraph at lines 455--455
+[]    \T1/lmtt/m/n/12 _mm256_store_ps(A + i, _mm256_set1_ps(i)); // Alignment c
+heck[] 
+
+Overfull \hbox (17.64989pt too wide) in paragraph at lines 457--458
+[]\T1/lmtt/m/n/12 The \T1/lmtt/b/n/12 compiler \T1/lmtt/m/n/12 ensures A's 32-b
+yte alignment by adjusting RSP. If
+
+Overfull \hbox (30.7751pt too wide) in paragraph at lines 457--458
+\T1/lmtt/m/n/12 alignment is violated, the \T1/lmtt/b/n/12 silicon \T1/lmtt/m/n
+/12 raises a fault via #AC (alignment
+
+Overfull \hbox (49.4251pt too wide) in paragraph at lines 463--464
+\T1/lmtt/m/n/12 C++23's std::ScopedStack proposal (if adopted) would formalize 
+\T1/lmtt/b/n/12 explicit
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 468--468
+[]\T1/lmtt/m/n/12 auto ptr = new (ss.allocate<MyStruct>()) MyStruct{}; // Place
+ment new[] 
+
+Overfull \hbox (34.24937pt too wide) in paragraph at lines 470--471
+[]\T1/lmtt/m/n/12 This would enable \T1/lmtt/b/n/12 zero-allocation polymorphis
+m \T1/lmtt/m/n/12 and \T1/lmtt/b/n/12 cache-friendly
+
+Overfull \hbox (14.12436pt too wide) in paragraph at lines 472--473
+[]\T1/lmtt/b/n/12 Hardware-Assisted Stack Management\T1/lmtt/m/n/12 : Future IS
+As may include
+
+Overfull \hbox (39.82425pt too wide) in paragraph at lines 472--473
+\T1/lmtt/b/n/12 stack prefetchers \T1/lmtt/m/n/12 (e.g., ARM SVE) and \T1/lmtt/
+b/n/12 dedicated stack registers\T1/lmtt/m/n/12 . 
+
+Overfull \hbox (73.99962pt too wide) in paragraph at lines 473--474
+[]\T1/lmtt/b/n/12 Formal Verification\T1/lmtt/m/n/12 : Stack geometry could be 
+modeled in silicon-level
+
+[21]
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 479--480
+\T1/lmtt/m/n/12 Stack geometry is the bedrock of C++23's ownership model. By le
+veraging
+
+Overfull \hbox (68.89923pt too wide) in paragraph at lines 479--480
+\T1/lmtt/b/n/12 register-based bookkeeping\T1/lmtt/m/n/12 , \T1/lmtt/b/n/12 ali
+gnment enforcement\T1/lmtt/m/n/12 , and \T1/lmtt/b/n/12 compiler-generated
+
+Overfull \hbox (43.1251pt too wide) in paragraph at lines 479--480
+\T1/lmtt/b/n/12 cleanup\T1/lmtt/m/n/12 , modern silicon ensures memory safety w
+ith near-zero overhead.
+
+Overfull \hbox (104.00024pt too wide) in paragraph at lines 479--480
+\T1/lmtt/m/n/12 Future developments will further exploit stack locality for per
+formance-critical
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 479--480
+\T1/lmtt/m/n/12 applications, bridging the gap between high-level abstractions 
+and
+
+Overfull \hbox (31.24974pt too wide) in paragraph at lines 483--485
+[]\T1/lmtt/b/n/12 Word Count\T1/lmtt/m/n/12 : 1,528 \T1/lmtt/b/n/12 Keywords\T1
+/lmtt/m/n/12 : Stack Frame, LIFO, RAII, Alignment,
+
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 492--493
+[]\T1/lmtt/m/n/12 The Heap Manifold represents a paradigm shift in memory manag
+ement,
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 492--493
+\T1/lmtt/m/n/12 blending hardware-assisted techniques with advanced C++23 langu
+age
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 492--493
+\T1/lmtt/m/n/12 features to achieve unprecedented levels of safety, performance
+,
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 492--493
+\T1/lmtt/m/n/12 and silicon-level efficiency. This section delves into the theo
+retical
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 492--493
+\T1/lmtt/m/n/12 underpinnings, implementation details, and hardware implication
+s
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 492--493
+\T1/lmtt/m/n/12 of the Heap Manifold, providing a comprehensive understanding o
+f
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 499--500
+\T1/lmtt/m/n/12 Traditional heap management suffers from fragmentation, aliasin
+g
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 499--500
+\T1/lmtt/m/n/12 hazards, and performance bottlenecks due to coarse-grained lock
+ing.
+
+Overfull \hbox (68.94998pt too wide) in paragraph at lines 499--500
+\T1/lmtt/m/n/12 The Heap Manifold addresses these issues by introducing a \T1/l
+mtt/b/n/12 capability-based
+
+Overfull \hbox (22.67458pt too wide) in paragraph at lines 499--500
+\T1/lmtt/b/n/12 memory model \T1/lmtt/m/n/12 and \T1/lmtt/b/n/12 fine-grained h
+ardware support\T1/lmtt/m/n/12 . At its heart, the
+
+Overfull \hbox (1.52489pt too wide) in paragraph at lines 499--500
+\T1/lmtt/m/n/12 Heap Manifold is a \T1/lmtt/b/n/12 capability-safe heap \T1/lmt
+t/m/n/12 where memory blocks are
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 499--500
+\T1/lmtt/m/n/12 accessed via capabilities^^Vimmutable tokens that encode permis
+sions
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 499--500
+\T1/lmtt/m/n/12 and ownership. This approach leverages the following key princi
+ples: 
+
+[22]
+Overfull \hbox (42.87463pt too wide) in paragraph at lines 502--503
+[]\T1/lmtt/b/n/12 Capability Safety\T1/lmtt/m/n/12 : Each memory block is assoc
+iated with a unique
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 502--503
+\T1/lmtt/m/n/12 }, where base is a capability to a parent block, and offset
+
+Overfull \hbox (9.87488pt too wide) in paragraph at lines 502--503
+\T1/lmtt/m/n/12 is the byte index within that block. This structure ensures
+! Missing $ inserted.
+<inserted text> 
+                $
+l.504 ... \\{\} ( \\{\}tau\textasciicircum{}\sharp
+                                                   )\\{\} ensures that value...
+
+
+! LaTeX Error: Command \end{enumerate} invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.505 \end{enumerate}
+                     
+! Missing $ inserted.
+<inserted text> 
+                $
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+
+Overfull \hbox (24.97455pt too wide) in paragraph at lines 504--505
+[]\T1/lmtt/b/n/12 Linear Logic Embedding\T1/lmtt/m/n/12 : The Heap Manifold emb
+eds linear logic
+
+Overfull \hbox (147.78pt too wide) in paragraph at lines 504--505
+[]$ 
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.505 \end{enumerate}
+                     
+
+Overfull \hbox (23.7112pt too wide) in paragraph at lines 506--511
+\T1/lmtt/m/n/12 ```cpp auto arena = linear::HeapManifold::create<LinearArena>(4
+096);
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 506--511
+\T1/lmtt/m/n/12 auto buffer = arena.allocate<LinearBuffer>(1024); ``` Here, buf
+fer
+! Missing $ inserted.
+<inserted text> 
+                $
+l.513 ... instruction: \texttt{BUMP_ALLOC b, size}
+                                                  , which returns a capabili...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.513 ... instruction: \texttt{BUMP_ALLOC b, size}
+                                                  , which returns a capabili...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.514 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.514 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.514 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.514 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.514 
+      
+
+Overfull \hbox (1.64937pt too wide) in paragraph at lines 513--514
+[]\T1/lmtt/b/n/12 Bump Allocation with Capabilities\T1/lmtt/m/n/12 : The Heap M
+anifold uses
+
+Overfull \hbox (24.97455pt too wide) in paragraph at lines 513--514
+\T1/lmtt/m/n/12 a \T1/lmtt/b/n/12 bump-pointer allocator \T1/lmtt/m/n/12 at the
+ hardware level, augmented with
+
+Overfull \hbox (46.9249pt too wide) in paragraph at lines 513--514
+\T1/lmtt/m/n/12 } is a hardware register holding the next free byte in the curr
+ent
+
+Overfull \hbox (215.92972pt too wide) in paragraph at lines 513--514
+\T1/lmtt/m/n/12 allocation arena. Allocation is a single instruction: BUMP$[]\O
+ML/lmm/m/it/12 LLOCb; size; whichreturnsacapability[] 
+! Missing } inserted.
+<inserted text> 
+                }
+l.515 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.515 \end{enumerate}
+                     
+
+Overfull \hbox (13.74991pt too wide) in paragraph at lines 521--526
+\T1/lmtt/m/n/12 The Heap Manifold can be formalized using \T1/lmtt/b/n/12 capab
+ility calculus \T1/lmtt/m/n/12 and
+
+[23]
+Overfull \hbox (28.39989pt too wide) in paragraph at lines 529--530
+[]\T1/lmtt/m/n/12 perms is a bitmask of permissions (e.g., read, write, execute
+). 
+
+Overfull \hbox (71.62491pt too wide) in paragraph at lines 535--536
+\T1/lmtt/m/n/12 } is live only if it has not been deallocated and all its depen
+dencies
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.536 \end{enumerate}
+                     
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 537--538
+\T1/lmtt/m/n/12 } is a directed acyclic graph (DAG) where edges represent owner
+ship
+
+[24]
+Overfull \hbox (66.69975pt too wide) in paragraph at lines 539--540
+[]\T1/lmtt/b/n/12 Acyclicity\T1/lmtt/m/n/12 : No cycles in the graph (prevents 
+circular dependencies). 
+
+Overfull \hbox (60.77472pt too wide) in paragraph at lines 540--541
+[]\T1/lmtt/b/n/12 Reachability\T1/lmtt/m/n/12 : All capabilities must trace bac
+k to a root capability
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.546 \end{itemize}
+                   
+
+Overfull \hbox (7.69989pt too wide) in paragraph at lines 552--553
+\T1/lmtt/m/n/12 C++23 introduces \T1/lmtt/b/n/12 concepts \T1/lmtt/m/n/12 and \
+T1/lmtt/b/n/12 linear types \T1/lmtt/m/n/12 to enforce capability
+
+[25]
+Overfull \hbox (60.76822pt too wide) in paragraph at lines 603--603
+[]    \T1/lmtt/m/n/12 HeapHandle(void* ptr, std::uint64_t size) : ptr(ptr), ref
+_count(1) {}[] 
+
+Overfull \hbox (165.75027pt too wide) in paragraph at lines 603--603
+[]    \T1/lmtt/m/n/12 HeapHandle(HeapHandle&& other) noexcept : ptr(other.ptr),
+ ref_count(other.ref_count) {[] 
+
+[26]
+Overfull \hbox (11.87463pt too wide) in paragraph at lines 607--608
+[]\T1/lmtt/b/n/12 Linear Ownership\T1/lmtt/m/n/12 : The HeapHandle cannot be co
+pied, ensuring
+
+Overfull \hbox (20.54933pt too wide) in paragraph at lines 608--609
+[]\T1/lmtt/b/n/12 Hardware Acceleration\T1/lmtt/m/n/12 : The HeapManifold uses 
+\T1/lmtt/b/n/12 SIMD intrinsics
+! Missing $ inserted.
+<inserted text> 
+                $
+l.611   template<typename T, std::size_
+                                       t N>
+! Missing $ inserted.
+<inserted text> 
+                $
+l.618 
+      
+
+Overfull \hbox (20.7366pt too wide) in paragraph at lines 610--618
+\T1/lmtt/m/n/12 ```cpp template<typename T, std::size$[]\OML/lmm/m/it/12 N > au
+tolinear \OT1/lmr/m/n/12 :: \OML/lmm/m/it/12 HeapManifold \OT1/lmr/m/n/12 ::
+
+Overfull \hbox (621.28748pt too wide) in paragraph at lines 610--618
+\OML/lmm/m/it/12 allocate[]ulk\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 std \OT1/lmr/m/
+n/12 :: \OML/lmm/m/it/12 span < T; N > data\OT1/lmr/m/n/12 )[]\`$ 
+
+Overfull \hbox (13.74991pt too wide) in paragraph at lines 624--625
+\T1/lmtt/m/n/12 The Heap Manifold requires \T1/lmtt/b/n/12 hardware extensions 
+\T1/lmtt/m/n/12 to achieve optimal
+
+Overfull \hbox (12.37457pt too wide) in paragraph at lines 627--628
+[]\T1/lmtt/b/n/12 Capability Registers\T1/lmtt/m/n/12 : Each core has dedicated
+ registers for
+
+Overfull \hbox (40.7499pt too wide) in paragraph at lines 627--628
+\T1/lmtt/m/n/12 capabilities, reducing the need for software-managed bookkeepin
+g. 
+
+Overfull \hbox (24.5996pt too wide) in paragraph at lines 628--629
+[]\T1/lmtt/b/n/12 Bump Allocator Unit\T1/lmtt/m/n/12 : A hardware module tracki
+ng the next free
+
+Overfull \hbox (42.62466pt too wide) in paragraph at lines 629--630
+[]\T1/lmtt/b/n/12 Bounds Checking\T1/lmtt/m/n/12 : On-chip logic verifies capab
+ility bounds during
+
+Overfull \hbox (5.44966pt too wide) in paragraph at lines 630--631
+[]\T1/lmtt/b/n/12 Memory Tagging\T1/lmtt/m/n/12 : Memory buses encode capabilit
+y metadata in
+
+[27]
+Overfull \hbox (18.04964pt too wide) in paragraph at lines 636--637
+[]\T1/lmtt/b/n/12 Memory Footprint\T1/lmtt/m/n/12 : Reduced fragmentation via c
+apability-based
+! Missing } inserted.
+<inserted text> 
+                }
+l.637 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.637 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.637 \end{itemize}
+                   
+
+Overfull \hbox (326.30035pt too wide) in paragraph at lines 643--649
+\T1/lmtt/m/n/12 | Feature | Heap Manifold | Traditional Heap | Rust's Arc<T> | 
+|------------------------|------------------------|------------------------|---
+---------------------|
+
+Overfull \hbox (30.65012pt too wide) in paragraph at lines 643--649
+\T1/lmtt/m/n/12 | \T1/lmtt/b/n/12 Safety \T1/lmtt/m/n/12 | Capability-safe | Nu
+ll-pointer aliasing | Borrow-checking
+
+Overfull \hbox (55.97505pt too wide) in paragraph at lines 643--649
+\T1/lmtt/m/n/12 } (Arc::new) | | \T1/lmtt/b/n/12 Concurrency \T1/lmtt/m/n/12 | 
+Lock-free | Mutexes | Interior mutability
+
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 650--651
+[]\T1/lmtt/m/n/12 The Heap Manifold outperforms traditional heaps in high-concu
+rrency
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 650--651
+\T1/lmtt/m/n/12 scenarios and provides stronger safety guarantees than Rust's a
+pproach. 
+
+Overfull \hbox (18.54958pt too wide) in paragraph at lines 658--659
+[]\T1/lmtt/b/n/12 Language Integration\T1/lmtt/m/n/12 : C++23's linear types ar
+e experimental.
+
+Overfull \hbox (43.87451pt too wide) in paragraph at lines 658--659
+\T1/lmtt/m/n/12 Future work includes standardizing \T1/lmtt/b/n/12 linear conce
+pts \T1/lmtt/m/n/12 and \T1/lmtt/b/n/12 capability
+
+Overfull \hbox (6.07458pt too wide) in paragraph at lines 659--660
+[]\T1/lmtt/b/n/12 Hardware Complexity\T1/lmtt/m/n/12 : Capability registers inc
+rease silicon
+
+Overfull \hbox (25.09953pt too wide) in paragraph at lines 659--660
+\T1/lmtt/m/n/12 cost. Research is exploring \T1/lmtt/b/n/12 compressed capabili
+ties \T1/lmtt/m/n/12 to reduce
+
+Overfull \hbox (12.62454pt too wide) in paragraph at lines 660--661
+[]\T1/lmtt/b/n/12 Cross-Platform Support\T1/lmtt/m/n/12 : Variations in hardwar
+e capabilities
+
+Overfull \hbox (12.62454pt too wide) in paragraph at lines 660--661
+\T1/lmtt/m/n/12 require \T1/lmtt/b/n/12 polyhedral compilation \T1/lmtt/m/n/12 
+to adapt the Heap Manifold to
+
+[28]
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 667--668
+\T1/lmtt/m/n/12 The Heap Manifold represents a significant advancement in heap 
+management,
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 667--668
+\T1/lmtt/m/n/12 combining cutting-edge C++23 features with hardware acceleratio
+n
+
+Overfull \hbox (97.82524pt too wide) in paragraph at lines 667--668
+\T1/lmtt/m/n/12 to deliver unprecedented safety and performance. By embracing c
+apability-based
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 667--668
+\T1/lmtt/m/n/12 memory management and linear types, it addresses long-standing 
+issues
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 667--668
+\T1/lmtt/m/n/12 in systems programming. Future developments will further refine
+
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 667--668
+\T1/lmtt/m/n/12 this approach, paving the way for safer, more efficient softwar
+e. 
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 677--678
+[]\T1/lmtt/m/n/12 Resource Acquisition Is Initialization (RAII) is a fundamenta
+l
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 programming paradigm in C++ that ensures resources are acquired
+ during
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 object construction and released during object destruction. Thi
+s
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 principle is deeply embedded in C++'s memory safety and excepti
+on
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 safety guarantees, making it indispensable for systems-level pr
+ogramming.
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 At the silicon level, RAII enables predictable resource managem
+ent,
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 critical for hardware interactions such as memory-mapped I/O, D
+MA
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 buffers, and interrupt controllers. The core insight of RAII is
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 that resource ownership is tied to object lifetime, enforced by
+ the
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 C++ object lifecycle. Unlike manual resource management, RAII l
+everages
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 the language's deterministic destruction via destructors, ensur
+ing
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 677--678
+\T1/lmtt/m/n/12 resources are freed exactly once and only when the object goes 
+out
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 679--680
+[]\T1/lmtt/m/n/12 The RAII pattern is formalized in the C++ standard through th
+e
+
+Overfull \hbox (8.32481pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 concept of \T1/lmtt/b/n/12 resource-managing objects\T1/lmtt/m/
+n/12 . These objects encapsulate
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 resources (e.g., raw pointers, file descriptors, network socket
+s,
+
+Overfull \hbox (79.30023pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 or GPU handles) in their constructors and release them in their
+ destructors.
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 The destructor is guaranteed to execute upon object exit, eithe
+r
+
+Overfull \hbox (56.59998pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 normally or via exception propagation. This guarantees \T1/lmtt
+/b/n/12 strong exception
+
+Overfull \hbox (5.9501pt too wide) in paragraph at lines 679--680
+\T1/lmtt/b/n/12 safety \T1/lmtt/m/n/12 for operations that acquire resources, a
+s destructors are
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 always called, preventing resource leaks. The silicon-level imp
+lications
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 are profound: RAII eliminates resource leaks and dangling point
+ers,
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 which are common failure modes in hardware interactions. For in
+stance,
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 in embedded systems, RAII ensures that critical resources like 
+real-time
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 679--680
+\T1/lmtt/m/n/12 clock registers or ADC buffers are properly released, preventin
+g
+
+[29]
+Overfull \hbox (47.52502pt too wide) in paragraph at lines 683--684
+[]\T1/lmtt/m/n/12 RAII provides three formal guarantees, codified in the C++ st
+andard: 
+
+Overfull \hbox (25.97443pt too wide) in paragraph at lines 686--687
+[]\T1/lmtt/b/n/12 Resource Acquisition Guarantee\T1/lmtt/m/n/12 : Resources are
+ acquired during
+
+Overfull \hbox (9.87488pt too wide) in paragraph at lines 686--687
+\T1/lmtt/m/n/12 object construction. If construction fails, destructors are
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 686--687
+\T1/lmtt/m/n/12 not called, and resources are not leaked. This is enforced
+
+Overfull \hbox (22.22488pt too wide) in paragraph at lines 686--687
+\T1/lmtt/m/n/12 by the "no-throw" or "nothrow" specification for constructors,
+
+Overfull \hbox (20.17438pt too wide) in paragraph at lines 688--689
+[]\T1/lmtt/b/n/12 Resource Initialization Guarantee\T1/lmtt/m/n/12 : Resources 
+are initialized
+
+Overfull \hbox (28.39989pt too wide) in paragraph at lines 688--689
+\T1/lmtt/m/n/12 to a valid state upon acquisition. This ensures that resources
+
+Overfull \hbox (22.22488pt too wide) in paragraph at lines 688--689
+\T1/lmtt/m/n/12 are never left in an inconsistent state, which is critical for
+
+Overfull \hbox (59.2749pt too wide) in paragraph at lines 688--689
+\T1/lmtt/m/n/12 hardware interactions (e.g., ensuring a GPIO register is initia
+lized
+
+Overfull \hbox (6.94948pt too wide) in paragraph at lines 690--691
+[]\T1/lmtt/b/n/12 Resource Release Guarantee\T1/lmtt/m/n/12 : Resources are rel
+eased exactly
+
+Overfull \hbox (40.7499pt too wide) in paragraph at lines 690--691
+\T1/lmtt/m/n/12 once, upon object destruction. This is achieved via destructors
+,
+
+Overfull \hbox (46.9249pt too wide) in paragraph at lines 690--691
+\T1/lmtt/m/n/12 which are guaranteed to execute even in the presence of excepti
+ons
+
+Overfull \hbox (14.24934pt too wide) in paragraph at lines 690--691
+\T1/lmtt/m/n/12 or program termination. \T1/lmtt/m/it/12 Note: This guarantee i
+s only valid
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 692--693
+\T1/lmtt/m/n/12 These guarantees are mathematically formalized in the C++ stand
+ard
+
+Overfull \hbox (7.5749pt too wide) in paragraph at lines 692--693
+\T1/lmtt/m/n/12 as \T1/lmtt/b/n/12 lifetime guarantees\T1/lmtt/m/n/12 . The lif
+etime of an object begins at its
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 692--693
+\T1/lmtt/m/n/12 construction and ends at its destruction. The destruction phase
+
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 692--693
+\T1/lmtt/m/n/12 is defined as the execution of the destructor, which must occur
+ before
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 692--693
+\T1/lmtt/m/n/12 the object's memory is reused. In silicon terms, this means tha
+t
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 692--693
+\T1/lmtt/m/n/12 the RAII object's destructor must execute before the memory it 
+occupies
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 692--693
+\T1/lmtt/m/n/12 is repurposed, ensuring no dangling references or resource leak
+s. 
+
+[30]
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 706--706
+[]    \T1/lmtt/m/n/12 explicit GPIO(volatile uint32_t* base) : base(base), dire
+ction(0) {}[] 
+
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 708--709
+[]\T1/lmtt/m/n/12 Here, the GPIO object acquires a hardware register (base) in 
+its
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 708--709
+\T1/lmtt/m/n/12 constructor. If the constructor fails (e.g., base is invalid), 
+the
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 708--709
+\T1/lmtt/m/n/12 object is not fully constructed, and its destructor is not call
+ed.
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 708--709
+\T1/lmtt/m/n/12 This prevents a dangling pointer to hardware, which could cause
+ undefined
+
+Overfull \hbox (53.70003pt too wide) in paragraph at lines 712--713
+[]\T1/lmtt/m/n/12 RAII relies on several C++ language features, including const
+ructors,
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 712--713
+\T1/lmtt/m/n/12 destructors, move semantics, and the noexcept specifier. These 
+features
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 712--713
+\T1/lmtt/m/n/12 are implemented at the silicon level via compiler-generated cod
+e
+
+Overfull \hbox (13.37445pt too wide) in paragraph at lines 715--716
+[]\T1/lmtt/b/n/12 Constructors and Destructors\T1/lmtt/m/n/12 : The C++ compile
+r ensures that
+
+Overfull \hbox (40.7499pt too wide) in paragraph at lines 715--716
+\T1/lmtt/m/n/12 constructors and destructors are called at the appropriate time
+s.
+
+Overfull \hbox (40.7499pt too wide) in paragraph at lines 715--716
+\T1/lmtt/m/n/12 For example, when a local RAII object is created, its construct
+or
+
+Overfull \hbox (22.22488pt too wide) in paragraph at lines 715--716
+\T1/lmtt/m/n/12 runs before the body of the scope. Similarly, destructors are
+
+Overfull \hbox (16.04988pt too wide) in paragraph at lines 715--716
+\T1/lmtt/m/n/12 called in reverse order upon scope exit. This is enforced by
+
+Overfull \hbox (12.24959pt too wide) in paragraph at lines 715--716
+\T1/lmtt/m/n/12 the compiler's \T1/lmtt/b/n/12 one-definition rule \T1/lmtt/m/n
+/12 (ODR), which ensures that
+
+Overfull \hbox (9.87488pt too wide) in paragraph at lines 715--716
+\T1/lmtt/m/n/12 objects are constructed exactly once. At the silicon level,
+
+Overfull \hbox (80.54958pt too wide) in paragraph at lines 715--716
+\T1/lmtt/m/n/12 this is achieved through the compiler generating \T1/lmtt/b/n/1
+2 constructor/destructor
+
+Overfull \hbox (29.02481pt too wide) in paragraph at lines 715--716
+\T1/lmtt/b/n/12 calls \T1/lmtt/m/n/12 during code generation, which are then ma
+pped to hardware
+
+Overfull \hbox (16.04988pt too wide) in paragraph at lines 715--716
+\T1/lmtt/m/n/12 instructions (e.g., call _cxa_begin_cleanup for destructors). 
+
+Overfull \hbox (11.62466pt too wide) in paragraph at lines 717--718
+[]\T1/lmtt/b/n/12 Move Semantics\T1/lmtt/m/n/12 : C++11 introduced move semanti
+cs to transfer
+
+Overfull \hbox (9.87488pt too wide) in paragraph at lines 717--718
+\T1/lmtt/m/n/12 ownership of resources efficiently. In C++23, concepts like
+
+Overfull \hbox (16.04988pt too wide) in paragraph at lines 717--718
+\T1/lmtt/m/n/12 movable and swappable are standardized. Move operations must
+
+Overfull \hbox (34.57489pt too wide) in paragraph at lines 717--718
+\T1/lmtt/m/n/12 be noexcept to ensure safety, as they transfer resources withou
+t
+
+[31]
+Overfull \hbox (244.525pt too wide) in paragraph at lines 728--728
+ []    \T1/lmtt/m/n/12 Buffer(Buffer&& other) noexcept : data(other.data), size
+(other.size) { other.data = nullptr; }[] 
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 731--732
+\T1/lmtt/m/n/12 Here, the move constructor transfers ownership of the buffer's 
+memory.
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 731--732
+\T1/lmtt/m/n/12 The noexcept specifier guarantees that the move operation will 
+not
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 731--732
+\T1/lmtt/m/n/12 throw, ensuring that the original object can be safely destroye
+d.
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 731--732
+\T1/lmtt/m/n/12 At the silicon level, move operations are implemented via point
+er
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 731--732
+\T1/lmtt/m/n/12 manipulation, with hardware support for atomic memory operation
+s
+
+Overfull \hbox (55.47461pt too wide) in paragraph at lines 734--735
+[]\T1/lmtt/b/n/12 noexcept Specifiers\T1/lmtt/m/n/12 : C++23 enhances exception
+ safety with noexcept
+
+Overfull \hbox (53.0999pt too wide) in paragraph at lines 734--735
+\T1/lmtt/m/n/12 specifications. Functions marked noexcept guarantee no exceptio
+ns,
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 734--735
+\T1/lmtt/m/n/12 enabling optimizations like move eligibility. For example,
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 734--735
+\T1/lmtt/m/n/12 destructors are implicitly noexcept, ensuring that resource
+
+Overfull \hbox (40.7499pt too wide) in paragraph at lines 734--735
+\T1/lmtt/m/n/12 release cannot fail. This is critical for hardware interactions
+,
+
+Overfull \hbox (16.04988pt too wide) in paragraph at lines 734--735
+\T1/lmtt/m/n/12 where exceptions (e.g., bus errors) must not propagate beyond
+
+Overfull \hbox (16.65001pt too wide) in paragraph at lines 738--739
+[]\T1/lmtt/m/n/12 Destructors are the linchpin of RAII. They are member functio
+ns
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 738--739
+\T1/lmtt/m/n/12 with no return type and the name ~<classname>. The C++ standard
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 738--739
+\T1/lmtt/m/n/12 mandates that destructors are called automatically when an obje
+ct's
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 738--739
+\T1/lmtt/m/n/12 lifetime ends, including during stack unwinding. This is enforc
+ed
+
+Overfull \hbox (0.65pt too wide) in paragraph at lines 738--739
+\T1/lmtt/m/n/12 by the compiler inserting \T1/lmtt/b/n/12 cleanup calls \T1/lmt
+t/m/n/12 during code generation.
+
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 749--750
+[]\T1/lmtt/m/n/12 In the above, the destructor of the file object (if RAII-comp
+liant)
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 749--750
+\T1/lmtt/m/n/12 would call fclose. The compiler ensures that the destructor is 
+called
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 749--750
+\T1/lmtt/m/n/12 even if fclose throws an exception. At the silicon level, this 
+is
+
+Overfull \hbox (14.87477pt too wide) in paragraph at lines 749--750
+\T1/lmtt/m/n/12 achieved through the compiler's \T1/lmtt/b/n/12 exception handl
+ing framework \T1/lmtt/m/n/12 (SEH
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 749--750
+\T1/lmtt/m/n/12 in C++23), which uses hardware mechanisms like stack unwinding 
+to
+
+[32]
+Overfull \hbox (4.3pt too wide) in paragraph at lines 762--763
+[]\T1/lmtt/m/n/12 The destructor invalidates the DMA mapping, ensuring that the
+
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 762--763
+\T1/lmtt/m/n/12 hardware does not access stale memory. If the destructor is not
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 762--763
+\T1/lmtt/m/n/12 noexcept, the compiler may not optimize the code, but the guara
+ntee
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 762--763
+\T1/lmtt/m/n/12 remains: the destructor is called exactly once. This is critica
+l
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 762--763
+\T1/lmtt/m/n/12 for silicon-level safety, as improper resource release can lead
+ to
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 766--767
+[]\T1/lmtt/m/n/12 At the silicon level, RAII is essential for managing low-leve
+l
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 766--767
+\T1/lmtt/m/n/12 resources such as memory, I/O, and hardware peripherals. Unlike
+
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 766--767
+\T1/lmtt/m/n/12 high-level abstractions, systems programming often involves dir
+ect
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 766--767
+\T1/lmtt/m/n/12 hardware interaction, where resource leaks or improper cleanup 
+can
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 766--767
+\T1/lmtt/m/n/12 cause catastrophic failures. RAII ensures that resources are ac
+quired
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 766--767
+\T1/lmtt/m/n/12 and released deterministically, even in the presence of excepti
+ons. 
+
+Overfull \hbox (47.52502pt too wide) in paragraph at lines 768--769
+[]\T1/lmtt/m/n/12 For example, in embedded systems, RAII can manage critical se
+ctions: 
+
+Overfull \hbox (4.3pt too wide) in paragraph at lines 779--780
+[]\T1/lmtt/m/n/12 Here, the CriticalSection ensures mutual exclusion. The RAII
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 779--780
+\T1/lmtt/m/n/12 pattern would wrap this in a class that automatically unlocks o
+n
+
+[33]
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 788--788
+[]    \T1/lmtt/m/n/12 explicit AutoLock(CriticalSection& cs) : cs(cs) { cs.lock
+(); }[] 
+
+Overfull \hbox (4.3pt too wide) in paragraph at lines 790--791
+[]\T1/lmtt/m/n/12 This guarantees that the critical section is unlocked even if
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 790--791
+\T1/lmtt/m/n/12 an exception occurs. At the silicon level, this prevents deadlo
+cks
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 790--791
+\T1/lmtt/m/n/12 and ensures that hardware accesses (e.g., in real-time systems)
+ are
+
+Overfull \hbox (4.3pt too wide) in paragraph at lines 794--795
+[]\T1/lmtt/m/n/12 RAII is the cornerstone of C++'s exception safety guarantees.
+
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 794--795
+\T1/lmtt/m/n/12 The language provides four levels of exception safety for funct
+ions:
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 794--795
+\T1/lmtt/m/n/12 no-throw, strong, basic, or no guarantee. RAII ensures that des
+tructors
+
+Overfull \hbox (7.19995pt too wide) in paragraph at lines 794--795
+\T1/lmtt/m/n/12 are called even in exceptional states, enabling \T1/lmtt/b/n/12
+ strong exception
+
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 809--810
+[]\T1/lmtt/m/n/12 Here, AutoTransaction is an RAII object that manages transact
+ion
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 809--810
+\T1/lmtt/m/n/12 state. If from.withdraw throws, the destructors of fromGuard an
+d
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 809--810
+\T1/lmtt/m/n/12 toGuard are called, rolling back the transaction. This is guara
+nteed
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 809--810
+\T1/lmtt/m/n/12 by the RAII pattern and the compiler's enforcement of destructo
+r
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 809--810
+\T1/lmtt/m/n/12 calls. At the silicon level, this ensures atomicity of financia
+l
+
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 813--814
+[]\T1/lmtt/m/n/12 C++23 enhances RAII with new features like concepts, coroutin
+es,
+! Missing $ inserted.
+<inserted text> 
+                $
+l.816 ...emory. In C++23, \texttt{std::unique_ptr}
+                                                   supports move semantics a...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.816 ...emory. In C++23, \texttt{std::unique_ptr}
+                                                   supports move semantics a...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.817 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.817 
+      
+
+Overfull \hbox (28.89124pt too wide) in paragraph at lines 816--817
+[]\T1/lmtt/b/n/12 Smart Pointers\T1/lmtt/m/n/12 : std::unique\T1/lmtt/m/it/12 p
+tr \T1/lmtt/m/n/12 and std::shared\T1/lmtt/m/it/12 ptr \T1/lmtt/m/n/12 manage h
+eap
+
+Overfull \hbox (269.42445pt too wide) in paragraph at lines 816--817
+\T1/lmtt/m/n/12 memory. In C++23, std::unique$[]\OML/lmm/m/it/12 trsupportsmove
+semanticsandcustomdeleters; enablingRAIIforhardwareresources \OT1/lmr/m/n/12 :
+
+[34]
+Overfull \hbox (145.72495pt too wide) in paragraph at lines 824--824
+ []    \T1/lmtt/m/n/12 void operator()(volatile uint32_t* ptr) const noexcept {
+ /* Free hardware */ }[] 
+
+Overfull \hbox (225.99998pt too wide) in paragraph at lines 824--824
+ []\T1/lmtt/m/n/12 auto hw = std::unique_ptr<volatile uint32_t, HardwareDeleter
+>(new uint32_t, HardwareDeleter{});[] 
+
+Overfull \hbox (11.12473pt too wide) in paragraph at lines 835--836
+[]\T1/lmtt/b/n/12 Coroutines\T1/lmtt/m/n/12 : RAII ensures coroutine safety, wi
+th destructors
+
+Overfull \hbox (53.70003pt too wide) in paragraph at lines 846--847
+[]\T1/lmtt/m/n/12 Implementing RAII correctly requires adherence to several pri
+nciples: 
+
+Overfull \hbox (18.54958pt too wide) in paragraph at lines 849--850
+[]\T1/lmtt/b/n/12 No-throw Destructors\T1/lmtt/m/n/12 : Destructors must be noe
+xcept to ensure
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 849--850
+\T1/lmtt/m/n/12 they are called even in exceptional states. Violating this
+
+Overfull \hbox (36.32468pt too wide) in paragraph at lines 851--852
+[]\T1/lmtt/b/n/12 Move Semantics\T1/lmtt/m/n/12 : Move operations must transfer
+ ownership without
+
+Overfull \hbox (34.57489pt too wide) in paragraph at lines 851--852
+\T1/lmtt/m/n/12 throwing, ensuring that moved-from objects are in a valid state
+. 
+
+Overfull \hbox (61.02469pt too wide) in paragraph at lines 853--854
+[]\T1/lmtt/b/n/12 Resource Leaks\T1/lmtt/m/n/12 : RAII objects must acquire res
+ources in constructors
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 853--854
+\T1/lmtt/m/n/12 and release them in destructors. If acquisition fails, the
+
+Overfull \hbox (36.32468pt too wide) in paragraph at lines 855--856
+[]\T1/lmtt/b/n/12 Sealed Classes\T1/lmtt/m/n/12 : In C++23, final classes can b
+e sealed, ensuring
+
+Overfull \hbox (16.65001pt too wide) in paragraph at lines 859--860
+[]\T1/lmtt/m/n/12 RAII is a powerful paradigm that ensures deterministic resour
+ce
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 859--860
+\T1/lmtt/m/n/12 management in C++. By tying resource acquisition and release to
+
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 859--860
+\T1/lmtt/m/n/12 object lifetimes, RAII provides strong guarantees for exception
+ safety
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 859--860
+\T1/lmtt/m/n/12 and resource leaks. At the silicon level, RAII enables predicta
+ble
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 859--860
+\T1/lmtt/m/n/12 hardware interactions, preventing undefined behavior and data c
+orruption.
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 859--860
+\T1/lmtt/m/n/12 As systems programming evolves, RAII remains a foundational pri
+nciple,
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 859--860
+\T1/lmtt/m/n/12 ensuring that C++ continues to provide safety and reliability a
+t
+
+[35]
+Overfull \hbox (3.04156pt too wide) in paragraph at lines 869--870
+[]\T1/lmtt/m/n/12 Smart pointers in C++ (e.g., std::unique\T1/lmtt/m/it/12 ptr\
+T1/lmtt/m/n/12 , std::shared\T1/lmtt/m/it/12 ptr\T1/lmtt/m/n/12 )
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 869--870
+\T1/lmtt/m/n/12 are high-level abstractions for automatic memory management. At
+
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 869--870
+\T1/lmtt/m/n/12 the silicon level, their implementation relies on atomic operat
+ions,
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 869--870
+\T1/lmtt/m/n/12 memory barriers, and specialized hardware features to enforce o
+wnership
+
+Overfull \hbox (97.82524pt too wide) in paragraph at lines 869--870
+\T1/lmtt/m/n/12 semantics. Ownership in memory management is fundamentally a ha
+rdware-enforced
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 869--870
+\T1/lmtt/m/n/12 invariant: a memory region must belong to exactly one owner at 
+any
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 869--870
+\T1/lmtt/m/n/12 time. This is analogous to hardware registers, which are exclus
+ively
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 869--870
+\T1/lmtt/m/n/12 owned by the processor. Violating this principle leads to undef
+ined
+
+Overfull \hbox (35.17502pt too wide) in paragraph at lines 871--872
+[]\T1/lmtt/m/n/12 The silicon-level implementation of smart pointers leverages 
+three
+
+Overfull \hbox (6.69951pt too wide) in paragraph at lines 873--874
+[]\T1/lmtt/b/n/12 Atomic Memory Operations\T1/lmtt/m/n/12 : These ensure exclus
+ive access to
+
+Overfull \hbox (31.5245pt too wide) in paragraph at lines 874--875
+[]\T1/lmtt/b/n/12 Memory Consistency Models\T1/lmtt/m/n/12 : These dictate how 
+memory operations
+
+Overfull \hbox (16.04988pt too wide) in paragraph at lines 874--875
+\T1/lmtt/m/n/12 (reads/writes) propagate across cores, ensuring visibility of
+
+Overfull \hbox (31.5245pt too wide) in paragraph at lines 875--876
+[]\T1/lmtt/b/n/12 Cache Coherence Protocols\T1/lmtt/m/n/12 : These invalidate c
+aches to maintain
+
+[36]
+Overfull \hbox (17.5432pt too wide) in paragraph at lines 882--883
+\T1/lmtt/m/n/12 This instruction atomically compares and exchanges a 64-bit val
+ue,
+
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 882--883
+\T1/lmtt/m/n/12 ensuring exclusive access via the LOCK prefix. The silicon impl
+ementation
+
+Overfull \hbox (54.47473pt too wide) in paragraph at lines 884--885
+[]\T1/lmtt/b/n/12 Bus Locking\T1/lmtt/m/n/12 : Forces the memory bus to seriali
+ze access, preventing
+
+Overfull \hbox (24.72458pt too wide) in paragraph at lines 885--886
+[]\T1/lmtt/b/n/12 Cache Line Ownership\T1/lmtt/m/n/12 : The cache line containi
+ng ptr is marked
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 885--886
+\T1/lmtt/m/n/12 exclusive (MESI state: Modified/Exclusive/Shared/Invalid),
+! Missing $ inserted.
+<inserted text> 
+                $
+l.887 ...nt. For example, \texttt{std::unique_ptr}
+                                                  's transfer requires atomi...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.887 ...nt. For example, \texttt{std::unique_ptr}
+                                                  's transfer requires atomi...
+
+
+LaTeX Warning: Command \textemdash invalid in math mode on input line 887.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.888 
+      
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 887--888
+\T1/lmtt/m/n/12 This atomicity is critical for ownership enforcement. For examp
+le,
+
+Overfull \hbox (329.29254pt too wide) in paragraph at lines 887--888
+\T1/lmtt/m/n/12 std::unique$[]\OML/lmm/m/it/12 tr[]stransferrequiresatomicpoint
+erupdates:Anon \OMS/lmsy/m/n/12 ^^@ \OML/lmm/m/it/12 atomicimplementationwoulda
+llowconcurrenttransfers; leadingtodouble \OMS/lmsy/m/n/12 ^^@
+
+Overfull \hbox (4.3pt too wide) in paragraph at lines 891--892
+[]\T1/lmtt/m/n/12 Atomic pointers are the silicon foundation of smart pointers.
+
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 891--892
+\T1/lmtt/m/n/12 Unlike regular pointers, atomic pointers guarantee that reads a
+nd
+
+Overfull \hbox (26.59935pt too wide) in paragraph at lines 893--894
+[]\T1/lmtt/b/n/12 Hardware Transactional Memory (HTM)\T1/lmtt/m/n/12 : Emerging
+ in architectures
+
+Overfull \hbox (16.04988pt too wide) in paragraph at lines 893--894
+\T1/lmtt/m/n/12 like Intel's TSX or ARM's CCI, HTM allows atomic transactions
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 901--902
+\T1/lmtt/m/n/12 Silicon-level HTM uses speculative execution and hardware rollb
+ack,
+! Missing $ inserted.
+<inserted text> 
+                $
+l.903 In \texttt{std::shared_ptr}
+                                 , the control block's reference count must ...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.903 In \texttt{std::shared_ptr}
+                                 , the control block's reference count must ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.904 \begin{itemize}
+                     
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.904 \begin{itemize}
+                     
+
+Overfull \hbox (207.29227pt too wide) in paragraph at lines 903--904
+[]\T1/lmtt/m/n/12 In std::shared$[]\OML/lmm/m/it/12 tr; thecontrolblock[]srefer
+encecountmustbeupdatedatomically:Thesiliconimplementationuses \OT1/lmr/m/n/12 :
+$ 
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.905   \item \textbf
+                     {LLC Cache}: Modern CPUs use a two-level cache hierarch...
+
+
+Underfull \hbox (badness 10000) detected at line 905
+[][]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.905 ...ine ownership. When a \texttt{shared_ptr}
+                                                  's pointer is dereferenced...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.905 ...ine ownership. When a \texttt{shared_ptr}
+                                                  's pointer is dereferenced...
+
+
+! LaTeX Error: Command \item invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.906   \item
+              \textbf{Memory Ordering}: C++23's \texttt{memory\textit{order}...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.906   \item \textbf
+                     {Memory Ordering}: C++23's \texttt{memory\textit{order}...
+
+
+Overfull \hbox (17.17474pt too wide) in paragraph at lines 905--906
+[]\T1/lmtt/b/n/12 LLC Cache\T1/lmtt/m/n/12 : Modern CPUs use a two-level cache 
+hierarchy. The
+
+Overfull \hbox (436.12404pt too wide) in paragraph at lines 905--906
+\T1/lmtt/m/n/12 LLC is responsible for cache line ownership. When a shared$[]\O
+ML/lmm/m/it/12 tr[]spointerisdereferenced; theLLCensuresthetargetcachelineisval
+idandexclusive:
+
+Underfull \hbox (badness 10000) in paragraph at lines 905--906
+
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.906   \item \textbf
+                     {Memory Ordering}: C++23's \texttt{memory\textit{order}...
+
+
+Underfull \hbox (badness 10000) detected at line 906
+[][]
+
+Overfull \hbox (26.8079pt too wide) in paragraph at lines 906--907
+[]\T1/lmtt/b/n/12 Memory Ordering\T1/lmtt/m/n/12 : C++23's memory\T1/lmtt/m/it/
+12 order \T1/lmtt/m/n/12 specifications translate
+
+Overfull \hbox (12.95808pt too wide) in paragraph at lines 906--907
+\T1/lmtt/m/n/12 to hardware memory barriers. For example, memory\T1/lmtt/m/it/1
+2 orderacq\T1/lmtt/m/n/12 rel
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.907   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+
+Underfull \hbox (badness 10000) detected at line 907
+[][]
+
+Overfull \hbox (16.92477pt too wide) in paragraph at lines 907--908
+[]\T1/lmtt/b/n/12 Acquire\T1/lmtt/m/n/12 : Barrier before load to prevent reord
+ering of reads. 
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.908   \item \textbf
+                     {Release}: Barrier before store to prevent reordering o...
+
+
+Underfull \hbox (badness 10000) detected at line 908
+[][]
+
+Overfull \hbox (29.27478pt too wide) in paragraph at lines 908--909
+[]\T1/lmtt/b/n/12 Release\T1/lmtt/m/n/12 : Barrier before store to prevent reor
+dering of writes. 
+
+[37]
+
+! LaTeX Error: \begin{document} ended by \end{itemize}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.909 \end{itemize}
+                   
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.909 \end{itemize}
+                   
+
+Overfull \hbox (3.33105pt too wide) in paragraph at lines 913--914
+[]\T1/lmr/bx/n/12 MOESI Pro-to-col\T1/lmr/m/n/12 : Mod-ern sys-tems use MOESI (
+Mod-i-fied/Own-er/Ex-
+
+Overfull \hbox (12.53706pt too wide) in paragraph at lines 913--914
+\T1/lmr/m/n/12 clu-sive/Shared/In-valid) to track cache line states. A \T1/lmtt
+/m/n/12 memory\T1/lmtt/m/it/12 orderacq\T1/lmtt/m/n/12 rel
+! Missing $ inserted.
+<inserted text> 
+                $
+l.915 ...red_ptr} Implementation at Silicon Level}
+                                                  
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.915 ...red_ptr} Implementation at Silicon Level}
+                                                  
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.915 ...red_ptr} Implementation at Silicon Level}
+                                                  
+! Missing $ inserted.
+<inserted text> 
+                $
+l.916 
+      
+! Missing $ inserted.
+<inserted text> 
+                $
+l.917 Consider a \texttt{shared_ptr}
+                                     control block with a 64-bit pointer and...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.917 Consider a \texttt{shared_ptr}
+                                     control block with a 64-bit pointer and...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.918 \begin{itemize}
+                     
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.918 \begin{itemize}
+                     
+
+Overfull \hbox (123.42198pt too wide) in paragraph at lines 917--918
+[]\T1/lmtt/b/n/12 Consider a shared$[]\OML/lmm/m/it/12 trcontrolblockwitha\OT1/
+lmr/m/n/12 64 \OMS/lmsy/m/n/12 ^^@ \OML/lmm/m/it/12 bitpointeranda\OT1/lmr/m/n/
+12 32 \OMS/lmsy/m/n/12 ^^@ \OML/lmm/m/it/12 bitreferencecount:Thesilicon \OMS/l
+msy/m/n/12 ^^@
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.919   \item \textbf
+                     {Cache Line Allocation}: The control block resides in a...
+
+
+Underfull \hbox (badness 10000) detected at line 919
+[][]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.919 ...C ensures that when a \texttt{shared_ptr}
+                                                   is copied, the control bl...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.919 ...C ensures that when a \texttt{shared_ptr}
+                                                   is copied, the control bl...
+
+
+! LaTeX Error: Command \item invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.920   \item
+              \textbf{Atomic Update}: The reference count update uses \textt...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.920   \item \textbf
+                     {Atomic Update}: The reference count update uses \textt...
+
+
+Overfull \hbox (17.37396pt too wide) in paragraph at lines 919--920
+[]\T1/lmtt/b/n/12 Cache Line Allocation: The control block resides in a cache
+
+Overfull \hbox (367.71794pt too wide) in paragraph at lines 919--920
+\T1/lmtt/b/n/12 line (typically 64 bytes). The LLC ensures that when a shared$[
+]\OML/lmm/m/it/12 triscopied; thecontrolblock[]scachelineisinvalidatedonotherco
+res:
+
+Underfull \hbox (badness 10000) in paragraph at lines 919--920
+
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.920   \item \textbf
+                     {Atomic Update}: The reference count update uses \textt...
+
+
+Underfull \hbox (badness 10000) detected at line 920
+[][]
+
+Overfull \hbox (137.07373pt too wide) in paragraph at lines 920--921
+[]\T1/lmtt/b/n/12 Atomic Update: The reference count update uses cmpxchg (Compa
+re-And-Exchange).
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.921   \item \textbf
+                     {ALU}: Compares the current value with the expected value.
+
+
+Underfull \hbox (badness 10000) detected at line 921
+[][]
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.922   \item \textbf
+                     {MUX}: Selects the new value only if the comparison suc...
+
+
+Underfull \hbox (badness 10000) detected at line 922
+[][]
+
+Overfull \hbox (11.07397pt too wide) in paragraph at lines 922--923
+[]\T1/lmtt/b/n/12 MUX: Selects the new value only if the comparison succeeds. 
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.923   \item \textbf
+                     {Bus Arbiter}: Ensures exclusive access to the memory l...
+
+
+Underfull \hbox (badness 10000) detected at line 923
+[][]
+
+Overfull \hbox (29.97394pt too wide) in paragraph at lines 923--924
+[]\T1/lmtt/b/n/12 Bus Arbiter: Ensures exclusive access to the memory location.
+ 
+
+! LaTeX Error: \begin{document} ended by \end{itemize}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.924 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.924 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.924 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.924 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.924 \end{itemize}
+                   
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.924 \end{itemize}
+                   
+! Missing $ inserted.
+<inserted text> 
+                $
+l.925 The timing diagram for a \texttt{shared_ptr}
+                                                   assignment (\texttt{a = b...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.925 The timing diagram for a \texttt{shared_ptr}
+                                                   assignment (\texttt{a = b...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.926 \begin{enumerate}
+                       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.926 \begin{enumerate}
+                       
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.927   \item \textbf
+                     {Read-Modify-Write}: The target pointer reads \texttt{b...
+
+
+Underfull \hbox (badness 10000) detected at line 927
+[][]
+
+Overfull \hbox (30.52463pt too wide) in paragraph at lines 927--928
+[]\T1/lmtt/b/n/12 Read-Modify-Write\T1/lmtt/m/n/12 : The target pointer reads b
+'s control block. 
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.928   \item \textbf
+                     {Atomic Update}: The reference count is decremented ato...
+
+
+Underfull \hbox (badness 10000) detected at line 928
+[][]
+
+Overfull \hbox (23.84969pt too wide) in paragraph at lines 928--929
+[]\T1/lmtt/b/n/12 Atomic Update\T1/lmtt/m/n/12 : The reference count is decreme
+nted atomically. 
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.929   \item \textbf
+                     {Cache Synchronization}: The control block's cache line...
+
+
+Underfull \hbox (badness 10000) detected at line 929
+[][]
+
+Overfull \hbox (68.07458pt too wide) in paragraph at lines 929--930
+[]\T1/lmtt/b/n/12 Cache Synchronization\T1/lmtt/m/n/12 : The control block's ca
+che line is invalidated
+
+! LaTeX Error: \begin{document} ended by \end{enumerate}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.942 \end{enumerate}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.942 \end{enumerate}
+                     
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.942 \end{enumerate}
+                     
+! Missing $ inserted.
+<inserted text> 
+                $
+l.948 ... reducing latency for \texttt{shared_ptr}
+                                                   dereferencing.
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.948 ... reducing latency for \texttt{shared_ptr}
+                                                   dereferencing.
+
+! LaTeX Error: Command \item invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.949   \item
+              \textbf{TSX (Transactional Memory)}: Intel's TSX allows \textt...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.949   \item \textbf
+                     {TSX (Transactional Memory)}: Intel's TSX allows \textt...
+
+
+[38]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.949 ...}: Intel's TSX allows \texttt{shared_ptr}
+                                                   updates to be performed a...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.949 ...}: Intel's TSX allows \texttt{shared_ptr}
+                                                   updates to be performed a...
+
+
+! LaTeX Error: Command \end{itemize} invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.950 \end{itemize}
+                   
+! Missing $ inserted.
+<inserted text> 
+                $
+l.950 \end{itemize}
+                   
+
+Overfull \hbox (343.75108pt too wide) in paragraph at lines 949--950
+[]\T1/lmtt/b/n/12 TSX (Transactional Memory)\T1/lmtt/m/n/12 : Intel's TSX allow
+s shared$[]\OML/lmm/m/it/12 trupdatestobeperformedastransactions; reducingtheov
+erheadoflocks:
+
+Underfull \hbox (badness 10000) in paragraph at lines 949--950
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.950 \end{itemize}
+                   
+! Missing } inserted.
+<inserted text> 
+                }
+l.950 \end{itemize}
+                   
+! Missing $ inserted.
+<inserted text> 
+                $
+l.951 Example: A \texttt{shared_ptr}
+                                     assignment using TSX:
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.951 Example: A \texttt{shared_ptr}
+                                     assignment using TSX:
+! Missing $ inserted.
+<inserted text> 
+                $
+l.952 \begin{verbatim}
+                      
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.952 \begin{verbatim}
+                      
+
+! LaTeX Error: \begin{document} ended by \end{verbatim}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.957 \end{verbatim}
+                    
+! Missing } inserted.
+<inserted text> 
+                }
+l.957 \end{verbatim}
+                    
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.957 \end{verbatim}
+                    
+
+[39]
+Overfull \hbox (0.99641pt too wide) in paragraph at lines 989--990
+[]\T1/lmr/m/n/12 Template ASM (As-sem-bly Metapro-gram-ming) rep-re-sents a par
+adigm shift
+
+Overfull \hbox (110.17525pt too wide) in paragraph at lines 1004--1004
+[]\T1/lmtt/m/n/12 concept HardwareType = requires { T{}; }; // Placeholder for 
+hardware constraints[] 
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1004--1004
+[]    \T1/lmtt/m/n/12 static constexpr auto output = compute_output<Primitives.
+..>();[] 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1005 ...tt{OrGate}), and \texttt{compute_output}
+                                                   is a constexpr function e...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1005 ...tt{OrGate}), and \texttt{compute_output}
+                                                   is a constexpr function e...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1006 
+       
+
+Overfull \hbox (153.5211pt too wide) in paragraph at lines 1005--1006
+\T1/lmtt/m/n/12 AndGate\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 OrGate\T1/lmr/m/n/12 ),
+ and \T1/lmtt/m/n/12 compute$[]\OML/lmm/m/it/12 utputisaconstexprfunctionevalua
+tingthecircuit[]struthtable:Thesilicon \OMS/lmsy/m/n/12 ^^@
+
+Overfull \hbox (507.2592pt too wide) in paragraph at lines 1005--1006
+\OML/lmm/m/it/12 levelimplicationisthateachinstantiationof[]generatesadistincth
+ardwareconfiguration; withthecompileroptimizingthegeneratedassemblyforthetarget
+architecture:$ 
+
+[40]
+Overfull \hbox (8.29951pt too wide) in paragraph at lines 1009--1010
+[]\T1/lmtt/m/n/12 Template ASM employs \T1/lmtt/b/n/12 constexpr evaluation \T1
+/lmtt/m/n/12 and \T1/lmtt/b/n/12 type erasure \T1/lmtt/m/n/12 to
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1009--1010
+\T1/lmtt/m/n/12 map templates to physical operations. For instance, generating 
+a
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1020--1021
+\T1/lmtt/m/n/12 At silicon level, this template instantiates to a series of ass
+embly
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1020--1021
+\T1/lmtt/m/n/12 instructions optimized for the target ISA (Instruction Set Arch
+itecture).
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1020--1021
+\T1/lmtt/m/n/12 The compiler's optimization passes (e.g., loop unrolling, instr
+uction
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1020--1021
+\T1/lmtt/m/n/12 scheduling) directly translate template parameters into hardwar
+e-specific
+
+Overfull \hbox (50.77463pt too wide) in paragraph at lines 1024--1025
+[]\T1/lmtt/m/n/12 Template ASM can be formalized using \T1/lmtt/b/n/12 dependen
+t types \T1/lmtt/m/n/12 and \T1/lmtt/b/n/12 categorical
+
+Overfull \hbox (58.47475pt too wide) in paragraph at lines 1024--1025
+\T1/lmtt/b/n/12 logic\T1/lmtt/m/n/12 . Consider a \T1/lmtt/b/n/12 finite-state 
+machine (FSM) \T1/lmtt/m/n/12 represented as a template: 
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1032--1032
+[]    \T1/lmtt/m/n/12 static constexpr auto transition = [](auto state, auto in
+put) {[] 
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1033--1041
+\T1/lmtt/m/n/12 } are compile-time computable functions. The template parameter
+s 
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1033--1041
+\T1/lmtt/m/n/12 } define the FSM's topology, and the generated assembly impleme
+nts
+
+[41]
+Overfull \hbox (31.87466pt too wide) in paragraph at lines 1044--1045
+[]\T1/lmtt/m/n/12 C++23 introduces \T1/lmtt/b/n/12 concepts \T1/lmtt/m/n/12 and
+ \T1/lmtt/b/n/12 generic lambdas\T1/lmtt/m/n/12 , enhancing Template
+
+Overfull \hbox (55.6001pt too wide) in paragraph at lines 1044--1045
+\T1/lmtt/m/n/12 ASM's capabilities. For example, \T1/lmtt/b/n/12 concepts \T1/l
+mtt/m/n/12 enforce hardware constraints: 
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1056--1057
+\T1/lmtt/m/n/12 } is a supported memory access width. The asm keyword directly 
+embeds
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1056--1057
+\T1/lmtt/m/n/12 assembly, with the compiler verifying type constraints at compi
+le
+
+Overfull \hbox (33.12451pt too wide) in paragraph at lines 1060--1061
+[]\T1/lmtt/m/n/12 Template ASM enables \T1/lmtt/b/n/12 aggressive compiler opti
+mizations\T1/lmtt/m/n/12 . Consider
+
+[42]
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1071--1072
+\T1/lmtt/m/n/12 }, generating assembly that minimizes pipeline stalls. The sili
+con-level
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1071--1072
+\T1/lmtt/m/n/12 effect is reduced latency and increased throughput, directly im
+pacting
+
+Overfull \hbox (24.5748pt too wide) in paragraph at lines 1075--1076
+[]\T1/lmtt/m/n/12 Template ASM faces \T1/lmtt/b/n/12 type explosion \T1/lmtt/m/
+n/12 (combinatorial complexity) and
+
+Overfull \hbox (58.72472pt too wide) in paragraph at lines 1075--1076
+\T1/lmtt/b/n/12 vendor-specific assembly dialects\T1/lmtt/m/n/12 . Future C++ s
+tandards could integrate
+
+Overfull \hbox (32.64987pt too wide) in paragraph at lines 1075--1076
+\T1/lmtt/b/n/12 hardware introspection \T1/lmtt/m/n/12 (e.g., querying CPU feat
+ures at compile time)
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1086--1086
+[]        \T1/lmtt/m/n/12 asm volatile("if %0; execute optimized path" : : Conf
+ig);[] 
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1087--1088
+\T1/lmtt/m/n/12 This would allow dynamic code generation based on silicon capab
+ilities,
+
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 1091--1092
+[]\T1/lmtt/m/n/12 Template ASM represents a convergence of generic programming 
+and
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1091--1092
+\T1/lmtt/m/n/12 hardware design, offering silicon-level control through compile
+-time
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1091--1092
+\T1/lmtt/m/n/12 metaprogramming. By leveraging C++23's advanced features, devel
+opers
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1091--1092
+\T1/lmtt/m/n/12 can generate optimized assembly that adapts to specific hardwar
+e
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1091--1092
+\T1/lmtt/m/n/12 configurations, paving the way for domain-specific architecture
+s
+
+Overfull \hbox (38.39917pt too wide) in paragraph at lines 1097--1098
+\T1/lmtt/b/n/12 3.2 C++20 Concepts: Enforcing Type-Safety in Template Instantia
+tion 
+
+[43]
+Overfull \hbox (25.90822pt too wide) in paragraph at lines 1104--1105
+[]\T1/lmtt/m/n/12 C++20 introduces \T1/lmtt/m/it/12 concepts \T1/lmtt/m/n/12 as
+ a mechanism to enforce compile-time
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1104--1105
+\T1/lmtt/m/n/12 type constraints on template arguments. This feature bridges th
+e
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1104--1105
+\T1/lmtt/m/n/12 gap between template metaprogramming and static type systems, e
+nsuring
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1104--1105
+\T1/lmtt/m/n/12 that template instantiations adhere to predefined semantic requ
+irements.
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1104--1105
+\T1/lmtt/m/n/12 Unlike traditional template checks, which rely on SFINAE (Subst
+itution
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1104--1105
+\T1/lmtt/m/n/12 Failure Is Not An Error) and ad-hoc type traits, concepts provi
+de
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1104--1105
+\T1/lmtt/m/n/12 explicit, human-readable constraints that catch errors early. A
+t
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1104--1105
+\T1/lmtt/m/n/12 the silicon level, concepts translate to compile-time predicate
+ checks,
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1104--1105
+\T1/lmtt/m/n/12 leveraging template argument deduction and type traits to valid
+ate
+
+Overfull \hbox (25.69966pt too wide) in paragraph at lines 1111--1112
+[]\T1/lmtt/m/n/12 The core of concepts lies in \T1/lmtt/m/it/12 constraint sati
+sfaction\T1/lmtt/m/n/12 . A concept
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1111--1112
+\T1/lmtt/m/n/12 is defined as a set of requirements that a type must satisfy. F
+ormally,
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1111--1112
+\T1/lmtt/m/n/12 given a template T<U> and a set of constraints C, a type X sati
+sfies
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1111--1112
+\T1/lmtt/m/n/12 T<U> if C(X) evaluates to true. The constraints are expressed u
+sing
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 1122--1123
+[]\T1/lmtt/m/n/12 Here, Addable is a concept that requires T to support additio
+n
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1122--1123
+\T1/lmtt/m/n/12 and return the same type. The requires clause defines the const
+raints,
+
+Overfull \hbox (38.88315pt too wide) in paragraph at lines 1124--1125
+[]\T1/lmtt/m/n/12 At the silicon level, the compiler performs a \T1/lmtt/m/it/1
+2 concept check \T1/lmtt/m/n/12 during
+
+Overfull \hbox (12.1246pt too wide) in paragraph at lines 1126--1127
+[]\T1/lmtt/b/n/12 Argument Deduction\T1/lmtt/m/n/12 : The compiler deduces temp
+late arguments
+
+Overfull \hbox (43.62454pt too wide) in paragraph at lines 1127--1128
+[]\T1/lmtt/b/n/12 Constraint Substitution\T1/lmtt/m/n/12 : Each requires expres
+sion is substituted
+
+Overfull \hbox (12.24959pt too wide) in paragraph at lines 1128--1129
+[]\T1/lmtt/b/n/12 Semantic Validation\T1/lmtt/m/n/12 : The compiler checks if t
+he substituted
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1130 .... For example, the \texttt{std::same_as}
+                                                   concept checks if two typ...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1130 .... For example, the \texttt{std::same_as}
+                                                   concept checks if two typ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1131 
+       
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1130--1131
+\T1/lmtt/m/n/12 This process is implemented via a combination of template argum
+ent
+
+Overfull \hbox (612.3442pt too wide) in paragraph at lines 1130--1131
+\T1/lmtt/m/n/12 deduction rules and type trait evaluation. For example, the std
+::same$[]\OML/lmm/m/it/12 sconceptchecksiftwotypesareidentical; whichisimplemen
+tedbycomparingtheirbinarylayoutandtypemetadata:$ 
+
+[44]
+Overfull \hbox (6.67471pt too wide) in paragraph at lines 1137--1138
+[]\T1/lmtt/m/n/12 Constraints can be expressed using \T1/lmtt/m/it/12 require-e
+xpressions\T1/lmtt/m/n/12 , which
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1137--1138
+\T1/lmtt/m/n/12 are a subset of template-ids with optional template arguments. 
+The
+
+Overfull \hbox (30.7746pt too wide) in paragraph at lines 1140--1141
+[]\T1/lmtt/b/n/12 Simple Requirements\T1/lmtt/m/n/12 : Checks for the existence
+ of an operation. 
+
+Overfull \hbox (5.69963pt too wide) in paragraph at lines 1147--1148
+[]\T1/lmtt/b/n/12 Type Constraints\T1/lmtt/m/n/12 : Checks the result type of a
+n expression. 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1150 ...uires (T a, T b) { a + b } -> std::same_
+                                                  as<T>;
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1152 
+       
+! Misplaced alignment tab character &.
+l.1157   requires std::integral<T> &
+                                    & std::regular<T>;
+! Misplaced alignment tab character &.
+l.1157   requires std::integral<T> &&
+                                      std::regular<T>;
+
+Overfull \hbox (35.17502pt too wide) in paragraph at lines 1160--1161
+[]\T1/lmtt/m/n/12 The requires keyword is context-sensitive, and the compiler p
+arses
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1160--1161
+\T1/lmtt/m/n/12 it as a constraint only in certain contexts (e.g., after templa
+te
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1177--1177
+[]\T1/lmtt/m/n/12 concept Integral = std::same_as<T, bool> || std::same_as<T, c
+har> || ...;[] 
+
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 1179--1180
+[]\T1/lmtt/m/n/12 Here, Integral is a concept that checks if T is one of the st
+andard
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1179--1180
+\T1/lmtt/m/n/12 integral types. The compiler ensures that a and b are integral 
+and
+
+[45]
+Overfull \hbox (10.475pt too wide) in paragraph at lines 1196--1197
+[]\T1/lmtt/m/n/12 This Container concept checks that T has begin and end method
+s
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1196--1197
+\T1/lmtt/m/n/12 returning iterators. The -> syntax specifies the return type, e
+nsuring
+
+Overfull \hbox (4.3pt too wide) in paragraph at lines 1219--1220
+[]\T1/lmtt/m/n/12 Here, ContainerOf checks that C is a template that can hold T
+
+
+Overfull \hbox (35.17502pt too wide) in paragraph at lines 1233--1234
+[]\T1/lmtt/m/n/12 This ensures that AddableAlias can only be instantiated with 
+types
+
+[46]
+Overfull \hbox (116.35025pt too wide) in paragraph at lines 1249--1249
+[]    \T1/lmtt/m/n/12 { t } -> std::same_as<std::remove_pointer_t<T*>>; // Requ
+ires non-null pointer[] 
+
+Overfull \hbox (47.52502pt too wide) in paragraph at lines 1251--1252
+[]\T1/lmtt/m/n/12 Here, NotNull ensures that T is a pointer type and that the a
+rgument
+
+Overfull \hbox (32.85843pt too wide) in paragraph at lines 1251--1252
+\T1/lmtt/m/n/12 is non-null. The compiler uses type traits like std::remove\T1/
+lmtt/m/it/12 pointer\T1/lmtt/m/n/12 t
+
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 1258--1259
+[]\T1/lmtt/m/n/12 At the silicon level, concepts are implemented via a combinat
+ion
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1258--1259
+\T1/lmtt/m/n/12 of template argument deduction and type trait evaluation. The c
+ompiler
+
+Overfull \hbox (37.94948pt too wide) in paragraph at lines 1261--1262
+[]\T1/lmtt/b/n/12 Deducing Template Arguments\T1/lmtt/m/n/12 : Using the usual 
+template deduction
+
+Overfull \hbox (43.24959pt too wide) in paragraph at lines 1262--1263
+[]\T1/lmtt/b/n/12 Checking Constraints\T1/lmtt/m/n/12 : For each requires expre
+ssion, the compiler
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 1262--1263
+\T1/lmtt/m/n/12 checks if the substituted expression is valid and satisfies
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1264 .... For example, the \texttt{std::same_as}
+                                                   concept is implemented by...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1264 .... For example, the \texttt{std::same_as}
+                                                   concept is implemented by...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1265 
+       
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1264--1265
+\T1/lmtt/m/n/12 This process is optimized by the compiler's template engine, wh
+ich
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1264--1265
+\T1/lmtt/m/n/12 caches constraint checks to avoid redundant computations. For e
+xample,
+
+Overfull \hbox (219.85416pt too wide) in paragraph at lines 1264--1265
+\T1/lmtt/m/n/12 the std::same$[]\OML/lmm/m/it/12 sconceptisimplementedbycompari
+ngthebinaryrepresentationsoftypes; ensuringthattheyareidentical:$ 
+
+Overfull \hbox (66.05003pt too wide) in paragraph at lines 1271--1272
+[]\T1/lmtt/m/n/12 Concepts improve compile-time errors by providing explicit co
+nstraints,
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1271--1272
+\T1/lmtt/m/n/12 reducing the need for verbose SFINAE techniques. At the silicon
+
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1271--1272
+\T1/lmtt/m/n/12 level, the compiler can quickly reject invalid template instant
+iations,
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1271--1272
+\T1/lmtt/m/n/12 reducing compile times. However, complex concepts can increase 
+compile
+
+[47]
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 1278--1279
+[]\T1/lmtt/m/n/12 C++20 concepts revolutionize template programming by introduc
+ing
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1278--1279
+\T1/lmtt/m/n/12 explicit, human-readable constraints. They ensure type safety, 
+reduce
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1278--1279
+\T1/lmtt/m/n/12 compile-time errors, and improve code maintainability. At the s
+ilicon
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1278--1279
+\T1/lmtt/m/n/12 level, concepts are implemented via compile-time predicate chec
+ks,
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1278--1279
+\T1/lmtt/m/n/12 leveraging template argument deduction and type traits. This fe
+ature
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1278--1279
+\T1/lmtt/m/n/12 bridges the gap between template metaprogramming and static typ
+e
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1278--1279
+\T1/lmtt/m/n/12 systems, paving the way for more robust and expressive C++ code
+. 
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 1288--1289
+[]\T1/lmtt/m/n/12 B. Stroustrup, "The Design of C++20", Addison-Wesley, 2020. 
+
+Overfull \hbox (29.00002pt too wide) in paragraph at lines 1298--1299
+[]\T1/lmtt/m/n/12 Variadic templates represent a cornerstone of modern C++ temp
+late
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 metaprogramming, enabling the creation of templates that accept
+ an
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 arbitrary number of arguments. These arguments are encapsulated
+
+
+Overfull \hbox (5.85794pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 within \T1/lmtt/m/it/12 template argument packs \T1/lmtt/m/n/12
+ or \T1/lmtt/m/it/12 parameter packs\T1/lmtt/m/n/12 , which can be
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 expanded during template instantiation to process each argument
+ individually.
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 The concept leverages template recursion and pack expansion to 
+achieve
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 compile-time computations, type manipulations, and code generat
+ion.
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 Variadic packs are fundamental to features such *as std::tuple,
+ std::variant,
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 and template <typename... Ts>, and their implementation in stan
+dard
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 library components demonstrates their power. At the silicon lev
+el,
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 the compiler's template deduction engine performs recursive ins
+tantiation
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 of template instantiations for each pack element, generating sp
+ecialized
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1298--1299
+\T1/lmtt/m/n/12 template instances that collectively form the final type or fun
+ction. 
+
+Overfull \hbox (35.17502pt too wide) in paragraph at lines 1302--1303
+[]\T1/lmtt/m/n/12 A variadic template parameter pack is declared using ... appe
+nded
+
+[48]
+Overfull \hbox (10.475pt too wide) in paragraph at lines 1309--1310
+[]\T1/lmtt/m/n/12 Here, Args is a parameter pack that can expand to zero or mor
+e
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1309--1310
+\T1/lmtt/m/n/12 template arguments. The compiler deduces the elements of the pa
+ck
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1309--1310
+\T1/lmtt/m/n/12 from the arguments provided during instantiation. The syntax fo
+r
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1309--1310
+\T1/lmtt/m/n/12 pack expansion involves placing the pack name within a template
+ argument
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1309--1310
+\T1/lmtt/m/n/12 list, followed by the ellipsis (...) to indicate expansion. For
+
+
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 1315--1316
+[]\T1/lmtt/m/n/12 This instantiation expands Args to int, double, and char, res
+ulting
+
+Overfull \hbox (59.87503pt too wide) in paragraph at lines 1319--1320
+[]\T1/lmtt/m/n/12 Variadic packs are typically expanded using recursion. Each r
+ecursive
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1319--1320
+\T1/lmtt/m/n/12 template instantiation processes one element of the pack and de
+legates
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1319--1320
+\T1/lmtt/m/n/12 the remaining elements to a nested template. The base case hand
+les
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1319--1320
+\T1/lmtt/m/n/12 an empty pack. Consider a variadic template that sums integers:
+ 
+
+Overfull \hbox (16.65001pt too wide) in paragraph at lines 1333--1334
+[]\T1/lmtt/m/n/12 At the silicon level, the compiler recursively instantiates S
+um
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1333--1334
+\T1/lmtt/m/n/12 for each pack element. For a pack (1, 2, 3), the first instanti
+ation
+
+Overfull \hbox (73.12523pt too wide) in paragraph at lines 1333--1334
+\T1/lmtt/m/n/12 uses T=1 and Tail=2,3, then T=2 and Tail=3, and finally T=3 and
+ Tail=empty.
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1333--1334
+\T1/lmtt/m/n/12 The base case (Sum<>) terminates the recursion, ensuring all el
+ements
+
+Overfull \hbox (53.70003pt too wide) in paragraph at lines 1337--1338
+[]\T1/lmtt/m/n/12 Fold expressions provide a concise way to expand and combine 
+elements
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1337--1338
+\T1/lmtt/m/n/12 of a parameter pack. They resemble range-based for loops but op
+erate
+
+[49]
+Overfull \hbox (35.17502pt too wide) in paragraph at lines 1352--1353
+[]\T1/lmtt/m/n/12 Here, (... + args) expands to args[0] + args[1] + ... + args[
+n].
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1352--1353
+\T1/lmtt/m/n/12 The compiler evaluates this expression recursively, combining e
+ach
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1352--1353
+\T1/lmtt/m/n/12 element with the next. This approach avoids explicit recursion 
+and
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 1356--1357
+[]\T1/lmtt/m/n/12 The compiler deduces the elements of a parameter pack from th
+e
+
+Overfull \hbox (47.52502pt too wide) in paragraph at lines 1365--1366
+[]\T1/lmtt/m/n/12 Here, Args is deduced to int, const char*, and double. The co
+mpiler
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1365--1366
+\T1/lmtt/m/n/12 ensures that the deduced types are consistent with the template
+'s
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 1365--1366
+\T1/lmtt/m/n/12 constraints. If a pack element cannot be deduced, the template 
+instantiation
+
+Overfull \hbox (66.05003pt too wide) in paragraph at lines 1369--1370
+[]\T1/lmtt/m/n/12 Variadic templates can be applied to both function and class 
+templates.
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1369--1370
+\T1/lmtt/m/n/12 For example, a variadic function template that forwards argumen
+ts
+
+Overfull \hbox (4.3pt too wide) in paragraph at lines 1378--1379
+[]\T1/lmtt/m/n/12 This template uses perfect forwarding to pass arguments to f,
+
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1378--1379
+\T1/lmtt/m/n/12 preserving value categories. At the silicon level, the compiler
+
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1378--1379
+\T1/lmtt/m/n/12 deduces Args from the arguments passed to call and expands them
+ during
+
+[50]
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 1382--1383
+[]\T1/lmtt/m/n/12 Variadic packs can be combined with template template paramet
+ers
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1389--1389
+[]\T1/lmtt/m/n/12 template <template <typename...> class Container, typename...
+ Args>[] 
+
+Overfull \hbox (53.70003pt too wide) in paragraph at lines 1391--1392
+[]\T1/lmtt/m/n/12 Here, Container is a template template parameter expecting a 
+variadic
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1391--1392
+\T1/lmtt/m/n/12 template. The Args pack is passed to Container during instantia
+tion. 
+
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 1393--1394
+[]\T1/lmtt/m/n/12 Alias templates provide a way to define type aliases with par
+ameter
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 1400--1401
+[]\T1/lmtt/m/n/12 This defines an alias for std::tuple with a variadic paramete
+r
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1404 ...can be used with \texttt{std::enable_if}
+                                                   to conditionally enable t...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1404 ...can be used with \texttt{std::enable_if}
+                                                   to conditionally enable t...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1405 
+       
+
+Overfull \hbox (365.9766pt too wide) in paragraph at lines 1404--1405
+[]\T1/lmtt/m/n/12 Variadic packs can be used with std::enable$[]\OML/lmm/m/it/1
+2 ftoconditionallyenabletemplates:Forexample; atemplatethatrequiresalltypestobe
+integral \OT1/lmr/m/n/12 :$ 
+
+Overfull \hbox (73.12523pt too wide) in paragraph at lines 1409--1409
+[]\T1/lmtt/m/n/12 auto sum(Args&&... args) -> std::enable_if_t<all_integral_v<A
+rgs...>, int>;[] 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1411 Here, \texttt{all_integral}
+                                  v} is a variable template checking if all ...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1411 Here, \texttt{all_integral}
+                                  v} is a variable template checking if all ...
+
+! Extra }, or forgotten $.
+l.1411 Here, \texttt{all_integral}v}
+                                     is a variable template checking if all ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\text@ ...e {\textdef@ \displaystyle \f@size {#1}}
+                                                  {\textdef@ \textstyle \f@s...
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\text@ ...xtstyle \f@size {\firstchoice@false #1}}
+                                                  {\textdef@ \textstyle \sf@...
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\text@ ...tstyle \sf@size {\firstchoice@false #1}}
+                                                  {\textdef@ \textstyle \ssf...
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\text@ ...style \ssf@size {\firstchoice@false #1}}
+                                                  \check@mathfonts }
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+\text@ ...firstchoice@false #1}}\check@mathfonts }
+                                                  
+l.1411 ...egral types. The \texttt{std::enable_if}
+                                                  t} conditionally enables t...
+
+! Extra }, or forgotten $.
+l.1411 ...ral types. The \texttt{std::enable_if}t}
+                                                   conditionally enables the...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1412 
+       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing { inserted.
+<to be read again> 
+                   $
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing { inserted.
+<to be read again> 
+                   $
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing { inserted.
+<to be read again> 
+                   $
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+
+Overfull \hbox (86.82376pt too wide) in paragraph at lines 1411--1418
+[]\T1/lmtt/m/n/12 Here, all$[]\OML/lmm/m/it/12 ntegralvisavariabletemplatecheck
+ingifallpackelementsareintegraltypes:The[]$ 
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1418   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+
+Underfull \hbox (badness 10000) detected at line 1418
+[][]
+
+Overfull \hbox (44.0pt too wide) in paragraph at lines 1418--1419
+[]\T1/lmtt/b/n/12 Pack Deduction\T1/lmtt/m/n/12 : The compiler deduces the type
+s of the tuple elements. 
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1419   \item \textbf
+                      {Recursive Processing}: The tuple's interface (e.g., \...
+
+
+Underfull \hbox (badness 10000) detected at line 1419
+[][]
+
+Overfull \hbox (38.5749pt too wide) in paragraph at lines 1419--1420
+[]\T1/lmtt/b/n/12 Recursive Processing\T1/lmtt/m/n/12 : The tuple's interface (
+e.g., size(), get<T>())
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1420   \item \textbf
+                      {Type Erasure}: \texttt{std::variant} uses variadic te...
+
+
+Underfull \hbox (badness 10000) detected at line 1420
+[][]
+
+Overfull \hbox (56.10004pt too wide) in paragraph at lines 1420--1421
+[]\T1/lmtt/b/n/12 Type Erasure\T1/lmtt/m/n/12 : std::variant uses variadic temp
+lates to store alternative
+
+! LaTeX Error: \begin{document} ended by \end{enumerate}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1421 \end{enumerate}
+                      
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.1421 \end{enumerate}
+                      
+
+[51]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1438 ...std::expected} and \texttt{all_integral}
+                                                  v}.
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1438 ...std::expected} and \texttt{all_integral}
+                                                  v}.
+! Extra }, or forgotten $.
+l.1438 ...d::expected} and \texttt{all_integral}v}
+                                                  .
+
+! LaTeX Error: Command \item invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1439   \item
+               \textbf{Practical Examples:} Real-world applications in stand...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1439   \item \textbf
+                      {Practical Examples:} Real-world applications in stand...
+
+
+Overfull \hbox (42.24734pt too wide) in paragraph at lines 1438--1439
+[]\T1/lmr/bx/n/12 C++23 Fea-tures: \T1/lmr/m/n/12 Men-tioned con-cepts like \T1
+/lmtt/m/n/12 std::expected \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 all$[]\OML/lmm/m/
+it/12 ntegralv:
+
+Underfull \hbox (badness 10000) in paragraph at lines 1438--1439
+
+
+Overfull \hbox (36.9496pt too wide) in paragraph at lines 1439--1440
+[]\T1/lmtt/b/n/12 Practical Examples: \T1/lmtt/m/n/12 Real-world applications i
+n standard library
+! Missing } inserted.
+<inserted text> 
+                }
+l.1440 \end{itemize}
+                    
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1452 ...ce, the identity type \texttt{type_t<T>}
+                                                   (§3.4.2) demonstrates ze...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1452 ...ce, the identity type \texttt{type_t<T>}
+                                                   (§3.4.2) demonstrates ze...
+
+
+LaTeX Warning: Command \textsection invalid in math mode on input line 1452.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1453 \begin{verbatim}
+                       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.1453 \begin{verbatim}
+                       
+
+[52]
+
+! LaTeX Error: \begin{document} ended by \end{verbatim}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1456 \end{verbatim}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.1456 \end{verbatim}
+                     
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.1456 \end{verbatim}
+                     
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1470 Type lists (\texttt{type_list<T...>}
+                                           ) represent linked lists at compi...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1470 Type lists (\texttt{type_list<T...>}
+                                           ) represent linked lists at compi...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1471 \begin{verbatim}
+                       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.1471 \begin{verbatim}
+                       
+
+! LaTeX Error: \begin{document} ended by \end{verbatim}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1474 \end{verbatim}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.1474 \end{verbatim}
+                     
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.1474 \end{verbatim}
+                     
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1475 Concatenation (\texttt{append_t<L, T>}
+                                             ) and folding (\texttt{fold}lef...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1475 Concatenation (\texttt{append_t<L, T>}
+                                             ) and folding (\texttt{fold}lef...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1476 \begin{verbatim}
+                       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.1476 \begin{verbatim}
+                       
+
+Overfull \hbox (242.2257pt too wide) in paragraph at lines 1475--1476
+\T1/lmr/m/n/12 Concatenation (\T1/lmtt/m/n/12 append$[] \OML/lmm/m/it/12 < L; T
+ >\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 andfolding\OT1/lmr/m/n/12 ([]\OML/lmm/m/it/
+12 left[]\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 enablerecursivealgorithms:Forexample
+; listreversal \OT1/lmr/m/n/12 :$ 
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1479--1479
+[]\T1/lmtt/m/n/12 template<typename L, template<typename, typename> typename Co
+ns>[] 
+
+! LaTeX Error: \begin{document} ended by \end{verbatim}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1479 \end{verbatim}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.1479 \end{verbatim}
+                     
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.1479 \end{verbatim}
+                     
+
+Overfull \hbox (3.27481pt too wide) in paragraph at lines 1486--1487
+\T1/lmr/m/n/12 C++23's con-cepts (\T1/lmtt/m/n/12 concept bool C(...)\T1/lmr/m/
+n/12 ) en-force compile-time con-straints,
+
+[53]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1490 ...tatic assertions (\texttt{static_assert}
+                                                  t<T, Msg>) embed hardware ...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1490 ...tatic assertions (\texttt{static_assert}
+                                                  t<T, Msg>) embed hardware ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1491 
+       
+
+Overfull \hbox (12.89241pt too wide) in paragraph at lines 1490--1491
+\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 embedhardwareverificationconditions; ensuring
+typesafetybeforesynthesis:$ 
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1496--1497
+\T1/lmtt/m/n/12 constexpr functions now seamlessly integrate with templates, al
+lowing
+
+Overfull \hbox (73.12523pt too wide) in paragraph at lines 1499--1499
+[]\T1/lmtt/m/n/12 constexpr auto factorial(int n) { return n == 0 ? 1 : n * fac
+torial(n-1); }[] 
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1500--1501
+\T1/lmtt/m/n/12 This compiles to a hardware multiplier if n is a compile-time c
+onstant.
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1500--1501
+\T1/lmtt/m/n/12 The compiler's optimization passes (e.g., constant folding) par
+allel
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1500--1501
+\T1/lmtt/m/n/12 silicon-level logic minimization. The distinction blurs between
+
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1500--1501
+\T1/lmtt/m/n/12 template instantiation and constexpr evaluation, enabling unifi
+ed
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1506 ...ramming. For instance, \texttt{mpl::if_}
+                                                   implements conditional ty...
+
+! Missing { inserted.
+<to be read again> 
+                   \aftergroup 
+l.1506 ...ramming. For instance, \texttt{mpl::if_}
+                                                   implements conditional ty...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1507 \begin{verbatim}
+                       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.1507 \begin{verbatim}
+                       
+
+Overfull \hbox (44.62492pt too wide) in paragraph at lines 1506--1507
+\T1/lmtt/b/n/12 Boost.MPL \T1/lmtt/m/n/12 and \T1/lmtt/b/n/12 Boost.Hana \T1/lm
+tt/m/n/12 provide abstractions for generic programming.
+
+! LaTeX Error: \begin{document} ended by \end{verbatim}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1510 \end{verbatim}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.1510 \end{verbatim}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.1510 \end{verbatim}
+                     
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.1510 \end{verbatim}
+                     
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1511 ...over a parameter pack (\texttt{for_each}
+                                                  t<Pack, F>) translates to ...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1511 ...over a parameter pack (\texttt{for_each}
+                                                  t<Pack, F>) translates to ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1512 
+       
+
+Overfull \hbox (84.59828pt too wide) in paragraph at lines 1511--1512
+\T1/lmr/m/n/12 pack (\T1/lmtt/m/n/12 for$[]\OML/lmm/m/it/12 acht < Pack; F >\OT
+1/lmr/m/n/12 )\OML/lmm/m/it/12 translatestoreplicatedhardwareunits; scalingwith
+thepacksize:$ 
+
+Overfull \hbox (39.82475pt too wide) in paragraph at lines 1517--1518
+\T1/lmtt/m/n/12 Metaprogramming incurs \T1/lmtt/b/n/12 compile-time overhead\T1
+/lmtt/m/n/12 , which maps to \T1/lmtt/b/n/12 synthesis
+
+Overfull \hbox (43.1251pt too wide) in paragraph at lines 1517--1518
+\T1/lmtt/b/n/12 latency \T1/lmtt/m/n/12 in hardware description languages (HDLs
+). For example, deeply
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1517--1518
+\T1/lmtt/m/n/12 nested templates can exceed silicon design rules (e.g., maximum
+ recursion
+
+Overfull \hbox (22.92455pt too wide) in paragraph at lines 1517--1518
+\T1/lmtt/m/n/12 depth). The \T1/lmtt/b/n/12 Curiously Recurring Template Patter
+n (CRTP) \T1/lmtt/m/n/12 mitigates
+
+[54]
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1522--1523
+\T1/lmtt/m/n/12 Here, Derived's type is resolved at first instantiation, reduci
+ng
+
+Overfull \hbox (79.30023pt too wide) in paragraph at lines 1522--1523
+\T1/lmtt/m/n/12 template bloat. Hardware implementations must similarly avoid c
+ombinatorial
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1528 ...pothetical \texttt{generate_hardware<T>}
+                                                   template could instantiat...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1528 ...pothetical \texttt{generate_hardware<T>}
+                                                   template could instantiat...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1529 \begin{verbatim}
+                       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.1529 \begin{verbatim}
+                       
+
+Overfull \hbox (2.02483pt too wide) in paragraph at lines 1528--1529
+\T1/lmtt/m/n/12 C++23 introduces \T1/lmtt/b/n/12 concepts \T1/lmtt/m/n/12 and \
+T1/lmtt/b/n/12 fold expressions\T1/lmtt/m/n/12 , enhancing TMP's
+
+Overfull \hbox (0.77498pt too wide) in paragraph at lines 1528--1529
+\T1/lmtt/m/n/12 expressiveness. Future proposals include \T1/lmtt/b/n/12 type c
+ompilers \T1/lmtt/m/n/12 (e.g.,
+
+Overfull \hbox (37.32506pt too wide) in paragraph at lines 1528--1529
+\T1/lmtt/m/n/12 template! syntax) and \T1/lmtt/b/n/12 reflection\T1/lmtt/m/n/12
+ , which could revolutionize hardware
+
+Overfull \hbox (4.79678pt too wide) in paragraph at lines 1528--1529
+\T1/lmtt/m/n/12 generation. For instance, a hypothetical generate$[]\OML/lmm/m/
+it/12 ardware < T >
+
+! LaTeX Error: \begin{document} ended by \end{verbatim}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1532 \end{verbatim}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.1532 \end{verbatim}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.1532 \end{verbatim}
+                     
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.1532 \end{verbatim}
+                     
+
+Overfull \hbox (5.0563pt too wide) in paragraph at lines 1533--1534
+\T1/lmr/m/n/12 This would lever-age tem-plate metapro-gram-ming to auto-generat
+e Ver-ilog/Sys-
+
+[55]
+[56]
+Overfull \hbox (91.65024pt too wide) in paragraph at lines 1588--1588
+[]    \T1/lmtt/m/n/12 return t.vruntime + delta_time * (1.0 + t.load / 2.0); //
+ Simplified model[] 
+
+Overfull \hbox (110.17525pt too wide) in paragraph at lines 1602--1602
+[]    \T1/lmtt/m/n/12 return utilization <= 3 / (1 << 2); // Critical utilizati
+on bound for n tasks[] 
+
+[57]
+Overfull \hbox (3.15503pt too wide) in paragraph at lines 1612--1613
+[]\T1/lmr/bx/n/12 ARM's Big.LITTLE \T1/lmr/m/n/12 ar-chi-tec-ture dy-nam-i-call
+y switches be-tween high-
+
+Overfull \hbox (134.87526pt too wide) in paragraph at lines 1630--1630
+[]\T1/lmtt/m/n/12 std::atomic<std::vector<Thread>> global_runqueues; // Protect
+ed by lockless protocols[] 
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1630--1630
+[]        \T1/lmtt/m/n/12 thread.vruntime += getCurrentTime(); // Update virtua
+l time[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 1630--1630
+[]        \T1/lmtt/m/n/12 global_runqueues.fetch_add(thread); // Atomically upd
+ate global state[] 
+
+[58]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1675 ...elemetry (e.g., via \texttt{perf_events}
+                                                  ) to optimize for latency,...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1675 ...elemetry (e.g., via \texttt{perf_events}
+                                                  ) to optimize for latency,...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1676 
+       
+
+Overfull \hbox (254.225pt too wide) in paragraph at lines 1675--1676
+\T1/lmr/m/n/12 schedul-ing that learns from hard-ware teleme-try (e.g., via \T1
+/lmtt/m/n/12 perf$[]\OML/lmm/m/it/12 vents\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 too
+ptimizeforlatency; throughput; andenergyefficiency:$ 
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ts1lmtt.fd)
+Overfull \hbox (28.39288pt too wide) in paragraph at lines 1682--1683
+[]\T1/lmtt/m/n/12 Intel\TS1/lmtt/m/n/12 � \T1/lmtt/m/n/12 64 and IA-32 Architec
+tures Optimization Reference Manual 
+
+[59]
+Overfull \hbox (31.9742pt too wide) in paragraph at lines 1690--1692
+\T1/lmtt/b/n/12 4.2 MESI Protocol \T1/lmtt/m/it/12 Concurrency in Modern System
+s: Hardware-Software
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1697--1698
+\T1/lmtt/m/n/12 At the silicon level, modern processors operate at GHz frequenc
+ies,
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1697--1698
+\T1/lmtt/m/n/12 enabling parallel execution of instructions. Each core typicall
+y
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1697--1698
+\T1/lmtt/m/n/12 includes an L1/L2 cache to reduce memory latency. However, when
+
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1697--1698
+\T1/lmtt/m/n/12 multiple cores access shared memory locations, inconsistencies 
+arise.
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1697--1698
+\T1/lmtt/m/n/12 For instance, if Core A writes to a cache line while Core B hol
+ds
+
+Overfull \hbox (9.9082pt too wide) in paragraph at lines 1697--1698
+\T1/lmtt/m/n/12 a stale copy, the system violates \T1/lmtt/m/it/12 visibility g
+uarantees \T1/lmtt/m/n/12 (Section
+
+Overfull \hbox (40.03331pt too wide) in paragraph at lines 1697--1698
+\T1/lmtt/m/n/12 3.3). The MESI protocol addresses this by enforcing \T1/lmtt/m/
+it/12 cache coherence\T1/lmtt/m/n/12 :
+
+Overfull \hbox (83.35802pt too wide) in paragraph at lines 1699--1700
+[]\T1/lmtt/m/n/12 Silicon-level coherence protocols operate via \T1/lmtt/m/it/1
+2 snooping \T1/lmtt/m/n/12 or \T1/lmtt/m/it/12 directory-based
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1699--1700
+\T1/lmtt/m/n/12 mechanisms. Snooping protocols (e.g., MESI) flood the network w
+ith
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1699--1700
+\T1/lmtt/m/n/12 read/write requests, while directory-based protocols track owne
+rship.
+
+Overfull \hbox (73.12523pt too wide) in paragraph at lines 1699--1700
+\T1/lmtt/m/n/12 MESI, a variant of snooping protocols, balances simplicity and 
+performance,
+
+Overfull \hbox (25.84995pt too wide) in paragraph at lines 1705--1706
+\T1/lmtt/m/n/12 MESI defines four states for each cache line: \T1/lmtt/b/n/12 M
+odified\T1/lmtt/m/n/12 , \T1/lmtt/b/n/12 Exclusive\T1/lmtt/m/n/12 ,
+
+Overfull \hbox (19.175pt too wide) in paragraph at lines 1705--1706
+\T1/lmtt/b/n/12 Shared\T1/lmtt/m/n/12 , and \T1/lmtt/b/n/12 Invalid\T1/lmtt/m/n
+/12 . Each state reflects the line's ownership and
+
+Overfull \hbox (33.8578pt too wide) in paragraph at lines 1709--1710
+[]\T1/lmtt/b/n/12 Modified (M)\T1/lmtt/m/n/12 : The line is \T1/lmtt/m/it/12 pr
+ivately owned \T1/lmtt/m/n/12 by a core and differs
+
+Overfull \hbox (9.87488pt too wide) in paragraph at lines 1709--1710
+\T1/lmtt/m/n/12 from main memory. The core holding this state has exclusive
+
+[60]
+Overfull \hbox (9.28278pt too wide) in paragraph at lines 1710--1711
+[]\T1/lmtt/b/n/12 Exclusive (E)\T1/lmtt/m/n/12 : The line is \T1/lmtt/m/it/12 p
+rivately owned \T1/lmtt/m/n/12 and matches main
+
+Overfull \hbox (52.00786pt too wide) in paragraph at lines 1711--1712
+[]\T1/lmtt/b/n/12 Shared (S)\T1/lmtt/m/n/12 : The line is \T1/lmtt/m/it/12 clea
+nly cached \T1/lmtt/m/n/12 by multiple cores, matching
+
+Overfull \hbox (24.40465pt too wide) in paragraph at lines 1715--1716
+ []\T1/lmr/bx/n/12 **State Tran-si-tions[] \T1/lmtt/m/n/12 Transitions occur up
+on \T1/lmtt/m/it/12 read \T1/lmtt/m/n/12 or \T1/lmtt/m/it/12 write \T1/lmtt/m/n
+/12 requests.
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1742--1742
+[]                \T1/lmtt/m/n/12 state = MESIState::Exclusive; // Local cache 
+wins[] 
+
+Overfull \hbox (104.00024pt too wide) in paragraph at lines 1742--1742
+[]                \T1/lmtt/m/n/12 state = MESIState::Shared; // Other caches ma
+y hold valid copies[] 
+
+[61]
+Overfull \hbox (8.4245pt too wide) in paragraph at lines 1744--1757
+[]\T1/lmtt/b/n/12 Figure 1: MESI State Transitions \T1/lmtt/m/n/12 | Trigger | 
+Current State |
+
+Overfull \hbox (147.22527pt too wide) in paragraph at lines 1744--1757
+\T1/lmtt/m/n/12 New State | Notes | |-------------------------|---------------|
+-----------|-------------------------------------------------------------------
+---|
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1744--1757
+\T1/lmtt/m/n/12 | Read Miss (Remote Hit) | S | S | Other caches remain valid. |
+
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1744--1757
+\T1/lmtt/m/n/12 | Read Miss (Remote Miss)| I | E | Line is fetched and marked e
+xclusive.
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1744--1757
+\T1/lmtt/m/n/12 | | Read Miss (Remote Hit) | E | S | Other caches are invalidat
+ed
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1744--1757
+\T1/lmtt/m/n/12 during fetch. | | Read Miss (Remote Miss) | E | M | Line is mod
+ified
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1744--1757
+\T1/lmtt/m/n/12 locally. | | Write Miss | S | I | Line is invalidated. | | Writ
+e
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1744--1757
+\T1/lmtt/m/n/12 Miss | E | I | Line is invalidated. | | Write Miss | M | I | Li
+ne
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1744--1757
+\T1/lmtt/m/n/12 is invalidated. | | Read Hit | M | I | Write-through to memory.
+
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1744--1757
+\T1/lmtt/m/n/12 | | Read Hit | E | E | No change. | | Read Hit | S | S | No cha
+nge.
+
+Overfull \hbox (15.58327pt too wide) in paragraph at lines 1762--1763
+\T1/lmtt/m/n/12 Silicon-level MESI implementation relies on \T1/lmtt/m/it/12 sn
+ooping networks \T1/lmtt/m/n/12 and
+
+Overfull \hbox (6.94998pt too wide) in paragraph at lines 1762--1763
+\T1/lmtt/m/it/12 directory tags\T1/lmtt/m/n/12 . Each core snoops all memory re
+quests, and cache
+
+Overfull \hbox (37.31647pt too wide) in paragraph at lines 1762--1763
+\T1/lmtt/m/n/12 controllers use \T1/lmtt/m/it/12 parity bits \T1/lmtt/m/n/12 or
+ \T1/lmtt/m/it/12 state encodings \T1/lmtt/m/n/12 to track line states. 
+
+Overfull \hbox (40.97043pt too wide) in paragraph at lines 1765--1766
+ []\T1/lmr/bx/n/12 **Snooping Net-work[] \T1/lmtt/m/n/12 A \T1/lmtt/m/it/12 cro
+ssbar switch \T1/lmtt/m/n/12 or \T1/lmtt/m/it/12 bus-based \T1/lmtt/m/n/12 snoo
+ping network
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1765--1766
+\T1/lmtt/m/n/12 routes requests. For example, a write request from Core A to ad
+dress
+
+Overfull \hbox (17.29973pt too wide) in paragraph at lines 1768--1769
+[]\T1/lmtt/b/n/12 Validation\T1/lmtt/m/n/12 : If any core has S or E, it invali
+dates its copy. 
+
+Overfull \hbox (22.84981pt too wide) in paragraph at lines 1769--1770
+[]\T1/lmtt/b/n/12 Write\T1/lmtt/m/n/12 : Core A writes to memory (write-through
+) or updates its
+
+Overfull \hbox (1.53264pt too wide) in paragraph at lines 1814--1815
+ []\T1/lmr/bx/n/12 **Directory-Based MESI[] \T1/lmtt/m/n/12 Some systems use a 
+\T1/lmtt/m/it/12 directory table \T1/lmtt/m/n/12 to
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1814--1815
+\T1/lmtt/m/n/12 track states, reducing bus traffic. Each entry in the directory
+
+
+Overfull \hbox (35.17502pt too wide) in paragraph at lines 1820--1821
+[]\T1/lmtt/m/n/12 Transitions update the directory atomically. For example, a w
+rite
+
+[62]
+Overfull \hbox (10.15817pt too wide) in paragraph at lines 1826--1827
+\T1/lmtt/m/n/12 MESI supports two write policies: \T1/lmtt/m/it/12 write-throug
+h \T1/lmtt/m/n/12 and \T1/lmtt/m/it/12 write-back\T1/lmtt/m/n/12 . 
+
+Overfull \hbox (11.49968pt too wide) in paragraph at lines 1829--1830
+[]\T1/lmtt/b/n/12 Write-Through\T1/lmtt/m/n/12 : Every write updates main memor
+y immediately.
+
+Overfull \hbox (11.12473pt too wide) in paragraph at lines 1830--1831
+[]\T1/lmtt/b/n/12 Write-Back\T1/lmtt/m/n/12 : Writes are buffered in the cache 
+until the line
+
+Overfull \hbox (16.04988pt too wide) in paragraph at lines 1830--1831
+\T1/lmtt/m/n/12 is evicted. Reduces memory traffic but increases complexity. 
+
+Overfull \hbox (14.70837pt too wide) in paragraph at lines 1832--1833
+\T1/lmtt/m/n/12 Write-back requires tracking \T1/lmtt/m/it/12 dirty bits \T1/lm
+tt/m/n/12 for Modified lines. Upon
+
+Overfull \hbox (36.32468pt too wide) in paragraph at lines 1840--1841
+[]\T1/lmtt/b/n/12 Bus Contention\T1/lmtt/m/n/12 : Snooping networks scale poorl
+y with core count. 
+
+Overfull \hbox (19.38306pt too wide) in paragraph at lines 1854--1855
+[]\T1/lmtt/b/n/12 MOESI\T1/lmtt/m/n/12 : Adds an \T1/lmtt/m/it/12 Owned \T1/lmt
+t/m/n/12 state for write buffers, improving write
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1857--1858
+\T1/lmtt/m/n/12 MESI remains popular due to its simplicity and compatibility wi
+th
+
+[63]
+Overfull \hbox (36.69963pt too wide) in paragraph at lines 1865--1866
+[]\T1/lmtt/b/n/12 Power Consumption\T1/lmtt/m/n/12 : Invalidations increase bus
+ activity, raising
+
+Overfull \hbox (11.24971pt too wide) in paragraph at lines 1866--1867
+[]\T1/lmtt/b/n/12 Scalability\T1/lmtt/m/n/12 : Limited to ~32 cores due to snoo
+ping overhead. 
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1868--1869
+\T1/lmtt/m/n/12 Emerging systems use hybrid protocols (e.g., directory-based fo
+r
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1868--1869
+\T1/lmtt/m/n/12 large-scale systems) or coherence by software (e.g., transactio
+nal
+
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 1874--1875
+\T1/lmtt/m/n/12 MESI is a foundational protocol for cache coherence, balancing 
+correctness
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1874--1875
+\T1/lmtt/m/n/12 and performance. Its silicon-level implementation involves intr
+icate
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1874--1875
+\T1/lmtt/m/n/12 state machines, snooping networks, and write policies. Understa
+nding
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1874--1875
+\T1/lmtt/m/n/12 MESI is critical for designing concurrent systems, from low-lev
+el
+
+Overfull \hbox (1.02495pt too wide) in paragraph at lines 1885--1887
+\T1/lmtt/b/n/12 4.3 Atomic Logic \T1/lmtt/m/n/12 Concurrency in modern systems 
+hinges on atomic
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1885--1887
+\T1/lmtt/m/n/12 logic, the fundamental building block for ensuring correctness 
+in
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1885--1887
+\T1/lmtt/m/n/12 shared-memory parallelism. At its core, atomicity guarantees th
+at
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1885--1887
+\T1/lmtt/m/n/12 certain operations appear indivisible, even when executed concu
+rrently
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1885--1887
+\T1/lmtt/m/n/12 by multiple threads or cores. This section delves into the sili
+con-level
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1885--1887
+\T1/lmtt/m/n/12 implementation of atomic operations, their mathematical underpi
+nnings,
+)
+Runaway argument?
+{1 \\{\}text{ executes } \\{\}text{Op} \\{\}text{ and } T\textit {2 \\\ETC.
+! File ended while scanning use of \textit .
+<inserted text> 
+                \par 
+<*> fresh_latex_document.tex
+                            
+! Emergency stop.
+<*> fresh_latex_document.tex
+                            
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on fresh_latex_document.log.

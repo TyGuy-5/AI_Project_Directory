@@ -1,0 +1,28 @@
+Alright, let us proceed with this audit. As a rigorous engineer, I approach all code, and indeed all documentation, with a critical eye towards precision, clarity, and adherence to established best practices.
+
+**AUDIT REPORT: C++ Core Guideline Violations (Raw Pointers)**
+
+**Input Material Analysis:**
+
+The provided document is a LaTeX source file, specifically detailing an introduction to C++20 Concepts. It sets up a `lstlisting` environment for C++ code examples and begins to define a concept named `Addable`.
+
+**Findings:**
+
+Upon meticulous examination of the provided text, I must report a critical deficiency concerning the requested audit scope. The document, while meticulously formatted for C++ code presentation, **does not contain any complete C++ code snippets that utilize raw pointers.** The `lstlisting` block is incomplete, terminating abruptly after `concept Addable = requires(T a, T b) {`.
+
+Therefore, I am unable to perform the requested analysis for C++ Core Guideline violations pertaining to raw pointers, as there is no relevant C++ code to scrutinize within the provided material.
+
+**Recommendations for Future Audits (when relevant code is provided):**
+
+Should you provide C++ code containing raw pointers in the future, my audit would rigorously focus on the following C++ Core Guidelines, among others:
+
+1.  **R.3: A raw pointer (`T*`) is non-owning.** This is fundamental. If a raw pointer is used, its lifetime must be managed externally, typically by a smart pointer or an RAII object.
+2.  **R.4: A raw pointer (`T*`) should not be `delete`d.** Explicit `delete` operations on raw pointers are a primary source of memory leaks, double-frees, and other resource management errors. Ownership should be expressed via smart pointers.
+3.  **R.5: Prefer `std::unique_ptr` or `std::shared_ptr` over raw pointers for ownership.** This is the cornerstone of modern C++ resource management. Raw pointers should almost never signify ownership.
+4.  **R.11: Avoid calling `new` and `delete` explicitly.** These low-level operations should be encapsulated within smart pointer factories or custom allocators, not exposed in application logic.
+5.  **R.20: Use `gsl::owner<T*>` to indicate a pointer owns its object.** If, for highly specialized reasons, raw owning pointers *must* be used, they should be explicitly marked with `gsl::owner` from the Guidelines Support Library to convey their semantic intent.
+6.  **R.22: Use `gsl::not_null<T*>` to indicate that a pointer must not be null.** This improves type safety and allows static analysis to catch potential null dereferences.
+7.  **R.30: Take smart pointers as parameters to express ownership expectations.**
+    *   `const std::unique_ptr<T>&` for observing unique ownership.
+    *   `std::shared_ptr<T>` (by value) for shared ownership, or `const std::shared_ptr<T>&` for observing shared ownership.
+8.  **R.32: Take `T*` or `T&` arguments only when they

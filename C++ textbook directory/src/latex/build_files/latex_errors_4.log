@@ -1,0 +1,4514 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./full_latex_document.tex
+LaTeX2e <2024-11-01> patch level 2
+L3 programming layer <2025-01-18>
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2024/06/29 v1.4n Standard LaTeX document class
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/size12.clo))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/inputenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/fontenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/lmodern.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hyperref.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/iftex/iftex.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/keyval.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.
+sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/infwarerr/infwarerr.sty)))
+ (/usr/local/texlive/2025basic/texmf-dist/tex/latex/hycolor/hycolor.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/nameref.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/refcount/refcount.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/gettitlestring/gettitlestr
+ing.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/kvoptions/kvoptions.sty)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/etoolbox/etoolbox.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/stringenc/stringenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/pd1enc.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/intcalc/intcalc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/puenc.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/url/url.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/bitset/bitset.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty)
+) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/atbegshi-ltx.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hpdftex.def
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/atveryend-ltx.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/rerunfilecheck/rerunfilechec
+k.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/uniquecounter/uniquecounte
+r.sty)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/graphicx.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/graphics.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/trig.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-cfg/graphics.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-def/pdftex.def)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstpatch.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstmisc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.cfg))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/xcolor/xcolor.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-cfg/color.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsmath.sty
+For additional information on amsmath, use the `?' option.
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amstext.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsgen.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsbsy.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsmath/amsopn.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/amssymb.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/amsfonts.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfutil-comm
+on.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfutil-late
+x.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.
+tex (/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/pgf.revision.tex))
+) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty
+ (/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.cod
+e.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code
+.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibra
+ryfiltered.code.tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdf
+tex.def
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-com
+mon-pdf.def)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoft
+path.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprot
+ocol.code.tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.cod
+e.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.
+tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathparser.cod
+e.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+basic.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+trigonometric.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+random.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+comparison.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+base.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+round.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+misc.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.
+integerarithmetics.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.
+tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code
+.tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfint.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoin
+ts.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepath
+construct.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepath
+usage.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescop
+es.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregrap
+hicstate.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretran
+sformations.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequic
+k.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobje
+cts.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepath
+processing.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearro
+ws.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshad
+e.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimag
+e.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexte
+rnal.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelaye
+rs.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretran
+sparency.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatt
+erns.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.
+code.tex)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/modules/pgfmoduleshape
+s.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.
+code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-ve
+rsion-0-65.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-ve
+rsion-1-18.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/utilities/pgffor.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code
+.tex)) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/pgf/math/pgfmath.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex)
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/utilities/pgffor.code.
+tex))
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tik
+z.code.tex
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/libraries/pgflibrarypl
+othandlers.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/modules/pgfmodulematri
+x.code.tex)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pgf/frontendlayer/tikz/lib
+raries/tikzlibrarytopaths.code.tex)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/booktabs/booktabs.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/t1lmr.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/l3backend/l3backend-pdftex.d
+ef) (./full_latex_document.aux) (./full_latex_document.out)
+(./full_latex_document.out)
+(/usr/local/texlive/2025basic/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.s
+ty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+)) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ot1lmr.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omllmm.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omslmsy.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omxlmex.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsa.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsb.fd)
+(./full_latex_document.toc)
+[1{/usr/local/texlive/2025basic/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/
+usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}]
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/t1lmtt.fd)
+[2]
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 78--78
+[]        \T1/lmtt/m/n/12 if (req.type == SPECULATIVE_FETCH && !speculativeCach
+e.empty()) {[] 
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ts1lmr.fd)
+[3{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}{/usr/
+local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}]
+Overfull \hbox (11.67686pt too wide) in paragraph at lines 95--96
+\T1/lmr/m/n/12 con-flicts (e.g., mul-ti-ple in-struc-tions ac-cess-ing the same
+ func-tional unit). Silicon-
+
+[4]
+Overfull \hbox (153.40027pt too wide) in paragraph at lines 139--139
+[]\T1/lmtt/m/n/12 \text{Clock Period} = T = \max(\text{Logic Delay}, \text{Cell
+ Delay}, \text{Clock Skew})[] 
+
+[5]
+Overfull \hbox (5.12282pt too wide) in paragraph at lines 173--174
+[]\T1/lmr/m/n/12 Compiler con-tracts for-mal-ize the no-tion of \T1/lmr/m/it/12
+ pro-gram in-vari-ants \T1/lmr/m/n/12 as hardware-
+
+Overfull \hbox (3.06589pt too wide) in paragraph at lines 173--174
+\T1/lmr/m/n/12 where \{}(P\{}) is the pre-condition (must hold be-fore ex-e-cu-
+tion), \{}(Q\{})
+! Missing $ inserted.
+<inserted text> 
+                $
+l.177 ...ckslash\{\}text\{valid\textbackslash\{\}_
+                                                  addr\}(A) \textbackslash\{...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 177.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 178.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 179.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.180 
+      
+
+Overfull \hbox (2812.1524pt too wide) in paragraph at lines 175--180
+\T1/lmr/m/n/12 a load op-er-a-tion can be for-mal-ized as: \{}[ \{}{ \{}text{va
+lid\{}$[]\OML/lmm/m/it/12 ddr\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 (\OML/lmm/m/it/1
+2 A\OT1/lmr/m/n/12 )\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 land\OMS/lmsy/m/n/12 n
+fg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 aligned\OMS/lmsy/m/n/
+12 g\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 A; \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 t
+ext\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 align\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 )\
+OMS/lmsy/m/n/12 nfggnfg\OML/lmm/m/it/12 quad\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/1
+2 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 load\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 
+(\OML/lmm/m/it/12 A\OT1/lmr/m/n/12 )\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 quad\O
+MS/lmsy/m/n/12 nfgfnfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 d
+ata\OMS/lmsy/m/n/12 nfgg\OML/lmm/m/it/12 valid\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12
+ (\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 r
+esult\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 )\OMS/lmsy/m/n/12 nfggnfg\OT1/lmr/m/n/12
+ ]\OML/lmm/m/it/12 where\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OMS/lmsy/m/n/12 n
+fg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 valid\OMS/lmsy/m/n/12
+ nfg[]\OML/lmm/m/it/12 ddr\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 A
+\OT1/lmr/m/n/12 )\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 ensurest
+headdress\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 A\OMS/lmsy/m/n/1
+2 nfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 iswithinbounds; \OMS/lmsy/m/n/12 nfg\OT1
+/lmr/m/n/12 (\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lm
+m/m/it/12 aligned\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 A; \OMS/lm
+sy/m/n/12 nfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 align\OMS/
+lmsy/m/n/12 g\OT1/lmr/m/n/12 )\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lmm/m/i
+t/12 enforcesalignmentrequirements; and\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OM
+S/lmsy/m/n/12 nfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 data\O
+MS/lmsy/m/n/12 nfgg\OML/lmm/m/it/12 valid\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 (\OM
+S/lmsy/m/n/12 nfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 result
+\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 )\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lm
+m/m/it/12 guaranteesthefetcheddataiscorrect:Thecompilerinsertshardwarechecksfor
+theseconditions; leveragingthesilicon[]smemoryprotectionunits\OT1/lmr/m/n/12 (\
+OML/lmm/m/it/12 MPUs\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 ormemorymanagementunits\O
+T1/lmr/m/n/12 (\OML/lmm/m/it/12 MMUs\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 :$ 
+
+[6{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{/u
+sr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}]
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 207--207
+[]\T1/lmtt/m/n/12 +-------------------+       +-------------------+       +----
+---------------+[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 207--207
+[]\T1/lmtt/m/n/12 |                   |       |                   |       |    
+               |[] 
+
+Overfull \hbox (91.65024pt too wide) in paragraph at lines 207--207
+[]\T1/lmtt/m/n/12 |   CPU Core        +------>+   Contract Logic   +------>+   
+Memory Fabric   |[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 207--207
+[]\T1/lmtt/m/n/12 |                   |       |                   |       |    
+               |[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 207--207
+[]\T1/lmtt/m/n/12 +-------------------+       +-------------------+       +----
+---------------+[] 
+
+[7]
+[8]
+[9]
+Overfull \hbox (25.16685pt too wide) in paragraph at lines 279--280
+\T1/lmr/m/n/12 with-out the tra-di-tional pit-falls of call-back hell or the ve
+r-bosity of fu-tures/promises. 
+
+[10]
+Overfull \hbox (1.85083pt too wide) in paragraph at lines 286--287
+[]\T1/lmr/bx/n/12 Power Ef-fi-ciency: \T1/lmr/m/n/12 The abil-ity to man-age mi
+l-lions of lightweight corou-
+
+[11]
+[12]
+Overfull \hbox (1.433pt too wide) in paragraph at lines 308--309
+[]\T1/lmr/bx/n/12 Reduced Al-lo-ca-tion/Deal-lo-ca-tion Over-head: \T1/lmr/m/n/
+12 Move se-man-tics can
+
+Overfull \hbox (10.06909pt too wide) in paragraph at lines 310--311
+[]\T1/lmr/bx/n/12 C++23 En-hance-ments: \T1/lmr/m/n/12 Fea-tures like \T1/lmtt/
+m/n/12 std::span\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 std::string_view\T1/lmr/m/n/12
+ ,
+
+[13]
+[14]
+Overfull \hbox (15.07349pt too wide) in paragraph at lines 332--333
+[]\T1/lmr/bx/n/12 Hardware-Assisted Compile-Time Com-pu-ta-tion: \T1/lmr/m/n/12
+ While \T1/lmtt/m/n/12 constexpr
+
+Overfull \hbox (11.336pt too wide) in paragraph at lines 333--334
+[]\T1/lmr/bx/n/12 Enabling New Paradigms: \T1/lmtt/m/n/12 constexpr \T1/lmr/m/n
+/12 en-ables paradigms like compile-
+
+[15]
+[16]
+Overfull \hbox (1.4556pt too wide) in paragraph at lines 362--363
+[]\T1/lmr/m/n/12 The stack's \T1/lmr/bx/n/12 frag-mented al-lo-ca-tion pat-tern
+ \T1/lmr/m/n/12 (push/pop) min-i-mizes frag-
+
+Overfull \hbox (30.21274pt too wide) in paragraph at lines 362--363
+\T1/lmr/m/n/12 cally 1^^U2 MiB). Own-er-ship prim-i-tives like \T1/lmtt/m/n/12 
+std::unique_ptr \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 std::shared_ptr
+
+Overfull \hbox (152.86893pt too wide) in paragraph at lines 379--389
+[][][]  
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+[17]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.424 ...er} directives (e.g., \texttt{_SEH\}next}
+                                                   on Windows).
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.424 ...er} directives (e.g., \texttt{_SEH\}next}
+                                                   on Windows).
+! Missing $ inserted.
+<inserted text> 
+                $
+l.425 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.425 
+      
+
+[18]
+Overfull \hbox (17.92368pt too wide) in paragraph at lines 434--435
+[]\T1/lmr/bx/n/12 Thread-Local Stor-age (TLS)\T1/lmr/m/n/12 : Stack-allocated T
+LS (e.g., \T1/lmtt/m/n/12 thread_local
+Runaway argument?
+{stack\_depth__i \right ) \end {equation} 
+! Paragraph ended before \text@ was complete.
+<to be read again> 
+                   \par 
+l.440 
+      
+! Missing $ inserted.
+<inserted text> 
+                $
+l.440 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.440 
+      
+! Missing \right. inserted.
+<inserted text> 
+                \right .
+l.440 
+      
+! Display math should end with $$.
+<to be read again> 
+                   \tex_par:D 
+l.440 
+      
+! Extra }, or forgotten \endgroup.
+\par ...m \@noitemerr {\@@par }\fi \else {\@@par }
+                                                  \fi 
+l.440 
+      
+
+! LaTeX Error: \begin{equation} on input line 437 ended by \end{itemize}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.441 \end{itemize}
+                   
+
+Overfull \hbox (40.73589pt too wide) in paragraph at lines 453--453
+ []    \T1/lmtt/m/n/12 _mm256_store_ps(A + i, _mm256_set1_ps(i)); // Alignment 
+check[] 
+
+Overfull \hbox (65.4499pt too wide) in paragraph at lines 466--466
+ []\T1/lmtt/m/n/12 auto ptr = new (ss.allocate<MyStruct>()) MyStruct{}; // Plac
+ement new[] 
+
+Overfull \hbox (12.3408pt too wide) in paragraph at lines 468--469
+[]\T1/lmr/m/n/12 This would en-able \T1/lmr/bx/n/12 zero-allocation poly-mor-ph
+ism \T1/lmr/m/n/12 and \T1/lmr/bx/n/12 cache-friendly
+
+[19{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}]
+Overfull \hbox (7.68181pt too wide) in paragraph at lines 471--472
+[]\T1/lmr/bx/n/12 Formal Ver-i-fi-ca-tion\T1/lmr/m/n/12 : Stack ge-om-e-try cou
+ld be mod-eled in silicon-
+
+[20]
+Overfull \hbox (33.13377pt too wide) in paragraph at lines 501--502
+\T1/lmr/m/n/12 unique ca-pa-bil-ity. A ca-pa-bil-ity \{}( c \{}) is a pair \{}(
+ (\{}text{base},
+
+Overfull \hbox (0.17294pt too wide) in paragraph at lines 505--510
+\T1/lmr/m/n/12 ```cpp auto arena = lin-ear::HeapManifold::create<LinearArena>(4
+096);
+
+[21]
+Overfull \hbox (3.25916pt too wide) in paragraph at lines 533--534
+[]\T1/lmr/bx/n/12 Bounds In-vari-ance\T1/lmr/m/n/12 : For any ca-pa-bil-ity \{}
+( c = (\{}text{base},
+
+Overfull \hbox (40.92018pt too wide) in paragraph at lines 533--534
+\T1/lmr/m/n/12 \{}text{offset}) \{}), the off-set must sat-isfy \{}( 0 \{}leq \
+{}text{offset}
+
+Overfull \hbox (12.10179pt too wide) in paragraph at lines 545--546
+\T1/lmr/m/n/12 re-turn a new ca-pa-bil-ity \{}( c' = (\{}text{parent}, \{}text{
+offset})
+
+Overfull \hbox (64.65364pt too wide) in paragraph at lines 545--546
+\T1/lmr/m/n/12 \{}) such that \{}( \{}text{offset} + s \{}leq \{}text{size}(\{}
+text{parent})
+
+[22]
+Overfull \hbox (90.14291pt too wide) in paragraph at lines 605--605
+ []    \T1/lmtt/m/n/12 HeapHandle(void* ptr, std::uint64_t size) : ptr(ptr), re
+f_count(1) {}[] 
+
+Overfull \hbox (195.12497pt too wide) in paragraph at lines 605--605
+ []    \T1/lmtt/m/n/12 HeapHandle(HeapHandle&& other) noexcept : ptr(other.ptr)
+, ref_count(other.ref_count) {[] 
+
+[23]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.615       using align = std::alignment_
+                                         of\}v<T>;
+! Missing $ inserted.
+<inserted text> 
+                $
+l.620 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.620 
+      
+
+Overfull \hbox (149.42581pt too wide) in paragraph at lines 612--620
+\T1/lmr/m/n/12 ```cpp tem-plate<typename T, std::size_t N> auto lin-ear::HeapMa
+nifold::allocate_bulk(std::span<T,
+
+Overfull \hbox (56.60652pt too wide) in paragraph at lines 612--620
+\OML/lmm/m/it/12 hardware \OT1/lmr/m/n/12 :: \OML/lmm/m/it/12 bump[]lloc\OMS/lm
+sy/m/n/12 g\OML/lmm/m/it/12 bulk\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 align; N \OMS
+/lmsy/m/n/12 ^^C \OML/lmm/m/it/12 sizeof\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 T\OT1
+/lmr/m/n/12 )); \OML/lmm/m/it/12 returnlinear \OT1/lmr/m/n/12 :: \OML/lmm/m/it/
+12 HeapHandle <
+! Extra }, or forgotten \endgroup.
+\@par ... \@noitemerr {\@@par }\fi \else {\@@par }
+                                                  \fi 
+l.620 
+      
+
+[24]
+Overfull \hbox (6.65767pt too wide) in paragraph at lines 639--640
+[]\T1/lmr/bx/n/12 Memory Foot-print\T1/lmr/m/n/12 : Re-duced frag-men-ta-tion v
+ia capability-based
+
+[25]
+[26]
+[27]
+Overfull \hbox (83.97491pt too wide) in paragraph at lines 712--712
+ []    \T1/lmtt/m/n/12 explicit GPIO(volatile uint32_t* base) : base(base), dir
+ection(0) {}[] 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.721 ...e.g., \texttt{call _\}cxa_begin\}cleanup}
+                                                   for destructors).
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.721 ...e.g., \texttt{call _\}cxa_begin\}cleanup}
+                                                   for destructors).
+! Missing $ inserted.
+<inserted text> 
+                $
+l.722 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.722 
+      
+
+Overfull \hbox (21.95387pt too wide) in paragraph at lines 721--722
+\T1/lmr/m/n/12 hard-ware in-struc-tions (e.g., \T1/lmtt/m/n/12 call $[]\OML/lmm
+/m/it/12 cxa[]egin\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 cleanupfordestructors\OT1/
+lmr/m/n/12 )\OML/lmm/m/it/12 :[]$ 
+
+[28]
+Overfull \hbox (8.37456pt too wide) in paragraph at lines 734--734
+ []    \T1/lmtt/m/n/12 Buffer(size_t s) : data(new uint8_t[s]), size(s) {}[] 
+
+Overfull \hbox (273.89969pt too wide) in paragraph at lines 734--734
+ []    \T1/lmtt/m/n/12 Buffer(Buffer&& other) noexcept : data(other.data), size
+(other.size) { other.data = nullptr; }[] 
+
+[29]
+[30]
+Overfull \hbox (46.9249pt too wide) in paragraph at lines 795--795
+ []    \T1/lmtt/m/n/12 explicit AutoLock(CriticalSection& cs) : cs(cs) { cs.loc
+k(); }[] 
+
+[31]
+Overfull \hbox (2.50612pt too wide) in paragraph at lines 823--824
+[]\T1/lmr/bx/n/12 Smart Point-ers\T1/lmr/m/n/12 : \T1/lmtt/m/n/12 std::unique_p
+tr \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 std::shared_ptr \T1/lmr/m/n/12 man-
+
+Overfull \hbox (175.09964pt too wide) in paragraph at lines 831--831
+ []    \T1/lmtt/m/n/12 void operator()(volatile uint32_t* ptr) const noexcept {
+ /* Free hardware */ }[] 
+
+Overfull \hbox (255.37468pt too wide) in paragraph at lines 831--831
+ []\T1/lmtt/m/n/12 auto hw = std::unique_ptr<volatile uint32_t, HardwareDeleter
+>(new uint32_t, HardwareDeleter{});[] 
+
+[32]
+Overfull \hbox (0.81027pt too wide) in paragraph at lines 877--878
+[]\T1/lmr/m/n/12 Smart point-ers in C++ (e.g., \T1/lmtt/m/n/12 std::unique_ptr\
+T1/lmr/m/n/12 , \T1/lmtt/m/n/12 std::shared_ptr\T1/lmr/m/n/12 ) are high-
+
+[33]
+Overfull \hbox (6.4073pt too wide) in paragraph at lines 893--894
+[]\T1/lmr/bx/n/12 Cache Line Own-er-ship\T1/lmr/m/n/12 : The cache line con-tai
+n-ing \T1/lmtt/m/n/12 ptr \T1/lmr/m/n/12 is marked
+
+Overfull \hbox (1.12312pt too wide) in paragraph at lines 893--894
+\T1/lmr/m/n/12 ex-clu-sive (MESI state: Mod-i-fied/Ex-clu-sive/Shared/In-valid)
+, forc-
+
+Overfull \hbox (43.94904pt too wide) in paragraph at lines 896--897
+\T1/lmr/m/n/12 This atom-ic-ity is crit-i-cal for own-er-ship en-force-ment. Fo
+r ex-am-ple, \T1/lmtt/m/n/12 std::unique_ptr\T1/lmr/m/n/12 's
+
+[34]
+Overfull \hbox (2.7348pt too wide) in paragraph at lines 914--915
+\T1/lmr/m/n/12 LLC is re-spon-si-ble for cache line own-er-ship. When a \T1/lmt
+t/m/n/12 shared_ptr\T1/lmr/m/n/12 's
+! Missing $ inserted.
+<inserted text> 
+                $
+l.915 ... Ordering}: C++23's \texttt{memory_order}
+                                                   specifications translate ...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.915 ... Ordering}: C++23's \texttt{memory_order}
+                                                   specifications translate ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\text@ ...e {\textdef@ \displaystyle \f@size {#1}}
+                                                  {\textdef@ \textstyle \f@s...
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Missing $ inserted.
+<inserted text> 
+                $
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\text@ ...xtstyle \f@size {\firstchoice@false #1}}
+                                                  {\textdef@ \textstyle \sf@...
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Missing $ inserted.
+<inserted text> 
+                $
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\text@ ...tstyle \sf@size {\firstchoice@false #1}}
+                                                  {\textdef@ \textstyle \ssf...
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Missing $ inserted.
+<inserted text> 
+                $
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\text@ ...style \ssf@size {\firstchoice@false #1}}
+                                                  \check@mathfonts }
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Extra }, or forgotten $.
+\text@ ...firstchoice@false #1}}\check@mathfonts }
+                                                  
+l.915 ... example, \texttt{memory\}order_acq\}rel}
+                                                   corresponds to:
+! Missing $ inserted.
+<inserted text> 
+                $
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing { inserted.
+<to be read again> 
+                   $
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing { inserted.
+<to be read again> 
+                   $
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing { inserted.
+<to be read again> 
+                   $
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.916   \item \textbf
+                     {Acquire}: Barrier before load to prevent reordering of...
+
+
+Overfull \hbox (238.18008pt too wide) in paragraph at lines 915--916
+[]\T1/lmr/bx/n/12 Memory Or-der-ing\T1/lmr/m/n/12 : C++23's \T1/lmtt/m/n/12 mem
+ory$[]\OML/lmm/m/it/12 rderspecificationstranslatetohardwarememorybarriers:Fore
+xample; []$ 
+
+Overfull \hbox (3.07445pt too wide) in paragraph at lines 916--917
+[]\T1/lmtt/b/n/12 Acquire\T1/lmtt/m/n/12 : Barrier before load to prevent reord
+ering of
+
+Overfull \hbox (9.24945pt too wide) in paragraph at lines 917--918
+[]\T1/lmtt/b/n/12 Release\T1/lmtt/m/n/12 : Barrier before store to prevent reor
+dering of
+! Missing } inserted.
+<inserted text> 
+                }
+l.919 \end{itemize}
+                   
+! Missing $ inserted.
+<inserted text> 
+                $
+l.920 ...tation of \texttt{memory_order\}acq\_rel}
+                                                   involves:
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.920 ...tation of \texttt{memory_order\}acq\_rel}
+                                                   involves:
+! Missing $ inserted.
+<inserted text> 
+                $
+l.921 \begin{enumerate}
+                       
+! Missing } inserted.
+<inserted text> 
+                }
+l.921 \begin{enumerate}
+                       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.921 \begin{enumerate}
+                       
+! Missing $ inserted.
+<inserted text> 
+                $
+l.923 ...states. A \texttt{memory_order\}acq\_rel}
+                                                   load forces the cache lin...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.923 ...states. A \texttt{memory_order\}acq\_rel}
+                                                   load forces the cache lin...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.924 
+      
+! Missing } inserted.
+<inserted text> 
+                }
+l.924 
+      
+
+Overfull \hbox (2.84343pt too wide) in paragraph at lines 923--924
+[]\T1/lmr/bx/n/12 MOESI Pro-to-col\T1/lmr/m/n/12 : Mod-ern sys-tems use MOESI (
+Mod-i-fied/Own-
+
+Overfull \hbox (629.98997pt too wide) in paragraph at lines 923--924
+\T1/lmr/m/n/12 er/Ex-clu-sive/Shared/In-valid) to track cache line states. A \T
+1/lmtt/m/n/12 memory$[]\OML/lmm/m/it/12 rder\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 
+acq[]relloadforcesthecachelineto[]state; blockingothercoresfromaccessingituntil
+thetransactioncompletes:[]$ 
+
+! LaTeX Error: \begin{itemize} on input line 433 ended by \end{enumerate}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.925 \end{enumerate}
+                     
+
+Overfull \hbox (1.06883pt too wide) in paragraph at lines 931--932
+[]\T1/lmr/bx/n/12 Atomic Up-date\T1/lmr/m/n/12 : The ref-er-ence count up-date 
+uses \T1/lmtt/m/n/12 cmpxchg \T1/lmr/m/n/12 (Compare-
+
+[35]
+[36]
+[37]
+Overfull \hbox (0.99641pt too wide) in paragraph at lines 1006--1007
+[]\T1/lmr/m/n/12 Template ASM (As-sem-bly Metapro-gram-ming) rep-re-sents a par
+adigm shift
+
+Overfull \hbox (110.17525pt too wide) in paragraph at lines 1021--1021
+[]\T1/lmtt/m/n/12 concept HardwareType = requires { T{}; }; // Placeholder for 
+hardware constraints[] 
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1021--1021
+[]    \T1/lmtt/m/n/12 static constexpr auto output = compute_output<Primitives.
+..>();[] 
+
+[38]
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1049--1049
+[]    \T1/lmtt/m/n/12 static constexpr auto transition = [](auto state, auto in
+put) {[] 
+
+Overfull \hbox (28.35515pt too wide) in paragraph at lines 1050--1058
+\T1/lmr/m/n/12 The silicon-level be-hav-ior is mod-eled by a \T1/lmr/bx/n/12 Me
+aly ma-chine\T1/lmr/m/n/12 : \{}[ \{}text{Output}
+
+Overfull \hbox (54.77844pt too wide) in paragraph at lines 1050--1058
+\T1/lmr/m/n/12 = f(\{}text{State}, \{}text{Input}) \{}] \{}[ \{}text{NextState}
+ = g(\{}text{State},
+
+[39]
+[40]
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1103--1103
+[]        \T1/lmtt/m/n/12 asm volatile("if %0; execute optimized path" : : Conf
+ig);[] 
+
+[41]
+[42]
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1195--1195
+[]\T1/lmtt/m/n/12 concept Integral = std::same_as<T, bool> || std::same_as<T, c
+har> || ...;[] 
+
+[43]
+Overfull \hbox (116.35025pt too wide) in paragraph at lines 1267--1267
+[]    \T1/lmtt/m/n/12 { t } -> std::same_as<std::remove_pointer_t<T*>>; // Requ
+ires non-null pointer[] 
+
+[44]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1269 ...its like \texttt{std::remove_pointer\}t}
+                                                   to refine the constraints.
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1269 ...its like \texttt{std::remove_pointer\}t}
+                                                   to refine the constraints.
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1270 
+       
+
+Overfull \hbox (67.67188pt too wide) in paragraph at lines 1269--1270
+\T1/lmr/m/n/12 non-null. The com-piler uses type traits like \T1/lmtt/m/n/12 st
+d::remove$[]\OML/lmm/m/it/12 ointer\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 ttorefine
+theconstraints:$ 
+
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 1276--1277
+[]\T1/lmtt/m/n/12 At the silicon level, concepts are implemented via a combinat
+ion
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1276--1277
+\T1/lmtt/m/n/12 of template argument deduction and type trait evaluation. The c
+ompiler
+
+Overfull \hbox (37.94948pt too wide) in paragraph at lines 1279--1280
+[]\T1/lmtt/b/n/12 Deducing Template Arguments\T1/lmtt/m/n/12 : Using the usual 
+template deduction
+
+Overfull \hbox (43.24959pt too wide) in paragraph at lines 1280--1281
+[]\T1/lmtt/b/n/12 Checking Constraints\T1/lmtt/m/n/12 : For each requires expre
+ssion, the compiler
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 1280--1281
+\T1/lmtt/m/n/12 checks if the substituted expression is valid and satisfies
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1283--1284
+\T1/lmtt/m/n/12 This process is optimized by the compiler's template engine, wh
+ich
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1283--1284
+\T1/lmtt/m/n/12 caches constraint checks to avoid redundant computations. For e
+xample,
+
+Overfull \hbox (97.82524pt too wide) in paragraph at lines 1283--1284
+\T1/lmtt/m/n/12 the std::same_as concept is implemented by comparing the binary
+ representations
+
+Overfull \hbox (66.05003pt too wide) in paragraph at lines 1290--1291
+[]\T1/lmtt/m/n/12 Concepts improve compile-time errors by providing explicit co
+nstraints,
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1290--1291
+\T1/lmtt/m/n/12 reducing the need for verbose SFINAE techniques. At the silicon
+
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1290--1291
+\T1/lmtt/m/n/12 level, the compiler can quickly reject invalid template instant
+iations,
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1290--1291
+\T1/lmtt/m/n/12 reducing compile times. However, complex concepts can increase 
+compile
+
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 1297--1298
+[]\T1/lmtt/m/n/12 C++20 concepts revolutionize template programming by introduc
+ing
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1297--1298
+\T1/lmtt/m/n/12 explicit, human-readable constraints. They ensure type safety, 
+reduce
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1297--1298
+\T1/lmtt/m/n/12 compile-time errors, and improve code maintainability. At the s
+ilicon
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1297--1298
+\T1/lmtt/m/n/12 level, concepts are implemented via compile-time predicate chec
+ks,
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1297--1298
+\T1/lmtt/m/n/12 leveraging template argument deduction and type traits. This fe
+ature
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1297--1298
+\T1/lmtt/m/n/12 bridges the gap between template metaprogramming and static typ
+e
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1297--1298
+\T1/lmtt/m/n/12 systems, paving the way for more robust and expressive C++ code
+. 
+
+[45]
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 1307--1308
+[]\T1/lmtt/m/n/12 B. Stroustrup, "The Design of C++20", Addison-Wesley, 2020. 
+
+Overfull \hbox (29.00002pt too wide) in paragraph at lines 1318--1319
+[]\T1/lmtt/m/n/12 Variadic templates represent a cornerstone of modern C++ temp
+late
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 metaprogramming, enabling the creation of templates that accept
+ an
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 arbitrary number of arguments. These arguments are encapsulated
+
+
+Overfull \hbox (5.85794pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 within \T1/lmtt/m/it/12 template argument packs \T1/lmtt/m/n/12
+ or \T1/lmtt/m/it/12 parameter packs\T1/lmtt/m/n/12 , which can be
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 expanded during template instantiation to process each argument
+ individually.
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 The concept leverages template recursion and pack expansion to 
+achieve
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 compile-time computations, type manipulations, and code generat
+ion.
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 Variadic packs are fundamental to features such *as std::tuple,
+ std::variant,
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 and template <typename... Ts>, and their implementation in stan
+dard
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 library components demonstrates their power. At the silicon lev
+el,
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 the compiler's template deduction engine performs recursive ins
+tantiation
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 of template instantiations for each pack element, generating sp
+ecialized
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1318--1319
+\T1/lmtt/m/n/12 template instances that collectively form the final type or fun
+ction. 
+
+Overfull \hbox (35.17502pt too wide) in paragraph at lines 1322--1323
+[]\T1/lmtt/m/n/12 A variadic template parameter pack is declared using ... appe
+nded
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 1329--1330
+[]\T1/lmtt/m/n/12 Here, Args is a parameter pack that can expand to zero or mor
+e
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1329--1330
+\T1/lmtt/m/n/12 template arguments. The compiler deduces the elements of the pa
+ck
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1329--1330
+\T1/lmtt/m/n/12 from the arguments provided during instantiation. The syntax fo
+r
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1329--1330
+\T1/lmtt/m/n/12 pack expansion involves placing the pack name within a template
+ argument
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1329--1330
+\T1/lmtt/m/n/12 list, followed by the ellipsis (...) to indicate expansion. For
+
+
+[46]
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 1335--1336
+[]\T1/lmtt/m/n/12 This instantiation expands Args to int, double, and char, res
+ulting
+
+Overfull \hbox (59.87503pt too wide) in paragraph at lines 1339--1340
+[]\T1/lmtt/m/n/12 Variadic packs are typically expanded using recursion. Each r
+ecursive
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1339--1340
+\T1/lmtt/m/n/12 template instantiation processes one element of the pack and de
+legates
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1339--1340
+\T1/lmtt/m/n/12 the remaining elements to a nested template. The base case hand
+les
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1339--1340
+\T1/lmtt/m/n/12 an empty pack. Consider a variadic template that sums integers:
+ 
+
+Overfull \hbox (16.65001pt too wide) in paragraph at lines 1353--1354
+[]\T1/lmtt/m/n/12 At the silicon level, the compiler recursively instantiates S
+um
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1353--1354
+\T1/lmtt/m/n/12 for each pack element. For a pack (1, 2, 3), the first instanti
+ation
+
+Overfull \hbox (73.12523pt too wide) in paragraph at lines 1353--1354
+\T1/lmtt/m/n/12 uses T=1 and Tail=2,3, then T=2 and Tail=3, and finally T=3 and
+ Tail=empty.
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1353--1354
+\T1/lmtt/m/n/12 The base case (Sum<>) terminates the recursion, ensuring all el
+ements
+
+Overfull \hbox (53.70003pt too wide) in paragraph at lines 1357--1358
+[]\T1/lmtt/m/n/12 Fold expressions provide a concise way to expand and combine 
+elements
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1357--1358
+\T1/lmtt/m/n/12 of a parameter pack. They resemble range-based for loops but op
+erate
+
+[47]
+Overfull \hbox (35.17502pt too wide) in paragraph at lines 1372--1373
+[]\T1/lmtt/m/n/12 Here, (... + args) expands to args[0] + args[1] + ... + args[
+n].
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1372--1373
+\T1/lmtt/m/n/12 The compiler evaluates this expression recursively, combining e
+ach
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1372--1373
+\T1/lmtt/m/n/12 element with the next. This approach avoids explicit recursion 
+and
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 1376--1377
+[]\T1/lmtt/m/n/12 The compiler deduces the elements of a parameter pack from th
+e
+
+Overfull \hbox (47.52502pt too wide) in paragraph at lines 1385--1386
+[]\T1/lmtt/m/n/12 Here, Args is deduced to int, const char*, and double. The co
+mpiler
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1385--1386
+\T1/lmtt/m/n/12 ensures that the deduced types are consistent with the template
+'s
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 1385--1386
+\T1/lmtt/m/n/12 constraints. If a pack element cannot be deduced, the template 
+instantiation
+
+Overfull \hbox (66.05003pt too wide) in paragraph at lines 1389--1390
+[]\T1/lmtt/m/n/12 Variadic templates can be applied to both function and class 
+templates.
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1389--1390
+\T1/lmtt/m/n/12 For example, a variadic function template that forwards argumen
+ts
+
+Overfull \hbox (4.3pt too wide) in paragraph at lines 1398--1399
+[]\T1/lmtt/m/n/12 This template uses perfect forwarding to pass arguments to f,
+
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1398--1399
+\T1/lmtt/m/n/12 preserving value categories. At the silicon level, the compiler
+
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1398--1399
+\T1/lmtt/m/n/12 deduces Args from the arguments passed to call and expands them
+ during
+
+Overfull \hbox (22.82501pt too wide) in paragraph at lines 1402--1403
+[]\T1/lmtt/m/n/12 Variadic packs can be combined with template template paramet
+ers
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1409--1409
+[]\T1/lmtt/m/n/12 template <template <typename...> class Container, typename...
+ Args>[] 
+
+[48]
+Overfull \hbox (53.70003pt too wide) in paragraph at lines 1411--1412
+[]\T1/lmtt/m/n/12 Here, Container is a template template parameter expecting a 
+variadic
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1411--1412
+\T1/lmtt/m/n/12 template. The Args pack is passed to Container during instantia
+tion. 
+
+Overfull \hbox (41.35002pt too wide) in paragraph at lines 1413--1414
+[]\T1/lmtt/m/n/12 Alias templates provide a way to define type aliases with par
+ameter
+
+Overfull \hbox (10.475pt too wide) in paragraph at lines 1420--1421
+[]\T1/lmtt/m/n/12 This defines an alias for std::tuple with a variadic paramete
+r
+
+Overfull \hbox (16.65001pt too wide) in paragraph at lines 1424--1425
+[]\T1/lmtt/m/n/12 Variadic packs can be used with std::enable_if to conditional
+ly
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1424--1425
+\T1/lmtt/m/n/12 enable templates. For example, a template that requires all typ
+es
+
+Overfull \hbox (73.12523pt too wide) in paragraph at lines 1429--1429
+[]\T1/lmtt/m/n/12 auto sum(Args&&... args) -> std::enable_if_t<all_integral_v<A
+rgs...>, int>;[] 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1431 Here, \texttt{all_integral\}v}
+                                      is a variable template checking if all...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1431 Here, \texttt{all_integral\}v}
+                                      is a variable template checking if all...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\text@ ...e {\textdef@ \displaystyle \f@size {#1}}
+                                                  {\textdef@ \textstyle \f@s...
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\text@ ...xtstyle \f@size {\firstchoice@false #1}}
+                                                  {\textdef@ \textstyle \sf@...
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\text@ ...tstyle \sf@size {\firstchoice@false #1}}
+                                                  {\textdef@ \textstyle \ssf...
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\text@ ...style \ssf@size {\firstchoice@false #1}}
+                                                  \check@mathfonts }
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Extra }, or forgotten $.
+\text@ ...firstchoice@false #1}}\check@mathfonts }
+                                                  
+l.1431 ...al types. The \texttt{std::enable_if\}t}
+                                                   conditionally enables the...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1432 
+       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing { inserted.
+<to be read again> 
+                   $
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing { inserted.
+<to be read again> 
+                   $
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing { inserted.
+<to be read again> 
+                   $
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+
+Overfull \hbox (92.82378pt too wide) in paragraph at lines 1431--1438
+[]\T1/lmtt/m/n/12 Here, all$[]\OML/lmm/m/it/12 ntegral\OMS/lmsy/m/n/12 g\OML/lm
+m/m/it/12 visavariabletemplatecheckingifallpackelementsareintegraltypes:The[]$ 
+
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1438   \item \textbf
+                      {Pack Deduction}: The compiler deduces the types of th...
+
+
+Underfull \hbox (badness 10000) detected at line 1438
+[][]
+
+Overfull \hbox (44.0pt too wide) in paragraph at lines 1438--1439
+[]\T1/lmtt/b/n/12 Pack Deduction\T1/lmtt/m/n/12 : The compiler deduces the type
+s of the tuple elements. 
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1439   \item \textbf
+                      {Recursive Processing}: The tuple's interface (e.g., \...
+
+
+Underfull \hbox (badness 10000) detected at line 1439
+[][]
+
+Overfull \hbox (26.2249pt too wide) in paragraph at lines 1439--1440
+[]\T1/lmtt/b/n/12 Recursive Processing\T1/lmtt/m/n/12 : The tuple's interface (
+e.g., size(), get<T>)
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1440   \item \textbf
+                      {Type Erasure}: \texttt{std::variant} uses variadic te...
+
+
+Underfull \hbox (badness 10000) detected at line 1440
+[][]
+
+Overfull \hbox (56.10004pt too wide) in paragraph at lines 1440--1441
+[]\T1/lmtt/b/n/12 Type Erasure\T1/lmtt/m/n/12 : std::variant uses variadic temp
+lates to store alternative
+
+! LaTeX Error: \begin{document} ended by \end{enumerate}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1442 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1442 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1442 \end{enumerate}
+                      
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.1442 \end{enumerate}
+                      
+
+[49]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1459 ...::expected} and \texttt{all_integral\}v}
+                                                  .
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1459 ...::expected} and \texttt{all_integral\}v}
+                                                  .
+
+! LaTeX Error: Command \item invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1460   \item
+               \textbf{Practical Examples:} Real-world applications in stand...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1460   \item \textbf
+                      {Practical Examples:} Real-world applications in stand...
+
+
+Overfull \hbox (48.24736pt too wide) in paragraph at lines 1459--1460
+[]\T1/lmr/bx/n/12 C++23 Fea-tures: \T1/lmr/m/n/12 Men-tioned con-cepts like \T1
+/lmtt/m/n/12 std::expected \T1/lmr/m/n/12 and \T1/lmtt/m/n/12 all$[]\OML/lmm/m/
+it/12 ntegral\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 v:
+
+Underfull \hbox (badness 10000) in paragraph at lines 1459--1460
+
+
+Overfull \hbox (36.9496pt too wide) in paragraph at lines 1460--1461
+[]\T1/lmtt/b/n/12 Practical Examples: \T1/lmtt/m/n/12 Real-world applications i
+n standard library
+! Missing } inserted.
+<inserted text> 
+                }
+l.1462 \end{itemize}
+                    
+
+[50]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1497 Concatenation (\texttt{append_t<L, T>}
+                                             ) and folding (\texttt{fold\}le...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1497 Concatenation (\texttt{append_t<L, T>}
+                                             ) and folding (\texttt{fold\}le...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1498 \begin{verbatim}
+                       
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.1498 \begin{verbatim}
+                       
+
+Overfull \hbox (257.50034pt too wide) in paragraph at lines 1497--1498
+\T1/lmr/m/n/12 Concatenation (\T1/lmtt/m/n/12 append$[] \OML/lmm/m/it/12 < L; T
+ >\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 andfolding\OT1/lmr/m/n/12 ([])\OML/lmm/m/it
+/12 enablerecursivealgorithms:Forexample; listreversal \OT1/lmr/m/n/12 :$ 
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1501--1501
+[]\T1/lmtt/m/n/12 template<typename L, template<typename, typename> typename Co
+ns>[] 
+
+! LaTeX Error: \begin{document} ended by \end{verbatim}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1501 \end{verbatim}
+                     
+! Missing } inserted.
+<inserted text> 
+                }
+l.1501 \end{verbatim}
+                     
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.1501 \end{verbatim}
+                     
+
+Overfull \hbox (3.27481pt too wide) in paragraph at lines 1508--1509
+\T1/lmr/m/n/12 C++23's con-cepts (\T1/lmtt/m/n/12 concept bool C(...)\T1/lmr/m/
+n/12 ) en-force compile-time con-straints,
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1512 ...tions (\texttt{static_assert\}t<T, Msg>}
+                                                  ) embed hardware verificat...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1512 ...tions (\texttt{static_assert\}t<T, Msg>}
+                                                  ) embed hardware verificat...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1513 
+       
+
+Overfull \hbox (12.89241pt too wide) in paragraph at lines 1512--1513
+\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 embedhardwareverificationconditions; ensuring
+typesafetybeforesynthesis:$ 
+
+[51]
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1518--1519
+\T1/lmtt/m/n/12 constexpr functions now seamlessly integrate with templates, al
+lowing
+
+Overfull \hbox (73.12523pt too wide) in paragraph at lines 1521--1521
+[]\T1/lmtt/m/n/12 constexpr auto factorial(int n) { return n == 0 ? 1 : n * fac
+torial(n-1); }[] 
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1522--1523
+\T1/lmtt/m/n/12 This compiles to a hardware multiplier if n is a compile-time c
+onstant.
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1522--1523
+\T1/lmtt/m/n/12 The compiler's optimization passes (e.g., constant folding) par
+allel
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1522--1523
+\T1/lmtt/m/n/12 silicon-level logic minimization. The distinction blurs between
+
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1522--1523
+\T1/lmtt/m/n/12 template instantiation and constexpr evaluation, enabling unifi
+ed
+
+Overfull \hbox (44.62492pt too wide) in paragraph at lines 1528--1529
+\T1/lmtt/b/n/12 Boost.MPL \T1/lmtt/m/n/12 and \T1/lmtt/b/n/12 Boost.Hana \T1/lm
+tt/m/n/12 provide abstractions for generic programming.
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1533 ...eter pack (\texttt{for_each\}t<Pack, F>}
+                                                  ) translates to replicated...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1533 ...eter pack (\texttt{for_each\}t<Pack, F>}
+                                                  ) translates to replicated...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1534 
+       
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1533--1534
+\T1/lmtt/m/n/12 These libraries exploit template parameter pack expansion, whic
+h
+
+Overfull \hbox (27.0998pt too wide) in paragraph at lines 1533--1534
+\T1/lmtt/m/n/12 corresponds to \T1/lmtt/b/n/12 bitstream-level parallelism\T1/l
+mtt/m/n/12 . A type-level loop over
+
+Overfull \hbox (171.06789pt too wide) in paragraph at lines 1533--1534
+\T1/lmtt/m/n/12 a parameter pack (for$[]\OML/lmm/m/it/12 ach\OMS/lmsy/m/n/12 g\
+OML/lmm/m/it/12 t < Pack; F >\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 translatestorepl
+icatedhardwareunits; scalingwiththepacksize:$ 
+
+Overfull \hbox (39.82475pt too wide) in paragraph at lines 1539--1540
+\T1/lmtt/m/n/12 Metaprogramming incurs \T1/lmtt/b/n/12 compile-time overhead\T1
+/lmtt/m/n/12 , which maps to \T1/lmtt/b/n/12 synthesis
+
+Overfull \hbox (43.1251pt too wide) in paragraph at lines 1539--1540
+\T1/lmtt/b/n/12 latency \T1/lmtt/m/n/12 in hardware description languages (HDLs
+). For example, deeply
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1539--1540
+\T1/lmtt/m/n/12 nested templates can exceed silicon design rules (e.g., maximum
+ recursion
+
+Overfull \hbox (22.92455pt too wide) in paragraph at lines 1539--1540
+\T1/lmtt/m/n/12 depth). The \T1/lmtt/b/n/12 Curiously Recurring Template Patter
+n (CRTP) \T1/lmtt/m/n/12 mitigates
+
+[52]
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1544--1545
+\T1/lmtt/m/n/12 Here, Derived's type is resolved at first instantiation, reduci
+ng
+
+Overfull \hbox (79.30023pt too wide) in paragraph at lines 1544--1545
+\T1/lmtt/m/n/12 template bloat. Hardware implementations must similarly avoid c
+ombinatorial
+
+Overfull \hbox (2.02483pt too wide) in paragraph at lines 1550--1551
+\T1/lmtt/m/n/12 C++23 introduces \T1/lmtt/b/n/12 concepts \T1/lmtt/m/n/12 and \
+T1/lmtt/b/n/12 fold expressions\T1/lmtt/m/n/12 , enhancing TMP's
+
+Overfull \hbox (0.77498pt too wide) in paragraph at lines 1550--1551
+\T1/lmtt/m/n/12 expressiveness. Future proposals include \T1/lmtt/b/n/12 type c
+ompilers \T1/lmtt/m/n/12 (e.g.,
+
+Overfull \hbox (37.32506pt too wide) in paragraph at lines 1550--1551
+\T1/lmtt/m/n/12 template! syntax) and \T1/lmtt/b/n/12 reflection\T1/lmtt/m/n/12
+ , which could revolutionize hardware
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 1550--1551
+\T1/lmtt/m/n/12 generation. For instance, a hypothetical generate_hardware<T> t
+emplate
+
+Overfull \hbox (122.52525pt too wide) in paragraph at lines 1555--1556
+\T1/lmtt/m/n/12 This would leverage template metaprogramming to auto-generate V
+erilog/SystemVerilog
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1561--1562
+\T1/lmtt/m/n/12 Template metaprogramming in C++23 transcends traditional compil
+e-time
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1561--1562
+\T1/lmtt/m/n/12 optimizations, enabling domain-specific embedded languages (DSE
+Ls)
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1561--1562
+\T1/lmtt/m/n/12 for hardware design. By modeling silicon constraints (e.g., lat
+ency,
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1561--1562
+\T1/lmtt/m/n/12 fanout) at the type level, developers can achieve unprecedented
+ levels
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1561--1562
+\T1/lmtt/m/n/12 of abstraction. The intersection of C++ TMP and hardware descri
+ption
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1561--1562
+\T1/lmtt/m/n/12 languages (HDLs) promises a paradigm shift, where silicon-level
+ design
+
+[53]
+Overfull \hbox (19.67494pt too wide) in paragraph at lines 1574--1576
+\T1/lmtt/b/n/12 4.1 OS Scheduling \T1/lmtt/m/n/12 This section delves into the 
+intricate mechanics
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1574--1576
+\T1/lmtt/m/n/12 of operating system scheduling, focusing on silicon-level imple
+mentation
+
+Overfull \hbox (73.12523pt too wide) in paragraph at lines 1574--1576
+\T1/lmtt/m/n/12 details and C++23 idioms for concurrent programming. We assume 
+familiarity
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1574--1576
+\T1/lmtt/m/n/12 with CPU microarchitecture (e.g., out-of-order execution, specu
+lative
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1581--1582
+\T1/lmtt/m/n/12 At its core, scheduling is the OS's mechanism for partitioning 
+CPU
+
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 1581--1582
+\T1/lmtt/m/n/12 time among processes/threads. The primary goal is to maximize t
+hroughput,
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1581--1582
+\T1/lmtt/m/n/12 fairness, and responsiveness while minimizing latency. Modern C
+PUs
+
+Overfull \hbox (41.57454pt too wide) in paragraph at lines 1581--1582
+\T1/lmtt/m/n/12 (Intel/AMD) employ \T1/lmtt/b/n/12 pipelined execution \T1/lmtt
+/m/n/12 and \T1/lmtt/b/n/12 superscalar architectures\T1/lmtt/m/n/12 ,
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1581--1582
+\T1/lmtt/m/n/12 enabling concurrent instruction execution. Schedulers must acco
+unt
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1581--1582
+\T1/lmtt/m/n/12 for these hardware features to avoid pipeline stalls and cache 
+thrashing. 
+
+Overfull \hbox (11.24971pt too wide) in paragraph at lines 1585--1586
+[]\T1/lmtt/b/n/12 CPU Context\T1/lmtt/m/n/12 : A process's state (registers, pr
+ogram counter,
+
+Overfull \hbox (23.09978pt too wide) in paragraph at lines 1586--1587
+[]\T1/lmtt/b/n/12 Quantum\T1/lmtt/m/n/12 : The time slice allocated to a proces
+s in Round-Robin
+
+Overfull \hbox (23.84969pt too wide) in paragraph at lines 1587--1588
+[]\T1/lmtt/b/n/12 Load Balancer\T1/lmtt/m/n/12 : Distributes work across NUMA n
+odes to minimize
+
+Overfull \hbox (17.16774pt too wide) in paragraph at lines 1592--1593
+[]\T1/lmtt/b/n/12 CPU Timer\T1/lmtt/m/n/12 : Hardware-based (e.g., x86's TSC or
+ ARM's PMU) for
+
+Overfull \hbox (4.69975pt too wide) in paragraph at lines 1593--1594
+[]\T1/lmtt/b/n/12 Runqueue\T1/lmtt/m/n/12 : A priority-ordered queue of ready t
+hreads (e.g.,
+
+Overfull \hbox (98.32468pt too wide) in paragraph at lines 1594--1595
+[]\T1/lmtt/b/n/12 Migration Daemon\T1/lmtt/m/n/12 : Balances threads across CPU
+s to prevent overcommitment. 
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1601--1602
+\T1/lmtt/m/n/12 Silicon-level schedulers must align with CPU pipeline behavior.
+ For
+
+Overfull \hbox (15.24973pt too wide) in paragraph at lines 1601--1602
+\T1/lmtt/m/n/12 instance, \T1/lmtt/b/n/12 CFS (Completely Fair Scheduler) \T1/l
+mtt/m/n/12 in Linux uses a virtual
+
+[54]
+Overfull \hbox (91.65024pt too wide) in paragraph at lines 1612--1612
+[]    \T1/lmtt/m/n/12 return t.vruntime + delta_time * (1.0 + t.load / 2.0); //
+ Simplified model[] 
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1613--1614
+\T1/lmtt/m/n/12 The vruntime ensures threads with higher priority (lower vrunti
+me)
+
+Overfull \hbox (57.47487pt too wide) in paragraph at lines 1613--1614
+\T1/lmtt/m/n/12 execute first, leveraging hardware features like \T1/lmtt/b/n/1
+2 Intel's Hyper-Threading
+
+Overfull \hbox (46.00165pt too wide) in paragraph at lines 1616--1617
+ []\T1/lmr/bx/n/12 **Real-Time Schedul-ing** [] \T1/lmtt/m/n/12 For determinist
+ic latency (e.g., automotive
+
+Overfull \hbox (46.12474pt too wide) in paragraph at lines 1616--1617
+\T1/lmtt/m/n/12 systems), \T1/lmtt/b/n/12 Rate Monotonic Scheduling (RMS) \T1/l
+mtt/m/n/12 prioritizes tasks by period: 
+
+Overfull \hbox (110.17525pt too wide) in paragraph at lines 1626--1626
+[]    \T1/lmtt/m/n/12 return utilization <= 3 / (1 << 2); // Critical utilizati
+on bound for n tasks[] 
+
+Overfull \hbox (7.07497pt too wide) in paragraph at lines 1627--1628
+\T1/lmtt/m/n/12 Silicon support via \T1/lmtt/b/n/12 watchdog timers \T1/lmtt/m/
+n/12 (e.g., ARM's WTIMER) ensures
+
+Overfull \hbox (13.49994pt too wide) in paragraph at lines 1633--1634
+\T1/lmtt/m/n/12 Modern CPUs integrate scheduling logic into the \T1/lmtt/b/n/12
+ Memory Management
+
+Overfull \hbox (21.29924pt too wide) in paragraph at lines 1635--1636
+[]\T1/lmtt/b/n/12 Intel's Resource Director Technology (RDT) \T1/lmtt/m/n/12 al
+lows per-process
+
+[55]
+Overfull \hbox (104.49968pt too wide) in paragraph at lines 1636--1637
+[]\T1/lmtt/b/n/12 ARM's Big.LITTLE \T1/lmtt/m/n/12 architecture dynamically swi
+tches between high-performance
+
+Overfull \hbox (8.31947pt too wide) in paragraph at lines 1640--1641
+ []\T1/lmr/bx/n/12 **Atomic Op-er-a-tions for Sched-uler In-tegrity** [] \T1/lm
+tt/m/n/12 Critical scheduler
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1640--1641
+\T1/lmtt/m/n/12 operations (e.g., updating runqueues) must be atomic to avoid r
+ace
+
+Overfull \hbox (134.87526pt too wide) in paragraph at lines 1655--1655
+[]\T1/lmtt/m/n/12 std::atomic<std::vector<Thread>> global_runqueues; // Protect
+ed by lockless protocols[] 
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1655--1655
+[]        \T1/lmtt/m/n/12 thread.vruntime += getCurrentTime(); // Update virtua
+l time[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 1655--1655
+[]        \T1/lmtt/m/n/12 global_runqueues.fetch_add(thread); // Atomically upd
+ate global state[] 
+
+Overfull \hbox (12.75662pt too wide) in paragraph at lines 1662--1663
+ []\T1/lmr/bx/n/12 **Cache Co-herency** [] \T1/lmtt/m/n/12 Shared data (e.g., r
+unqueue pointers) must
+
+Overfull \hbox (25.35pt too wide) in paragraph at lines 1662--1663
+\T1/lmtt/m/n/12 maintain \T1/lmtt/b/n/12 coherency \T1/lmtt/m/n/12 across NUMA 
+nodes. Hardware solutions like \T1/lmtt/b/n/12 MESI
+
+Overfull \hbox (6.20007pt too wide) in paragraph at lines 1662--1663
+\T1/lmtt/b/n/12 protocol \T1/lmtt/m/n/12 reduce consistency overhead, but softw
+are must minimize
+
+Overfull \hbox (2.3971pt too wide) in paragraph at lines 1665--1666
+ []\T1/lmr/bx/n/12 **Power Man-age-ment** [] \T1/lmtt/m/n/12 Modern CPUs (e.g.,
+ AMD's Cool'n'Quiet)
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1665--1666
+\T1/lmtt/m/n/12 dynamically adjust core frequencies. Schedulers must balance pe
+rformance
+
+Overfull \hbox (62.02507pt too wide) in paragraph at lines 1671--1672
+\T1/lmtt/m/n/12 C++23 introduces \T1/lmtt/b/n/12 coroutines \T1/lmtt/m/n/12 (aw
+aitable types) for cooperative scheduling,
+
+[56]
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1686--1687
+\T1/lmtt/m/n/12 This allows hybrid scheduling models, combining OS-level fairne
+ss
+
+Overfull \hbox (12.87451pt too wide) in paragraph at lines 1693--1694
+[]\T1/lmtt/b/n/12 Heterogeneous Scheduling\T1/lmtt/m/n/12 : GPUs and NPUs requi
+re specialized
+
+Overfull \hbox (18.42459pt too wide) in paragraph at lines 1694--1695
+[]\T1/lmtt/b/n/12 Formal Verification\T1/lmtt/m/n/12 : Silicon vendors (e.g., I
+ntel's Verified
+
+Overfull \hbox (3.69987pt too wide) in paragraph at lines 1694--1695
+\T1/lmtt/m/n/12 Boot) use theorem provers to validate scheduler invariants. 
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1701--1702
+\T1/lmtt/m/n/12 OS scheduling is a silicon-level problem requiring deep integra
+tion
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1701--1702
+\T1/lmtt/m/n/12 between hardware (pipelines, timers) and software (atomic opera
+tions,
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1701--1702
+\T1/lmtt/m/n/12 fairness algorithms). C++23's coroutines and concurrency primit
+ives
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1701--1702
+\T1/lmtt/m/n/12 empower developers to build efficient, scalable systems. The ne
+xt
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1701--1702
+\T1/lmtt/m/n/12 frontier lies in adaptive scheduling that learns from hardware 
+telemetry
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1701--1702
+\T1/lmtt/m/n/12 (e.g., via perf_events) to optimize for latency, throughput, an
+d
+
+[57] (/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ts1lmtt.fd)
+Overfull \hbox (28.39288pt too wide) in paragraph at lines 1708--1709
+[]\T1/lmtt/m/n/12 Intel\TS1/lmtt/m/n/12 ® \T1/lmtt/m/n/12 64 and IA-32 Architec
+tures Optimization Reference Manual 
+
+Overfull \hbox (31.9742pt too wide) in paragraph at lines 1717--1719
+\T1/lmtt/b/n/12 4.2 MESI Protocol \T1/lmtt/m/it/12 Concurrency in Modern System
+s: Hardware-Software
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1724--1725
+\T1/lmtt/m/n/12 At the silicon level, modern processors operate at GHz frequenc
+ies,
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1724--1725
+\T1/lmtt/m/n/12 enabling parallel execution of instructions. Each core typicall
+y
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1724--1725
+\T1/lmtt/m/n/12 includes an L1/L2 cache to reduce memory latency. However, when
+
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1724--1725
+\T1/lmtt/m/n/12 multiple cores access shared memory locations, inconsistencies 
+arise.
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1724--1725
+\T1/lmtt/m/n/12 For instance, if Core A writes to a cache line while Core B hol
+ds
+
+Overfull \hbox (9.9082pt too wide) in paragraph at lines 1724--1725
+\T1/lmtt/m/n/12 a stale copy, the system violates \T1/lmtt/m/it/12 visibility g
+uarantees \T1/lmtt/m/n/12 (Section
+
+Overfull \hbox (40.03331pt too wide) in paragraph at lines 1724--1725
+\T1/lmtt/m/n/12 3.3). The MESI protocol addresses this by enforcing \T1/lmtt/m/
+it/12 cache coherence\T1/lmtt/m/n/12 :
+
+Overfull \hbox (83.35802pt too wide) in paragraph at lines 1726--1727
+[]\T1/lmtt/m/n/12 Silicon-level coherence protocols operate via \T1/lmtt/m/it/1
+2 snooping \T1/lmtt/m/n/12 or \T1/lmtt/m/it/12 directory-based
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1726--1727
+\T1/lmtt/m/n/12 mechanisms. Snooping protocols (e.g., MESI) flood the network w
+ith
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1726--1727
+\T1/lmtt/m/n/12 read/write requests, while directory-based protocols track owne
+rship.
+
+Overfull \hbox (73.12523pt too wide) in paragraph at lines 1726--1727
+\T1/lmtt/m/n/12 MESI, a variant of snooping protocols, balances simplicity and 
+performance,
+
+Overfull \hbox (25.84995pt too wide) in paragraph at lines 1732--1733
+\T1/lmtt/m/n/12 MESI defines four states for each cache line: \T1/lmtt/b/n/12 M
+odified\T1/lmtt/m/n/12 , \T1/lmtt/b/n/12 Exclusive\T1/lmtt/m/n/12 ,
+
+Overfull \hbox (19.175pt too wide) in paragraph at lines 1732--1733
+\T1/lmtt/b/n/12 Shared\T1/lmtt/m/n/12 , and \T1/lmtt/b/n/12 Invalid\T1/lmtt/m/n
+/12 . Each state reflects the line's ownership and
+
+[58]
+Overfull \hbox (33.8578pt too wide) in paragraph at lines 1736--1737
+[]\T1/lmtt/b/n/12 Modified (M)\T1/lmtt/m/n/12 : The line is \T1/lmtt/m/it/12 pr
+ivately owned \T1/lmtt/m/n/12 by a core and differs
+
+Overfull \hbox (9.87488pt too wide) in paragraph at lines 1736--1737
+\T1/lmtt/m/n/12 from main memory. The core holding this state has exclusive
+
+Overfull \hbox (9.28278pt too wide) in paragraph at lines 1737--1738
+[]\T1/lmtt/b/n/12 Exclusive (E)\T1/lmtt/m/n/12 : The line is \T1/lmtt/m/it/12 p
+rivately owned \T1/lmtt/m/n/12 and matches main
+
+Overfull \hbox (52.00786pt too wide) in paragraph at lines 1738--1739
+[]\T1/lmtt/b/n/12 Shared (S)\T1/lmtt/m/n/12 : The line is \T1/lmtt/m/it/12 clea
+nly cached \T1/lmtt/m/n/12 by multiple cores, matching
+
+Overfull \hbox (40.90465pt too wide) in paragraph at lines 1743--1744
+ []\T1/lmr/bx/n/12 **State Tran-si-tions** [] \T1/lmtt/m/n/12 Transitions occur
+ upon \T1/lmtt/m/it/12 read \T1/lmtt/m/n/12 or \T1/lmtt/m/it/12 write \T1/lmtt/
+m/n/12 requests.
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1770--1770
+[]                \T1/lmtt/m/n/12 state = MESIState::Exclusive; // Local cache 
+wins[] 
+
+Overfull \hbox (104.00024pt too wide) in paragraph at lines 1770--1770
+[]                \T1/lmtt/m/n/12 state = MESIState::Shared; // Other caches ma
+y hold valid copies[] 
+
+[59]
+Overfull \hbox (8.4245pt too wide) in paragraph at lines 1772--1785
+[]\T1/lmtt/b/n/12 Figure 1: MESI State Transitions \T1/lmtt/m/n/12 | Trigger | 
+Current State |
+
+Overfull \hbox (147.22527pt too wide) in paragraph at lines 1772--1785
+\T1/lmtt/m/n/12 New State | Notes | |-------------------------|---------------|
+-----------|-------------------------------------------------------------------
+---|
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1772--1785
+\T1/lmtt/m/n/12 | Read Miss (Remote Hit) | S | S | Other caches remain valid. |
+
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 1772--1785
+\T1/lmtt/m/n/12 | Read Miss (Remote Miss)| I | E | Line is fetched and marked e
+xclusive.
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1772--1785
+\T1/lmtt/m/n/12 | | Read Miss (Remote Hit) | E | S | Other caches are invalidat
+ed
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1772--1785
+\T1/lmtt/m/n/12 during fetch. | | Read Miss (Remote Miss) | E | M | Line is mod
+ified
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1772--1785
+\T1/lmtt/m/n/12 locally. | | Write Miss | S | I | Line is invalidated. | | Writ
+e
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1772--1785
+\T1/lmtt/m/n/12 Miss | E | I | Line is invalidated. | | Write Miss | M | I | Li
+ne
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1772--1785
+\T1/lmtt/m/n/12 is invalidated. | | Read Hit | M | I | Write-through to memory.
+
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1772--1785
+\T1/lmtt/m/n/12 | | Read Hit | E | E | No change. | | Read Hit | S | S | No cha
+nge.
+
+Overfull \hbox (15.58327pt too wide) in paragraph at lines 1790--1791
+\T1/lmtt/m/n/12 Silicon-level MESI implementation relies on \T1/lmtt/m/it/12 sn
+ooping networks \T1/lmtt/m/n/12 and
+
+Overfull \hbox (6.94998pt too wide) in paragraph at lines 1790--1791
+\T1/lmtt/m/it/12 directory tags\T1/lmtt/m/n/12 . Each core snoops all memory re
+quests, and cache
+
+Overfull \hbox (37.31647pt too wide) in paragraph at lines 1790--1791
+\T1/lmtt/m/n/12 controllers use \T1/lmtt/m/it/12 parity bits \T1/lmtt/m/n/12 or
+ \T1/lmtt/m/it/12 state encodings \T1/lmtt/m/n/12 to track line states. 
+
+Overfull \hbox (8.0704pt too wide) in paragraph at lines 1793--1794
+ []\T1/lmr/bx/n/12 **Snooping Net-work** [] \T1/lmtt/m/n/12 A \T1/lmtt/m/it/12 
+crossbar switch \T1/lmtt/m/n/12 or \T1/lmtt/m/it/12 bus-based \T1/lmtt/m/n/12 s
+nooping
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1793--1794
+\T1/lmtt/m/n/12 network routes requests. For example, a write request from Core
+
+
+Overfull \hbox (17.29973pt too wide) in paragraph at lines 1796--1797
+[]\T1/lmtt/b/n/12 Validation\T1/lmtt/m/n/12 : If any core has S or E, it invali
+dates its copy. 
+
+Overfull \hbox (22.84981pt too wide) in paragraph at lines 1797--1798
+[]\T1/lmtt/b/n/12 Write\T1/lmtt/m/n/12 : Core A writes to memory (write-through
+) or updates its
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1830--1831
+\T1/lmtt/m/n/12 to track states, reducing bus traffic. Each entry in the direct
+ory
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1836--1837
+\T1/lmtt/m/n/12 Transitions update the directory atomically. For example, a wri
+te
+
+[60]
+Overfull \hbox (10.15817pt too wide) in paragraph at lines 1842--1843
+\T1/lmtt/m/n/12 MESI supports two write policies: \T1/lmtt/m/it/12 write-throug
+h \T1/lmtt/m/n/12 and \T1/lmtt/m/it/12 write-back\T1/lmtt/m/n/12 . 
+
+Overfull \hbox (11.49968pt too wide) in paragraph at lines 1845--1846
+[]\T1/lmtt/b/n/12 Write-Through\T1/lmtt/m/n/12 : Every write updates main memor
+y immediately.
+
+Overfull \hbox (11.12473pt too wide) in paragraph at lines 1846--1847
+[]\T1/lmtt/b/n/12 Write-Back\T1/lmtt/m/n/12 : Writes are buffered in the cache 
+until the line
+
+Overfull \hbox (16.04988pt too wide) in paragraph at lines 1846--1847
+\T1/lmtt/m/n/12 is evicted. Reduces memory traffic but increases complexity. 
+
+Overfull \hbox (14.70837pt too wide) in paragraph at lines 1849--1850
+\T1/lmtt/m/n/12 Write-back requires tracking \T1/lmtt/m/it/12 dirty bits \T1/lm
+tt/m/n/12 for Modified lines. Upon
+
+Overfull \hbox (36.32468pt too wide) in paragraph at lines 1857--1858
+[]\T1/lmtt/b/n/12 Bus Contention\T1/lmtt/m/n/12 : Snooping networks scale poorl
+y with core count. 
+
+Overfull \hbox (19.38306pt too wide) in paragraph at lines 1872--1873
+[]\T1/lmtt/b/n/12 MOESI\T1/lmtt/m/n/12 : Adds an \T1/lmtt/m/it/12 Owned \T1/lmt
+t/m/n/12 state for write buffers, improving write
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1876--1877
+\T1/lmtt/m/n/12 MESI remains popular due to its simplicity and compatibility wi
+th
+
+[61]
+Overfull \hbox (36.69963pt too wide) in paragraph at lines 1884--1885
+[]\T1/lmtt/b/n/12 Power Consumption\T1/lmtt/m/n/12 : Invalidations increase bus
+ activity, raising
+
+Overfull \hbox (11.24971pt too wide) in paragraph at lines 1885--1886
+[]\T1/lmtt/b/n/12 Scalability\T1/lmtt/m/n/12 : Limited to ~32 cores due to snoo
+ping overhead. 
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 1888--1889
+\T1/lmtt/m/n/12 Emerging systems use hybrid protocols (e.g., directory-based fo
+r
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1888--1889
+\T1/lmtt/m/n/12 large-scale systems) or coherence by software (e.g., transactio
+nal
+
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 1894--1895
+\T1/lmtt/m/n/12 MESI is a foundational protocol for cache coherence, balancing 
+correctness
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1894--1895
+\T1/lmtt/m/n/12 and performance. Its silicon-level implementation involves intr
+icate
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 1894--1895
+\T1/lmtt/m/n/12 state machines, snooping networks, and write policies. Understa
+nding
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1894--1895
+\T1/lmtt/m/n/12 MESI is critical for designing concurrent systems, from low-lev
+el
+
+Overfull \hbox (1.02495pt too wide) in paragraph at lines 1905--1907
+\T1/lmtt/b/n/12 4.3 Atomic Logic \T1/lmtt/m/n/12 Concurrency in modern systems 
+hinges on atomic
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 1905--1907
+\T1/lmtt/m/n/12 logic, the fundamental building block for ensuring correctness 
+in
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 1905--1907
+\T1/lmtt/m/n/12 shared-memory parallelism. At its core, atomicity guarantees th
+at
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1905--1907
+\T1/lmtt/m/n/12 certain operations appear indivisible, even when executed concu
+rrently
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 1905--1907
+\T1/lmtt/m/n/12 by multiple threads or cores. This section delves into the sili
+con-level
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 1905--1907
+\T1/lmtt/m/n/12 implementation of atomic operations, their mathematical underpi
+nnings,
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1914 ...all \textbackslash\{\}text\{thread \} T_
+                                                  1, T\}2: \textbackslash\{\...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1914.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1914.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1914.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1914.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1914.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1914.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1914.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1914.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1914.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 1915.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1917 \begin{enumerate}
+                        
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.1917 \begin{enumerate}
+                        
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 1912--1917
+\T1/lmtt/m/n/12 Atomic operations are indivisible units of execution. In hardwa
+re,
+
+Overfull \hbox (45.87477pt too wide) in paragraph at lines 1912--1917
+\T1/lmtt/m/n/12 this is achieved through \T1/lmtt/b/n/12 transactional memory \
+T1/lmtt/m/n/12 or \T1/lmtt/b/n/12 lock-free \T1/lmtt/m/n/12 mechanisms.
+
+Overfull \hbox (29.9002pt too wide) in paragraph at lines 1912--1917
+\T1/lmtt/m/n/12 Formally, an atomic operation \{}( \{}text{Op} \{}) satisfies: 
+\{}[
+
+Overfull \hbox (1436.74057pt too wide) in paragraph at lines 1912--1917
+\T1/lmtt/m/n/12 \{}forall \{}text{thread } T$[]\OML/lmm/m/it/12 ; T\OMS/lmsy/m/
+n/12 g\OT1/lmr/m/n/12 2 : \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 text\OMS/lmsy/m/
+n/12 f\OML/lmm/m/it/12 If\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 T[]\OMS/lmsy/m/n/12
+ nfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 executes\OMS/lmsy/m
+/n/12 gnfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 Op\OMS/lmsy/m
+/n/12 gnfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 and\OMS/lmsy/
+m/n/12 g\OML/lmm/m/it/12 T\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 2\OMS/lmsy/m/n/12 n
+fg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 executes\OMS/lmsy/m/n
+/12 gnfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 Op\OMS/lmsy/m/n
+/12 g\OML/lmm/m/it/12 ; \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/
+12 f\OML/lmm/m/it/12 then\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 T[]\OMS/lmsy/m/n/12
+ nfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 and\OMS/lmsy/m/n/12
+ g\OML/lmm/m/it/12 T\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 2\OMS/lmsy/m/n/12 nfg\OML
+/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 observeaconsistentstate:\OM
+S/lmsy/m/n/12 gnfg\OT1/lmr/m/n/12 ]\OML/lmm/m/it/12 Thisisenforcedvia[]and[]; w
+hichserializeaccesstomemorylocations:Atthesiliconlevel; atomicityisimplementedu
+sing \OT1/lmr/m/n/12 :$ 
+
+[62]
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1918   \item \textbf
+                      {Bus mastering}: Ensuring only one core accesses a mem...
+
+
+Underfull \hbox (badness 10000) detected at line 1918
+[][]
+
+Overfull \hbox (42.3747pt too wide) in paragraph at lines 1918--1919
+[]\T1/lmtt/b/n/12 Bus mastering\T1/lmtt/m/n/12 : Ensuring only one core accesse
+s a memory location
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1919   \item \textbf
+                      {Cache coherency protocols} (e.g., MESI): Maintaining ...
+
+
+Underfull \hbox (badness 10000) detected at line 1919
+[][]
+
+Overfull \hbox (31.5245pt too wide) in paragraph at lines 1919--1920
+[]\T1/lmtt/b/n/12 Cache coherency protocols \T1/lmtt/m/n/12 (e.g., MESI): Maint
+aining consistency
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1920   \item \textbf
+                      {Hardware transactions}: Intel's TSX or ARM's HLE use ...
+
+
+Underfull \hbox (badness 10000) detected at line 1920
+[][]
+
+Overfull \hbox (37.19957pt too wide) in paragraph at lines 1920--1921
+[]\T1/lmtt/b/n/12 Hardware transactions\T1/lmtt/m/n/12 : Intel's TSX or ARM's H
+LE use speculative
+
+! LaTeX Error: \begin{document} ended by \end{enumerate}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1922 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1922 \end{enumerate}
+                      
+! Missing } inserted.
+<inserted text> 
+                }
+l.1922 \end{enumerate}
+                      
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.1922 \end{enumerate}
+                      
+
+Overfull \hbox (2.26038pt too wide) in paragraph at lines 1942--1948
+ []\T1/lmr/bx/n/12 **2. Compare-and-Swap (CAS)** [] \T1/lmr/m/n/12 A widely use
+d atomic RMW (Read-
+
+Overfull \hbox (37.4505pt too wide) in paragraph at lines 1942--1948
+\T1/lmr/m/n/12 Modify-Write) op-er-a-tion: \{}[ \{}text{CAS}(A, \{}text{expecte
+d}, \{}text{new})
+
+Overfull \hbox (31.5917pt too wide) in paragraph at lines 1942--1948
+\T1/lmr/m/n/12 \{}) and re-turns \{}( \{}text{true} \{}). Oth-er-wise, it re-tu
+rns \{}( \{}text{false}
+
+[63]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1974   \item \texttt{memory_order\}relaxed}
+                                             : No synchronization, only atom...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1974   \item \texttt{memory_order\}relaxed}
+                                             : No synchronization, only atom...
+
+
+! LaTeX Error: Command \item invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1975   \item
+               \texttt{memory_order\}consume}: Synchronizes with dependent o...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1975   \item \texttt
+                      {memory_order\}consume}: Synchronizes with dependent o...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1975   \item \texttt{memory_order\}consume}
+                                             : Synchronizes with dependent o...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1975   \item \texttt{memory_order\}consume}
+                                             : Synchronizes with dependent o...
+
+
+! LaTeX Error: Command \item invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.1976   \item
+               \texttt{memory_order\}acq\_rel}: Acquires and releases for RM...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1976   \item \texttt
+                      {memory_order\}acq\_rel}: Acquires and releases for RM...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1976   \item \texttt{memory_order\}acq\_rel}
+                                              : Acquires and releases for RM...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.1976   \item \texttt{memory_order\}acq\_rel}
+                                              : Acquires and releases for RM...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.1977 
+       
+! Missing } inserted.
+<inserted text> 
+                }
+l.1977 
+       
+! Missing } inserted.
+<inserted text> 
+                }
+l.1978 \end{itemize}
+                    
+! Missing } inserted.
+<inserted text> 
+                }
+l.1978 \end{itemize}
+                    
+
+[64]
+[65]
+Overfull \hbox (5.14449pt too wide) in paragraph at lines 2046--2051
+\T1/lmr/m/n/12 cor-rect-ness of a CAS loop can be ex-pressed as: \{}[ \{}Box (\
+{}text{CAS}(A,
+
+Overfull \hbox (3.70288pt too wide) in paragraph at lines 2046--2051
+\T1/lmr/m/n/12 \{}text{expected}, \{}text{new}) \{}im-plies \{}text{atomicity})
+ \{}] Tools
+
+[66]
+Overfull \hbox (9.04932pt too wide) in paragraph at lines 2079--2080
+\T1/lmr/bx/n/12 way vec-tor-iza-tion \T1/lmr/m/n/12 (8\TS1/lmr/m/n/12 Ö\T1/lmr/
+m/n/12 64-bit lanes), fun-da-men-tally al-ter-ing mem-ory through-
+
+[67]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2122 Without \texttt{memory_order\}relaxed}
+                                             , compiler optimizations might ...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.2122 Without \texttt{memory_order\}relaxed}
+                                             , compiler optimizations might ...
+
+
+LaTeX Warning: Command \textquoteright invalid in math mode on input line 2122.
+
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\text@ ...e {\textdef@ \displaystyle \f@size {#1}}
+                                                  {\textdef@ \textstyle \f@s...
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\text@ ...xtstyle \f@size {\firstchoice@false #1}}
+                                                  {\textdef@ \textstyle \sf@...
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\text@ ...tstyle \sf@size {\firstchoice@false #1}}
+                                                  {\textdef@ \textstyle \ssf...
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\textdef@ ...th {#1}\let \f@size #2\selectfont #3}
+                                                  }
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\textdef@ ...h {#1}\let \f@size #2\selectfont #3}}
+                                                  
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\text@ ...style \ssf@size {\firstchoice@false #1}}
+                                                  \check@mathfonts }
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Extra }, or forgotten $.
+\text@ ...firstchoice@false #1}}\check@mathfonts }
+                                                  
+l.2122 ... model} (\texttt{memory_order\}seq\_cst}
+                                                  ) ensures correctness but ...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2123 
+       
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing { inserted.
+<to be read again> 
+                   $
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing { inserted.
+<to be read again> 
+                   $
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing { inserted.
+<to be read again> 
+                   $
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+! Missing } inserted.
+<inserted text> 
+                }
+l.2124 \paragraph
+                 {**2. False Sharing**  }
+
+Overfull \hbox (84.39174pt too wide) in paragraph at lines 2122--2124
+\T1/lmr/m/n/12 Without \T1/lmtt/m/n/12 memory$[]\OML/lmm/m/it/12 rder\OMS/lmsy/
+m/n/12 g\OML/lmm/m/it/12 relaxed; compileroptimizationsmightreorderwrites; viol
+atingAVX \OMS/lmsy/m/n/12 ^^@
+
+Overfull \hbox (11.1031pt too wide) in paragraph at lines 2125--2126
+ []\T1/lmr/bx/n/12 **2. False Shar-ing** [] \T1/lmtt/m/n/12 Consider a 512-bit 
+vector accessing 64-byte
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 2129--2130
+\T1/lmtt/m/n/12 If two threads write to adjacent elements (e.g., data[0] and da
+ta[1]),
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 2129--2130
+\T1/lmtt/m/n/12 the cache line containing data[0..7] and data[8..15] will be in
+validated,
+
+Overfull \hbox (13.74991pt too wide) in paragraph at lines 2129--2130
+\T1/lmtt/m/n/12 forcing \T1/lmtt/b/n/12 cache-line bouncing\T1/lmtt/m/n/12 . Th
+is serializes AVX-512 operations,
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 2129--2130
+\T1/lmtt/m/n/12 as the processor cannot execute out-of-order writes to the same
+ cache
+
+[68]
+Overfull \hbox (10.29701pt too wide) in paragraph at lines 2132--2133
+ []\T1/lmr/bx/n/12 **3. Hard-ware Re-source Con-flicts** [] \T1/lmtt/m/n/12 AVX
+-512 instructions compete
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 2137--2138
+\T1/lmtt/m/n/12 The mul operation may stall if the ALU units are occupied by pr
+ior
+
+Overfull \hbox (36.57515pt too wide) in paragraph at lines 2137--2138
+\T1/lmtt/m/n/12 instructions, reducing throughput by \T1/lmtt/b/n/12 ~20% \T1/l
+mtt/m/n/12 in multithreaded scenarios. 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2146 ...rdware_destructive\}interference\_size}}
+                                                  : Ensures proper alignment...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.2146 ...rdware_destructive\}interference\_size}}
+                                                  : Ensures proper alignment...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.2146 ...rdware_destructive\}interference\_size}}
+                                                  : Ensures proper alignment...
+
+
+! LaTeX Error: Command \item invalid in math mode.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.2147   \item
+               \textbf{\texttt{std::atomic\_ref}}: Simplifies vectorized ato...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2147   \item \textbf
+                      {\texttt{std::atomic\_ref}}: Simplifies vectorized ato...
+
+
+Overfull \hbox (79.19551pt too wide) in paragraph at lines 2146--2147
+[]\T1/lmtt/b/n/12 std::hardware$[]\OML/lmm/m/it/12 estructive\OMS/lmsy/m/n/12 g
+\OML/lmm/m/it/12 interference[]size \OT1/lmr/m/n/12 : \OML/lmm/m/it/12 Ensuresp
+roperalignmentforAVX \OMS/lmsy/m/n/12 ^^@
+
+Overfull \hbox (4.77399pt too wide) in paragraph at lines 2147--2148
+[]\T1/lmtt/b/n/12 std::atomic_ref: Simplifies vectorized atomic operations: 
+! Missing } inserted.
+<inserted text> 
+                }
+l.2148 \end{itemize}
+                    
+! Missing } inserted.
+<inserted text> 
+                }
+l.2148 \end{itemize}
+                    
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2150   std::atomic_
+                     ref<\}\_m512> vec\{buffer\};
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2153 \begin{itemize}
+                      
+! Missing \endgroup inserted.
+<inserted text> 
+                \endgroup 
+l.2153 \begin{itemize}
+                      
+
+Overfull \hbox (232.28827pt too wide) in paragraph at lines 2149--2153
+\T1/lmtt/m/n/12 ```cpp std::atomic$[]\OML/lmm/m/it/12 ef <\OMS/lmsy/m/n/12 g[]\
+OML/lmm/m/it/12 m\OT1/lmr/m/n/12 512 \OML/lmm/m/it/12 > vec\OMS/lmsy/m/n/12 f\O
+ML/lmm/m/it/12 buffer\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 ; \OML/lmm/m/it/12 vec \
+OT1/lmr/m/n/12 =[] \OML/lmm/m/it/12 m\OT1/lmr/m/n/12 512\OMS/lmsy/m/n/12 g\OML/
+lmm/m/it/12 loadu[]ps\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 data\OT1/lmr/m/n/12 ); \
+OML/lmm/m/it/12 ==atomicRMWwithmemoryordering\OT1/lmr/m/n/12 \`$ 
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.2154   \item \textbf
+                      {Coarray Fortran Support}: While niche, C++23â€™s conc...
+
+
+Underfull \hbox (badness 10000) detected at line 2154
+[][]
+
+Overfull \hbox (0.39952pt too wide) in paragraph at lines 2154--2155
+[]\T1/lmtt/b/n/12 Coarray Fortran Support\T1/lmtt/m/n/12 : While niche, C++23's
+ concurrency
+
+Overfull \hbox (0.89946pt too wide) in paragraph at lines 2154--2155
+\T1/lmtt/m/n/12 model could enable \T1/lmtt/b/n/12 distributed AVX-512 kernels 
+\T1/lmtt/m/n/12 across NUMA
+
+! LaTeX Error: \begin{document} ended by \end{itemize}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.2156 \end{itemize}
+                    
+! Missing } inserted.
+<inserted text> 
+                }
+l.2156 \end{itemize}
+                    
+! Extra \endgroup.
+<recently read> \endgroup 
+                          
+l.2156 \end{itemize}
+                    
+
+[69]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2172 ...fetching}: Use \texttt{_mm512\}prefetch}
+                                                   to fetch cache lines befo...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.2172 ...fetching}: Use \texttt{_mm512\}prefetch}
+                                                   to fetch cache lines befo...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2173 
+       
+! Missing } inserted.
+<inserted text> 
+                }
+l.2173 
+       
+
+Overfull \hbox (38.05263pt too wide) in paragraph at lines 2172--2173
+[]\T1/lmr/bx/n/12 Prefetching\T1/lmr/m/n/12 : Use $[]\OML/lmm/m/it/12 m\OT1/lmr
+/m/n/12 512\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 prefetchtofetchcachelinesbeforeth
+eyareaccessed:[]$ 
+
+[70]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2221 ...ash\{\}vec\{E\} = \textbackslash\{\}rho_
+                                                  f / \textbackslash\{\}epsi...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2221.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2221.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2221.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2221.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2221.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2222.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2223 
+       
+
+Overfull \hbox (37.26225pt too wide) in paragraph at lines 2219--2223
+[]\T1/lmr/m/n/12 \{}[ \{}nabla \{}times \{}vec{E} = -\{}frac{\{}partial \{}vec{
+B}}{\{}partial
+
+Overfull \hbox (25.08061pt too wide) in paragraph at lines 2219--2223
+\T1/lmr/m/n/12 t}, \{}quad \{}nabla \{}times \{}vec{H} = \{}frac{\{}partial \{}
+vec{D}}{\{}:
+
+Overfull \hbox (202.312pt too wide) in paragraph at lines 2219--2223
+\T1/lmr/m/n/12 \{}par-tial t}, \{}quad \{}nabla \{}cdot \{}vec{E} = \{}rho$[]\O
+ML/lmm/m/it/12 =\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 epsilon\OMS/lmsy/m/n/12 g\
+OT1/lmr/m/n/12 0\OML/lmm/m/it/12 ; \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 quad\OM
+S/lmsy/m/n/12 nfg\OML/lmm/m/it/12 nabla\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 cdo
+t\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 vec\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 B\O
+MS/lmsy/m/n/12 g \OT1/lmr/m/n/12 =
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2224 ...{\}vec\{D\} = \textbackslash\{\}epsilon_
+                                                  0 \textbackslash\{\}vec\{E...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2224.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2225 
+       
+
+Overfull \hbox (25.98087pt too wide) in paragraph at lines 2224--2225
+[]\T1/lmr/m/n/12 In vac-uum, \{}(\{}vec{D} = \{}epsilon$[]\OMS/lmsy/m/n/12 nfg\
+OML/lmm/m/it/12 vec\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 E\OMS/lmsy/m/n/12 gnfg\OT
+1/lmr/m/n/12 )\OML/lmm/m/it/12 and\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OMS/lms
+y/m/n/12 nfg\OML/lmm/m/it/12 vec\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 B\OMS/lmsy/m
+/n/12 g \OT1/lmr/m/n/12 =
+
+Overfull \hbox (1569.07317pt too wide) in paragraph at lines 2224--2225
+\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mu\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 0\OMS/
+lmsy/m/n/12 nfg\OML/lmm/m/it/12 vec\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 H\OMS/lms
+y/m/n/12 gnfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 ; simplifyingtheequations:TheYee
+latticediscretizestheseequationsonastaggeredgrid; whereelectricfieldcomponents\
+OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 E[]; E\OMS/lmsy/m/n/12 g\O
+ML/lmm/m/it/12 y; E[]\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 ared
+efinedatthecentersofcubiccells; andmagneticfieldcomponents\OMS/lmsy/m/n/12 nfg\
+OT1/lmr/m/n/12 (\OML/lmm/m/it/12 H\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 x; H[]; H\
+OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 z\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lm
+m/m/it/12 aredefinedatthefacecenters\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 Figure\OT
+1/lmr/m/n/12 1)\OML/lmm/m/it/12 :Thisarrangementensuresthatthediscretecurlopera
+torsnaturallyenforcethedivergence \OMS/lmsy/m/n/12 ^^@
+
+Overfull \hbox (2.40231pt too wide) in paragraph at lines 2226--2229
+[]\T1/lmr/m/n/12 \{}[ \{}nabla \{}cdot \{}vec{E} \{}ap-prox 0, \{}quad \{}nabla
+ \{}cdot
+
+Overfull \hbox (17.13719pt too wide) in paragraph at lines 2230--2231
+[]\T1/lmr/m/n/12 The dis-cretiza-tion of the curl op-er-a-tor \{}(\{}nabla \{}t
+imes \{}vec{E}\{})
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2233 E_
+         x(i + \textbackslash\{\}frac\{1\}\{2\}, j, k) \textbackslash\{\}app...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2233.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2233.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2233.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2233
+.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2233
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2234.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2235 
+       
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2236 where \textbackslash\{\}(E_
+                                  x\textasciicircum{}\{i,j,k\}\textbackslash...
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2236
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2236.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2236.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2236.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2236.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2236.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2237 
+       
+
+Overfull \hbox (347.65508pt too wide) in paragraph at lines 2236--2237
+[]\T1/lmr/m/n/12 where \{}(E$[]\OT1/lmr/m/n/12 ^[]\OMS/lmsy/m/n/12 f\OML/lmm/m/
+it/12 i; j; k\OMS/lmsy/m/n/12 gnfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 denotesthee
+lectricfieldatthecelledgecenteredat\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 ((\OML/l
+mm/m/it/12 i; j; k\OT1/lmr/m/n/12 )\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lm
+m/m/it/12 :Thecurlcomponent\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OML/lmm/m/it/1
+2 H\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 y\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OM
+L/lmm/m/it/12 isthenupdatedas \OT1/lmr/m/n/12 :$ 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2239 H_
+         y(i, j + \textbackslash\{\}frac\{1\}\{2\}, k) \textbackslash\{\}lef...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2239.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2239.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2239.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2239.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2239.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2239.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2239.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2239
+.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2239
+.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2239
+.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2239
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2239.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2240.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2241 
+       
+
+Overfull \hbox (12.82503pt too wide) in paragraph at lines 2238--2241
+[]\T1/lmr/m/n/12 \{}[ H$[]\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 i; j \OT1/lmr/m/n/1
+2 + \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 frac\OMS/lmsy/m/n/12 f\OT1/lmr/m/n/12 
+1\OMS/lmsy/m/n/12 gf\OT1/lmr/m/n/12 2\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 ; k\OT1
+/lmr/m/n/12 )\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 leftarrowH\OMS/lmsy/m/n/12 g\
+OML/lmm/m/it/12 y\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 i; j \OT1/lmr/m/n/12 + \OMS/
+lmsy/m/n/12 nfg\OML/lmm/m/it/12 frac\OMS/lmsy/m/n/12 f\OT1/lmr/m/n/12 1\OMS/lms
+y/m/n/12 gf\OT1/lmr/m/n/12 2\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 ; k\OT1/lmr/m/n/
+12 ) \OMS/lmsy/m/n/12 ^^@
+
+Overfull \hbox (42.21182pt too wide) in paragraph at lines 2238--2241
+\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 frac\OMS/lmsy/m/n/12 fnfg\OML/lmm/m/it/12 
+Deltat\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 mu[]\OMS/lmsy/m/n/12 gnfg\OML/lmm/
+m/it/12 left\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 E\OMS/lmsy/m/n/12 g\OML/lmm/m/it/
+12 z\OT1/lmr/m/n/12 ^[]\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 i; j; k\OMS/lmsy/m/n/
+12 g ^^@ \OML/lmm/m/it/12 E[]\OT1/lmr/m/n/12 ^[]\OMS/lmsy/m/n/12 f\OML/lmm/m/it
+/12 i; j \OMS/lmsy/m/n/12 ^^@ \OT1/lmr/m/n/12 1\OML/lmm/m/it/12 ; k\OMS/lmsy/m/
+n/12 g ^^@ \OML/lmm/m/it/12 E\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 y\OT1/lmr/m/n/1
+2 ^[]\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 i; j; k\OMS/lmsy/m/n/12 g \OT1/lmr/m/n/
+12 +
+
+[71]
+Overfull \hbox (110.17525pt too wide) in paragraph at lines 2332--2332
+[]    \T1/lmtt/m/n/12 std::array<std::vector<std::complex<T>>, Dim> E; // Elect
+ric field components[] 
+
+Overfull \hbox (110.17525pt too wide) in paragraph at lines 2332--2332
+[]    \T1/lmtt/m/n/12 std::array<std::vector<std::complex<T>>, Dim> H; // Magne
+tic field components[] 
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 2332--2332
+[]    \T1/lmtt/m/n/12 std::array<double, Dim> dx;                       // Grid
+ spacing[] 
+
+[72]
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 2332--2332
+[]    \T1/lmtt/m/n/12 double dt;                                        // Time
+ step[] 
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 2332--2332
+[]    \T1/lmtt/m/n/12 double c;                                         // Spee
+d of light[] 
+
+Overfull \hbox (122.52525pt too wide) in paragraph at lines 2332--2332
+[]    \T1/lmtt/m/n/12 double mu0;                                       // Perm
+eability of free space[] 
+
+Overfull \hbox (122.52525pt too wide) in paragraph at lines 2332--2332
+[]    \T1/lmtt/m/n/12 double eps0;                                      // Perm
+ittivity of free space[] 
+
+Overfull \hbox (134.87526pt too wide) in paragraph at lines 2332--2332
+[]    \T1/lmtt/m/n/12 YeeGrid(std::span<const double> dx, double dt, double c, 
+double mu0, double eps0)[] 
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 2332--2332
+[]        \T1/lmtt/m/n/12 : dx(dx.begin(), dx.end()), dt(dt), c(c), mu0(mu0), e
+ps0(eps0) {[] 
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 2332--2332
+[]        \T1/lmtt/m/n/12 static_assert(Dim == 3, "YeeGrid currently supports 3
+D only");[] 
+
+Overfull \hbox (338.65036pt too wide) in paragraph at lines 2332--2332
+[]        \T1/lmtt/m/n/12 E = {std::vector<std::complex<T>>(100), std::vector<s
+td::complex<T>>(100), std::vector<std::complex<T>>(100)};[] 
+
+Overfull \hbox (338.65036pt too wide) in paragraph at lines 2332--2332
+[]        \T1/lmtt/m/n/12 H = {std::vector<std::complex<T>>(100), std::vector<s
+td::complex<T>>(100), std::vector<std::complex<T>>(100)};[] 
+
+Overfull \hbox (208.9753pt too wide) in paragraph at lines 2332--2332
+[]        \T1/lmtt/m/n/12 E[0][i][j][k] = E[0][i][j][k] - (dt / (mu0 * dx[0])) 
+* (H[2][i][j][k] - H[2][i-1][j][k]);[] 
+
+Overfull \hbox (215.1503pt too wide) in paragraph at lines 2332--2332
+[]        \T1/lmtt/m/n/12 H[0][i][j][k] = H[0][i][j][k] - (dt / (eps0 * dx[0]))
+ * (E[1][i][j][k] - E[1][i][j-1][k]);[] 
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 2332--2332
+[]            \T1/lmtt/m/n/12 std::cout << "Time step " << time_step << " compl
+eted.\n";[] 
+
+[73]
+
+! LaTeX Error: Unicode character Ï€ (U+03C0)
+               not set up for use with LaTeX.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.2332 \end{verbatim}
+                     
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 2332--2332
+[]    \T1/lmtt/m/n/12 YeeGrid<3, double> grid({1e-3, 1e-3, 1e-3}, 1e-15, 3e8, 4
+e-7, 8.854e-12);[] 
+
+Overfull \hbox (15.92723pt too wide) in paragraph at lines 2345--2348
+\T1/lmr/m/n/12 y^2}\{}right)^2 + \{}left(\{}frac{\{}Delta t^2}{\{}Delta z^2}\{}
+right)^2}},
+
+[74]
+Overfull \hbox (10.37138pt too wide) in paragraph at lines 2358--2359
+[]\T1/lmr/bx/n/12 Stability: \T1/lmr/m/n/12 The stag-gered grid en-sures nu-mer
+-i-cal sta-bil-ity and divergence-
+
+[75]
+Overfull \hbox (56.4441pt too wide) in paragraph at lines 2389--2392
+[]\T1/lmr/m/n/12 \{}[ \{}text{CFL} = \{}frac{c \{}Delta t}{\{}Delta x} \{}leq C
+_{\{}text{max}}
+
+Overfull \hbox (38.322pt too wide) in paragraph at lines 2393--2394
+\T1/lmr/m/n/12 size, \{}(\{}Delta x\{}) is the spa-tial grid spac-ing, and \{}(
+C_{\{}text{max}}\{})
+
+Overfull \hbox (23.44412pt too wide) in paragraph at lines 2399--2402
+[]\T1/lmr/m/n/12 \{}[ \{}frac{\{}partial u}{\{}partial t} + c \{}frac{\{}partia
+l u}{\{}partial
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2406 u_
+         j\textasciicircum{}\{n+1\} = u\}j\textasciicircum{}n - c \textbacks...
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2406
+.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2406
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2406.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2406.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2406.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2406
+.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2406
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2407.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2408 
+       
+
+[76]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2424 u_
+         j\textasciicircum{}\{n+1\} = u\}j\textasciicircum{}n - c \textbacks...
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2424
+.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2424
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2424.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2424.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2424.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2424
+.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2424
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2425.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2426 
+       
+
+Overfull \hbox (41.45929pt too wide) in paragraph at lines 2429--2432
+[]\T1/lmr/m/n/12 \{}[ \{}sigma = 1 - c \{}frac{\{}Delta t}{\{}Delta x} \{}sin^2
+\{}left(\{}frac{k
+
+Overfull \hbox (0.17993pt too wide) in paragraph at lines 2439--2440
+[]\T1/lmr/m/n/12 Thus, the CFL con-di-tion is \{}(c \{}frac{\{}Delta t}{\{}Delt
+a x} \{}leq
+
+Overfull \hbox (36.0682pt too wide) in paragraph at lines 2468--2468
+[]        \T1/lmtt/m/n/12 static_assert(c * dt / dx <= 0.9, "CFL violation dete
+cted!");[] 
+
+Overfull \hbox (122.52525pt too wide) in paragraph at lines 2468--2468
+[]                         \T1/lmtt/m/n/12 - c * (dt/dx) * (u_prev[i+1] - 2*u_p
+rev[i] + u_prev[i-1]);[] 
+
+[77]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2477 ...slash\{\}frac\{\textbackslash\{\}max(|c_
+                                                  x|, |c\}y|) \textbackslash...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2477.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2477.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2477.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2477.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2478.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2479 
+       
+
+Overfull \hbox (160.75046pt too wide) in paragraph at lines 2476--2479
+[]\T1/lmr/m/n/12 \{}[ \{}text{CFL} = \{}frac{\{}max(|c$[]\OMS/lmsy/m/n/12 j\OML
+/lmm/m/it/12 ; \OMS/lmsy/m/n/12 j\OML/lmm/m/it/12 c\OMS/lmsy/m/n/12 g\OML/lmm/m
+/it/12 y\OMS/lmsy/m/n/12 j\OT1/lmr/m/n/12 )\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12
+ Deltat\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 Deltax\OMS/lmsy/m/n/12 gnfg\OML/l
+mm/m/it/12 leqC[]\OMS/lmsy/m/n/12 fnfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\O
+ML/lmm/m/it/12 max\OMS/lmsy/m/n/12 ggnfg\OT1/lmr/m/n/12 ]$ 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2483 ... u\}\{\textbackslash\{\}partial t\} + c_
+                                                  x \textbackslash\{\}frac\{...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2483.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2483.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2483.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2483.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2483.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2483.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2484.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2485 
+       
+
+Overfull \hbox (53.99567pt too wide) in paragraph at lines 2482--2485
+[]\T1/lmr/m/n/12 \{}[ \{}frac{\{}partial u}{\{}partial t} + c$[]\OMS/lmsy/m/n/1
+2 nfg\OML/lmm/m/it/12 frac\OMS/lmsy/m/n/12 fnfg\OML/lmm/m/it/12 partialu\OMS/lm
+sy/m/n/12 gfnfg\OML/lmm/m/it/12 partialx\OMS/lmsy/m/n/12 g \OT1/lmr/m/n/12 +
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2489 \textbackslash\{\}frac\{|c_
+                                  x| \textbackslash\{\}Delta t\}\{\textbacks...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2489.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2489.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2489.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2489.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2489.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2489.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2489.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2490.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2491 
+       
+
+Overfull \hbox (198.9273pt too wide) in paragraph at lines 2488--2491
+[]\T1/lmr/m/n/12 \{}[ \{}frac{|c$[]\OMS/lmsy/m/n/12 jnfg\OML/lmm/m/it/12 Deltat
+\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 Deltax\OMS/lmsy/m/n/12 g \OT1/lmr/m/n/12
+ + \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 frac\OMS/lmsy/m/n/12 fj\OML/lmm/m/it/12
+ c\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 y\OMS/lmsy/m/n/12 jnfg\OML/lmm/m/it/12 Del
+tat\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 Deltay\OMS/lmsy/m/n/12 gnfg\OML/lmm/m
+/it/12 leqC[]\OMS/lmsy/m/n/12 fnfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/l
+mm/m/it/12 max\OMS/lmsy/m/n/12 ggnfg\OT1/lmr/m/n/12 ]$ 
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 2504--2504
+[]    \T1/lmtt/m/n/12 // Build tridiagonal matrix and solve using Thomas algori
+thm[] 
+
+Overfull \hbox (122.52525pt too wide) in paragraph at lines 2504--2504
+[]    \T1/lmtt/m/n/12 // CFL condition is irrelevant here, but grid resolution 
+still affects accuracy[] 
+
+[78]
+Overfull \hbox (4.56546pt too wide) in paragraph at lines 2546--2547
+\T1/lmr/m/n/12 The Galerkin method, named af-ter the Rus-sian math-e-mati-cian 
+Boris Galerkin,
+
+[79]
+[80]
+Overfull \hbox (10.5228pt too wide) in paragraph at lines 2568--2576
+\T1/lmr/m/n/12 \{}sub-set \{}mathbb{R}^n\{}) with bound-ary \{}(\{}par-tial\{}O
+mega\{}):
+
+Overfull \hbox (4.62459pt too wide) in paragraph at lines 2568--2576
+\T1/lmr/m/n/12 \{}[ -\{}nabla \{}cdot (\{}mathbf{D} \{}nabla u) + \{}mathbf{K} 
+\{}cdot
+
+Overfull \hbox (62.00716pt too wide) in paragraph at lines 2568--2576
+\T1/lmr/m/n/12 \{}] where \{}(\{}mathbf{D}\{}), \{}(\{}mathbf{K}\{}), and \{}(\
+{}mathbf{C}\{})
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2579 \textbackslash\{\}int_
+                             \{\textbackslash\{\}Omega\} \textbackslash\{\}m...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2579.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2580.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2581.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2581.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2581.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2581.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2581.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2582 
+       
+
+Overfull \hbox (207.3186pt too wide) in paragraph at lines 2577--2582
+[]\T1/lmr/m/n/12 Integration by parts yields: \{}[ \{}int$[]\OMS/lmsy/m/n/12 nf
+g\OML/lmm/m/it/12 Omega\OMS/lmsy/m/n/12 gnfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/
+n/12 f\OML/lmm/m/it/12 D\OMS/lmsy/m/n/12 gnfg\OML/lmm/m/it/12 nablau\OMS/lmsy/m
+/n/12 nfg\OML/lmm/m/it/12 cdot\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 nablav\OMS/l
+msy/m/n/12 nfg\OML/lmm/m/it/12 ; d\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 Omega \O
+MS/lmsy/m/n/12 ^^@
+
+Overfull \hbox (70.92313pt too wide) in paragraph at lines 2577--2582
+\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 int\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 
+partial\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 Omega\OMS/lmsy/m/n/12 g\OML/lmm/m/i
+t/12 v\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/i
+t/12 D\OMS/lmsy/m/n/12 gnfg\OML/lmm/m/it/12 nablau\OMS/lmsy/m/n/12 nfg\OML/lmm/
+m/it/12 cdot\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/l
+mm/m/it/12 n\OMS/lmsy/m/n/12 gnfg\OML/lmm/m/it/12 ; dS \OT1/lmr/m/n/12 +
+
+Overfull \hbox (285.71606pt too wide) in paragraph at lines 2577--2582
+\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 int[]\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 
+Omega\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 v\OT1/lmr/m/n/12 (\OMS/lmsy/m/n/12 nfg\
+OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 K\OMS/lmsy/m/n/12 gnfg
+\OML/lmm/m/it/12 cdot\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 nablau\OT1/lmr/m/n/12
+ )\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 ; d\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 
+Omega \OT1/lmr/m/n/12 + \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 int\OMS/lmsy/m/n/1
+2 gfnfg\OML/lmm/m/it/12 Omega\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 v\OMS/lmsy/m/n/
+12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 C\OMS/lmsy/m/n/
+12 g\OML/lmm/m/it/12 u\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 ; d\OMS/lmsy/m/n/12 
+nfg\OML/lmm/m/it/12 Omega \OT1/lmr/m/n/12 =
+
+Overfull \hbox (697.0336pt too wide) in paragraph at lines 2577--2582
+\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 int[]\OMS/lmsy/m/n/12 fnfg\OML/lmm/m/it/12
+ Omega\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 vf\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12
+ ; d\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 Omega; \OMS/lmsy/m/n/12 nfg\OT1/lmr/m/
+n/12 ]\OML/lmm/m/it/12 where\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OMS/lmsy/m/n/
+12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 n\OMS/lmsy/m/n/
+12 gnfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 istheoutwardnormalvector:Theboundaryte
+rmenforcesessentialboundaryconditions\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 Dirichle
+tconditions\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 viathetestfunction\OMS/lmsy/m/n/12
+ nfg\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 v\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OM
+L/lmm/m/it/12 :$ 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2592 ...ckslash\{\}approx \textbackslash\{\}sum_
+                                                  \{i=1\}\textasciicircum{}\...
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2592
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2592.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2592.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2592.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2592.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2592.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2592.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2593.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2594.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2594.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2595 
+       
+
+Overfull \hbox (19.68732pt too wide) in paragraph at lines 2590--2595
+\OT1/lmr/m/n/12 1\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 ^[]\OMS/lmsy/m/n/12 f\OML/lm
+m/m/it/12 n\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lm
+m/m/it/12 nodes\OMS/lmsy/m/n/12 ggg\OML/lmm/m/it/12 u[]N\OMS/lmsy/m/n/12 g\OML/
+lmm/m/it/12 i\OT1/lmr/m/n/12 (\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mathbf\OMS/l
+msy/m/n/12 f\OML/lmm/m/it/12 x\OMS/lmsy/m/n/12 g\OT1/lmr/m/n/12 )\OML/lmm/m/it/
+12 ; \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 quadN[]\OT1/lmr/m/n/12 (\OMS/lmsy/m/n
+/12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 x\OMS/lmsy/m/n
+/12 g\OT1/lmr/m/n/12 ) =
+
+Overfull \hbox (150.79294pt too wide) in paragraph at lines 2590--2595
+\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 frac\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 a\O
+MS/lmsy/m/n/12 g\OML/lmm/m/it/12 i \OT1/lmr/m/n/12 + \OML/lmm/m/it/12 b[]x \OT1
+/lmr/m/n/12 + \OML/lmm/m/it/12 c\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 iy\OMS/lmsy/
+m/n/12 gfnfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 area\OMS/lm
+sy/m/n/12 gg\OML/lmm/m/it/12 ; \OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 ]\OML/lmm/m/
+it/12 where\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 u[]i\OMS/lmsy/
+m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 arethenodaldegreesoffreedom\OT1/lmr
+/m/n/12 (\OML/lmm/m/it/12 DOFs\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 :$ 
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2599 \textbackslash\{\}sum_
+                             \{j=1\}\textasciicircum{}\{n\}\{\textbackslash\...
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2599
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2599.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2599.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2599.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2599.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2599.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2599.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2600.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2601.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2602 
+       
+
+Overfull \hbox (1219.09459pt too wide) in paragraph at lines 2597--2602
+\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 F
+\OMS/lmsy/m/n/12 g[]\OML/lmm/m/it/12 ; \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 qua
+di \OT1/lmr/m/n/12 = 1\OML/lmm/m/it/12 ; \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 l
+dots; n\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 text\OMS/lmsy/m/n/12 f\OML/lmm/m/
+it/12 DOFs\OMS/lmsy/m/n/12 gg\OML/lmm/m/it/12 ; \OMS/lmsy/m/n/12 nfg\OT1/lmr/m/
+n/12 ]\OML/lmm/m/it/12 where\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OMS/lmsy/m/n/
+12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 K\OMS/lmsy/m/n/
+12 g[]\OML/lmm/m/it/12 ij\OMS/lmsy/m/n/12 gnfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12
+ isthe[]and\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OMS/lmsy/m/n/12 nfg\OML/lmm/m/
+it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 F\OMS/lmsy/m/n/12 gg\OML/lmm/m/i
+t/12 i\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 isthe[]:Theassembly
+processsumscontributionsfromallelementstoformtheglobalmatrix\OMS/lmsy/m/n/12 nf
+g\OT1/lmr/m/n/12 (\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f
+\OML/lmm/m/it/12 K\OMS/lmsy/m/n/12 gnfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 andvec
+tor\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 ma
+thbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 F\OMS/lmsy/m/n/12 gnfg\OT1/lmr/m/n/12 )\
+OML/lmm/m/it/12 :$ 
+
+[81]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2605 \textbackslash\{\}mathbf\{K\}_
+                                     \{pqrs\} = \textbackslash\{\}int\}\{\te...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2605.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2606.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2607.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2607.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2608 
+       
+
+Overfull \hbox (973.82228pt too wide) in paragraph at lines 2603--2608
+\T1/lmr/m/n/12 el-e-ment stiff-ness ma-trix: \{}[ \{}mathbf{K}$[]\OML/lmm/m/it/
+12 pqrs\OMS/lmsy/m/n/12 g \OT1/lmr/m/n/12 = \OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/1
+2 int\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 Omega[]\OMS/lmsy/m/n/12 gnfg\OML/lm
+m/m/it/12 frac\OMS/lmsy/m/n/12 fnfg\OML/lmm/m/it/12 partialN\OMS/lmsy/m/n/12 g\
+OML/lmm/m/it/12 p\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 partialx[]\OMS/lmsy/m/n
+/12 gnfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 D\OMS/lmsy/m/
+n/12 gnfg\OML/lmm/m/it/12 frac\OMS/lmsy/m/n/12 fnfg\OML/lmm/m/it/12 partialN\OM
+S/lmsy/m/n/12 g\OML/lmm/m/it/12 s\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 partial
+x[]r\OMS/lmsy/m/n/12 gnfg\OML/lmm/m/it/12 ; d\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/
+12 Omega; \OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 ]\OML/lmm/m/it/12 where\OMS/lmsy/
+m/n/12 nfg\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 p; q; r; s\OMS/lmsy/m/n/12 nfg\OT1/
+lmr/m/n/12 )\OML/lmm/m/it/12 indextheshapefunctionsandspatialdimensions:$ 
+
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 2694--2694
+[]    \T1/lmtt/m/n/12 virtual std::span<const double> shape_functions(double x)
+ const = 0;[] 
+
+Overfull \hbox (42.25021pt too wide) in paragraph at lines 2694--2694
+[]    \T1/lmtt/m/n/12 std::span<const double> shape_functions(double x) const o
+verride {[] 
+
+[82]
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 2694--2694
+[]    \T1/lmtt/m/n/12 std::pair<std::vector<double>, std::vector<double>> assem
+ble([] 
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 2694--2694
+[]            \T1/lmtt/m/n/12 double x = (x_nodes[i] + x_nodes[i+1]) / 2.0; // 
+Midpoint[] 
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 2694--2694
+[]            \T1/lmtt/m/n/12 K[0] += dx * material_tensor[0]; // Simplified ex
+ample[] 
+
+[83]
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 2694--2694
+[]    \T1/lmtt/m/n/12 GalerkinDiscretizer<LinearLagrange> discretizer(x, [](dou
+ble x) {[] 
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 2694--2694
+[]        \T1/lmtt/m/n/12 return [](double x) { return 1 - x; }; // Shape funct
+ion[] 
+
+[84]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2717 ...\{\}cdot (\textbackslash\{\}mathbf\{D\}_
+                                                  n \textbackslash\{\}nabla ...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2717.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2717.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2717.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2717.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2717.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2717.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2718.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2718.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2718.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2718.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2718.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2718.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2718.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2719.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2720.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2721.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2721.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2721.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2721.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2721.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2721.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2721.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2721.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2721.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2722 
+       
+
+Overfull \hbox (156.17413pt too wide) in paragraph at lines 2715--2722
+\T1/lmr/m/n/12 \{}[ \{}be-gin{cases} \{}nabla \{}cdot (\{}mathbf{D}$[]\OMS/lmsy
+/m/n/12 nfg\OML/lmm/m/it/12 nablan\OT1/lmr/m/n/12 ) \OMS/lmsy/m/n/12 ^^@ nfg\OM
+L/lmm/m/it/12 nabla\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 cdot\OT1/lmr/m/n/12 (\O
+MS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 v\O
+MS/lmsy/m/n/12 gg\OML/lmm/m/it/12 n\OT1/lmr/m/n/12 ) +
+
+Overfull \hbox (127.49149pt too wide) in paragraph at lines 2715--2722
+\OML/lmm/m/it/12 S[]n \OT1/lmr/m/n/12 = 0\OML/lmm/m/it/12 ; \OMS/lmsy/m/n/12 nf
+gnfgnfg\OML/lmm/m/it/12 nabla\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 cdot\OT1/lmr/
+m/n/12 (\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m
+/it/12 D\OMS/lmsy/m/n/12 g[]nfg\OML/lmm/m/it/12 nablap\OT1/lmr/m/n/12 ) + \OMS/
+lmsy/m/n/12 nfg\OML/lmm/m/it/12 nabla\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 cdot\
+OT1/lmr/m/n/12 (\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\O
+ML/lmm/m/it/12 v\OMS/lmsy/m/n/12 gg\OML/lmm/m/it/12 p\OT1/lmr/m/n/12 ) +
+
+Overfull \hbox (537.40375pt too wide) in paragraph at lines 2715--2722
+\OML/lmm/m/it/12 S[]p \OT1/lmr/m/n/12 = 0\OML/lmm/m/it/12 ; \OMS/lmsy/m/n/12 nf
+g\OML/lmm/m/it/12 end\OMS/lmsy/m/n/12 f\OML/lmm/m/it/12 cases\OMS/lmsy/m/n/12 g
+nfg\OT1/lmr/m/n/12 ]\OML/lmm/m/it/12 where\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (
+\OML/lmm/m/it/12 n\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 and\OMS
+/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 p\OMS/lmsy/m/n/12 nfg\OT1/lmr
+/m/n/12 )\OML/lmm/m/it/12 arecarrierdensities; \OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n
+/12 (\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 mathbf\OMS/lmsy/m/n/12 f\OML/lmm/m/it
+/12 v\OMS/lmsy/m/n/12 gnfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 isthedriftvelocity;
+ and\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 S\OMS/lmsy/m/n/12 nfg
+\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 isthegeneration=recombinationsourceterm:$ 
+
+Overfull \hbox (23.31902pt too wide) in paragraph at lines 2728--2732
+\T1/lmr/m/n/12 \{}[ \{}nabla \{}cdot (\{}kappa \{}nabla T) = Q, \{}] where \{}(
+\{}kappa\{})
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2743 \textbackslash\{\}int_
+                             \{\textbackslash\{\}Omega\} \textbackslash\{\}f...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2743.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2744.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2745.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2745.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2745.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2745.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2745.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2746 
+       
+
+Overfull \hbox (287.64925pt too wide) in paragraph at lines 2741--2746
+\T1/lmr/m/n/12 The weak form in-cludes penalty terms to en-force con-ti-nu-ity:
+ \{}[ \{}int$[]\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 Omega\OMS/lmsy/m/n/12 gnfg\
+OML/lmm/m/it/12 frac\OMS/lmsy/m/n/12 fnfg\OML/lmm/m/it/12 partialu\OMS/lmsy/m/n
+/12 g\OML/lmm/m/it/12 h\OMS/lmsy/m/n/12 gfnfg\OML/lmm/m/it/12 partialx\OMS/lmsy
+/m/n/12 g\OML/lmm/m/it/12 v\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 ; dx \OT1/lmr/m
+/n/12 +
+
+Overfull \hbox (468.00009pt too wide) in paragraph at lines 2741--2746
+\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 frac\OMS/lmsy/m/n/12 fnfg\OML/lmm/m/it/12 
+alpha\OMS/lmsy/m/n/12 gf\OML/lmm/m/it/12 h\OMS/lmsy/m/n/12 gnfg\OML/lmm/m/it/12
+ int[]\OMS/lmsy/m/n/12 nfg\OML/lmm/m/it/12 partial\OMS/lmsy/m/n/12 nfg\OML/lmm/
+m/it/12 Omega\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 e\OMS/lmsy/m/n/12 g\OT1/lmr/m/n
+/12 [\OML/lmm/m/it/12 u[]h\OT1/lmr/m/n/12 ]\OML/lmm/m/it/12 v\OMS/lmsy/m/n/12 n
+fg\OML/lmm/m/it/12 ; dS \OT1/lmr/m/n/12 = 0\OML/lmm/m/it/12 ; \OMS/lmsy/m/n/12 
+nfg\OT1/lmr/m/n/12 ]\OML/lmm/m/it/12 where\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (
+[\OML/lmm/m/it/12 u[]h\OT1/lmr/m/n/12 ]\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OM
+L/lmm/m/it/12 isthejumpinthesolutionand\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OM
+S/lmsy/m/n/12 nfg\OML/lmm/m/it/12 alpha\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OM
+L/lmm/m/it/12 isapenaltyparameter:$ 
+
+[85]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2771 K_
+         \{ij\} = \textbackslash\{\}sum\}\{e\} k_e(\textbackslash\{\}phi\}i,...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2771.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2771.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2771.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2772.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2773 
+       
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2774 ...extbackslash\{\}( \textbackslash\{\}phi_
+                                                  i \textbackslash\{\}) and ...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2774.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2775 
+       
+
+Overfull \hbox (1282.719pt too wide) in paragraph at lines 2774--2775
+[]\T1/lmr/m/n/12 where \{}( \{}phi$[]\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/
+lmm/m/it/12 and\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OMS/lmsy/m/n/12 nfg\OML/lm
+m/m/it/12 phi\OMS/lmsy/m/n/12 g\OML/lmm/m/it/12 j\OMS/lmsy/m/n/12 nfg\OT1/lmr/m
+/n/12 )\OML/lmm/m/it/12 arebasisfunctionsassociatedwithnodes\OMS/lmsy/m/n/12 nf
+g\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 i\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/l
+mm/m/it/12 and\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 (\OML/lmm/m/it/12 j\OMS/lmsy/
+m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/12 ; and\OMS/lmsy/m/n/12 nfg\OT1/lmr/m
+/n/12 (\OML/lmm/m/it/12 k[]e\OMS/lmsy/m/n/12 nfg\OT1/lmr/m/n/12 )\OML/lmm/m/it/
+12 istheelementalcontribution:Thechallengeliesinefficientlymappinglocalindicest
+oglobalindiceswithoutexplicitlyiteratingoverallpossibleentries; whichwouldbecom
+putationallyprohibitiveforlarge \OMS/lmsy/m/n/12 ^^@
+
+[86]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2786   \item \texttt{row_ptr}
+                               : Pointer to the start of each row in the \te...
+
+! Extra }, or forgotten $.
+<recently read> \egroup 
+                        
+l.2786   \item \texttt{row_ptr}
+                               : Pointer to the start of each row in the \te...
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2787 
+       
+! Missing } inserted.
+<inserted text> 
+                }
+l.2787 
+       
+
+Overfull \hbox (22.23662pt too wide) in paragraph at lines 2786--2787
+[]\T1/lmtt/m/n/12 row$[]\OML/lmm/m/it/12 tr \OT1/lmr/m/n/12 : \OML/lmm/m/it/12 
+Pointertothestartofeachrowinthe[]and[]arrays:[]$ 
+
+[87]
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2805 ...tributed global matrix (e.g., using MPI_
+                                                  Type\}create\_subarray).
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2806 
+       
+! Missing } inserted.
+<inserted text> 
+                }
+l.2806 
+       
+! Extra }, or forgotten \endgroup.
+\par ...m \@noitemerr {\@@par }\fi \else {\@@par }
+                                                  \fi 
+l.2806 
+       
+
+Overfull \hbox (18.59631pt too wide) in paragraph at lines 2809--2810
+ []\T1/lmr/bx/n/12 **5.4.2.3 Hy-brid Ap-proaches**[] \T1/lmr/m/n/12 Hy-brid as-
+sem-bly com-bines shared-memory
+
+Overfull \hbox (6.80934pt too wide) in paragraph at lines 2827--2828
+ []\T1/lmr/bx/n/12 **5.4.3.3 Vec-tor-iza-tion**[] \T1/lmr/m/n/12 Mod-ern CPUs s
+up-port SIMD in-struc-tions (e.g.,
+
+[88]
+Overfull \hbox (104.00024pt too wide) in paragraph at lines 2846--2846
+[]\T1/lmtt/m/n/12 void insertVectorized(int row, const double* vals, const int*
+ cols, int count) {[] 
+
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 2846--2846
+[]    \T1/lmtt/m/n/12 __m512d* ptr = (__m512d*)row_ptr[row]; // Pointer to next
+ entry in row[] 
+
+Overfull \hbox (22.30147pt too wide) in paragraph at lines 2867--2868
+\T1/lmr/m/n/12 re-dun-dant com-pu-ta-tion can mit-i-gate hard-ware fail-ures. L
+i-braries like \T1/lmr/bx/n/12 Charm++
+
+[89]
+Overfull \hbox (22.22488pt too wide) in paragraph at lines 2910--2910
+ []\T1/lmtt/m/n/12 void assembleHighOrder(const Element& elem, T& globalMatrix)
+ {[] 
+
+Overfull \hbox (65.4499pt too wide) in paragraph at lines 2910--2910
+ []                \T1/lmtt/m/n/12 globalMatrix.insert(i, globalCols[j], k_loca
+l(i, j));[] 
+
+[90]
+Overfull \hbox (2.36526pt too wide) in paragraph at lines 2920--2921
+[]\T1/lmr/bx/n/12 GPU ac-cel-er-a-tion\T1/lmr/m/n/12 : Us-ing CUDA or Ope-nACC 
+for as-sem-bly on GPUs. 
+
+Overfull \hbox (1.50401pt too wide) in paragraph at lines 2922--2923
+[]\T1/lmr/bx/n/12 Adaptive as-sem-bly\T1/lmr/m/n/12 : Dy-nam-i-cally ad-just-in
+g as-sem-bly strate-gies based
+
+[91]
+[92]
+Overfull \hbox (3.0989pt too wide) in paragraph at lines 2979--2980
+\T1/lmr/m/n/12 stor-age re-quires \{}(O(n^2)\{}) mem-ory. This re-duc-tion is c
+rit-i-cal for silicon-
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2989 \textbackslash\{\}mathbf\{v\} = [v_
+                                          1, v\}2, \textbackslash\{\}dots, v...
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2989.
+
+
+LaTeX Warning: Command \textasciicircum invalid in math mode on input line 2989
+.
+
+
+LaTeX Warning: Command \textbackslash invalid in math mode on input line 2990.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.2991 
+       
+)
+Runaway argument?
+{eigensolver_s, such as the \textbf {Arnoldi iteration} or \textbf {L\ETC.
+! File ended while scanning use of \textit .
+<inserted text> 
+                \par 
+<*> full_latex_document.tex
+                           
+! Emergency stop.
+<*> full_latex_document.tex
+                           
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on full_latex_document.log.

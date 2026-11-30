@@ -1,0 +1,33 @@
+Alright, let's get down to brass tacks. You've presented a theoretical exposition on memory physicality, caching, and locality of reference. A commendable topic, indeed, foundational for any serious engineer.
+
+However, your request specifically asks for an audit concerning "C++ Core Guideline violations (raw pointers)." Upon rigorous examination of the provided text, I find myself in a peculiar position.
+
+**AUDIT REPORT: C++ Core Guideline Violations (Raw Pointers)**
+
+**Observation:**
+The provided document, titled "1.1 Physicality of Memory," is a descriptive, prose-based explanation of computer architecture concepts. It discusses memory hierarchies, cache lines, locality of reference, and address decomposition.
+
+**Analysis:**
+Crucially, the text *does not contain a single line of C++ code*. There are no variable declarations, no function definitions, no object instantiations, and, most pertinent to your query, no instances of pointer manipulation, raw or otherwise.
+
+**Conclusion Regarding Core Guideline Violations:**
+Given the complete absence of C++ code within the provided material, it is logically impossible for this text to exhibit any C++ Core Guideline violations related to raw pointers. The guidelines, by their very nature, apply to the *implementation* of software using the C++ language. This document is a *specification* or *explanation* of architectural principles, not an implementation.
+
+**Pedagogical Aside (for future reference):**
+While not applicable to *this* text, it is imperative to reiterate the C++ Core Guidelines' stance on raw pointers in actual C++ code, especially in C++23 and beyond. The general principle, encapsulated in guidelines such as **R.1: Manage resources with RAII** and **R.3: A raw pointer (a `T*`) is for referring to a single object or an array of objects allocated by some other owner, or for referring to an object within an array**, remains paramount.
+
+Modern C++ strongly advocates for the use of smart pointers (`std::unique_ptr`, `std::shared_ptr`) for ownership management, `std::observer_ptr` (or plain raw pointers with clear ownership semantics) for non-owning observation, and views (`std::span`, `std::string_view`) for referring to sequences of data without ownership. Raw pointers should be reserved for low-level interfaces, performance-critical scenarios where their use is demonstrably superior and carefully encapsulated, or as iterators where their semantics are well-defined by container types. Their direct use for resource management is a relic of less robust programming paradigms and a common source of memory leaks, double-frees, and use-after-free bugs.
+
+**Minor Correction/Completion (Mathematical Notation):**
+You left off mid-sentence in the LaTeX math. To complete the thought on address decomposition:
+
+Let $A$ be a physical memory address, $B$ be the cache block size (in bytes), and $C$ be the total number of cache lines.
+The number of bits for the block offset is $b = \log_2 B$.
+The number of bits for the cache index is $i = \log_2 C$.
+The remaining bits constitute the tag. Thus, for a $N$-bit physical address:
+$$
+\text{Address } A = \underbrace{\text{Tag}}_{\text{N - i - b bits}} \quad \underbrace{\text{Index}}_{\text{i bits}} \quad \underbrace{\text{Offset}}_{\text{b bits}}
+$$
+This decomposition is fundamental to understanding how a CPU translates a memory request into a cache lookup.
+
+In summary: Excellent theoretical content. No C++ code, thus no C++ Core Guideline violations to report. Next time, provide some actual C++ code if you wish for a meaningful audit against the guidelines.

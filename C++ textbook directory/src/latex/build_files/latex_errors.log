@@ -1,0 +1,189 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./full_latex_document.tex
+LaTeX2e <2024-11-01> patch level 2
+L3 programming layer <2025-01-18>
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2024/06/29 v1.4n Standard LaTeX document class
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/size12.clo))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/inputenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/fontenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/lmodern.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hyperref.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/iftex/iftex.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/keyval.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.
+sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/infwarerr/infwarerr.sty)))
+ (/usr/local/texlive/2025basic/texmf-dist/tex/latex/hycolor/hycolor.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/nameref.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/refcount/refcount.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/gettitlestring/gettitlestr
+ing.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/kvoptions/kvoptions.sty)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/etoolbox/etoolbox.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/stringenc/stringenc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/pd1enc.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/intcalc/intcalc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/puenc.def)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/url/url.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/bitset/bitset.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty)
+) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/atbegshi-ltx.sty))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hpdftex.def
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/atveryend-ltx.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/rerunfilecheck/rerunfilechec
+k.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/uniquecounter/uniquecounte
+r.sty)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/graphicx.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/graphics.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/trig.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-cfg/graphics.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-def/pdftex.def)))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstpatch.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstmisc.sty)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.cfg))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/xcolor/xcolor.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics-cfg/color.cfg)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/t1lmr.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/l3backend/l3backend-pdftex.d
+ef)
+No file full_latex_document.aux.
+(/usr/local/texlive/2025basic/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.s
+ty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+)) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ot1lmr.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omllmm.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omslmsy.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/omxlmex.fd)
+No file full_latex_document.toc.
+
+[1{/usr/local/texlive/2025basic/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/
+usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}]
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/t1lmtt.fd)
+[2]
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 71--71
+[]        \T1/lmtt/m/n/12 if (req.type == SPECULATIVE_FETCH && !speculativeCach
+e.empty()) {[] 
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ts1lmr.fd)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/ts1lmtt.fd)
+Overfull \hbox (221.3253pt too wide) in paragraph at lines 80--80
+[]\T1/lmtt/m/n/12 \text{\TS1/lmtt/m/n/12 µ\T1/lmtt/m/n/12 Op Cache Hit Rate} = 
+\frac{\text{\TS1/lmtt/m/n/12 µ\T1/lmtt/m/n/12 Ops retrieved from L1\TS1/lmtt/m/
+n/12 µ\T1/lmtt/m/n/12 Cache}}{\text{Total \TS1/lmtt/m/n/12 µ\T1/lmtt/m/n/12 Ops
+ generated}}[] 
+
+[3{/usr/local/texlive/2025basic/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}]
+Overfull \hbox (11.67686pt too wide) in paragraph at lines 90--91
+\T1/lmr/m/n/12 con-flicts (e.g., mul-ti-ple in-struc-tions ac-cess-ing the same
+ func-tional unit). Silicon-
+
+[4]
+Overfull \hbox (184.27528pt too wide) in paragraph at lines 123--123
+[]\T1/lmtt/m/n/12 \text{Speculative Execution Width} = \frac{\text{Number of Is
+sue Slots}}{\text{Clock Cycles}}[] 
+
+Overfull \hbox (153.40027pt too wide) in paragraph at lines 136--136
+[]\T1/lmtt/m/n/12 \text{Clock Period} = T = \max(\text{Logic Delay}, \text{Cell
+ Delay}, \text{Clock Skew})[] 
+
+[5]
+Overfull \hbox (5.12282pt too wide) in paragraph at lines 170--171
+[]\T1/lmr/m/n/12 Compiler con-tracts for-mal-ize the no-tion of \T1/lmr/m/it/12
+ pro-gram in-vari-ants \T1/lmr/m/n/12 as hardware-
+
+Overfull \hbox (3.06589pt too wide) in paragraph at lines 170--171
+\T1/lmr/m/n/12 where \{}(P\{}) is the pre-condition (must hold be-fore ex-e-cu-
+tion), \{}(Q\{})
+
+[6]
+Overfull \hbox (12.00346pt too wide) in paragraph at lines 172--177
+\T1/lmr/m/n/12 \{}text{load}(A) \{}quad \{}{ \{}text{data\{}}valid}(\{}text{res
+ult}) \{}}
+
+Overfull \hbox (82.23631pt too wide) in paragraph at lines 172--177
+\T1/lmr/m/n/12 textitaddr}(A)\{}) en-sures the ad-dress \{}(A\{}) is within bou
+nds, \{}(\{}text{aligned}(A,
+
+Overfull \hbox (160.98383pt too wide) in paragraph at lines 172--177
+\T1/lmr/m/n/12 \{}text{align})\{}) en-forces align-ment re-quire-ments, and \{}
+(\{}text{data\{}}valid}(\{}text{result})\{})
+
+[7]
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 204--204
+[]\T1/lmtt/m/n/12 +-------------------+       +-------------------+       +----
+---------------+[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 204--204
+[]\T1/lmtt/m/n/12 |                   |       |                   |       |    
+               |[] 
+
+Overfull \hbox (91.65024pt too wide) in paragraph at lines 204--204
+[]\T1/lmtt/m/n/12 |   CPU Core        +------>+   Contract Logic   +------>+   
+Memory Fabric   |[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 204--204
+[]\T1/lmtt/m/n/12 |                   |       |                   |       |    
+               |[] 
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 204--204
+[]\T1/lmtt/m/n/12 +-------------------+       +-------------------+       +----
+---------------+[] 
+
+[8]
+[9]
+Overfull \hbox (25.16685pt too wide) in paragraph at lines 276--277
+\T1/lmr/m/n/12 with-out the tra-di-tional pit-falls of call-back hell or the ve
+r-bosity of fu-tures/promises. 
+
+[10]
+Overfull \hbox (1.85083pt too wide) in paragraph at lines 283--284
+[]\T1/lmr/bx/n/12 Power Ef-fi-ciency: \T1/lmr/m/n/12 The abil-ity to man-age mi
+l-lions of lightweight corou-
+
+[11]
+[12]
+Overfull \hbox (1.433pt too wide) in paragraph at lines 305--306
+[]\T1/lmr/bx/n/12 Reduced Al-lo-ca-tion/Deal-lo-ca-tion Over-head: \T1/lmr/m/n/
+12 Move se-man-tics can
+
+Overfull \hbox (10.06909pt too wide) in paragraph at lines 307--308
+[]\T1/lmr/bx/n/12 C++23 En-hance-ments: \T1/lmr/m/n/12 Fea-tures like \T1/lmtt/
+m/n/12 std::span\T1/lmr/m/n/12 , \T1/lmtt/m/n/12 std::string_view\T1/lmr/m/n/12
+ ,
+
+[13]
+[14]
+Overfull \hbox (15.07349pt too wide) in paragraph at lines 329--330
+[]\T1/lmr/bx/n/12 Hardware-Assisted Compile-Time Com-pu-ta-tion: \T1/lmr/m/n/12
+ While \T1/lmtt/m/n/12 constexpr
+
+[15]
+Overfull \hbox (11.336pt too wide) in paragraph at lines 330--331
+[]\T1/lmr/bx/n/12 Enabling New Paradigms: \T1/lmtt/m/n/12 constexpr \T1/lmr/m/n
+/12 en-ables paradigms like compile-
+
+[16])
+Runaway argument?
+{STACK\\textit{SIZE} configuration (typically 1â€“2 MiB). Ownership p\ETC.
+! File ended while scanning use of \texttt .
+<inserted text> 
+                \par 
+<*> full_latex_document.tex
+                           
+! Emergency stop.
+<*> full_latex_document.tex
+                           
+!  ==> Fatal error occurred, no output PDF file produced!
+Transcript written on full_latex_document.log.
