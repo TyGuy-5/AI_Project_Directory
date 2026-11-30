@@ -229,16 +229,23 @@ extension VideoScopesPlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
             uiImg = UIImage(cgImage: cg)
         }
 
+        let outR = rCols
+        let outG = gCols
+        let outB = bCols
+        let outLuma = lumaCols
+        let outVec = vecPts
+        let outImg = uiImg
+
         Task { @MainActor [weak self] in
             guard let self else { return }
-            self.rBins = rCols
-            self.gBins = gCols
-            self.bBins = bCols
-            self.lumaWave = lumaCols
-            self.vectorPoints = vecPts
+            self.rBins = outR
+            self.gBins = outG
+            self.bBins = outB
+            self.lumaWave = outLuma
+            self.vectorPoints = outVec
             self.clipPct = clipPercent
             self.meanIRE = avgIRE
-            if let uiImg { self.previewImage = uiImg }
+            if let outImg { self.previewImage = outImg }
         }
     }
 }
