@@ -7,6 +7,8 @@ enum GameCategory: String, CaseIterable, Identifiable {
     case puzzle = "Puzzle"
     case arcade = "Arcade"
     case classic = "Classic"
+    case sports = "Sports"
+    case strategy = "Strategy"
 
     var id: String { rawValue }
 }
@@ -17,6 +19,56 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
     case minesweeper = "Minesweeper"
     case memory = "Memory Match"
     case ticTacToe = "Tic-Tac-Toe"
+    case speedTap = "Speed Tap"
+    case colorMatch = "Color Match"
+    case wordScramble = "Word Scramble"
+    case numberRush = "Number Rush"
+    case quickMath = "Quick Math"
+    case oddOneOut = "Odd One Out"
+    case patternPop = "Pattern Pop"
+    case dotConnect = "Dot Connect"
+    case tileFlip = "Tile Flip"
+    case shapeShift = "Shape Shift"
+    case balloonPop = "Balloon Pop"
+    case reactionRace = "Reaction Race"
+    case coinCollector = "Coin Collector"
+    case laneSwitch = "Lane Switch"
+    case pong = "Pong"
+    case brickBreaker = "Brick Breaker"
+    case airHockey = "Air Hockey"
+    case targetPractice = "Target Practice"
+    case dodgeBall = "Dodge Ball"
+    case mazeRunner = "Maze Runner"
+    case checkers = "Checkers"
+    case reversi = "Reversi"
+    case connectFour = "Connect Four"
+    case gomoku = "Gomoku"
+    case dotsAndBoxes = "Dots & Boxes"
+    case hangman = "Hangman"
+    case wordSearch = "Word Search"
+    case anagrams = "Anagrams"
+    case boggle = "Boggle"
+    case crossword = "Mini Crossword"
+    case sudoku = "Sudoku"
+    case kakuro = "Kakuro"
+    case nonogram = "Nonogram"
+    case mastermind = "Mastermind"
+    case trivia = "Trivia Rush"
+    case geography = "Geo Quiz"
+    case capitals = "Capital Quiz"
+    case flags = "Flag Finder"
+    case animals = "Animal Trivia"
+    case blackjack = "Blackjack"
+    case solitaire = "Solitaire"
+    case poker = "Five Card Poker"
+    case hearts = "Hearts"
+    case spades = "Spades"
+    case basketball = "Basketball"
+    case soccer = "Penalty Kicks"
+    case football = "Field Goal"
+    case bowling = "Bowling"
+    case darts = "Darts"
+    case archery = "Archery"
 
     var id: String { rawValue }
 
@@ -27,14 +79,71 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
         case .minesweeper: "Clear the minefield"
         case .memory: "Flip & match pairs"
         case .ticTacToe: "vs Bot or 2-Player"
+        case .speedTap: "Tap as fast as you can"
+        case .colorMatch: "Match the target color"
+        case .wordScramble: "Unscramble fast"
+        case .numberRush: "Beat the number clock"
+        case .quickMath: "Solve in a flash"
+        case .oddOneOut: "Spot the outsider"
+        case .patternPop: "Follow the sequence"
+        case .dotConnect: "Link matching dots"
+        case .tileFlip: "Reveal the hidden tile"
+        case .shapeShift: "Match shapes and shifts"
+        case .balloonPop: "Pop the moving target"
+        case .reactionRace: "Test your reflexes"
+        case .coinCollector: "Collect every coin"
+        case .laneSwitch: "Switch lanes quickly"
+        case .pong: "Classic paddle rally"
+        case .brickBreaker: "Break every brick"
+        case .airHockey: "First to score"
+        case .targetPractice: "Hit the bullseye"
+        case .dodgeBall: "Stay in motion"
+        case .mazeRunner: "Find the exit"
+        case .checkers: "Classic board duel"
+        case .reversi: "Outflank every piece"
+        case .connectFour: "Line up four"
+        case .gomoku: "Build five in a row"
+        case .dotsAndBoxes: "Claim the boxes"
+        case .hangman: "Guess the word"
+        case .wordSearch: "Find hidden words"
+        case .anagrams: "Reorder every letter"
+        case .boggle: "Make as many words"
+        case .crossword: "Solve a mini grid"
+        case .sudoku: "Complete the grid"
+        case .kakuro: "Fill the sums"
+        case .nonogram: "Reveal the picture"
+        case .mastermind: "Crack the code"
+        case .trivia: "Answer before time"
+        case .geography: "Name the location"
+        case .capitals: "Match world capitals"
+        case .flags: "Identify the flag"
+        case .animals: "Name that animal"
+        case .blackjack: "Hit, stand, or win"
+        case .solitaire: "Clear the deck"
+        case .poker: "Make the best hand"
+        case .hearts: "Avoid penalty points"
+        case .spades: "Bid and take tricks"
+        case .basketball: "Sink the basket"
+        case .soccer: "Beat the goalkeeper"
+        case .football: "Kick through the posts"
+        case .bowling: "Knock down the pins"
+        case .darts: "Score on the board"
+        case .archery: "Aim for the center"
         }
     }
 
     var category: GameCategory {
         switch self {
         case .game2048, .minesweeper, .memory: .puzzle
-        case .snake: .arcade
-        case .ticTacToe: .classic
+        case .snake, .speedTap, .colorMatch, .wordScramble, .numberRush, .quickMath,
+             .oddOneOut, .patternPop, .dotConnect, .tileFlip, .shapeShift, .balloonPop,
+             .reactionRace, .coinCollector, .laneSwitch, .pong, .brickBreaker, .airHockey,
+             .targetPractice, .dodgeBall, .mazeRunner, .darts, .archery: .arcade
+        case .ticTacToe, .checkers, .reversi, .connectFour, .gomoku, .dotsAndBoxes,
+             .hangman, .wordSearch, .anagrams, .boggle, .crossword, .sudoku, .kakuro,
+             .nonogram, .mastermind, .trivia, .geography, .capitals, .flags, .animals,
+             .blackjack, .solitaire, .poker, .hearts, .spades: .classic
+        case .basketball, .soccer, .football, .bowling: .sports
         }
     }
 
@@ -45,6 +154,29 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
         case .minesweeper: "flag.fill"
         case .memory: "rectangle.on.rectangle.angled"
         case .ticTacToe: "number"
+        case .speedTap, .reactionRace, .targetPractice: "bolt.fill"
+        case .colorMatch, .patternPop, .shapeShift: "circle.grid.3x3.fill"
+        case .wordScramble, .hangman, .wordSearch, .anagrams, .boggle, .crossword:
+            "textformat"
+        case .numberRush, .quickMath, .sudoku, .kakuro: "123.rectangle.fill"
+        case .oddOneOut, .mastermind: "eye.fill"
+        case .dotConnect, .dotsAndBoxes: "point.topleft.down.curvedto.point.bottomright.fill"
+        case .tileFlip, .nonogram: "square.grid.2x2"
+        case .balloonPop: "balloon.fill"
+        case .coinCollector: "circle.circle.fill"
+        case .laneSwitch, .dodgeBall, .mazeRunner: "arrow.left.arrow.right"
+        case .pong, .airHockey: "figure.table.tennis"
+        case .brickBreaker: "square.stack.3d.down.right.fill"
+        case .checkers, .reversi, .connectFour, .gomoku:
+            "checkerboard.rectangle"
+        case .trivia, .geography, .capitals, .flags, .animals: "questionmark.circle.fill"
+        case .blackjack, .solitaire, .poker, .hearts, .spades: "suit.spade.fill"
+        case .basketball: "basketball.fill"
+        case .soccer: "soccerball"
+        case .football: "football.fill"
+        case .bowling: "figure.bowling"
+        case .darts: "target"
+        case .archery: "figure.archery"
         }
     }
 
@@ -55,6 +187,28 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
         case .minesweeper: [.blue, .indigo]
         case .memory: [.purple, .pink]
         case .ticTacToe: [.cyan, .blue]
+        case .speedTap, .reactionRace, .targetPractice: [.yellow, .orange]
+        case .colorMatch, .patternPop, .shapeShift: [.pink, .purple]
+        case .wordScramble, .hangman, .wordSearch, .anagrams, .boggle, .crossword:
+            [.indigo, .blue]
+        case .numberRush, .quickMath, .sudoku, .kakuro: [.mint, .green]
+        case .oddOneOut, .mastermind: [.red, .pink]
+        case .dotConnect, .dotsAndBoxes: [.teal, .cyan]
+        case .tileFlip, .nonogram: [.orange, .yellow]
+        case .balloonPop: [.pink, .red]
+        case .coinCollector: [.yellow, .brown]
+        case .laneSwitch, .dodgeBall, .mazeRunner: [.cyan, .indigo]
+        case .pong, .airHockey: [.green, .blue]
+        case .brickBreaker: [.orange, .purple]
+        case .checkers, .reversi, .connectFour, .gomoku:
+            [.gray, .black]
+        case .trivia, .geography, .capitals, .flags, .animals: [.blue, .purple]
+        case .blackjack, .solitaire, .poker, .hearts, .spades: [.green, .mint]
+        case .basketball: [.orange, .brown]
+        case .soccer: [.green, .teal]
+        case .football: [.brown, .orange]
+        case .bowling: [.blue, .cyan]
+        case .darts, .archery: [.red, .orange]
         }
     }
 }
@@ -129,6 +283,8 @@ struct ContentView: View {
                     MemoryMatchView()
                 case .ticTacToe:
                     TicTacToeView()
+                default:
+                    QuickChallengeView(game: game)
                 }
             }
         }
@@ -173,6 +329,8 @@ struct ContentView: View {
             bestMemoryMoves > 0 ? "Best: \(bestMemoryMoves) moves" : "Not played"
         case .ticTacToe:
             ticTacToeWins > 0 ? "Wins: \(ticTacToeWins)" : "Ready to play"
+        default:
+            "Quick Challenge"
         }
     }
 }
@@ -234,6 +392,133 @@ private struct GameCardView: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .shadow(color: game.gradient.first?.opacity(0.25) ?? .clear, radius: 8, y: 4)
+    }
+}
+
+// MARK: - Quick Challenge Games
+
+private struct QuickChallengeView: View {
+    let game: MiniGame
+
+    @State private var score = 0
+    @State private var timeRemaining = 15
+    @State private var isPlaying = false
+    @State private var targetPosition = UnitPoint(x: 0.5, y: 0.5)
+    @State private var roundID = UUID()
+    @State private var bestScore = 0
+
+    private var bestKey: String { "quickChallenge_\(game.rawValue)" }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack {
+                ScorePill(title: "SCORE", value: "\(score)")
+                ScorePill(title: "BEST", value: "\(bestScore)")
+                Spacer()
+                ScorePill(title: "TIME", value: "\(timeRemaining)")
+            }
+            .padding(.horizontal)
+
+            GeometryReader { geometry in
+                ZStack {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(Color(.secondarySystemBackground))
+
+                    if isPlaying {
+                        Circle()
+                            .fill(
+                                LinearGradient(
+                                    colors: game.gradient,
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 72, height: 72)
+                            .overlay(
+                                Image(systemName: game.icon)
+                                    .foregroundStyle(.white)
+                                    .font(.title2.bold())
+                            )
+                            .position(
+                                x: geometry.size.width * targetPosition.x,
+                                y: geometry.size.height * targetPosition.y
+                            )
+                            .onTapGesture {
+                                score += 1
+                                moveTarget()
+                            }
+                    } else {
+                        VStack(spacing: 12) {
+                            Image(systemName: game.icon)
+                                .font(.system(size: 48, weight: .bold))
+                                .foregroundStyle(
+                                    LinearGradient(
+                                        colors: game.gradient,
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                            Text(game.subtitle)
+                                .foregroundStyle(.secondary)
+                            if score > 0 {
+                                Text("Final score: \(score)")
+                                    .font(.headline)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal)
+
+            Button(isPlaying ? "Restart" : (score > 0 ? "Play Again" : "Start")) {
+                startGame()
+            }
+            .font(.headline)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .buttonStyle(.borderedProminent)
+            .padding(.horizontal)
+        }
+        .padding(.top)
+        .navigationTitle(game.rawValue)
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            bestScore = UserDefaults.standard.integer(forKey: bestKey)
+        }
+    }
+
+    private func startGame() {
+        roundID = UUID()
+        score = 0
+        timeRemaining = 15
+        isPlaying = true
+        moveTarget()
+
+        let currentRound = roundID
+        Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard currentRound == roundID else { return }
+                if timeRemaining > 1 {
+                    timeRemaining -= 1
+                } else {
+                    timeRemaining = 0
+                    isPlaying = false
+                    if score > bestScore {
+                        bestScore = score
+                        UserDefaults.standard.set(bestScore, forKey: bestKey)
+                    }
+                    return
+                }
+            }
+        }
+    }
+
+    private func moveTarget() {
+        targetPosition = UnitPoint(
+            x: Double.random(in: 0.12...0.88),
+            y: Double.random(in: 0.12...0.88)
+        )
     }
 }
 
