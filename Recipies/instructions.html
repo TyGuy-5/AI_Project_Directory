@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Author's Handbook & Editing Workflow — Celotta Recipies</title>
+  <meta name="description" content="A complete guide to adding recipes, photography, and updating your weight conversion matrix.">
+
+  <!-- Editorial Typography: Newsreader (Times New Roman / New York adjacent) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/print.css" media="print">
+</head>
+<body>
+
+  <!-- Apple Frosted Navigation Bar -->
+  <header class="site-nav">
+    <div class="container">
+      <a href="index.html" class="brand-link">
+        <span>Celotta Recipies</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Archive</a></li>
+          <li><a href="conversions.html">Weight Chart</a></li>
+          <li><a href="editor.html">Add Recipies</a></li>
+          <li><a href="instructions.html" class="active">Handbook</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="editor.html" class="btn btn-primary" style="font-size: 0.78rem; padding: 6px 14px;">Add Recipies</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <header class="handbook-header">
+    <div class="container">
+      <div class="container-narrow" style="margin-left: 0;">
+        <span class="eyebrow">Personal Archive Manual</span>
+        <h1>Author's Handbook & Editing Workflow</h1>
+        <p class="lead">
+          Everything you need to effortlessly curate your culinary archive. Designed without brittle dependencies, complicated databases, or build friction.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container container-narrow" style="padding-top: 3rem; padding-bottom: 6rem;">
+
+    <!-- System Architecture & File Structure -->
+    <article class="handbook-step-card">
+      <span class="eyebrow" style="color: var(--accent-secondary);">01 • Overview</span>
+      <h2>File Structure Architecture</h2>
+      <p>
+        Your website is designed as a standalone static repository that runs anywhere—from your Mac's local browser to GitHub Pages or Netlify.
+      </p>
+
+      <div class="code-block-wrapper">
+        <div class="code-block-header">
+          <span>DIRECTORY STRUCTURE</span>
+          <span>Recipies/</span>
+        </div>
+        <pre><code>Recipies/
+├── index.html                 # Homepage with recipe catalog & filters
+├── recipe.html                # Single recipe viewer with weight toggle & timer
+├── conversions.html           # Interactive weight conversion chart & calculator
+├── editor.html                # Add Recipies page with live previewer
+├── instructions.html          # This handbook
+│
+├── data/
+│   ├── conversions.csv        # Master volume-to-weight density spreadsheet
+│   └── recipes.json           # Compiled archive manifest for lightning performance
+│
+├── recipes/                   # Plaintext human-readable recipe files
+│   ├── _template.md           # Master boilerplate to duplicate
+│   ├── country-sourdough-boule.md
+│   ├── classic-roman-cacio-e-pepe.md
+│   ├── brown-butter-chocolate-chip-cookies.md
+│   ├── lemon-olive-oil-cake.md
+│   └── slow-roasted-tomato-galette.md
+│
+├── assets/
+│   ├── css/
+│   │   ├── style.css          # Apple editorial typography (Newsreader / NY / TNR)
+│   │   └── print.css          # Archival print stylesheet (Cmd + P)
+│   ├── js/
+│   │   ├── conversions.js     # High-precision volume-to-weight calculation engine
+│   │   ├── recipe.js          # Scaling, checklist & cooking mode controller
+│   │   ├── app.js             # Live search and category filters
+│   │   └── editor.js          # Visual live markdown recipe generator
+│   └── images/                # High-res photography storage (.jpg, .webp)
+│
+└── scripts/
+    └── build.py               # 1-command Python recipe compiler (zero dependencies)</code></pre>
+      </div>
+    </article>
+
+    <!-- Workflow: Adding a Recipe -->
+    <article class="handbook-step-card">
+      <span class="eyebrow" style="color: var(--accent-secondary);">02 • Workflow</span>
+      <h2>How to Add a New Recipe</h2>
+      <p>
+        You have two frictionless ways to author recipes. Pick whichever matches your creative flow:
+      </p>
+
+      <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+        <!-- Method A -->
+        <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-md); border-left: 3px solid var(--accent-primary);">
+          <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Method A: The "Add Recipies" Page (Easiest)</h3>
+          <p style="font-size: 0.95rem; margin-bottom: 0.75rem;">
+            Open <a href="editor.html" style="text-decoration: underline; font-weight: 500;">Add Recipies</a> in your browser. As you type, the right pane shows an exact live preview in Apple typography and tests ingredient weight conversions against <code style="font-family: var(--font-mono); font-size: 0.85em;">conversions.csv</code>.
+          </p>
+          <ol style="font-family: var(--font-serif); font-size: 0.95rem; padding-left: 1.25rem; line-height: 1.6;">
+            <li>Fill out the recipe details (Title, times, servings, ingredients, steps).</li>
+            <li>Click <strong>"Download .md File"</strong>.</li>
+            <li>Move the downloaded <code style="font-family: var(--font-mono); font-size: 0.85em;">.md</code> file into your <code style="font-family: var(--font-mono); font-size: 0.85em;">recipes/</code> folder.</li>
+            <li>Run <code style="font-family: var(--font-mono); font-size: 0.85em;">python3 scripts/build.py</code> in Terminal (or double-click it). Done!</li>
+          </ol>
+        </div>
+
+        <!-- Method B -->
+        <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-md); border-left: 3px solid var(--accent-secondary);">
+          <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Method B: Direct Markdown (For Power Writers)</h3>
+          <p style="font-size: 0.95rem; margin-bottom: 0.75rem;">
+            Duplicate <code style="font-family: var(--font-mono); font-size: 0.85em;">recipes/_template.md</code>, rename it (e.g. <code style="font-family: var(--font-mono); font-size: 0.85em;">rosemary-focaccia.md</code>), and edit it in TextEdit, VS Code, Obsidian, or any editor.
+          </p>
+
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span>RECIPE FRONTMATTER TEMPLATE</span>
+              <button class="copy-btn" onclick="copyTemplate()">Copy Snippet</button>
+            </div>
+            <pre><code id="template-snippet">---
+title: "Rosemary Sea Salt Focaccia"
+slug: "rosemary-sea-salt-focaccia"
+category: "Baking" # Baking, Pasta, Savory, Desserts
+prep_time: "20 mins (plus 12h ferment)"
+cook_time: "25 mins"
+total_time: "13 hours"
+servings: 8
+difficulty: "Easy"
+image: "assets/images/placeholder.jpg"
+description: "High-hydration dimpled focaccia drenched in cold-pressed olive oil, flaky Maldon salt, and fresh rosemary."
+tags: ["Bread", "Italian", "Olive Oil"]
+featured: false
+---
+
+## Notes from the Kitchen
+Generous olive oil in the pan creates a fried, golden bottom crust.
+
+## Ingredients
+- 4 cups bread flour (500 g)
+- 2 tsp instant yeast (6 g)
+- 2 tsp fine sea salt (10 g)
+- 1 3/4 cups lukewarm water (420 g)
+- 1/4 cup extra virgin olive oil (54 g)
+- 2 sprigs fresh rosemary, leaves stripped
+- 1 tbsp flaky sea salt for finishing
+
+## Method
+1. **Mix Dough**: Combine flour, yeast, and salt. Stir in water until a shaggy, wet dough forms.
+2. **First Rise**: Cover with an oiled sheet and refrigerate for 12 to 24 hours.
+3. **Dimple & Bake**: Transfer to an oiled 9x13 metal baking pan, dimple deeply with your fingers, pour olive oil over top, scatter rosemary, and bake at 425°F (220°C) for 22 to 25 minutes.</code></pre>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Adding and Optimizing Photos -->
+    <article class="handbook-step-card">
+      <span class="eyebrow" style="color: var(--accent-secondary);">03 • Photography</span>
+      <h2>How to Add Photos</h2>
+      <p>
+        High-quality photography elevates your recipes into an editorial publication. Follow these simple principles for best results:
+      </p>
+
+      <ul style="list-style: none; display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+        <li style="display: flex; gap: 12px; align-items: flex-start;">
+          <span style="font-weight: 600; font-family: var(--font-sans); color: var(--accent-secondary);">1.</span>
+          <div>
+            <strong>Drop Photos in <code style="font-family: var(--font-mono); font-size: 0.85em;">assets/images/</code>:</strong>
+            <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0;">Name the file intuitively, e.g. <code style="font-family: var(--font-mono); font-size: 0.85em;">focaccia.jpg</code>, and set <code style="font-family: var(--font-mono); font-size: 0.85em;">image: "assets/images/focaccia.jpg"</code> in your recipe's markdown file.</p>
+          </div>
+        </li>
+        <li style="display: flex; gap: 12px; align-items: flex-start;">
+          <span style="font-weight: 600; font-family: var(--font-sans); color: var(--accent-secondary);">2.</span>
+          <div>
+            <strong>Recommended Aspect Ratio & Size:</strong>
+            <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0;">Use landscape orientation (4:3 or 16:11 ratio). A width of 1200px to 1600px saved as JPG or WebP (~300KB to 700KB) loads instantaneously while looking razor-sharp on Retina displays.</p>
+          </div>
+        </li>
+        <li style="display: flex; gap: 12px; align-items: flex-start;">
+          <span style="font-weight: 600; font-family: var(--font-sans); color: var(--accent-secondary);">3.</span>
+          <div>
+            <strong>Editorial Lighting Aesthetic:</strong>
+            <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0;">Shoot near a window with indirect morning or late-afternoon natural light. Place the dish on matte ceramics, natural wood, or linen for a tactile, human-crafted feel.</p>
+          </div>
+        </li>
+      </ul>
+    </article>
+
+    <!-- CSV Weight Conversions -->
+    <article class="handbook-step-card" id="csv-instructions">
+      <span class="eyebrow" style="color: var(--accent-secondary);">04 • Weight Matrix</span>
+      <h2>How the Weight Conversion CSV Works</h2>
+      <p>
+        The entire site's volume-to-weight calculation engine is powered by a single clean spreadsheet located at <code style="font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-secondary); padding: 2px 6px; border-radius: 4px;">data/conversions.csv</code>.
+      </p>
+
+      <div style="background: var(--bg-secondary); padding: 1.25rem 1.5rem; border-radius: var(--radius-md); margin: 1.25rem 0;">
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem;">How to Edit the CSV:</h4>
+        <ol style="font-family: var(--font-serif); font-size: 0.95rem; padding-left: 1.25rem; line-height: 1.6;">
+          <li>Open <code style="font-family: var(--font-mono); font-size: 0.85em;">data/conversions.csv</code> in <strong>Apple Numbers</strong>, <strong>Microsoft Excel</strong>, or any text editor.</li>
+          <li>Each row has these columns:
+            <code style="display: block; font-family: var(--font-mono); font-size: 0.78rem; background: var(--bg-surface); padding: 6px 10px; border-radius: 4px; margin: 6px 0;">ingredient,category,density_g_per_cup,g_per_tbsp,g_per_tsp,default_unit,notes</code>
+          </li>
+          <li>To add a new ingredient (e.g., Rye Flour), append a row:
+            <code style="display: block; font-family: var(--font-mono); font-size: 0.78rem; background: var(--bg-surface); padding: 6px 10px; border-radius: 4px; margin: 6px 0;">Dark Rye Flour,Flours & Grains,128,8.0,2.7,cup,Stone ground dark whole grain rye</code>
+          </li>
+          <li>Save the CSV file. Refresh your browser—the <a href="conversions.html" style="text-decoration: underline;">Weight Chart</a> and recipe pages immediately support the new ingredient!</li>
+        </ol>
+      </div>
+
+      <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0;">
+        <strong>How the Recipe Auto-Calculator matches ingredients:</strong> When viewing a recipe and toggling to <em>Weight (Grams)</em>, the engine matches words like "all-purpose flour", "brown sugar", or "olive oil" to find the exact density coefficient and calculates grams automatically!
+      </p>
+    </article>
+
+    <!-- One-Command Compiler & Local Server -->
+    <article class="handbook-step-card">
+      <span class="eyebrow" style="color: var(--accent-secondary);">05 • Terminal Commands</span>
+      <h2>Compiling & Running Locally</h2>
+      <p>
+        Every Mac includes Python 3 by default. You don't need to install Node, npm, webpack, or any third-party software.
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <div>
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.25rem;">1. Compile recipe index:</h4>
+          <div class="code-block-wrapper" style="margin: 0.5rem 0;">
+            <div class="code-block-header">
+              <span>TERMINAL</span>
+            </div>
+            <pre><code>python3 scripts/build.py</code></pre>
+          </div>
+          <span style="font-size: 0.85rem; color: var(--text-secondary);">Scans all <code style="font-family: var(--font-mono); font-size: 0.85em;">recipes/*.md</code> files and updates <code style="font-family: var(--font-mono); font-size: 0.85em;">data/recipes.json</code>.</span>
+        </div>
+
+        <div>
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.25rem;">2. Start a local preview server:</h4>
+          <div class="code-block-wrapper" style="margin: 0.5rem 0;">
+            <div class="code-block-header">
+              <span>TERMINAL</span>
+            </div>
+            <pre><code>python3 -m http.server 8000</code></pre>
+          </div>
+          <span style="font-size: 0.85rem; color: var(--text-secondary);">Open your browser to <code style="font-family: var(--font-mono); font-size: 0.85em;">http://localhost:8000</code> to view and cook!</span>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div>
+        <p style="margin-bottom: 0; font-weight: 500; color: var(--text-primary);">Celotta Recipies</p>
+      </div>
+
+      <ul class="footer-nav">
+        <li><a href="index.html">Archive</a></li>
+        <li><a href="conversions.html">Weight Chart</a></li>
+        <li><a href="editor.html">Add Recipies</a></li>
+        <li><a href="instructions.html">Handbook</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    function copyTemplate() {
+      const code = document.getElementById("template-snippet").innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        alert("Template copied to clipboard!");
+      });
+    }
+  </script>
+</body>
+</html>

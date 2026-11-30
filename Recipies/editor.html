@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Recipies — Celotta Recipies</title>
+  <meta name="description" content="Add new recipes to Celotta Recipies with live editorial preview and automated weight conversions.">
+
+  <!-- Editorial Typography: Newsreader (Times New Roman / New York adjacent) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/print.css" media="print">
+</head>
+<body>
+
+  <!-- Apple Frosted Navigation Bar -->
+  <header class="site-nav">
+    <div class="container">
+      <a href="index.html" class="brand-link">
+        <span>Celotta Recipies</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Archive</a></li>
+          <li><a href="conversions.html">Weight Chart</a></li>
+          <li><a href="editor.html" class="active">Add Recipies</a></li>
+          <li><a href="instructions.html">Handbook</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="btn-copy-md" class="btn btn-secondary" style="font-size: 0.78rem; padding: 6px 14px;">
+          Copy Markdown
+        </button>
+        <button id="btn-download-md" class="btn btn-primary" style="font-size: 0.78rem; padding: 6px 14px;">
+          Download .md File
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <header class="handbook-header" style="padding-bottom: 1.5rem;">
+    <div class="container">
+      <span class="eyebrow">Kitchen Archive</span>
+      <h1>Add Recipies</h1>
+      <p class="lead" style="margin-bottom: 0;">
+        Write your recipe below. The preview panel renders in real time and automatically converts volume measurements to gram weights using <code style="font-family: var(--font-mono); font-size: 0.85em;">data/conversions.csv</code>.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="editor-grid">
+
+      <!-- Form Column -->
+      <section class="editor-panel">
+        <form id="recipe-editor-form" onsubmit="return false;" style="display: flex; flex-direction: column; gap: 1.25rem;">
+
+          <div class="input-field">
+            <label for="edit-title">Recipe Title</label>
+            <input type="text" id="edit-title" placeholder="e.g. Rosemary Sea Salt Focaccia">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="input-field">
+              <label for="edit-category">Category</label>
+              <select id="edit-category">
+                <option value="Baking" selected>Baking</option>
+                <option value="Pasta">Pasta</option>
+                <option value="Savory">Savory</option>
+                <option value="Desserts">Desserts</option>
+                <option value="Breakfast">Breakfast</option>
+                <option value="Cocktails">Cocktails</option>
+              </select>
+            </div>
+
+            <div class="input-field">
+              <label for="edit-difficulty">Difficulty</label>
+              <select id="edit-difficulty">
+                <option value="Easy" selected>Easy</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+            <div class="input-field">
+              <label for="edit-prep">Prep Time</label>
+              <input type="text" id="edit-prep" placeholder="e.g. 20 mins">
+            </div>
+            <div class="input-field">
+              <label for="edit-cook">Cook Time</label>
+              <input type="text" id="edit-cook" placeholder="e.g. 25 mins">
+            </div>
+            <div class="input-field">
+              <label for="edit-total">Total Time</label>
+              <input type="text" id="edit-total" placeholder="e.g. 45 mins">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="input-field">
+              <label for="edit-servings">Servings Count</label>
+              <input type="number" id="edit-servings" placeholder="4" min="1" max="50">
+            </div>
+            <div class="input-field">
+              <label for="edit-image">Image File Path</label>
+              <input type="text" id="edit-image" placeholder="assets/images/placeholder.jpg">
+            </div>
+          </div>
+
+          <div class="input-field">
+            <label for="edit-desc">Editorial Description</label>
+            <textarea id="edit-desc" rows="2" placeholder="A one or two sentence description of the dish..."></textarea>
+          </div>
+
+          <div class="input-field">
+            <label for="edit-tags">Tags (Comma-separated)</label>
+            <input type="text" id="edit-tags" placeholder="e.g. Bread, Italian, Olive Oil">
+          </div>
+
+          <div class="input-field">
+            <label for="edit-notes">Kitchen Notes (Optional)</label>
+            <textarea id="edit-notes" rows="2" placeholder="Technique tips, temperature advice, or brand recommendations..."></textarea>
+          </div>
+
+          <div class="input-field">
+            <label for="edit-ingredients">
+              Ingredients
+              <span style="font-size: 0.72rem; text-transform: none; font-weight: normal; color: var(--text-tertiary); margin-left: 6px;">(One per line. Use [Group Title] to create sections)</span>
+            </label>
+            <textarea id="edit-ingredients" rows="8" placeholder="[Dough Base]&#10;4 cups bread flour&#10;2 tsp instant yeast&#10;2 tsp fine sea salt&#10;1 3/4 cups lukewarm water&#10;&#10;[Finishing]&#10;2 tbsp extra virgin olive oil&#10;1 tbsp flaky sea salt"></textarea>
+          </div>
+
+          <div class="input-field">
+            <label for="edit-method">
+              Method Steps
+              <span style="font-size: 0.72rem; text-transform: none; font-weight: normal; color: var(--text-tertiary); margin-left: 6px;">(One step per line)</span>
+            </label>
+            <textarea id="edit-method" rows="7" placeholder="**Mix Dough**: Combine dry ingredients, then stir in liquids until a shaggy dough forms.&#10;**Ferment**: Cover and let rest until doubled in volume.&#10;**Bake**: Preheat oven to 425°F and bake until golden brown."></textarea>
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('btn-download-md').click()" style="flex: 1; padding: 12px;">
+              Download .md File
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('btn-copy-md').click()" style="padding: 12px 20px;">
+              Copy Markdown
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+      <!-- Live Preview Column -->
+      <aside class="editor-preview-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
+          <span class="eyebrow" style="color: var(--accent-secondary); margin-bottom: 0;">Live Editorial Preview</span>
+          <span class="badge" style="font-size: 0.68rem;">Auto-calculating weights</span>
+        </div>
+
+        <div id="editor-live-preview">
+          <!-- Populated in real-time by editor.js -->
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div>
+        <p style="margin-bottom: 0; font-weight: 500; color: var(--text-primary);">Celotta Recipies</p>
+      </div>
+
+      <ul class="footer-nav">
+        <li><a href="index.html">Archive</a></li>
+        <li><a href="conversions.html">Weight Chart</a></li>
+        <li><a href="editor.html">Add Recipies</a></li>
+        <li><a href="instructions.html">Handbook</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="assets/js/conversions.js"></script>
+  <script src="assets/js/editor.js"></script>
+</body>
+</html>

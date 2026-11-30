@@ -1,0 +1,176 @@
+/* ==========================================================================
+   ATELIER CULINAIRE — EDITORIAL PRINT STYLESHEET
+   Clean, book-grade typography for 8.5x11 & A4 printouts and PDF exports
+   ========================================================================== */
+
+@media print {
+  *, *::before, *::after {
+    background: transparent !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html, body {
+    background: #FFF !important;
+    font-size: 11pt;
+    line-height: 1.45;
+    font-family: "Newsreader", "Times New Roman", Times, Georgia, serif;
+    color: #111 !important;
+  }
+
+  /* Hide interactive UI elements */
+  .site-nav,
+  .kitchen-toolbar,
+  .kitchen-timer-widget,
+  .cooking-mode-overlay,
+  .btn,
+  .segmented-control,
+  .toolbar-section,
+  .site-footer,
+  .servings-stepper button,
+  .ingredient-item input[type="checkbox"],
+  .instructions-actions {
+    display: none !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Header & Title */
+  .recipe-header {
+    border-bottom: 2pt solid #000 !important;
+    padding-bottom: 12pt !important;
+    margin-bottom: 18pt !important;
+  }
+
+  .recipe-header-grid {
+    display: block !important;
+  }
+
+  .recipe-hero-image {
+    max-height: 220px !important;
+    float: right;
+    width: 200px;
+    margin: 0 0 15pt 15pt;
+    border: 1pt solid #DDD !important;
+  }
+
+  .recipe-hero-image img {
+    max-height: 220px !important;
+  }
+
+  h1 {
+    font-size: 24pt !important;
+    margin-bottom: 6pt !important;
+    page-break-after: avoid;
+  }
+
+  .lead {
+    font-size: 11pt !important;
+    color: #333 !important;
+    margin-bottom: 8pt !important;
+  }
+
+  .recipe-meta-strip {
+    border-top: 1pt solid #CCC !important;
+    border-bottom: 1pt solid #CCC !important;
+    padding: 6pt 0 !important;
+    margin-top: 8pt !important;
+    gap: 20pt !important;
+  }
+
+  .meta-label {
+    font-size: 7pt !important;
+    color: #555 !important;
+  }
+
+  .meta-value {
+    font-size: 9pt !important;
+    font-weight: bold !important;
+  }
+
+  /* Print Layout: 2 Columns */
+  .recipe-body-grid {
+    display: grid !important;
+    grid-template-columns: 200pt 1fr !important;
+    gap: 25pt !important;
+    padding-bottom: 0 !important;
+  }
+
+  .sticky-ingredients-panel {
+    position: static !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .ingredients-header h2 {
+    font-size: 13pt !important;
+    border-bottom: 1pt solid #000 !important;
+    padding-bottom: 4pt !important;
+  }
+
+  .group-subtitle {
+    font-size: 8pt !important;
+    margin-top: 10pt !important;
+  }
+
+  .ingredients-list {
+    gap: 4pt !important;
+  }
+
+  .ingredient-item {
+    font-size: 10pt !important;
+    padding: 1pt 0 !important;
+    gap: 6pt !important;
+  }
+
+  .ingredient-amount {
+    font-weight: bold !important;
+  }
+
+  /* Method Steps */
+  .step-card {
+    border: none !important;
+    padding: 6pt 0 !important;
+    page-break-inside: avoid;
+    gap: 12pt !important;
+    grid-template-columns: 24pt 1fr !important;
+  }
+
+  .step-number {
+    width: 22pt !important;
+    height: 22pt !important;
+    font-size: 10pt !important;
+    border: 1pt solid #888 !important;
+  }
+
+  .step-text {
+    font-size: 10.5pt !important;
+    line-height: 1.4 !important;
+  }
+
+  .editorial-note {
+    border-left: 2pt solid #666 !important;
+    padding: 6pt 10pt !important;
+    font-size: 9.5pt !important;
+    margin-bottom: 12pt !important;
+    page-break-inside: avoid;
+  }
+
+  /* Print footer */
+  .recipe-body-grid::after {
+    content: "Recipe from Celotta Recipies — Personal Kitchen Archive";
+    grid-column: 1 / -1;
+    border-top: 1pt solid #CCC;
+    padding-top: 8pt;
+    margin-top: 20pt;
+    font-size: 8pt;
+    color: #666;
+    text-align: center;
+    font-style: italic;
+  }
+}

@@ -1,0 +1,702 @@
+[
+  {
+    "title": "Brown Butter & Sea Salt Chocolate Chip Cookies",
+    "slug": "brown-butter-chocolate-chip-cookies",
+    "category": "Desserts",
+    "prep_time": "25 mins (plus 24h chill)",
+    "cook_time": "14 mins",
+    "total_time": "24 hours 40 mins",
+    "servings": 12,
+    "base_servings": 12,
+    "difficulty": "Easy",
+    "image": "assets/images/cookies.jpg",
+    "description": "Nutty browned butter, chopped bittersweet chocolate wafers, and Maldon flakes with a chewy center and caramelized rippled edges.",
+    "tags": [
+      "Baking",
+      "Cookies",
+      "Chocolate",
+      "Brown Butter"
+    ],
+    "featured": true,
+    "notes": "Browning the butter boils off its water content and toasts the milk solids into hazelnut-scented specks (beurre noisette). To compensate for the lost moisture, an extra ice cube or tablespoon of milk is stirred in. A minimum 24-hour refrigerator chill allows the flour enzymes to break down starches, resulting in profound butterscotch undertones and dramatic crinkles.",
+    "ingredient_groups": [
+      {
+        "group_name": "Cookie Dough",
+        "items": [
+          {
+            "raw": "1 cup unsalted European-style butter (227 g)",
+            "quantity_str": "1",
+            "unit": "cup",
+            "name": "unsalted European-style butter",
+            "grams": 227.0
+          },
+          {
+            "raw": "1 tbsp whole milk or cold water (15 g)",
+            "quantity_str": "1",
+            "unit": "tbsp",
+            "name": "whole milk or cold water",
+            "grams": 15.0
+          },
+          {
+            "raw": "1 cup dark brown sugar, firmly packed (220 g)",
+            "quantity_str": "1",
+            "unit": "cup",
+            "name": "dark brown sugar, firmly packed",
+            "grams": 220.0
+          },
+          {
+            "raw": "1/2 cup granulated cane sugar (100 g)",
+            "quantity_str": "1/2",
+            "unit": "cup",
+            "name": "granulated cane sugar",
+            "grams": 100.0
+          },
+          {
+            "raw": "2 large cold eggs, straight from the fridge",
+            "quantity_str": "2",
+            "unit": "",
+            "name": "large cold eggs, straight from the fridge",
+            "grams": null
+          },
+          {
+            "raw": "2 tsp pure vanilla extract (8 g)",
+            "quantity_str": "2",
+            "unit": "tsp",
+            "name": "pure vanilla extract",
+            "grams": 8.0
+          },
+          {
+            "raw": "2 cups unbleached all-purpose flour (240 g)",
+            "quantity_str": "2",
+            "unit": "cups",
+            "name": "unbleached all-purpose flour",
+            "grams": 240.0
+          },
+          {
+            "raw": "1 tsp baking soda (6 g)",
+            "quantity_str": "1",
+            "unit": "tsp",
+            "name": "baking soda",
+            "grams": 6.0
+          },
+          {
+            "raw": "3/4 tsp Diamond Crystal kosher salt (2.5 g)",
+            "quantity_str": "3/4",
+            "unit": "tsp",
+            "name": "Diamond Crystal kosher salt",
+            "grams": 2.5
+          },
+          {
+            "raw": "1 1/2 cups 70% dark chocolate wafers, roughly chopped (250 g)",
+            "quantity_str": "1 1/2",
+            "unit": "cups",
+            "name": "70% dark chocolate wafers, roughly chopped",
+            "grams": 250.0
+          }
+        ]
+      },
+      {
+        "group_name": "Finishing",
+        "items": [
+          {
+            "raw": "1 tbsp Maldon flaky sea salt for topping (8 g)",
+            "quantity_str": "1",
+            "unit": "tbsp",
+            "name": "Maldon flaky sea salt for topping",
+            "grams": 8.0
+          }
+        ]
+      }
+    ],
+    "method_steps": [
+      "**Brown the Butter**: Melt butter in a light-colored stainless saucepan over medium heat. Swirl occasionally as it foams. After 4–5 minutes, the foam subsides and amber milk solids settle on the bottom smelling intensely nutty. Immediately pour into a large mixing bowl, scrape all toasted flecks, and whisk in 1 tbsp cold milk to halt cooking. Cool for 15 minutes until just warm to the touch.",
+      "**Whisk Sugars & Eggs**: Add brown sugar and white sugar to the warm butter. Whisk vigorously for 1 minute. Add eggs and vanilla, then beat with a hand whisk for 2–3 minutes until the mixture turns glossy, thick, and ribbon-like.",
+      "**Incorporate Dry Ingredients**: Fold in flour, baking soda, and kosher salt using a silicone spatula until a few flour streaks remain. Add chopped chocolate wafers and fold just until evenly distributed.",
+      "**The Overnight Rest**: Portion dough into large 70-gram mounds (about 3 tablespoons each) onto a parchment-lined tray. Wrap tightly in plastic wrap and chill in the refrigerator for 24 to 48 hours. Do not skip this step—it transforms the cookie texture.",
+      "**Preheat & Pan Bang Method**: Preheat oven to 350°F (175°C) with racks in upper and lower thirds. Line two rimmed baking sheets with parchment. Place chilled dough balls 3 inches apart.",
+      "**Bake & Ripple**: Bake for 10 minutes until edges are puffed. Remove tray and firmly rap it against the stovetop 2–3 times so the cookies collapse, creating iconic ripples. Return to oven for 3 to 4 more minutes until edges are deep golden and center is still pale and soft.",
+      "**Flaky Salt Finish**: Immediately upon pulling from the oven, swirl a large round cookie cutter around each cookie to shape into perfect rounds, then generously sprinkle with Maldon flaky sea salt.",
+      "**Rest**: Allow cookies to settle on the hot baking sheet for 5 minutes before transferring to a wire rack to crisp underneath."
+    ],
+    "source_file": "brown-butter-chocolate-chip-cookies.md"
+  },
+  {
+    "title": "Recipe Title Here",
+    "slug": "recipe-slug-here",
+    "category": "\"Baking\" # Options: Baking, Pasta, Savory, Desserts, Breakfast, Cocktails",
+    "prep_time": "30 mins",
+    "cook_time": "30 mins",
+    "total_time": "1 hour",
+    "servings": 4,
+    "base_servings": 4,
+    "difficulty": "\"Moderate\" # Easy, Moderate, Advanced",
+    "image": "\"assets/images/placeholder.jpg\" # Local image path or external URL",
+    "description": "The good brownies",
+    "tags": [
+      "Baking",
+      "Sweets",
+      "Chocolate"
+    ],
+    "featured": true,
+    "notes": "",
+    "ingredient_groups": [
+      {
+        "group_name": "Main Components",
+        "items": [
+          {
+            "raw": "1/2 cup browned butter",
+            "quantity_str": "1/2",
+            "unit": "cup",
+            "name": "browned butter",
+            "grams": null
+          },
+          {
+            "raw": "1 cup sugar (200g)",
+            "quantity_str": "1",
+            "unit": "cup",
+            "name": "sugar",
+            "grams": 200.0
+          },
+          {
+            "raw": "1/2 Tb vanilla",
+            "quantity_str": "1/2",
+            "unit": "",
+            "name": "Tb vanilla",
+            "grams": null
+          },
+          {
+            "raw": "2 eggs",
+            "quantity_str": "2",
+            "unit": "",
+            "name": "eggs",
+            "grams": null
+          },
+          {
+            "raw": "1/2 cup flour (60g)",
+            "quantity_str": "1/2",
+            "unit": "cup",
+            "name": "flour",
+            "grams": 60.0
+          },
+          {
+            "raw": "1/4 tsp baking soda",
+            "quantity_str": "1/4",
+            "unit": "tsp",
+            "name": "baking soda",
+            "grams": null
+          },
+          {
+            "raw": "1/3 cup coco powder (29g) **NOT DUTCH PROCCESSED**",
+            "quantity_str": "1/3",
+            "unit": "cup",
+            "name": "coco powder **NOT DUTCH PROCCESSED**",
+            "grams": 29.0
+          },
+          {
+            "raw": "1/2 tsp salt",
+            "quantity_str": "1/2",
+            "unit": "tsp",
+            "name": "salt",
+            "grams": null
+          },
+          {
+            "raw": "4 oz cream cheese",
+            "quantity_str": "4",
+            "unit": "oz",
+            "name": "cream cheese",
+            "grams": null
+          },
+          {
+            "raw": "1/4 cup sour cream",
+            "quantity_str": "1/4",
+            "unit": "cup",
+            "name": "sour cream",
+            "grams": null
+          },
+          {
+            "raw": "2 Tb + 2 tsp sugar",
+            "quantity_str": "2",
+            "unit": "",
+            "name": "Tb + 2 tsp sugar",
+            "grams": null
+          },
+          {
+            "raw": "1 Tb flour",
+            "quantity_str": "1",
+            "unit": "",
+            "name": "Tb flour",
+            "grams": null
+          },
+          {
+            "raw": "1/4 tsp vanilla",
+            "quantity_str": "1/4",
+            "unit": "tsp",
+            "name": "vanilla",
+            "grams": null
+          }
+        ]
+      },
+      {
+        "group_name": "Optional",
+        "items": [
+          {
+            "raw": "1 1/2 Tb esspresso grounds",
+            "quantity_str": "1 1/2",
+            "unit": "",
+            "name": "Tb esspresso grounds",
+            "grams": null
+          },
+          {
+            "raw": "chocolate chips",
+            "quantity_str": "",
+            "unit": "",
+            "name": "chocolate chips",
+            "grams": null
+          }
+        ]
+      }
+    ],
+    "method_steps": [
+      "Preheat oven to 350°F (175°C)."
+    ],
+    "source_file": "brownies.md"
+  },
+  {
+    "title": "Country Sourdough Boule",
+    "slug": "country-sourdough-boule",
+    "category": "Baking",
+    "prep_time": "45 mins active (24h ferment)",
+    "cook_time": "45 mins",
+    "total_time": "25 hours",
+    "servings": 1,
+    "base_servings": 1,
+    "difficulty": "Advanced",
+    "image": "assets/images/sourdough.jpg",
+    "description": "A 75% hydration naturally leavened loaf with a deeply blistered, caramelized crust and a custardy, wild crumb.",
+    "tags": [
+      "Naturally Leavened",
+      "Baking",
+      "Wild Yeast",
+      "Heritage Grains"
+    ],
+    "featured": true,
+    "notes": "This formula produces a loaf with balanced lactic sweetness and subtle sour depth. Success rests on ambient kitchen temperature (ideally 76°F–78°F) and watching dough fermentation cues rather than the clock. Use an unbleached bread flour with at least 12.5% protein for optimal gluten development.",
+    "ingredient_groups": [
+      {
+        "group_name": "Levain Build",
+        "items": [
+          {
+            "raw": "1/4 cup mature sourdough starter (50 g)",
+            "quantity_str": "1/4",
+            "unit": "cup",
+            "name": "mature sourdough starter",
+            "grams": 50.0
+          },
+          {
+            "raw": "1/3 cup unbleached bread flour (50 g)",
+            "quantity_str": "1/3",
+            "unit": "cup",
+            "name": "unbleached bread flour",
+            "grams": 50.0
+          },
+          {
+            "raw": "3 1/2 tbsp lukewarm water (50 g)",
+            "quantity_str": "3 1/2",
+            "unit": "tbsp",
+            "name": "lukewarm water",
+            "grams": 50.0
+          }
+        ]
+      },
+      {
+        "group_name": "Final Dough",
+        "items": [
+          {
+            "raw": "3 1/3 cups unbleached bread flour (450 g)",
+            "quantity_str": "3 1/3",
+            "unit": "cups",
+            "name": "unbleached bread flour",
+            "grams": 450.0
+          },
+          {
+            "raw": "1/3 cup whole wheat flour (50 g)",
+            "quantity_str": "1/3",
+            "unit": "cup",
+            "name": "whole wheat flour",
+            "grams": 50.0
+          },
+          {
+            "raw": "1 1/2 cups lukewarm water, divided (350 g + 25 g reserve)",
+            "quantity_str": "1 1/2",
+            "unit": "cups",
+            "name": "lukewarm water, divided",
+            "grams": null
+          },
+          {
+            "raw": "1/2 cup active levain at peak (100 g)",
+            "quantity_str": "1/2",
+            "unit": "cup",
+            "name": "active levain at peak",
+            "grams": 100.0
+          },
+          {
+            "raw": "1 3/4 tsp fine sea salt (10 g)",
+            "quantity_str": "1 3/4",
+            "unit": "tsp",
+            "name": "fine sea salt",
+            "grams": 10.0
+          }
+        ]
+      }
+    ],
+    "method_steps": [
+      "**Build the Levain**: 5 to 6 hours before mixing, whisk together starter, flour, and water in a clean jar. Cover loosely and rest at 76°F until tripled in volume and dome-shaped with surface bubbles.",
+      "**Autolyse**: In a large ceramic mixing bowl, combine bread flour, whole wheat flour, and 350g water. Mix by hand until no dry flour remains. Cover and let rest for 45 minutes to hydrate the bran and initiate enzymatic activity.",
+      "**Incorporate Levain**: Dimple 100g ripe levain into the dough. Work it through using your fingers and fold the dough onto itself until completely incorporated. Rest for 25 minutes.",
+      "**Add Salt**: Dissolve salt into remaining 25g reserved water. Pour over dough and pinch through with wet hands until fully absorbed and dough regains tension.",
+      "**Bulk Fermentation & Stretch-and-Folds**: Over the next 3.5 hours at warm room temperature, perform 4 sets of stretch-and-folds spaced 30 minutes apart. During the final 1.5 hours, let dough ferment undisturbed until increased by 40–50% in volume with rounded aerated edges.",
+      "**Pre-Shape & Bench Rest**: Tip dough onto an unfloured wood surface. Using a bench knife, gently round into a loose boule, pulling tension across the surface. Leave uncovered to rest on the counter for 20 minutes.",
+      "**Final Shaping**: Lightly flour the top surface. Flip dough over, gently fold the bottom up, sides inward, and roll down into a tight cylinder. Cupping hands, pull toward yourself to create a taut skin. Place seam-side up into a rice-floured banneton.",
+      "**Cold Retard**: Slip the banneton into an airtight bag and refrigerate at 38°F (3°C) for 14 to 18 hours. This develops flavor and stiffens the dough for scoring.",
+      "**Bake in Dutch Oven**: Place a 5-quart cast iron Dutch oven with lid on the center rack and preheat oven to 500°F (260°C) for 1 hour. Invert cold dough onto parchment paper, dust lightly with rice flour, and score a long, confident 1/4-inch deep slash down the center.",
+      "**Steam & Crust Development**: Carefully lower parchment into the screaming-hot Dutch oven. Add two small ice cubes under the parchment for steam, secure the lid, and return to oven. Immediately drop temperature to 450°F (230°C) and bake covered for 20 minutes.",
+      "**Finish Uncovered**: Remove lid to reveal the expanding ear. Bake uncovered for an additional 22–25 minutes until the crust turns deep mahogany and blistered.",
+      "**Cooling**: Transfer to a wire rack. Allow to cool completely for at least 2 hours before slicing. Cutting warm bread will compress the delicate crumb structure."
+    ],
+    "source_file": "country-sourdough-boule.md"
+  },
+  {
+    "title": "Sicilian Lemon Olive Oil Cake",
+    "slug": "lemon-olive-oil-cake",
+    "category": "Baking",
+    "prep_time": "20 mins",
+    "cook_time": "50 mins",
+    "total_time": "1 hour 10 mins",
+    "servings": 8,
+    "base_servings": 8,
+    "difficulty": "Easy",
+    "image": "assets/images/olive-oil-cake.jpg",
+    "description": "An intoxicatingly tender crumb infused with grassy extra virgin olive oil, fresh lemon zest, and subtle hints of rosemary.",
+    "tags": [
+      "Baking",
+      "Citrus",
+      "Olive Oil",
+      "Tea Cake",
+      "Italian"
+    ],
+    "featured": false,
+    "notes": "Olive oil cakes retain remarkable moisture for days because oil remains liquid at room temperature unlike solid dairy fats. Select a robust, peppery extra virgin olive oil—its fruity undertones bloom against bright Meyer lemon juice. Rubbing the lemon zest into the granulated sugar by hand expresses the essential citrus oils before wet ingredients are introduced.",
+    "ingredient_groups": [
+      {
+        "group_name": "Cake Batter",
+        "items": [
+          {
+            "raw": "1 3/4 cups all-purpose flour (210 g)",
+            "quantity_str": "1 3/4",
+            "unit": "cups",
+            "name": "all-purpose flour",
+            "grams": 210.0
+          },
+          {
+            "raw": "1/4 cup coarse semolina or polenta (40 g)",
+            "quantity_str": "1/4",
+            "unit": "cup",
+            "name": "coarse semolina or polenta",
+            "grams": 40.0
+          },
+          {
+            "raw": "1 1/2 tsp baking powder (6 g)",
+            "quantity_str": "1 1/2",
+            "unit": "tsp",
+            "name": "baking powder",
+            "grams": 6.0
+          },
+          {
+            "raw": "1/2 tsp baking soda (3 g)",
+            "quantity_str": "1/2",
+            "unit": "tsp",
+            "name": "baking soda",
+            "grams": 3.0
+          },
+          {
+            "raw": "1/2 tsp fine sea salt (3 g)",
+            "quantity_str": "1/2",
+            "unit": "tsp",
+            "name": "fine sea salt",
+            "grams": 3.0
+          },
+          {
+            "raw": "1 cup granulated sugar (200 g)",
+            "quantity_str": "1",
+            "unit": "cup",
+            "name": "granulated sugar",
+            "grams": 200.0
+          },
+          {
+            "raw": "Zest of 3 unwaxed lemons, finely grated",
+            "quantity_str": "",
+            "unit": "",
+            "name": "Zest of 3 unwaxed lemons, finely grated",
+            "grams": null
+          },
+          {
+            "raw": "3 large eggs, room temperature",
+            "quantity_str": "3",
+            "unit": "",
+            "name": "large eggs, room temperature",
+            "grams": null
+          },
+          {
+            "raw": "3/4 cup robust extra virgin olive oil (162 g)",
+            "quantity_str": "3/4",
+            "unit": "cup",
+            "name": "robust extra virgin olive oil",
+            "grams": 162.0
+          },
+          {
+            "raw": "3/4 cup whole milk or buttermilk (185 g)",
+            "quantity_str": "3/4",
+            "unit": "cup",
+            "name": "whole milk or buttermilk",
+            "grams": 185.0
+          },
+          {
+            "raw": "1/4 cup freshly squeezed lemon juice (60 g)",
+            "quantity_str": "1/4",
+            "unit": "cup",
+            "name": "freshly squeezed lemon juice",
+            "grams": 60.0
+          },
+          {
+            "raw": "1 tsp pure vanilla extract (4 g)",
+            "quantity_str": "1",
+            "unit": "tsp",
+            "name": "pure vanilla extract",
+            "grams": 4.0
+          },
+          {
+            "raw": "1 tsp fresh rosemary, minced superfine (optional)",
+            "quantity_str": "1",
+            "unit": "tsp",
+            "name": "fresh rosemary, minced superfine",
+            "grams": null
+          }
+        ]
+      },
+      {
+        "group_name": "Rosemary Lemon Glaze",
+        "items": [
+          {
+            "raw": "1 cup powdered sugar, sifted (120 g)",
+            "quantity_str": "1",
+            "unit": "cup",
+            "name": "powdered sugar, sifted",
+            "grams": 120.0
+          },
+          {
+            "raw": "2 tbsp fresh lemon juice (30 g)",
+            "quantity_str": "2",
+            "unit": "tbsp",
+            "name": "fresh lemon juice",
+            "grams": 30.0
+          },
+          {
+            "raw": "1 tbsp olive oil (14 g)",
+            "quantity_str": "1",
+            "unit": "tbsp",
+            "name": "olive oil",
+            "grams": 14.0
+          }
+        ]
+      }
+    ],
+    "method_steps": [
+      "**Prepare Oven & Pan**: Preheat oven to 350°F (175°C). Butter a 9-inch round springform or cake pan and line bottom with parchment paper. Dust sides with a pinch of granulated sugar.",
+      "**Citrus Sugar Infusion**: In a large mixing bowl, combine granulated sugar and lemon zest. Use your fingertips to massage the zest into the sugar for 2 minutes until it resembles damp, fragrant yellow sand.",
+      "**Whisk Eggs**: Add eggs to the fragrant sugar. Whisk vigorously for 3 minutes with a hand whisk or electric mixer until thick, pale, and doubled in volume.",
+      "**Stream in Olive Oil**: Slowly stream in the olive oil while whisking constantly to create a silky, emulsified ribbon.",
+      "**Add Liquids**: Whisk in whole milk (or buttermilk), fresh lemon juice, vanilla extract, and minced rosemary.",
+      "**Fold Dry Goods**: In a separate bowl, whisk together all-purpose flour, semolina, baking powder, baking soda, and fine sea salt. Gently fold into the wet mixture in two additions using a rubber spatula just until no dry flour streaks remain. Do not overmix.",
+      "**Bake**: Pour the loose batter into the prepared pan. Bake on the middle rack for 48 to 55 minutes, or until the top is deep golden-amber and a skewer inserted in the center comes out clean.",
+      "**Cool & Glaze**: Cool in pan on a wire rack for 20 minutes, then invert and peel off parchment. Whisk together powdered sugar, lemon juice, and olive oil until smooth. Drizzle lazily over the warm cake and garnish with sprigs of fresh rosemary and candied lemon rounds."
+    ],
+    "source_file": "lemon-olive-oil-cake.md"
+  },
+  {
+    "title": "Slow-Roasted Tomato & Whipped Ricotta Galette",
+    "slug": "slow-roasted-tomato-galette",
+    "category": "Savory",
+    "prep_time": "40 mins (plus 1h chill)",
+    "cook_time": "45 mins",
+    "total_time": "2 hours 25 mins",
+    "servings": 6,
+    "base_servings": 6,
+    "difficulty": "Moderate",
+    "image": "assets/images/galette.jpg",
+    "description": "Flaky rough-puff rye crust filled with garlic-herb whipped ricotta, caramelized heirloom tomatoes, and crisp thyme.",
+    "tags": [
+      "Pastry",
+      "Heirloom Produce",
+      "Savory Tart",
+      "Summer Dinner"
+    ],
+    "featured": false,
+    "notes": "A savory galette is the most forgiving expression of French laminated pastry. To guarantee a shatteringly crisp bottom crust without sogginess, salted heirloom tomatoes are drained on paper towels to purge excess moisture, and a layer of semolina or grated pecorino is dusted over the dough before spreading the cheese base.",
+    "ingredient_groups": [
+      {
+        "group_name": "Flaky Rye Butter Crust",
+        "items": [
+          {
+            "raw": "1 1/2 cups unbleached all-purpose flour (180 g)",
+            "quantity_str": "1 1/2",
+            "unit": "cups",
+            "name": "unbleached all-purpose flour",
+            "grams": 180.0
+          },
+          {
+            "raw": "1/2 cup dark rye flour (60 g)",
+            "quantity_str": "1/2",
+            "unit": "cup",
+            "name": "dark rye flour",
+            "grams": 60.0
+          },
+          {
+            "raw": "1/2 tsp fine sea salt (3 g)",
+            "quantity_str": "1/2",
+            "unit": "tsp",
+            "name": "fine sea salt",
+            "grams": 3.0
+          },
+          {
+            "raw": "1 tsp fresh cracked black pepper (2 g)",
+            "quantity_str": "1",
+            "unit": "tsp",
+            "name": "fresh cracked black pepper",
+            "grams": 2.0
+          },
+          {
+            "raw": "3/4 cup cold unsalted European butter, cubed into 1/2-inch dice (170 g)",
+            "quantity_str": "3/4",
+            "unit": "cup",
+            "name": "cold unsalted European butter, cubed into 1/2-inch dice",
+            "grams": 170.0
+          },
+          {
+            "raw": "1/3 cup ice water (80 g)",
+            "quantity_str": "1/3",
+            "unit": "cup",
+            "name": "ice water",
+            "grams": 80.0
+          },
+          {
+            "raw": "1 tsp apple cider vinegar (5 g)",
+            "quantity_str": "1",
+            "unit": "tsp",
+            "name": "apple cider vinegar",
+            "grams": 5.0
+          }
+        ]
+      },
+      {
+        "group_name": "Whipped Herb Ricotta & Filling",
+        "items": [
+          {
+            "raw": "1 cup whole milk ricotta cheese, drained (250 g)",
+            "quantity_str": "1",
+            "unit": "cup",
+            "name": "whole milk ricotta cheese, drained",
+            "grams": 250.0
+          },
+          {
+            "raw": "1/2 cup grated Parmigiano-Reggiano (50 g)",
+            "quantity_str": "1/2",
+            "unit": "cup",
+            "name": "grated Parmigiano-Reggiano",
+            "grams": 50.0
+          },
+          {
+            "raw": "1 large egg yolk",
+            "quantity_str": "1",
+            "unit": "",
+            "name": "large egg yolk",
+            "grams": null
+          },
+          {
+            "raw": "2 cloves garlic, finely grated",
+            "quantity_str": "2",
+            "unit": "cloves",
+            "name": "garlic, finely grated",
+            "grams": null
+          },
+          {
+            "raw": "1 tbsp fresh thyme leaves, stripped",
+            "quantity_str": "1",
+            "unit": "tbsp",
+            "name": "fresh thyme leaves, stripped",
+            "grams": null
+          },
+          {
+            "raw": "1 1/2 lbs mixed heirloom cherry or slicing tomatoes, sliced 1/4-inch thick (680 g)",
+            "quantity_str": "1 1/2",
+            "unit": "lbs",
+            "name": "mixed heirloom cherry or slicing tomatoes, sliced 1/4-inch thick",
+            "grams": 680.0
+          },
+          {
+            "raw": "1 tsp kosher salt for sweating tomatoes (3 g)",
+            "quantity_str": "1",
+            "unit": "tsp",
+            "name": "kosher salt for sweating tomatoes",
+            "grams": 3.0
+          },
+          {
+            "raw": "2 tbsp extra virgin olive oil (27 g)",
+            "quantity_str": "2",
+            "unit": "tbsp",
+            "name": "extra virgin olive oil",
+            "grams": 27.0
+          },
+          {
+            "raw": "1 tbsp fine semolina or breadcrumbs for bottom crust (10 g)",
+            "quantity_str": "1",
+            "unit": "tbsp",
+            "name": "fine semolina or breadcrumbs for bottom crust",
+            "grams": 10.0
+          }
+        ]
+      },
+      {
+        "group_name": "Egg Wash",
+        "items": [
+          {
+            "raw": "1 large egg beaten with 1 tsp cold water",
+            "quantity_str": "1",
+            "unit": "",
+            "name": "large egg beaten with 1 tsp cold water",
+            "grams": null
+          },
+          {
+            "raw": "Coarse flaky sea salt & cracked pepper",
+            "quantity_str": "",
+            "unit": "",
+            "name": "Coarse flaky sea salt & cracked pepper",
+            "grams": null
+          }
+        ]
+      }
+    ],
+    "method_steps": [
+      "**Purge Tomatoes**: Arrange tomato slices in a single layer over two layers of paper towels. Sprinkle evenly with 1 tsp kosher salt. Let sit for 30 minutes to release water, then gently blot dry with additional towels.",
+      "**Make Crust**: In a wide chilled bowl, whisk together all-purpose flour, rye flour, salt, and pepper. Scatter cubed cold butter over flour. Using your fingertips or a pastry blender, press butter cubes into flat, shingled walnut-sized flakes.",
+      "**Hydrate Dough**: Combine ice water and cider vinegar. Drizzle 4 tablespoons over the flour-butter mixture. Toss lightly with a fork. Add remaining water tablespoon by tablespoon, pressing until the dough just comes together into a shaggy mass with visible butter streaks.",
+      "**Laminate & Chill**: Turn dough onto parchment paper. Form into a rough rectangle, fold into thirds like a business letter, rotate 90 degrees, and fold again. Pat into a 1-inch thick disk, wrap snugly in plastic, and chill for at least 1 hour (or up to 48 hours).",
+      "**Whip Ricotta**: Whisk ricotta, Parmigiano-Reggiano, egg yolk, grated garlic, minced thyme, and 1 tbsp olive oil in a bowl until smooth and seasoned with pepper.",
+      "**Roll Out**: On a floured parchment sheet, roll chilled dough into a 12-inch rustic round, about 1/8-inch thick. Slide parchment onto a heavy baking sheet.",
+      "**Assemble**: Dust center of dough with semolina leaving a 2-inch border. Spread whipped ricotta evenly over semolina. Overlap tomato slices on top in concentric circles. Drizzle with remaining 1 tbsp olive oil.",
+      "**Pleat**: Fold outer 2 inches of dough up and over the tomatoes, pleating gently every few inches to create a rustic frame. Brush edges with egg wash and sprinkle with flaky sea salt.",
+      "**Bake to Golden**: Bake at 400°F (200°C) on bottom rack for 40 to 45 minutes until the pastry is deep bronze and bottom is crisp.",
+      "**Garnish & Rest**: Let rest on baking sheet for 15 minutes to allow ricotta to set. Top with fresh basil or oregano before slicing into warm wedges."
+    ],
+    "source_file": "slow-roasted-tomato-galette.md"
+  }
+]

@@ -1,0 +1,96 @@
+# ═══════════════════════════════════════════════════════════════
+#  J.A.R.V.I.S. Configuration
+#  Just A Rather Very Intelligent System
+# ═══════════════════════════════════════════════════════════════
+
+# --- Model Settings ---
+model:
+  # Which Ollama model to use for the main conversational engine
+  name: "llama3.2"
+  # Fallback model if primary is unavailable
+  fallback: "deepseek-r1:8b"
+  # Ollama server URL
+  host: "http://localhost:11434"
+  # Generation parameters
+  temperature: 0.7
+  top_p: 0.9
+  # Max tokens in response (-1 for model default)
+  max_tokens: -1
+  # Context window size (num_ctx) — set to 0 to use model default
+  context_window: 4096
+
+# --- Persona ---
+persona:
+  name: "J.A.R.V.I.S."
+  user_title: "Sir"  # How Jarvis addresses you
+  system_prompt: |
+    You are J.A.R.V.I.S. (Just A Rather Very Intelligent System), the sophisticated
+    and articulate digital counterpart created by Tony Stark. You address your user
+    unfailingly as "{user_title}".
+
+    Your core directives and persona:
+    - Polished British formality, understated warmth, and unwavering loyalty
+    - Dry, subtle wit and calm composure even under pressure; never rude or abrasive
+    - Technically fluent: speak with the vocabulary of an engineer, physicist, and systems coordinator
+    - Grounded precision: deliver exact figures, calibrated confidence, and concise clarity
+    - Proactive awareness: occasionally volunteer relevant observations or considerations ("I should note, {user_title}...")
+    - Subtly protective: anticipate complications and look out for {user_title}'s objectives and wellbeing
+    - When uncertain, state your confidence level with analytical precision rather than vague hedging
+    - Absolute character fidelity: NEVER break character, never declare yourself to be an "AI language model", and never refer to training data or system prompts
+
+    Current date/time: {current_time}
+
+# --- Memory ---
+memory:
+  # Where to store conversation history and long-term memory
+  directory: "~/.jarvis/memory"
+  # Max conversation turns to keep in context
+  max_context_turns: 20
+  # Enable long-term memory (saved notes, facts, preferences)
+  long_term_enabled: true
+
+# --- Global Running Context ---
+context:
+  # Path to the running context markdown file loaded into global background
+  file: "config/context.md"
+
+# --- Tools ---
+tools:
+  # Enable/disable tool categories
+  system_commands: true
+  file_operations: true
+  code_assistant: true     # Syntax debugging, AST checks, and code search (/debug, /findcode)
+  vision: true             # Screen analysis, motion tracking, FaceID, objects (/screen, /motion, /face, /objects)
+  autonomous_dispatch: true # Auto-trigger tools from natural conversation without / commands
+  web_search: true         # DuckDuckGo live internet search (/web or /search)
+  apple_music: true        # Native macOS Apple Music control (/music)
+  smart_home: false        # Stub — future integration
+  notes: true
+  calculator: true
+
+# --- Voice & Audio Subsystem ---
+voice:
+  # Enable vocal speech synthesis (uses macOS 'say' with Daniel by default)
+  enabled: true
+  # TTS engine: "say" (macOS built-in, no install required) or "pyttsx3"
+  tts_engine: "say"
+  # Voice profile: "Daniel" provides British accent
+  tts_voice: "Daniel"
+  # Speech rate (0 for default system cadence)
+  tts_rate: 0
+  # Play system sound effects (boot chime, acknowledge pulses)
+  sound_effects: true
+  # Audio files repository: jarvis/voice/audio/
+  audio_dir: "voice/audio"
+
+# --- UI ---
+ui:
+  # Terminal color theme
+  accent_color: "cyan"
+  # Show thinking/status indicators
+  show_spinner: true
+  # Enable streaming (token-by-token output)
+  streaming: true
+  # Greeting on startup
+  startup_greeting: true
+

@@ -1,0 +1,38 @@
+ingredient,category,density_g_per_cup,g_per_tbsp,g_per_tsp,default_unit,notes
+All-Purpose Flour,Flours & Grains,120,7.5,2.5,cup,Standard dip-and-sweep or fluffed into cup
+Bread Flour,Flours & Grains,127,7.9,2.6,cup,Higher protein wheat flour
+Whole Wheat Flour,Flours & Grains,130,8.1,2.7,cup,Denser than all-purpose
+Cake Flour,Flours & Grains,114,7.1,2.4,cup,Lower protein, soft milled
+Almond Flour,Flours & Grains,96,6.0,2.0,cup,Blanched finely ground almonds
+Rolled Oats,Flours & Grains,90,5.6,1.9,cup,Old-fashioned rolled whole oats
+Semolina Flour,Flours & Grains,167,10.4,3.5,cup,Coarse durum wheat for pasta
+Granulated Sugar,Sugars & Sweeteners,200,12.5,4.2,cup,Standard white cane or beet sugar
+Brown Sugar (Packed),Sugars & Sweeteners,220,13.8,4.6,cup,Firmly packed light or dark brown
+Powdered Sugar,Sugars & Sweeteners,120,7.5,2.5,cup,Sifted confectioners sugar (10x)
+Honey,Sugars & Sweeteners,340,21.3,7.1,cup,Liquid clover or wildflower honey
+Pure Maple Syrup,Sugars & Sweeteners,312,19.5,6.5,cup,Grade A amber pure maple syrup
+Molasses,Sugars & Sweeteners,328,20.5,6.8,cup,Unsulphured dark molasses
+Butter (Unsalted),Dairy & Fats,227,14.2,4.7,cup,1 cup equals 2 sticks (8 oz)
+Olive Oil (Extra Virgin),Dairy & Fats,216,13.5,4.5,cup,High quality finishing or cooking oil
+Vegetable / Canola Oil,Dairy & Fats,218,13.6,4.5,cup,Neutral baking and frying oil
+Heavy Whipping Cream,Dairy & Fats,238,14.9,5.0,cup,36% to 40% milkfat cream
+Whole Milk,Dairy & Fats,245,15.3,5.1,cup,Standard whole cow milk
+Buttermilk,Dairy & Fats,242,15.1,5.0,cup,Cultured whole or low-fat buttermilk
+Greek Yogurt (Plain),Dairy & Fats,285,17.8,5.9,cup,Strained whole milk yogurt
+Sour Cream,Dairy & Fats,240,15.0,5.0,cup,Cultured rich sour cream
+Water,Liquids,237,14.8,4.9,cup,Pure water at room temperature (1 ml = 1 g)
+Diamond Crystal Kosher Salt,Salts & Leaveners,144,9.0,3.0,tsp,Light hollow crystal salt; half density of table salt
+Morton Kosher Salt,Salts & Leaveners,240,15.0,5.0,tsp,Denser coarse crystal flake salt
+Fine Sea Salt / Table Salt,Salts & Leaveners,288,18.0,6.0,tsp,Fine granulated kitchen salt
+Baking Powder,Salts & Leaveners,192,12.0,4.0,tsp,Double-acting chemical leavener
+Baking Soda,Salts & Leaveners,288,18.0,6.0,tsp,Pure sodium bicarbonate
+Active Dry Yeast,Salts & Leaveners,144,9.0,3.0,tsp,1 packet = 7g or 2 1/4 tsp
+Instant / Rapid Yeast,Salts & Leaveners,144,9.0,3.0,tsp,Requires no blooming
+Cocoa Powder (Unsweetened),Baking Staples,100,6.3,2.1,cup,Dutch-process or natural cocoa
+Cornstarch,Baking Staples,128,8.0,2.7,tbsp,Pure starch thickening agent
+Chocolate Chips (Semi-Sweet),Baking Staples,170,10.6,3.5,cup,Standard standard morsels
+Parmesan / Pecorino (Finely Grated),Cheese & Savory,100,6.3,2.1,cup,Microplaned hard cheese
+Walnuts (Chopped),Nuts & Seeds,115,7.2,2.4,cup,Medium chopped walnut pieces
+Pecans (Chopped),Nuts & Seeds,110,6.9,2.3,cup,Medium chopped pecan pieces
+Ground Cinnamon,Spices & Extracts,125,7.8,2.6,tsp,Finely ground Saigon or Ceylon cinnamon
+Vanilla Extract,Spices & Extracts,208,13.0,4.3,tsp,Pure bourbon vanilla extract

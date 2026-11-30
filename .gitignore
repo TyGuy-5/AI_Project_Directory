@@ -1,0 +1,8 @@
+.DS_Store
+
+*.jar
+*.sqlite
+*.zip
+
+*.mp4
+*.pdf

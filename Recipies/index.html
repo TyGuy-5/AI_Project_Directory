@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Celotta Recipies — Personal Kitchen Archive</title>
+  <meta name="description" content="A minimal, human-centric personal recipe archive following Apple design principles with editorial typography and high-precision weight conversions.">
+
+  <!-- Editorial Typography: Newsreader (Times New Roman / New York adjacent) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/print.css" media="print">
+</head>
+<body>
+
+  <!-- Apple Frosted Navigation Bar -->
+  <header class="site-nav">
+    <div class="container">
+      <a href="index.html" class="brand-link">
+        <span>Celotta Recipies</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html" class="active">Archive</a></li>
+          <li><a href="conversions.html">Weight Chart</a></li>
+          <li><a href="editor.html">Add Recipies</a></li>
+          <li><a href="instructions.html">Handbook</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="editor.html" class="btn btn-primary" style="font-size: 0.78rem; padding: 6px 14px;">+ Add Recipe</a>
+        <button id="theme-toggle-btn" class="btn-icon" aria-label="Toggle Theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Editorial Hero Section -->
+  <section class="hero-editorial">
+    <div class="container container-narrow" style="margin-left: 0;">
+      <span class="eyebrow">Personal Culinary Collection</span>
+      <h1>Formulas, Flavors & Technique.</h1>
+      <p class="lead">A living kitchen journal built with editorial restraint. Measured in precise grams, tested for repeatable perfection, and presented without distracting ads or algorithmic noise.</p>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="#recipes" class="btn btn-primary">Browse Recipes ↓</a>
+        <a href="conversions.html" class="btn btn-secondary">Weight Calculator</a>
+        <a href="editor.html" class="btn btn-ghost">Add Recipies →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recipe Index & Search Toolbar -->
+  <section class="recipe-section" id="recipes">
+    <div class="container">
+
+      <!-- Toolbar -->
+      <div class="toolbar-section">
+        <div class="category-pills">
+          <button class="pill-filter active" data-category="All">All Recipes</button>
+          <button class="pill-filter" data-category="Baking">Baking</button>
+          <button class="pill-filter" data-category="Pasta">Pasta</button>
+          <button class="pill-filter" data-category="Savory">Savory</button>
+          <button class="pill-filter" data-category="Desserts">Desserts</button>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <span id="recipe-count-badge" class="badge">Loading...</span>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="recipe-search-input" placeholder="Search title, ingredients, tags..." aria-label="Search recipes">
+          </div>
+        </div>
+      </div>
+
+      <!-- Asymmetric Recipe Cards Grid -->
+      <div class="recipe-grid" id="recipe-grid-container" style="margin-top: 2.5rem;">
+        <!-- Dynamically populated by app.js -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div>
+        <p style="margin-bottom: 0; font-weight: 500; color: var(--text-primary);">Celotta Recipies</p>
+      </div>
+
+      <ul class="footer-nav">
+        <li><a href="index.html">Archive</a></li>
+        <li><a href="conversions.html">Weight Chart</a></li>
+        <li><a href="editor.html">Add Recipies</a></li>
+        <li><a href="instructions.html">Handbook</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="assets/js/conversions.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

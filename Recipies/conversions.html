@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weight Conversions — Celotta Recipies</title>
+  <meta name="description" content="Precision volume-to-weight culinary conversion chart and interactive calculator driven by conversions.csv.">
+
+  <!-- Editorial Typography: Newsreader (Times New Roman / New York adjacent) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/print.css" media="print">
+</head>
+<body>
+
+  <!-- Apple Frosted Navigation Bar -->
+  <header class="site-nav">
+    <div class="container">
+      <a href="index.html" class="brand-link">
+        <span>Celotta Recipies</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Archive</a></li>
+          <li><a href="conversions.html" class="active">Weight Chart</a></li>
+          <li><a href="editor.html">Add Recipies</a></li>
+          <li><a href="instructions.html">Handbook</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="data/conversions.csv" download class="btn btn-secondary" style="font-size: 0.78rem; padding: 6px 14px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download CSV
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <header class="conversions-page-header">
+    <div class="container">
+      <div class="container-narrow" style="margin-left: 0;">
+        <span class="eyebrow">Precision Culinary Calibration</span>
+        <h1>Weight Conversion Chart</h1>
+        <p class="lead">
+          In baking, volume is an estimate; weight is an absolute truth. A cup of flour can vary by 30% depending on humidity, packing, and dipping technique. This reference engine converts kitchen volume measures into exact grams and ounces, powered by <code style="font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-secondary); padding: 2px 6px; border-radius: 4px;">data/conversions.csv</code>.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom: 5rem;">
+
+    <!-- Interactive Live Converter Card -->
+    <section class="conversions-calculator-card">
+      <div style="margin-bottom: 1.5rem; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div>
+          <span class="eyebrow" style="color: var(--accent-secondary); margin-bottom: 2px;">Live Utility</span>
+          <h2 style="font-size: 1.5rem; margin-bottom: 0;">Quick Volume-to-Weight Calculator</h2>
+        </div>
+        <span class="badge" id="calc-db-status">Loading CSV data...</span>
+      </div>
+
+      <div class="calc-grid">
+        <!-- Ingredient Select -->
+        <div class="input-field">
+          <label for="calc-ingredient">Ingredient</label>
+          <select id="calc-ingredient">
+            <option value="">Select ingredient...</option>
+          </select>
+        </div>
+
+        <!-- Quantity Input -->
+        <div class="input-field">
+          <label for="calc-quantity">Amount (e.g. 1 1/2 or 2)</label>
+          <input type="text" id="calc-quantity" value="1" placeholder="1 or 1/2">
+        </div>
+
+        <!-- Unit Select -->
+        <div class="input-field">
+          <label for="calc-unit">Volume Unit</label>
+          <select id="calc-unit">
+            <option value="cup">Cups (cup)</option>
+            <option value="tbsp">Tablespoons (tbsp)</option>
+            <option value="tsp">Teaspoons (tsp)</option>
+            <option value="ml">Milliliters (ml)</option>
+          </select>
+        </div>
+
+        <div style="font-size: 1.5rem; font-weight: 300; color: var(--text-tertiary); padding-bottom: 10px;">=</div>
+
+        <!-- Calculated Result Output -->
+        <div class="calc-result-box">
+          <div class="calc-result-number" id="calc-output-grams">120 g</div>
+          <div class="calc-result-unit" id="calc-output-oz">4.23 oz</div>
+        </div>
+      </div>
+
+      <div id="calc-ingredient-notes" style="margin-top: 1.25rem; font-size: 0.88rem; color: var(--text-secondary); font-family: var(--font-serif); font-style: italic;">
+        Standard dip-and-sweep or fluffed into cup.
+      </div>
+    </section>
+
+    <!-- Table Section with Filters & Search -->
+    <section>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 style="font-size: 1.6rem; margin-bottom: 0.25rem;">Ingredient Density Reference Table</h2>
+          <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0;">
+            Directly parsed from your local file at <code style="font-family: var(--font-mono); font-size: 0.85em;">data/conversions.csv</code>.
+          </p>
+        </div>
+
+        <div class="search-box" style="min-width: 260px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="table-search-input" placeholder="Search ingredient or category...">
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="category-pills" id="table-category-pills" style="margin-bottom: 1.25rem;">
+        <button class="pill-filter active" data-cat="All">All Categories</button>
+        <button class="pill-filter" data-cat="Flours & Grains">Flours & Grains</button>
+        <button class="pill-filter" data-cat="Sugars & Sweeteners">Sugars & Sweeteners</button>
+        <button class="pill-filter" data-cat="Dairy & Fats">Dairy & Fats</button>
+        <button class="pill-filter" data-cat="Salts & Leaveners">Salts & Leaveners</button>
+        <button class="pill-filter" data-cat="Baking Staples">Baking Staples</button>
+        <button class="pill-filter" data-cat="Liquids">Liquids</button>
+        <button class="pill-filter" data-cat="Nuts & Seeds">Nuts & Seeds</button>
+        <button class="pill-filter" data-cat="Spices & Extracts">Spices & Extracts</button>
+      </div>
+
+      <!-- Responsive Table -->
+      <div class="table-responsive">
+        <table class="editorial-table" id="conversions-table">
+          <thead>
+            <tr>
+              <th>Ingredient</th>
+              <th>Category</th>
+              <th style="text-align: right;">Grams / Cup</th>
+              <th style="text-align: right;">Grams / Tbsp</th>
+              <th style="text-align: right;">Grams / Tsp</th>
+              <th>Standard Unit</th>
+              <th>Technique & Density Notes</th>
+            </tr>
+          </thead>
+          <tbody id="table-tbody">
+            <!-- Populated dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top: 2rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h4 style="font-size: 1.15rem; margin-bottom: 4px;">Customize Your Weight Conversions</h4>
+          <p style="margin-bottom: 0; font-size: 0.9rem; color: var(--text-secondary);">
+            Open <code style="font-family: var(--font-mono); font-size: 0.85em;">data/conversions.csv</code> in Apple Numbers, Microsoft Excel, or any text editor to append your favorite specialty ingredients.
+          </p>
+        </div>
+        <a href="instructions.html#csv-instructions" class="btn btn-secondary">Read CSV Instructions →</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div>
+        <p style="margin-bottom: 0; font-weight: 500; color: var(--text-primary);">Celotta Recipies</p>
+      </div>
+
+      <ul class="footer-nav">
+        <li><a href="index.html">Archive</a></li>
+        <li><a href="conversions.html">Weight Chart</a></li>
+        <li><a href="editor.html">Add Recipies</a></li>
+        <li><a href="instructions.html">Handbook</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="assets/js/conversions.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const engine = window.conversionEngine;
+      await engine.loadCSV();
+
+      const statusBadge = document.getElementById("calc-db-status");
+      if (statusBadge) {
+        statusBadge.textContent = `${engine.conversions.length} Ingredients Loaded`;
+      }
+
+      // Populate Calculator Dropdown
+      const selectEl = document.getElementById("calc-ingredient");
+      const sorted = [...engine.conversions].sort((a, b) => a.ingredient.localeCompare(b.ingredient));
+
+      sorted.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.ingredient;
+        opt.textContent = `${item.ingredient} (${item.category})`;
+        selectEl.appendChild(opt);
+      });
+
+      // Default selection: All-Purpose Flour
+      selectEl.value = "All-Purpose Flour";
+
+      const qtyInput = document.getElementById("calc-quantity");
+      const unitSelect = document.getElementById("calc-unit");
+      const outGrams = document.getElementById("calc-output-grams");
+      const outOz = document.getElementById("calc-output-oz");
+      const notesEl = document.getElementById("calc-ingredient-notes");
+
+      function updateCalculator() {
+        const ingName = selectEl.value;
+        const qtyStr = qtyInput.value;
+        const unit = unitSelect.value;
+
+        const item = engine.conversions.find(c => c.ingredient === ingName);
+        if (item) {
+          notesEl.textContent = item.notes || "Standard kitchen measure.";
+        }
+
+        const grams = engine.calculateGrams(qtyStr, unit, ingName);
+        if (grams !== null && !isNaN(grams)) {
+          outGrams.textContent = `${grams} g`;
+          const oz = (grams / 28.3495).toFixed(2);
+          outOz.textContent = `${oz} oz`;
+        } else {
+          outGrams.textContent = "—";
+          outOz.textContent = "Invalid amount";
+        }
+      }
+
+      selectEl.addEventListener("change", updateCalculator);
+      qtyInput.addEventListener("input", updateCalculator);
+      unitSelect.addEventListener("change", updateCalculator);
+      updateCalculator();
+
+      // Populate Table
+      const tbody = document.getElementById("table-tbody");
+      const searchInput = document.getElementById("table-search-input");
+      const categoryPills = document.querySelectorAll("#table-category-pills .pill-filter");
+      let activeCat = "All";
+      let query = "";
+
+      function renderTable() {
+        const filtered = engine.search(query, activeCat);
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 3rem 1rem; color: var(--text-tertiary);">
+                No matching ingredients found. Check your search term or add it to <code style="font-family: var(--font-mono);">data/conversions.csv</code>.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(item => `
+          <tr>
+            <td style="font-weight: 500;">${item.ingredient}</td>
+            <td><span class="badge" style="font-size: 0.7rem;">${item.category}</span></td>
+            <td class="numeric" style="text-align: right;">${item.density_g_per_cup ? item.density_g_per_cup + ' g' : '—'}</td>
+            <td class="numeric" style="text-align: right;">${item.g_per_tbsp ? item.g_per_tbsp + ' g' : '—'}</td>
+            <td class="numeric" style="text-align: right;">${item.g_per_tsp ? item.g_per_tsp + ' g' : '—'}</td>
+            <td style="font-family: var(--font-sans); font-size: 0.8rem; color: var(--text-secondary);">${item.default_unit}</td>
+            <td style="font-size: 0.88rem; color: var(--text-secondary);">${item.notes}</td>
+          </tr>
+        `).join("");
+      }
+
+      searchInput.addEventListener("input", (e) => {
+        query = e.target.value;
+        renderTable();
+      });
+
+      categoryPills.forEach(pill => {
+        pill.addEventListener("click", () => {
+          categoryPills.forEach(p => p.classList.remove("active"));
+          pill.classList.add("active");
+          activeCat = pill.dataset.cat;
+          renderTable();
+        });
+      });
+
+      renderTable();
+    });
+  </script>
+</body>
+</html>
