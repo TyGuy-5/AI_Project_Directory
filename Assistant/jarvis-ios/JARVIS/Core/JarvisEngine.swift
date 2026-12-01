@@ -126,6 +126,7 @@ final class JarvisEngine {
         tools.register(LiDARTool(suite: sensorSuite))
         tools.register(NFCTool(suite: sensorSuite))
         tools.register(TelemetrySnapshotTool(suite: sensorSuite))
+        tools.register(SensorsOverviewTool(suite: sensorSuite))
     }
 
     // MARK: - Input Handling

@@ -117,6 +117,12 @@ final class DirectiveDispatcher {
         }
 
         // 13. Full Sensor Suite Natural Language Directives
+        if containsAny(lower, [
+            "check on my sensors", "check my sensors", "sensor status",
+            "all sensors", "my sensors", "check sensors", "read sensors"
+        ]) {
+            await run("sensors")
+        }
         if containsAny(lower, ["atomic time", "atomic clock", "solar position", "sun position", "moon phase", "lunar phase", "ephemeris"]) {
             await run("atomic")
         }
@@ -208,7 +214,7 @@ final class DirectiveDispatcher {
                     bestTool = candidate.tool
                 }
             }
-            if let tool = bestTool, bestDist < 0.72 {
+            if let tool = bestTool, bestDist < 0.35 {
                 await run(tool)
             }
         }

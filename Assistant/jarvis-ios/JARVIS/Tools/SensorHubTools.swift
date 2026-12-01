@@ -627,3 +627,17 @@ struct TelemetrySnapshotTool: JarvisTool {
         return ToolResult(success: false, output: "", error: "Failed to write telemetry snapshot.")
     }
 }
+
+// MARK: - 19. Live Hardware Sensors Overview (/sensors)
+
+@MainActor
+struct SensorsOverviewTool: JarvisTool {
+    let name = "sensors"
+    let description = "Grounded live hardware telemetry snapshot across all active iPhone sensors"
+    let usage = "/sensors"
+    let suite: SensorSuiteCoordinator
+
+    func execute(args: String) async -> ToolResult {
+        ToolResult(success: true, output: suite.liveHardwareSnapshot())
+    }
+}
