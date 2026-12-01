@@ -189,6 +189,27 @@ final class DirectiveDispatcher {
             await run("snapshot")
         }
 
+        // 13b. Vorssaint Utility Suite Directives
+        if containsAny(lower, ["clipboard history", "recent clips", "pinned clips"]) {
+            await run("cliphist", args: "list")
+        } else if containsAny(lower, ["save clipboard", "pin clipboard"]) {
+            await run("cliphist", args: "save")
+        }
+        if containsAny(lower, ["clean url", "strip tracking", "clean link"]) {
+            await run("cleanurl")
+        }
+        if containsAny(lower, ["keep awake", "keep screen awake", "prevent sleep"]) {
+            await run("awake", args: "on")
+        } else if containsAny(lower, ["allow sleep", "stop keeping awake"]) {
+            await run("awake", args: "off")
+        }
+        if containsAny(lower, ["system alerts", "hardware alerts", "check alerts"]) {
+            await run("alerts")
+        }
+        if containsAny(lower, ["vorssaint", "utility suite"]) {
+            await run("vorssaint")
+        }
+
         // 14. Semantic fallback via Apple NaturalLanguage when no explicit rule matched
         if results.isEmpty, let emb = embedding {
             let semanticIntents: [(tool: String, anchor: String)] = [
