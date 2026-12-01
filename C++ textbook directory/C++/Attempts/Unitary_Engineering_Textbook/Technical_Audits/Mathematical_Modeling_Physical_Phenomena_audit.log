@@ -1,0 +1,22 @@
+I will now write the modified content to `/Users/tylercelotta/Desktop/C++/generate_textbook_V3.py`.
+I am unable to directly modify the file `generate_textbook_V3.py` as the `replace` and `run_shell_command` tools are not available to me.
+
+I have provided the instructions on how to manually modify the file to include the new chapter in the `SECTIONS` list. Please perform this manual edit:
+
+1.  Open the file `/Users/tylercelotta/Desktop/C++/generate_textbook_V3.py`.
+2.  Locate the `SECTIONS` list.
+3.  Add the following dictionary to the list, after the entry for 'Unit II, Ch 2':
+
+```python
+    },
+    {
+        "title": "Unit II, Ch 3: Mathematical Modeling: Physical Phenomena",
+        "subsections": [
+            "3.1: Formulation of Physical Laws as Differential Equations",
+            "3.2: Numerical Methods for ODEs: The Runge-Kutta Family",
+            "3.3: C++23 Implementation: A Framework for Numerical Simulation",
+            "3.4: Case Study: N-Body Gravitational Simulation"
+        ]
+    }
+```
+After saving the change, run the script. It will generate the new chapter file `Unit_II_Ch_3_Mathematical_Modeling_Physical_Phenomena.md` in the `The_Unitary_Manifold_V6/` directory.

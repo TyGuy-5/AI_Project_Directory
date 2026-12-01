@@ -272,20 +272,7 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(for: MiniGame.self) { game in
-                switch game {
-                case .game2048:
-                    Game2048View()
-                case .snake:
-                    SnakeGameView()
-                case .minesweeper:
-                    MinesweeperView()
-                case .memory:
-                    MemoryMatchView()
-                case .ticTacToe:
-                    TicTacToeView()
-                default:
-                    QuickChallengeView(game: game)
-                }
+                destinationView(for: game)
             }
         }
     }
@@ -317,20 +304,162 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
+    private func destinationView(for game: MiniGame) -> some View {
+        switch game {
+        case .game2048: Game2048View()
+        case .snake: SnakeGameView()
+        case .minesweeper: MinesweeperView()
+        case .memory: MemoryMatchView()
+        case .ticTacToe: TicTacToeView()
+        case .speedTap: SpeedTapView()
+        case .colorMatch: ColorMatchView()
+        case .wordScramble: WordScrambleView()
+        case .numberRush: NumberRushView()
+        case .quickMath: QuickMathView()
+        case .oddOneOut: OddOneOutView()
+        case .patternPop: PatternPopView()
+        case .dotConnect: DotConnectView()
+        case .tileFlip: TileFlipView()
+        case .shapeShift: ShapeShiftView()
+        case .balloonPop: BalloonPopView()
+        case .reactionRace: ReactionRaceView()
+        case .coinCollector: CoinCollectorView()
+        case .laneSwitch: LaneSwitchView()
+        case .pong: PongView()
+        case .brickBreaker: BrickBreakerView()
+        case .airHockey: AirHockeyView()
+        case .targetPractice: TargetPracticeView()
+        case .dodgeBall: DodgeBallView()
+        case .mazeRunner: MazeRunnerView()
+        case .checkers: CheckersView()
+        case .reversi: ReversiView()
+        case .connectFour: ConnectFourView()
+        case .gomoku: GomokuView()
+        case .dotsAndBoxes: DotsAndBoxesView()
+        case .hangman: HangmanView()
+        case .wordSearch: WordSearchView()
+        case .anagrams: AnagramsView()
+        case .boggle: BoggleView()
+        case .crossword: MiniCrosswordView()
+        case .sudoku: SudokuView()
+        case .kakuro: KakuroView()
+        case .nonogram: NonogramView()
+        case .mastermind: MastermindView()
+        case .trivia: TriviaRushView()
+        case .geography: GeoQuizView()
+        case .capitals: CapitalQuizView()
+        case .flags: FlagFinderView()
+        case .animals: AnimalTriviaView()
+        case .blackjack: BlackjackView()
+        case .solitaire: SolitaireView()
+        case .poker: FiveCardPokerView()
+        case .hearts: HeartsView()
+        case .spades: SpadesView()
+        case .basketball: BasketballView()
+        case .soccer: PenaltyKicksView()
+        case .football: FieldGoalView()
+        case .bowling: BowlingView()
+        case .darts: DartsView()
+        case .archery: ArcheryView()
+        }
+    }
+
     private func statText(for game: MiniGame) -> String {
+        let ud = UserDefaults.standard
         switch game {
         case .game2048:
-            best2048 > 0 ? "Best: \(best2048)" : "No score yet"
+            return best2048 > 0 ? "Best: \(best2048)" : "No score yet"
         case .snake:
-            bestSnake > 0 ? "Best: \(bestSnake)" : "No score yet"
+            return bestSnake > 0 ? "Best: \(bestSnake)" : "No score yet"
         case .minesweeper:
-            bestMineTime > 0 ? "Best: \(bestMineTime)s" : "Unbeaten"
+            return bestMineTime > 0 ? "Best: \(bestMineTime)s" : "Unbeaten"
         case .memory:
-            bestMemoryMoves > 0 ? "Best: \(bestMemoryMoves) moves" : "Not played"
+            return bestMemoryMoves > 0 ? "Best: \(bestMemoryMoves) moves" : "Not played"
         case .ticTacToe:
-            ticTacToeWins > 0 ? "Wins: \(ticTacToeWins)" : "Ready to play"
-        default:
-            "Quick Challenge"
+            return ticTacToeWins > 0 ? "Wins: \(ticTacToeWins)" : "Ready to play"
+        case .speedTap:
+            let v = ud.integer(forKey: "best_speedTap")
+            return v > 0 ? "Best: \(v) taps" : "Ready to play"
+        case .colorMatch:
+            let v = ud.integer(forKey: "best_colorMatch")
+            return v > 0 ? "Best: \(v)" : "Ready to play"
+        case .numberRush:
+            let v = ud.integer(forKey: "best_numberRush")
+            return v > 0 ? String(format: "Best: %.1fs", Double(v) / 10.0) : "Ready to play"
+        case .quickMath:
+            let v = ud.integer(forKey: "best_quickMath")
+            return v > 0 ? "Best: \(v)" : "Ready to play"
+        case .oddOneOut:
+            let v = ud.integer(forKey: "best_oddOneOut")
+            return v > 0 ? "Best: Lv \(v)" : "Ready to play"
+        case .patternPop:
+            let v = ud.integer(forKey: "best_patternPop")
+            return v > 0 ? "Best: Lv \(v)" : "Ready to play"
+        case .tileFlip:
+            let v = ud.integer(forKey: "best_tileFlip")
+            return v > 0 ? "Best: \(v) moves" : "Ready to play"
+        case .shapeShift:
+            let v = ud.integer(forKey: "best_shapeShift")
+            return v > 0 ? "Best: \(v)" : "Ready to play"
+        case .balloonPop:
+            let v = ud.integer(forKey: "best_balloonPop")
+            return v > 0 ? "Best: \(v)" : "Ready to play"
+        case .reactionRace:
+            let v = ud.integer(forKey: "best_reactionRace")
+            return v > 0 ? "Best: \(v) ms" : "Ready to play"
+        case .dotConnect:
+            let v = ud.integer(forKey: "best_dotConnect")
+            return v > 0 ? "Solved: \(v)" : "Ready to play"
+        case .coinCollector:
+            let v = ud.integer(forKey: "best_coinCollector")
+            return v > 0 ? "Best: \(v)" : "Ready to play"
+        case .laneSwitch:
+            let v = ud.integer(forKey: "best_laneSwitch")
+            return v > 0 ? "Best: \(v)" : "Ready to play"
+        case .pong, .airHockey, .checkers, .reversi, .connectFour, .gomoku, .dotsAndBoxes,
+             .mastermind, .hangman, .wordSearch, .crossword, .sudoku, .kakuro, .nonogram,
+             .solitaire, .hearts, .spades, .soccer:
+            let keyMap: [MiniGame: String] = [
+                .pong: "wins_pong", .airHockey: "wins_airHockey", .checkers: "wins_checkers",
+                .reversi: "wins_reversi", .connectFour: "wins_connectFour", .gomoku: "wins_gomoku",
+                .dotsAndBoxes: "wins_dotsAndBoxes", .mastermind: "wins_mastermind",
+                .hangman: "wins_hangman", .wordSearch: "wins_wordSearch",
+                .crossword: "wins_crossword", .sudoku: "wins_sudoku", .kakuro: "wins_kakuro",
+                .nonogram: "wins_nonogram", .solitaire: "wins_solitaire", .hearts: "wins_hearts",
+                .spades: "wins_spades", .soccer: "wins_soccer"
+            ]
+            let v = ud.integer(forKey: keyMap[game] ?? "")
+            return v > 0 ? "Wins: \(v)" : "Ready to play"
+        case .brickBreaker, .targetPractice, .wordScramble, .anagrams, .boggle,
+             .trivia, .geography, .capitals, .flags, .animals, .basketball, .bowling, .archery:
+            let keyMap: [MiniGame: String] = [
+                .brickBreaker: "best_brickBreaker", .targetPractice: "best_targetPractice",
+                .wordScramble: "best_wordScramble", .anagrams: "best_anagrams",
+                .boggle: "best_boggle", .trivia: "best_trivia", .geography: "best_geography",
+                .capitals: "best_capitals", .flags: "best_flags", .animals: "best_animals",
+                .basketball: "best_basketball", .bowling: "best_bowling", .archery: "best_archery"
+            ]
+            let v = ud.integer(forKey: keyMap[game] ?? "")
+            return v > 0 ? "Best: \(v)" : "Ready to play"
+        case .dodgeBall:
+            let v = ud.integer(forKey: "best_dodgeBall")
+            return v > 0 ? "Best: \(v)s" : "Ready to play"
+        case .mazeRunner:
+            let v = ud.integer(forKey: "best_mazeRunner")
+            return v > 0 ? "Best: \(v) moves" : "Ready to play"
+        case .darts:
+            let v = ud.integer(forKey: "best_darts")
+            return v > 0 ? "Best: \(v) darts" : "Ready to play"
+        case .blackjack:
+            let v = ud.integer(forKey: "chips_blackjack")
+            return v > 0 ? "Chips: $\(v)" : "Ready to play"
+        case .poker:
+            let v = ud.integer(forKey: "chips_poker")
+            return v > 0 ? "Chips: $\(v)" : "Ready to play"
+        case .football:
+            let v = ud.integer(forKey: "best_football")
+            return v > 0 ? "Best: \(v) yd" : "Ready to play"
         }
     }
 }
@@ -392,133 +521,6 @@ private struct GameCardView: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .shadow(color: game.gradient.first?.opacity(0.25) ?? .clear, radius: 8, y: 4)
-    }
-}
-
-// MARK: - Quick Challenge Games
-
-private struct QuickChallengeView: View {
-    let game: MiniGame
-
-    @State private var score = 0
-    @State private var timeRemaining = 15
-    @State private var isPlaying = false
-    @State private var targetPosition = UnitPoint(x: 0.5, y: 0.5)
-    @State private var roundID = UUID()
-    @State private var bestScore = 0
-
-    private var bestKey: String { "quickChallenge_\(game.rawValue)" }
-
-    var body: some View {
-        VStack(spacing: 16) {
-            HStack {
-                ScorePill(title: "SCORE", value: "\(score)")
-                ScorePill(title: "BEST", value: "\(bestScore)")
-                Spacer()
-                ScorePill(title: "TIME", value: "\(timeRemaining)")
-            }
-            .padding(.horizontal)
-
-            GeometryReader { geometry in
-                ZStack {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(Color(.secondarySystemBackground))
-
-                    if isPlaying {
-                        Circle()
-                            .fill(
-                                LinearGradient(
-                                    colors: game.gradient,
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(width: 72, height: 72)
-                            .overlay(
-                                Image(systemName: game.icon)
-                                    .foregroundStyle(.white)
-                                    .font(.title2.bold())
-                            )
-                            .position(
-                                x: geometry.size.width * targetPosition.x,
-                                y: geometry.size.height * targetPosition.y
-                            )
-                            .onTapGesture {
-                                score += 1
-                                moveTarget()
-                            }
-                    } else {
-                        VStack(spacing: 12) {
-                            Image(systemName: game.icon)
-                                .font(.system(size: 48, weight: .bold))
-                                .foregroundStyle(
-                                    LinearGradient(
-                                        colors: game.gradient,
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                            Text(game.subtitle)
-                                .foregroundStyle(.secondary)
-                            if score > 0 {
-                                Text("Final score: \(score)")
-                                    .font(.headline)
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal)
-
-            Button(isPlaying ? "Restart" : (score > 0 ? "Play Again" : "Start")) {
-                startGame()
-            }
-            .font(.headline)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .buttonStyle(.borderedProminent)
-            .padding(.horizontal)
-        }
-        .padding(.top)
-        .navigationTitle(game.rawValue)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            bestScore = UserDefaults.standard.integer(forKey: bestKey)
-        }
-    }
-
-    private func startGame() {
-        roundID = UUID()
-        score = 0
-        timeRemaining = 15
-        isPlaying = true
-        moveTarget()
-
-        let currentRound = roundID
-        Task {
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
-                guard currentRound == roundID else { return }
-                if timeRemaining > 1 {
-                    timeRemaining -= 1
-                } else {
-                    timeRemaining = 0
-                    isPlaying = false
-                    if score > bestScore {
-                        bestScore = score
-                        UserDefaults.standard.set(bestScore, forKey: bestKey)
-                    }
-                    return
-                }
-            }
-        }
-    }
-
-    private func moveTarget() {
-        targetPosition = UnitPoint(
-            x: Double.random(in: 0.12...0.88),
-            y: Double.random(in: 0.12...0.88)
-        )
     }
 }
 
@@ -1660,7 +1662,7 @@ struct TicTacToeView: View {
 
 // MARK: - Shared UI Component
 
-private struct ScorePill: View {
+struct ScorePill: View {
     let title: String
     let value: String
 

@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+% C++ listing style (not used in this audit, but included for consistency with the prompt)
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{cppstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    language=C++
+}
+\lstset{style=cppstyle}
+
+\begin{document}
+
+\section*{Audit Report: C++ Core Guideline Violations (Raw Pointers)}
+
+To the submitter,
+
+I have thoroughly reviewed the document you provided, with the explicit instruction to analyze it for C++ Core Guideline violations, particularly concerning the use of raw pointers.
+
+Upon meticulous examination, I must draw your attention to a fundamental discrepancy: the submitted text, titled "1.2 CPU Pipelines" and proceeding into "1.2.1 Cache Hierarchy (L1/L2 Cache)", is an academic exposition written in \LaTeX{}. It details concepts pertinent to computer architecture, such as instruction pipelining, various hazards (structural, data, control), and memory hierarchy (L1/L2 caches).
+
+Crucially, this document \textbf{does not contain any C++ source code}. The C++ Core Guidelines, as you are undoubtedly aware, are a set of recommendations for writing robust, safe, and efficient C++ code. Their application requires the presence of actual C++ constructs, such as variables, functions, classes, and, pertinently, pointers, to evaluate against the prescribed rules.
+
+Since there is no C++ code within the provided text, there are no raw pointers, smart pointers, or any other C++ language features to audit. Consequently, I am unable to identify any C++ Core Guideline violations, not because the code is exemplary, but because there is no code to evaluate.
+
+My analysis, therefore, concludes that the provided text, being purely descriptive prose on CPU architecture, falls outside the scope of a C++ code audit.
+
+Should you have C++ source code that requires scrutiny against the C++ Core Guidelines, I would be pleased to apply the necessary rigor. Please ensure that future submissions for such audits contain the actual code intended for review.
+
+Sincerely,
+
+Professor Jerry Shurman
+Department of Engineering
+
+\end{document}

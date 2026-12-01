@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gourmet Cookbook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff9a9e 0%, #fad0c4 100%);
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+            font-weight: 700;
+        }
+        
+        .header-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .header-btn {
+            padding: 10px 20px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-btn:hover {
+            background: #3a9bf5;
+            transform: translateY(-2px);
+        }
+        
+        .header-btn.import-export {
+            background: #5cb85c;
+        }
+        
+        .header-btn.import-export:hover {
+            background: #4cae4c;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .search-bar {
+            max-width: 600px;
+            margin: 25px auto;
+            display: flex;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-bar input {
+            flex: 1;
+            padding: 15px 25px;
+            border: none;
+            font-size: 1.1rem;
+            outline: none;
+        }
+        
+        .search-bar button {
+            padding: 0 25px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar button:hover {
+            background: #ff5252;
+        }
+        
+        .categories {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .category {
+            background: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .category:hover, .category.active {
+            background: #ff6b6b;
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .recipe-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .recipe-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .recipe-image {
+            height: 200px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .recipe-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .recipe-card:hover .recipe-image img {
+            transform: scale(1.05);
+        }
+        
+        .recipe-info {
+            padding: 20px;
+        }
+        
+        .recipe-info .recipe-title {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: block;
+        }
+        
+        .recipe-info .recipe-title:hover {
+            text-decoration: underline;
+            color: #ff5252;
+        }
+        
+        .recipe-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #777;
+        }
+        
+        .recipe-info p {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #555;
+        }
+        
+        .recipe-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .tag {
+            background: #f8f9fa;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .favorite-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #ccc;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .favorite-btn.active {
+            color: #ff6b6b;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            color: #777;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: #ff6b6b;
+        }
+        
+        .recipe-details {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .recipe-header {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .recipe-main-image {
+            width: 300px;
+            height: 250px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        
+        .recipe-title {
+            font-size: 2rem;
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+        
+        .recipe-description {
+            line-height: 1.7;
+            color: #555;
+        }
+        
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .ingredients-list, .instructions-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .ingredients-list h3, .instructions-list h3 {
+            margin-bottom: 15px;
+            color: #ff6b6b;
+        }
+        
+        .ingredients-list ul, .instructions-list ol {
+            padding-left: 20px;
+        }
+        
+        .ingredients-list li, .instructions-list li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+        
+        .timer-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f0f8ff;
+            border-radius: 10px;
+        }
+        
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .timer-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            background: #4facfe;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .timer-btn:hover {
+            background: #3a9bf5;
+        }
+        
+        .timer-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        /* Improved Weekly Meal Plan Section */
+        .meal-planning {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .meal-planning h2 {
+            color: #4facfe;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .day-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 170px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+        
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .day-card h3 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #4facfe;
+            font-size: 1.1rem;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .day-card select {
+            flex: 1;
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        .shopping-list {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .shopping-list h2 {
+            color: #4facfe;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .shopping-list-items {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            min-height: 150px;
+        }
+        
+        .shopping-list-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .add-item-form {
+            display: flex;
+            margin-top: 15px;
+        }
+        
+        .add-item-form input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+        }
+        
+        .add-item-form button {
+            padding: 10px 15px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+        
+        .delete-item {
+            color: #ff6b6b;
+            cursor: pointer;
+        }
+        
+        /* Create recipe modal */
+        .create-recipe-modal {
+            display: none;
+        }
+        
+        .recipe-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        
+        .tag-input {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .tag-input input {
+            flex: 1;
+        }
+        
+        .tag-input button {
+            padding: 0 15px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .tag-preview {
+            display: inline-flex;
+            background: #f8f9fa;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .ingredient-row, .instruction-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .ingredient-row input, .instruction-row textarea {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .add-row-btn {
+            background: #5cb85c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: background 0.3s;
+        }
+        
+        .add-row-btn:hover {
+            background: #4cae4c;
+        }
+        
+        .submit-recipe {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .submit-recipe:hover {
+            background: #ff5252;
+        }
+        
+        .import-export-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .import-export-section h2 {
+            color: #4facfe;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .ie-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            background: white;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #666;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .recipe-header {
+                flex-direction: column;
+            }
+            
+            .recipe-main-image {
+                width: 100%;
+            }
+            
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .week-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .header-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .header-btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .week-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header-btn {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-utensils"></i> Gourmet Cookbook</h1>
+            <p class="subtitle">Discover delicious recipes for every occasion</p>
+            
+            <div class="header-controls">
+                <button class="header-btn" id="add-recipe-btn">
+                    <i class="fas fa-plus-circle"></i> Create Recipe
+                </button>
+                <button class="header-btn import-export" id="export-btn">
+                    <i class="fas fa-file-export"></i> Export Recipes
+                </button>
+                <button class="header-btn import-export" id="import-btn">
+                    <i class="fas fa-file-import"></i> Import Recipes
+                </button>
+            </div>
+            
+            <div class="search-bar">
+                <input type="text" placeholder="Search recipes...">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+            
+            <div class="categories">
+                <div class="category active">All</div>
+                <div class="category">Breakfast</div>
+                <div class="category">Lunch</div>
+                <div class="category">Dinner</div>
+                <div class="category">Dessert</div>
+                <div class="category">Vegetarian</div>
+            </div>
+        </header>
+        
+        <div class="gallery" id="recipe-gallery">
+            <!-- Recipe cards will be generated dynamically -->
+        </div>
+        
+        <!-- Improved Weekly Meal Plan Section -->
+        <div class="meal-planning">
+            <h2><i class="fas fa-calendar-alt"></i> Weekly Meal Plan</h2>
+            <div class="week-grid">
+                <div class="day-card">
+                    <h3>Monday</h3>
+                    <select class="meal-select">
+                        <option value="">Select meal</option>
+                        <!-- Options will be populated dynamically -->
+                    </select>
+                </div>
+                <div class="day-card">
+                    <h3>Tuesday</h3>
+                    <select class="meal-select">
+                        <option value="">Select meal</option>
+                    </select>
+                </div>
+                <div class="day-card">
+                    <h3>Wednesday</h3>
+                    <select class="meal-select">
+                        <option value="">Select meal</option>
+                    </select>
+                </div>
+                <div class="day-card">
+                    <h3>Thursday</h3>
+                    <select class="meal-select">
+                        <option value="">Select meal</option>
+                    </select>
+                </div>
+                <div class="day-card">
+                    <h3>Friday</h3>
+                    <select class="meal-select">
+                        <option value="">Select meal</option>
+                    </select>
+                </div>
+                <div class="day-card">
+                    <h3>Saturday</h3>
+                    <select class="meal-select">
+                        <option value="">Select meal</option>
+                    </select>
+                </div>
+                <div class="day-card">
+                    <h3>Sunday</h3>
+                    <select class="meal-select">
+                        <option value="">Select meal</option>
+                    </select>
+                </div>
+            </div>
+            <button id="generate-shopping-list" style="margin-top: 20px; padding: 10px 20px; background: #4facfe; color: white; border: none; border-radius: 5px; cursor: pointer; display: block; margin-left: auto; margin-right: auto;">
+                Generate Shopping List
+            </button>
+        </div>
+        
+        <div class="shopping-list">
+            <h2><i class="fas fa-shopping-basket"></i> Shopping List</h2>
+            <div class="shopping-list-items">
+                <p>Your shopping list will appear here after generating from your meal plan.</p>
+            </div>
+            <div class="add-item-form">
+                <input type="text" placeholder="Add custom item...">
+                <button id="add-item-btn">Add</button>
+            </div>
+        </div>
+        
+        <div class="import-export-section">
+            <h2><i class="fas fa-exchange-alt"></i> Import/Export Recipes</h2>
+            <p style="text-align: center; margin-bottom: 15px; color: #666;">
+                Save your recipes to a file or import recipes from a JSON file
+            </p>
+            <div class="ie-controls">
+                <button id="export-btn-2" class="header-btn import-export">
+                    <i class="fas fa-file-export"></i> Export Recipes
+                </button>
+                <button id="import-btn-2" class="header-btn import-export">
+                    <i class="fas fa-file-import"></i> Import Recipes
+                </button>
+            </div>
+            <input type="file" id="import-file" style="display: none" accept=".json">
+        </div>
+        
+        <footer>
+            <p>© 2023 Gourmet Cookbook | Created with <i class="fas fa-heart" style="color:#ff6b6b;"></i></p>
+        </footer>
+    </div>
+    
+    <!-- Recipe Modals -->
+    <div id="modals-container"></div>
+    
+    <!-- Create Recipe Modal -->
+    <div class="modal create-recipe-modal" id="create-recipe-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 style="color: #ff6b6b; text-align: center; margin-bottom: 25px;">
+                <i class="fas fa-plus-circle"></i> Create New Recipe
+            </h2>
+            
+            <form class="recipe-form" id="recipe-form">
+                <div class="form-group">
+                    <label for="recipe-name">Recipe Name</label>
+                    <input type="text" id="recipe-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="recipe-image">Image URL</label>
+                    <input type="text" id="recipe-image" placeholder="https://example.com/image.jpg">
+                </div>
+                
+                <div class="form-group">
+                    <label for="recipe-time">Preparation Time</label>
+                    <input type="text" id="recipe-time" placeholder="e.g. 30 min" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="recipe-difficulty">Difficulty</label>
+                    <select id="recipe-difficulty" required>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="recipe-servings">Servings</label>
+                    <input type="text" id="recipe-servings" placeholder="e.g. 4 servings" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="recipe-description">Description</label>
+                    <textarea id="recipe-description" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tags</label>
+                    <div class="tag-input">
+                        <input type="text" id="tag-input" placeholder="Add a tag...">
+                        <button type="button" id="add-tag-btn">Add</button>
+                    </div>
+                    <div class="tags-container" id="tags-container">
+                        <!-- Tags will be added here -->
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Ingredients</label>
+                    <div id="ingredients-container">
+                        <div class="ingredient-row">
+                            <input type="text" placeholder="e.g. 2 cups flour" required>
+                        </div>
+                    </div>
+                    <button type="button" class="add-row-btn" id="add-ingredient-btn">
+                        <i class="fas fa-plus"></i> Add Ingredient
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Instructions</label>
+                    <div id="instructions-container">
+                        <div class="instruction-row">
+                            <textarea placeholder="e.g. Preheat oven to 350°F..." required></textarea>
+                        </div>
+                    </div>
+                    <button type="button" class="add-row-btn" id="add-instruction-btn">
+                        <i class="fas fa-plus"></i> Add Step
+                    </button>
+                </div>
+                
+                <button type="submit" class="submit-recipe">
+                    <i class="fas fa-save"></i> Save Recipe
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Recipe data
+        let recipes = {
+            1: {
+                id: 1,
+                title: "Avocado Toast",
+                image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                time: "10 min",
+                difficulty: "Easy",
+                description: "Creamy avocado on toasted artisan bread with cherry tomatoes and microgreens.",
+                tags: ["Breakfast", "Vegetarian", "Healthy"],
+                ingredients: [
+                    "2 slices artisan bread (sourdough or whole grain)",
+                    "1 ripe avocado",
+                    "1/2 lemon, juiced",
+                    "Salt and pepper to taste",
+                    "1/2 cup cherry tomatoes, halved",
+                    "1/4 cup microgreens or sprouts",
+                    "1 tbsp extra virgin olive oil",
+                    "Red pepper flakes (optional)"
+                ],
+                instructions: [
+                    "Toast the bread until golden and crisp.",
+                    "Cut the avocado in half, remove the pit, and scoop the flesh into a bowl.",
+                    "Add lemon juice, salt, and pepper to the avocado and mash with a fork to your desired consistency.",
+                    "Spread the mashed avocado evenly on the toasted bread.",
+                    "Top with cherry tomatoes, microgreens, a drizzle of olive oil, and red pepper flakes if using.",
+                    "Serve immediately and enjoy!"
+                ],
+                servings: "2 servings",
+                category: "Breakfast Vegetarian"
+            },
+            2: {
+                id: 2,
+                title: "Pasta Carbonara",
+                image: "https://images.unsplash.com/photo-1611270629569-8b357cb88da9?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                time: "25 min",
+                difficulty: "Medium",
+                description: "Classic Italian pasta with crispy pancetta, eggs, and pecorino cheese.",
+                tags: ["Dinner", "Italian", "Comfort"],
+                ingredients: [
+                    "400g spaghetti",
+                    "200g pancetta or guanciale, diced",
+                    "4 large eggs",
+                    "1 cup grated Pecorino Romano cheese",
+                    "1/2 cup grated Parmigiano-Reggiano cheese",
+                    "Freshly ground black pepper",
+                    "Salt"
+                ],
+                instructions: [
+                    "Bring a large pot of salted water to boil and cook spaghetti according to package instructions.",
+                    "While pasta cooks, heat a large skillet over medium heat. Add pancetta and cook until crispy, about 7-8 minutes.",
+                    "In a bowl, whisk eggs, then stir in grated cheeses and plenty of black pepper.",
+                    "When pasta is al dente, reserve 1 cup of pasta water, then drain pasta.",
+                    "Working quickly, add hot pasta to the skillet with pancetta, then remove from heat.",
+                    "Pour egg mixture over pasta, stirring constantly. Add pasta water as needed to create a creamy sauce.",
+                    "Season with salt if needed and serve immediately with extra cheese and pepper."
+                ],
+                servings: "4 servings",
+                category: "Dinner"
+            },
+            3: {
+                id: 3,
+                title: "Berry Smoothie Bowl",
+                image: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                time: "15 min",
+                difficulty: "Easy",
+                description: "Thick blended berry base topped with granola, fresh fruits, and chia seeds.",
+                tags: ["Breakfast", "Healthy", "Vegan"],
+                ingredients: [
+                    "1 frozen banana",
+                    "1 cup mixed frozen berries",
+                    "1/2 cup almond milk",
+                    "1 tbsp chia seeds",
+                    "1 tsp honey or maple syrup (optional)",
+                    "Toppings: granola, fresh berries, coconut flakes, nuts"
+                ],
+                instructions: [
+                    "In a blender, combine frozen banana, mixed berries, almond milk, chia seeds, and sweetener if using.",
+                    "Blend until smooth and creamy, adding more liquid if needed.",
+                    "Pour into a bowl and add your favorite toppings.",
+                    "Enjoy immediately with a spoon!"
+                ],
+                servings: "1 serving",
+                category: "Breakfast Vegetarian Vegan"
+            },
+            4: {
+                id: 4,
+                title: "Grilled Salmon",
+                image: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                time: "30 min",
+                difficulty: "Medium",
+                description: "Perfectly grilled salmon with lemon-dill sauce and roasted vegetables.",
+                tags: ["Dinner", "Seafood", "Healthy"],
+                ingredients: [
+                    "4 salmon fillets (about 6oz each)",
+                    "2 tbsp olive oil",
+                    "1 lemon, zested and juiced",
+                    "2 tbsp fresh dill, chopped",
+                    "1 garlic clove, minced",
+                    "Salt and pepper to taste",
+                    "1 lb asparagus or vegetables of choice"
+                ],
+                instructions: [
+                    "Preheat grill to medium-high heat (about 375-400°F).",
+                    "In a small bowl, mix olive oil, lemon zest, lemon juice, dill, garlic, salt and pepper.",
+                    "Brush salmon fillets with half of the mixture.",
+                    "Toss vegetables with remaining mixture.",
+                    "Grill salmon skin-side down for 4-5 minutes, then flip and cook 2-3 minutes more.",
+                    "Grill vegetables alongside salmon until tender.",
+                    "Serve salmon with grilled vegetables and lemon wedges."
+                ],
+                servings: "4 servings",
+                category: "Dinner Seafood"
+            },
+            5: {
+                id: 5,
+                title: "Chocolate Mousse",
+                image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                time: "20 min + chill",
+                difficulty: "Medium",
+                description: "Rich and creamy dark chocolate mousse with raspberry garnish.",
+                tags: ["Dessert", "Chocolate", "Vegetarian"],
+                ingredients: [
+                    "200g dark chocolate (70% cocoa)",
+                    "3 large eggs, separated",
+                    "1 tbsp sugar",
+                    "1/2 cup heavy cream",
+                    "Pinch of salt",
+                    "Fresh raspberries for garnish"
+                ],
+                instructions: [
+                    "Melt chocolate in a heatproof bowl over simmering water, then let cool slightly.",
+                    "Whisk egg yolks into the melted chocolate.",
+                    "In another bowl, whip cream to soft peaks.",
+                    "In a clean bowl, whisk egg whites with salt until foamy, then add sugar and whisk to stiff peaks.",
+                    "Fold whipped cream into chocolate mixture, then gently fold in egg whites.",
+                    "Divide into serving glasses and chill for at least 4 hours.",
+                    "Garnish with fresh raspberries before serving."
+                ],
+                servings: "4 servings",
+                category: "Dessert Vegetarian"
+            },
+            6: {
+                id: 6,
+                title: "Veggie Stir Fry",
+                image: "https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                time: "20 min",
+                difficulty: "Easy",
+                description: "Colorful vegetables stir-fried in a savory garlic-ginger sauce.",
+                tags: ["Lunch", "Vegan", "Quick"],
+                ingredients: [
+                    "2 tbsp vegetable oil",
+                    "1 onion, sliced",
+                    "2 garlic cloves, minced",
+                    "1 tbsp ginger, grated",
+                    "1 red bell pepper, sliced",
+                    "1 carrot, julienned",
+                    "1 cup broccoli florets",
+                    "1 cup snap peas",
+                    "2 tbsp soy sauce",
+                    "1 tbsp honey",
+                    "1 tsp sesame oil",
+                    "Sesame seeds for garnish"
+                ],
+                instructions: [
+                    "Heat oil in a wok or large skillet over high heat.",
+                    "Add onion and stir-fry for 1 minute.",
+                    "Add garlic and ginger, stir-fry for 30 seconds until fragrant.",
+                    "Add vegetables starting with the ones that take longest to cook (carrots, broccoli, then peppers and snap peas).",
+                    "Stir-fry for 4-5 minutes until vegetables are crisp-tender.",
+                    "Mix soy sauce, honey and sesame oil, then pour over vegetables.",
+                    "Toss to coat and cook for 1 more minute.",
+                    "Garnish with sesame seeds and serve with rice."
+                ],
+                servings: "2 servings",
+                category: "Lunch Vegan Vegetarian"
+            }
+        };
+        
+        // Shopping list data
+        let shoppingList = [];
+        
+        // DOM elements
+        const gallery = document.getElementById('recipe-gallery');
+        const modalsContainer = document.getElementById('modals-container');
+        const createRecipeModal = document.getElementById('create-recipe-modal');
+        const recipeForm = document.getElementById('recipe-form');
+        const tagsContainer = document.getElementById('tags-container');
+        const ingredientsContainer = document.getElementById('ingredients-container');
+        const instructionsContainer = document.getElementById('instructions-container');
+        const mealSelects = document.querySelectorAll('.meal-select');
+        const importFileInput = document.getElementById('import-file');
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            renderRecipeCards();
+            renderModals();
+            updateMealPlanSelects();
+            
+            // Initialize event listeners
+            initEventListeners();
+        });
+        
+        // Functions
+        function renderRecipeCards() {
+            gallery.innerHTML = '';
+            
+            Object.values(recipes).forEach(recipe => {
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+                card.setAttribute('data-category', recipe.category);
+                
+                card.innerHTML = `
+                    <button class="favorite-btn"><i class="far fa-heart"></i></button>
+                    <div class="recipe-image">
+                        <img src="${recipe.image}" alt="${recipe.title}">
+                    </div>
+                    <div class="recipe-info">
+                        <div class="recipe-title" data-recipe="${recipe.id}">${recipe.title}</div>
+                        <div class="recipe-meta">
+                            <span><i class="far fa-clock"></i> ${recipe.time}</span>
+                            <span><i class="fas fa-user"></i> ${recipe.difficulty}</span>
+                        </div>
+                        <p>${recipe.description}</p>
+                        <div class="recipe-tags">
+                            ${recipe.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                gallery.appendChild(card);
+            });
+            
+            // Add event listeners to recipe titles
+            document.querySelectorAll('.recipe-title').forEach(title => {
+                title.addEventListener('click', function() {
+                    const recipeId = this.getAttribute('data-recipe');
+                    document.getElementById(`recipe-modal-${recipeId}`).style.display = 'block';
+                });
+            });
+        }
+        
+        function renderModals() {
+            modalsContainer.innerHTML = '';
+            
+            Object.values(recipes).forEach(recipe => {
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.id = `recipe-modal-${recipe.id}`;
+                
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <span class="close-modal">&times;</span>
+                        <div class="recipe-details">
+                            <div class="recipe-header">
+                                <img src="${recipe.image}" alt="${recipe.title}" class="recipe-main-image">
+                                <div>
+                                    <h2 class="recipe-title">${recipe.title}</h2>
+                                    <div class="recipe-meta">
+                                        <span><i class="far fa-clock"></i> ${recipe.time}</span>
+                                        <span><i class="fas fa-user"></i> ${recipe.difficulty}</span>
+                                        <span><i class="fas fa-utensils"></i> ${recipe.servings}</span>
+                                    </div>
+                                    <p class="recipe-description">${recipe.description}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="details-grid">
+                                <div class="ingredients-list">
+                                    <h3>Ingredients</h3>
+                                    <ul>
+                                        ${recipe.ingredients.map(ingredient => `<li>${ingredient}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                
+                                <div class="instructions-list">
+                                    <h3>Instructions</h3>
+                                    <ol>
+                                        ${recipe.instructions.map(instruction => `<li>${instruction}</li>`).join('')}
+                                    </ol>
+                                </div>
+                            </div>
+                            
+                            <div class="timer-section">
+                                <h3>Cooking Timer</h3>
+                                <div class="timer-display">00:00</div>
+                                <div class="timer-controls">
+                                    <input type="number" id="timer-minutes-${recipe.id}" min="1" max="60" value="${parseInt(recipe.time)}" placeholder="Minutes">
+                                    <button class="timer-btn start-timer">Start</button>
+                                    <button class="timer-btn pause-timer">Pause</button>
+                                    <button class="timer-btn reset-timer">Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                modalsContainer.appendChild(modal);
+            });
+        }
+        
+        function updateMealPlanSelects() {
+            mealSelects.forEach(select => {
+                // Clear existing options except the first one
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+                
+                // Add options for each recipe
+                Object.values(recipes).forEach(recipe => {
+                    const option = document.createElement('option');
+                    option.value = recipe.id;
+                    option.textContent = recipe.title;
+                    select.appendChild(option);
+                });
+            });
+        }
+        
+        function initEventListeners() {
+            // Open create recipe modal
+            document.getElementById('add-recipe-btn').addEventListener('click', function() {
+                createRecipeModal.style.display = 'block';
+            });
+            
+            // Close modals
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+            
+            // Click outside modal to close
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+            
+            // Favorite buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.favorite-btn')) {
+                    const btn = e.target.closest('.favorite-btn');
+                    const icon = btn.querySelector('i');
+                    if (icon.classList.contains('far')) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        btn.classList.add('active');
+                    } else {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        btn.classList.remove('active');
+                    }
+                }
+            });
+            
+            // Category filtering
+            document.querySelectorAll('.category').forEach(category => {
+                category.addEventListener('click', function() {
+                    document.querySelector('.category.active').classList.remove('active');
+                    this.classList.add('active');
+                    
+                    const categoryName = this.textContent.trim();
+                    filterRecipes(categoryName);
+                });
+            });
+            
+            // Search functionality
+            document.querySelector('.search-bar input').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                filterRecipes(document.querySelector('.category.active').textContent.trim(), searchTerm);
+            });
+            
+            // Create recipe form
+            recipeForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                createNewRecipe();
+            });
+            
+            // Add tag button
+            document.getElementById('add-tag-btn').addEventListener('click', addTag);
+            
+            // Add ingredient button
+            document.getElementById('add-ingredient-btn').addEventListener('click', function() {
+                addIngredientRow();
+            });
+            
+            // Add instruction button
+            document.getElementById('add-instruction-btn').addEventListener('click', function() {
+                addInstructionRow();
+            });
+            
+            // Export buttons
+            document.getElementById('export-btn').addEventListener('click', exportRecipes);
+            document.getElementById('export-btn-2').addEventListener('click', exportRecipes);
+            
+            // Import buttons
+            document.getElementById('import-btn').addEventListener('click', function() {
+                importFileInput.click();
+            });
+            document.getElementById('import-btn-2').addEventListener('click', function() {
+                importFileInput.click();
+            });
+            
+            // Handle file import
+            importFileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        try {
+                            const importedRecipes = JSON.parse(event.target.result);
+                            recipes = importedRecipes;
+                            renderRecipeCards();
+                            renderModals();
+                            updateMealPlanSelects();
+                            alert('Recipes imported successfully!');
+                        } catch (error) {
+                            alert('Error importing recipes: Invalid file format');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            });
+            
+            // Timer functionality
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('start-timer')) {
+                    const timerDisplay = e.target.closest('.timer-section').querySelector('.timer-display');
+                    const minutesInput = e.target.closest('.timer-section').querySelector('input[type="number"]');
+                    startTimer(timerDisplay, parseInt(minutesInput.value) * 60);
+                }
+                
+                if (e.target.classList.contains('pause-timer')) {
+                    const timerDisplay = e.target.closest('.timer-section').querySelector('.timer-display');
+                    pauseTimer(timerDisplay);
+                }
+                
+                if (e.target.classList.contains('reset-timer')) {
+                    const timerDisplay = e.target.closest('.timer-section').querySelector('.timer-display');
+                    resetTimer(timerDisplay);
+                }
+            });
+            
+            // Generate shopping list
+            document.getElementById('generate-shopping-list').addEventListener('click', generateShoppingList);
+            
+            // Add custom item to shopping list
+            document.getElementById('add-item-btn').addEventListener('click', addCustomItem);
+        }
+        
+        function createNewRecipe() {
+            // Get form values
+            const name = document.getElementById('recipe-name').value;
+            const image = document.getElementById('recipe-image').value || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80";
+            const time = document.getElementById('recipe-time').value;
+            const difficulty = document.getElementById('recipe-difficulty').value;
+            const servings = document.getElementById('recipe-servings').value;
+            const description = document.getElementById('recipe-description').value;
+            
+            // Get tags
+            const tags = Array.from(tagsContainer.querySelectorAll('.tag-preview')).map(tag => tag.textContent);
+            
+            // Get ingredients
+            const ingredients = Array.from(ingredientsContainer.querySelectorAll('input')).map(input => input.value);
+            
+            // Get instructions
+            const instructions = Array.from(instructionsContainer.querySelectorAll('textarea')).map(textarea => textarea.value);
+            
+            // Generate new ID
+            const newId = Math.max(...Object.keys(recipes).map(Number)) + 1;
+            
+            // Create new recipe object
+            const newRecipe = {
+                id: newId,
+                title: name,
+                image: image,
+                time: time,
+                difficulty: difficulty,
+                description: description,
+                tags: tags,
+                ingredients: ingredients,
+                instructions: instructions,
+                servings: servings,
+                category: tags.join(' ')
+            };
+            
+            // Add to recipes
+            recipes[newId] = newRecipe;
+            
+            // Render new recipe
+            renderRecipeCards();
+            renderModals();
+            updateMealPlanSelects();
+            
+            // Close modal and reset form
+            createRecipeModal.style.display = 'none';
+            recipeForm.reset();
+            tagsContainer.innerHTML = '';
+            ingredientsContainer.innerHTML = '';
+            instructionsContainer.innerHTML = '';
+            
+            // Add default rows
+            addIngredientRow();
+            addInstructionRow();
+            
+            alert('Recipe created successfully!');
+        }
+        
+        function addTag() {
+            const tagInput = document.getElementById('tag-input');
+            const tag = tagInput.value.trim();
+            
+            if (tag) {
+                const tagElement = document.createElement('span');
+                tagElement.className = 'tag-preview';
+                tagElement.textContent = tag;
+                
+                const removeBtn = document.createElement('span');
+                removeBtn.innerHTML = ' <i class="fas fa-times" style="cursor:pointer; color:#ff6b6b;"></i>';
+                removeBtn.addEventListener('click', function() {
+                    tagElement.remove();
+                });
+                
+                tagElement.appendChild(removeBtn);
+                tagsContainer.appendChild(tagElement);
+                tagInput.value = '';
+            }
+        }
+        
+        function addIngredientRow() {
+            const row = document.createElement('div');
+            row.className = 'ingredient-row';
+            row.innerHTML = `
+                <input type="text" placeholder="e.g. 2 cups flour" required>
+                <button type="button" class="delete-row"><i class="fas fa-trash" style="color:#ff6b6b;"></i></button>
+            `;
+            
+            row.querySelector('.delete-row').addEventListener('click', function() {
+                if (ingredientsContainer.children.length > 1) {
+                    row.remove();
+                }
+            });
+            
+            ingredientsContainer.appendChild(row);
+        }
+        
+        function addInstructionRow() {
+            const row = document.createElement('div');
+            row.className = 'instruction-row';
+            row.innerHTML = `
+                <textarea placeholder="e.g. Preheat oven to 350°F..." required></textarea>
+                <button type="button" class="delete-row"><i class="fas fa-trash" style="color:#ff6b6b;"></i></button>
+            `;
+            
+            row.querySelector('.delete-row').addEventListener('click', function() {
+                if (instructionsContainer.children.length > 1) {
+                    row.remove();
+                }
+            });
+            
+            instructionsContainer.appendChild(row);
+        }
+        
+        function exportRecipes() {
+            const dataStr = JSON.stringify(recipes);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            const exportFileDefaultName = 'gourmet-recipes.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            document.body.appendChild(linkElement);
+            linkElement.click();
+            document.body.removeChild(linkElement);
+            
+            alert('Recipes exported successfully!');
+        }
+        
+        function generateShoppingList() {
+            const selectedMeals = Array.from(mealSelects)
+                .map(select => select.value)
+                .filter(value => value !== '');
+            
+            if (selectedMeals.length === 0) {
+                document.querySelector('.shopping-list-items').innerHTML = '<p>Please select meals for your plan first.</p>';
+                return;
+            }
+            
+            // Combine ingredients from all selected recipes
+            shoppingList = [];
+            selectedMeals.forEach(mealId => {
+                const recipe = recipes[mealId];
+                recipe.ingredients.forEach(ingredient => {
+                    if (!shoppingList.includes(ingredient)) {
+                        shoppingList.push(ingredient);
+                    }
+                });
+            });
+            
+            displayShoppingList();
+        }
+        
+        function displayShoppingList() {
+            const shoppingListItems = document.querySelector('.shopping-list-items');
+            
+            if (shoppingList.length === 0) {
+                shoppingListItems.innerHTML = '<p>Your shopping list is empty.</p>';
+                return;
+            }
+            
+            shoppingListItems.innerHTML = '';
+            shoppingList.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'shopping-list-item';
+                itemElement.innerHTML = `
+                    <span>${item}</span>
+                    <span class="delete-item" data-index="${index}"><i class="fas fa-trash"></i></span>
+                `;
+                shoppingListItems.appendChild(itemElement);
+            });
+            
+            // Add delete functionality
+            document.querySelectorAll('.delete-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    shoppingList.splice(index, 1);
+                    displayShoppingList();
+                });
+            });
+        }
+        
+        function addCustomItem() {
+            const itemInput = document.querySelector('.add-item-form input');
+            const item = itemInput.value.trim();
+            if (item) {
+                shoppingList.push(item);
+                displayShoppingList();
+                itemInput.value = '';
+            }
+        }
+        
+        function filterRecipes(category, searchTerm = '') {
+            document.querySelectorAll('.recipe-card').forEach(card => {
+                const cardCategories = card.getAttribute('data-category').toLowerCase();
+                const title = card.querySelector('.recipe-title').textContent.toLowerCase();
+                const description = card.querySelector('p').textContent.toLowerCase();
+                
+                const categoryMatch = category === 'All' || cardCategories.includes(category.toLowerCase());
+                const searchMatch = searchTerm === '' || title.includes(searchTerm) || description.includes(searchTerm);
+                
+                if (categoryMatch && searchMatch) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // Timer functions
+        let timerInterval;
+        let remainingTime = 0;
+        
+        function startTimer(display, duration) {
+            clearInterval(timerInterval);
+            remainingTime = duration;
+            updateTimerDisplay(display);
+            
+            timerInterval = setInterval(() => {
+                remainingTime--;
+                updateTimerDisplay(display);
+                
+                if (remainingTime <= 0) {
+                    clearInterval(timerInterval);
+                    display.textContent = "Time's up!";
+                }
+            }, 1000);
+        }
+        
+        function pauseTimer(display) {
+            clearInterval(timerInterval);
+        }
+        
+        function resetTimer(display) {
+            clearInterval(timerInterval);
+            display.textContent = "00:00";
+            remainingTime = 0;
+        }
+        
+        function updateTimerDisplay(display) {
+            const minutes = Math.floor(remainingTime / 60);
+            const seconds = remainingTime % 60;
+            display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Initialize default rows
+        addIngredientRow();
+        addInstructionRow();
+    </script>
+</body>
+</html>
