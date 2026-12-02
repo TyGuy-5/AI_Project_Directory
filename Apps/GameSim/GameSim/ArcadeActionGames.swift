@@ -1292,13 +1292,20 @@ struct MazeRunnerView: View {
 // MARK: - 20. Darts (301)
 
 struct DartsView: View {
+    private struct DartHit: Identifiable {
+        let id = UUID()
+        let x: CGFloat
+        let y: CGFloat
+    }
+
     @AppStorage("best_darts") private var bestDarts = 0
     @State private var remaining = 301
     @State private var throwsCount = 0
     @State private var aimX: CGFloat = 0.5
     @State private var aimY: CGFloat = 0.5
     @State private var phase = 0 // 0=oscillating X, 1=oscillating Y, 2=result
-    @State private var lastThrowText = "Tap Throw to lock horizontal aim!"
+    @State private var recentHits: [DartHit] = []
+    @State private var lastThrowText = "Tap Lock X to aim horizontally!"
     @State private var roundID = UUID()
 
     var body: some View {
@@ -1332,6 +1339,15 @@ struct DartsView: View {
                     .fill(Color.orange.opacity(0.65))
                     .frame(width: 260, height: 2)
                     .offset(y: (aimY - 0.5) * 260)
+
+                ForEach(recentHits) { hit in
+                    Circle()
+                        .fill(.yellow)
+                        .frame(width: 11, height: 11)
+                        .overlay(Circle().stroke(.black, lineWidth: 1.5))
+                        .offset(x: (hit.x - 0.5) * 260, y: (hit.y - 0.5) * 260)
+                        .transition(.scale(scale: 2.5).combined(with: .opacity))
+                }
             }
             .frame(width: 260, height: 260)
 
@@ -1390,6 +1406,10 @@ struct DartsView: View {
             lastThrowText = "Now tap Throw Dart to lock vertical aim!"
         } else if phase == 1 {
             throwsCount += 1
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) {
+                recentHits.append(DartHit(x: aimX, y: aimY))
+                if recentHits.count > 3 { recentHits.removeFirst() }
+            }
             let dx = (aimX - 0.5) * 260
             let dy = (aimY - 0.5) * 260
             let dist = hypot(dx, dy)
@@ -1419,6 +1439,7 @@ struct DartsView: View {
         remaining = 301
         throwsCount = 0
         phase = 0
+        recentHits = []
         lastThrowText = "Tap Lock X to aim horizontally!"
     }
 }

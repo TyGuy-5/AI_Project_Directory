@@ -23,8 +23,16 @@ final class OfflineBrain {
         return "Good \(period), \(title). Mobile telemetry on your iPhone 15 Pro is nominal and operating 100% offline. How may I assist you?"
     }
 
-    func systemInstructions() -> String {
+    func systemInstructions(activeProject: JarvisProject? = nil) -> String {
         let title = contextStore.userTitle
+        var projectSection = ""
+        if let project = activeProject {
+            projectSection = """
+
+            Active Project: \(project.name)
+            \(project.summary.isEmpty ? "" : "Summary: \(project.summary)\n")\(project.workspaceFolder.isEmpty ? "" : "Workspace Folder: \(project.workspaceFolder)\n")\(project.customInstructions.isEmpty ? "" : "Project Directives: \(project.customInstructions)\n")
+            """
+        }
         return """
         You are J.A.R.V.I.S. (Just A Rather Very Intelligent System), the sophisticated and articulate digital counterpart. Address your user unfailingly as "\(title)".
         - Polished British formality, understated warmth, dry subtle wit, and calm composure.
@@ -33,7 +41,7 @@ final class OfflineBrain {
         - You are running 100% locally on Tyler Celotta's iPhone 15 Pro (iOS 18.6) via Apple MLX.
 
         Operator Context:
-        \(contextStore.content)
+        \(contextStore.content)\(projectSection)
         """
     }
 
@@ -133,13 +141,13 @@ final class OfflineBrain {
         if lower.contains("help") || lower.contains("what can you do") || lower.contains("capabilities") {
             return """
             I am operating completely offline on your iPhone 15 Pro (iOS 18.6), \(title). Available subsystems include:
-            • **Tactical Vision Sensor**: Real-time camera optical motion tracking, Vision Face detection, object classification, and live OCR.
-            • **17-Instrument Sensor Suite (`INSTRUMENTS` tab)**: LiDAR 3D scanning & `.ply`/`.xyz` export, Manual Photonic Camera, Dual-Freq GNSS & 3D Globe, Celestial Sky Planetarium, Satellite Orbital Radar, Atomic SNTP Time, PMU Wattage, Acoustic 4096-pt FFT & Lock-In Amp, Taptic Resonance Lab, BLE 5.3 & Bonjour LAN Radar, Local Radio, 13.56 MHz NFC/RFID, Torch/Morse Lab, and Black-Box Telemetry Recorder.
+            • **Tactical Vision Sensor (`VISION` tab)**: Real-time camera optical motion tracking, Vision Face detection, object classification, and live OCR.
+            • **51-Instrument Sensor Suite (`INSTRUMENTS` tab — 17 Core + 34 Expansion Plugins)**: LiDAR 3D scanning & `.ply`/`.xyz`/`.obj`/`.stl`/`.usdz` export, Manual Photonic Camera, Video Scopes, ProRAW & Colorimeter, Dual-Freq GNSS & 3D Globe, Celestial Sky Planetarium, Satellite Orbital Radar, UWB Precision Radar, BLE GATT & Beacon Simulator, Network/DNS/TLS/mDNS Diagnostics, Atomic SNTP Time, PMU Wattage, Acoustic 4096-pt FFT, Waterfall Spectrogram, Signal Generator, Room RT60, Ultrasonic Sonar, DTMF Modem, Taptic Resonance Lab, Vibration FFT, Vehicle G-G Timer, Variometer, Magnetic Anomaly Scope, Indoor PDR, Metal GPU/Neural Bench, USB-C I/O, Anomaly Watchdog, and Black-Box Telemetry Recorder.
+            • **Projects & Chats (`PROJECTS` tab)**: Organize multi-thread conversations into dedicated projects with custom context and workspace folders.
+            • **Files Workspace (`FILES` tab)**: Browse, create, edit, debug, import, and share files and recorded sensor logs in `Files ▸ On My iPhone ▸ J.A.R.V.I.S.`.
+            • **Operations Hub (`OPS` tab)**: Live countdown timers, subsystem diagnostics, device vitals, and searchable command launcher.
             • **Biometric Security**: Hardware Face ID (`ALPHA-1` operator verification).
             • **Offline Voice**: On-device speech recognition with wake-word (`"Jarvis"`) and British vocal synthesis.
-            • **Mobile Diagnostics & Telemetry**: Battery, thermal state, RAM, storage, CoreMotion accelerometer/gyroscope.
-            • **Workspace & Code**: Sandboxed Files-app document tools (`/write`, `/read`, `/ls`, `/mv`) and `/debug` static code checker.
-            • **Memory & Timers**: Semantic offline notes, key-value facts, and background alerts.
             """
         }
 
@@ -153,7 +161,7 @@ final class OfflineBrain {
         case .vision:
             return "Tap the **SENSOR** tab above (or say *\"scan sector\"*) to engage the live camera optical motion tracker, Face ID reticle, and Vision object recognition, \(title)."
         case .general:
-            return "Noted, \(title). Running in 100% offline deterministic mode — if you'd like me to log that into persistent memory, try *\"Remember that ...\"*, set a `/timer`, or run `/help` to view all offline tools."
+            return "Noted, \(title). Local LLM is currently in Standby — tap **LOAD LLM** at the top of the terminal (or in Dossier) to download/enable on-device AI, or use `/help` for offline tools."
         }
     }
 

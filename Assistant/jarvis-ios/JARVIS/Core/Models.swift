@@ -81,3 +81,68 @@ enum ReactorState: String, Sendable {
     case speaking = "VOCALIZING"
     case scanning = "OPTICAL SCAN"
 }
+
+struct JarvisProject: Identifiable, Codable, Equatable, Sendable {
+    let id: UUID
+    var name: String
+    var summary: String
+    var customInstructions: String
+    var workspaceFolder: String
+    var iconName: String
+    var accentHex: String
+    var isPinned: Bool
+    let createdAt: Date
+    var updatedAt: Date
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        summary: String = "",
+        customInstructions: String = "",
+        workspaceFolder: String = "",
+        iconName: String = "folder.badge.gearshape",
+        accentHex: String = "#00F7FF",
+        isPinned: Bool = false,
+        createdAt: Date = Date(),
+        updatedAt: Date = Date()
+    ) {
+        self.id = id
+        self.name = name
+        self.summary = summary
+        self.customInstructions = customInstructions
+        self.workspaceFolder = workspaceFolder
+        self.iconName = iconName
+        self.accentHex = accentHex
+        self.isPinned = isPinned
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}
+
+struct ChatThread: Identifiable, Codable, Equatable, Sendable {
+    let id: UUID
+    var projectID: UUID?
+    var title: String
+    var messages: [ChatMessage]
+    var isPinned: Bool
+    let createdAt: Date
+    var updatedAt: Date
+
+    init(
+        id: UUID = UUID(),
+        projectID: UUID? = nil,
+        title: String = "New Session",
+        messages: [ChatMessage] = [],
+        isPinned: Bool = false,
+        createdAt: Date = Date(),
+        updatedAt: Date = Date()
+    ) {
+        self.id = id
+        self.projectID = projectID
+        self.title = title
+        self.messages = messages
+        self.isPinned = isPinned
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}

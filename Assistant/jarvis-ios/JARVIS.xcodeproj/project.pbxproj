@@ -33,13 +33,49 @@
 		B1B2C3D40000000000000201 /* LocalLLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B2C3D40000000000000202 /* LocalLLMService.swift */; };
 		B1B2C3D40000000000000211 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = B1B2C3D40000000000000212 /* MLXLLM */; };
 		B1B2C3D40000000000000213 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = B1B2C3D40000000000000214 /* MLXLMCommon */; };
-		B1B2C3D40000000000000215 /* MLXHuggingFace in Frameworks */ = {isa = PBXBuildFile; productRef = B1B2C3D40000000000000216 /* MLXHuggingFace */; };
 		A1B2C3D40000000000000001 /* SensorHubCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000101 /* SensorHubCore.swift */; };
 		A1B2C3D40000000000000002 /* SensorHubUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000102 /* SensorHubUI.swift */; };
 		A1B2C3D40000000000000003 /* InstrumentPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000103 /* InstrumentPlugin.swift */; };
 		A1B2C3D40000000000000004 /* InstrumentRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000104 /* InstrumentRegistry.swift */; };
 		A1B2C3D40000000000000005 /* SensorSuiteCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000105 /* SensorSuiteCoordinator.swift */; };
 		A1B2C3D40000000000000006 /* SensorHubTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000106 /* SensorHubTools.swift */; };
+		C1B2C3D40001000000000001 /* FilesWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40002000000000001 /* FilesWorkspaceView.swift */; };
+		C1B2C3D40001000000000002 /* ProjectsChatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40002000000000002 /* ProjectsChatsView.swift */; };
+		C1B2C3D40001000000000003 /* OperationsHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40002000000000003 /* OperationsHubView.swift */; };
+		C1B2C3D40010000000000001 /* ARCaliperPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000001 /* ARCaliperPlugin.swift */; };
+		C1B2C3D40010000000000002 /* ActionButtonIntentsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000002 /* ActionButtonIntentsPlugin.swift */; };
+		C1B2C3D40010000000000003 /* AnomalyLoggerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000003 /* AnomalyLoggerPlugin.swift */; };
+		C1B2C3D40010000000000004 /* BLEBeaconSimulatorPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000004 /* BLEBeaconSimulatorPlugin.swift */; };
+		C1B2C3D40010000000000005 /* BLEGATTExplorerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000005 /* BLEGATTExplorerPlugin.swift */; };
+		C1B2C3D40010000000000006 /* DTMFModemPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000006 /* DTMFModemPlugin.swift */; };
+		C1B2C3D40010000000000007 /* GPXTrackCompassPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000007 /* GPXTrackCompassPlugin.swift */; };
+		C1B2C3D40010000000000008 /* IndoorPDRPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000008 /* IndoorPDRPlugin.swift */; };
+		C1B2C3D40010000000000009 /* LiDARMeshScannerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000009 /* LiDARMeshScannerPlugin.swift */; };
+		C1B2C3D4001000000000000A /* LiveActivitiesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000000A /* LiveActivitiesPlugin.swift */; };
+		C1B2C3D4001000000000000B /* MDNSInspectorPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000000B /* MDNSInspectorPlugin.swift */; };
+		C1B2C3D4001000000000000C /* MacroFocusStackPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000000C /* MacroFocusStackPlugin.swift */; };
+		C1B2C3D4001000000000000D /* MagneticAnomalyPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000000D /* MagneticAnomalyPlugin.swift */; };
+		C1B2C3D4001000000000000E /* MetalNeuralBenchPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000000E /* MetalNeuralBenchPlugin.swift */; };
+		C1B2C3D4001000000000000F /* MultipeerArrayPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000000F /* MultipeerArrayPlugin.swift */; };
+		C1B2C3D40010000000000010 /* NetworkDiagnosticsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000010 /* NetworkDiagnosticsPlugin.swift */; };
+		C1B2C3D40010000000000011 /* OpticalColorimeterPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000011 /* OpticalColorimeterPlugin.swift */; };
+		C1B2C3D40010000000000012 /* PPGHeartRatePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000012 /* PPGHeartRatePlugin.swift */; };
+		C1B2C3D40010000000000013 /* PhysicsLabPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000013 /* PhysicsLabPlugin.swift */; };
+		C1B2C3D40010000000000014 /* ProRAWInspectorPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000014 /* ProRAWInspectorPlugin.swift */; };
+		C1B2C3D40010000000000015 /* RoomRT60Plugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000015 /* RoomRT60Plugin.swift */; };
+		C1B2C3D40010000000000016 /* SignalGeneratorPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000016 /* SignalGeneratorPlugin.swift */; };
+		C1B2C3D40010000000000017 /* SpatialMicMatrixPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000017 /* SpatialMicMatrixPlugin.swift */; };
+		C1B2C3D40010000000000018 /* StrobeTachometerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000018 /* StrobeTachometerPlugin.swift */; };
+		C1B2C3D40010000000000019 /* TelemetryStreamerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000019 /* TelemetryStreamerPlugin.swift */; };
+		C1B2C3D4001000000000001A /* USBExternalIOPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000001A /* USBExternalIOPlugin.swift */; };
+		C1B2C3D4001000000000001B /* UWBRadarPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000001B /* UWBRadarPlugin.swift */; };
+		C1B2C3D4001000000000001C /* UltrasonicSonarPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000001C /* UltrasonicSonarPlugin.swift */; };
+		C1B2C3D4001000000000001D /* VariometerQNHPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000001D /* VariometerQNHPlugin.swift */; };
+		C1B2C3D4001000000000001E /* VehicleGGTimerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000001E /* VehicleGGTimerPlugin.swift */; };
+		C1B2C3D4001000000000001F /* VibrationFFTPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D4002000000000001F /* VibrationFFTPlugin.swift */; };
+		C1B2C3D40010000000000020 /* VideoScopesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000020 /* VideoScopesPlugin.swift */; };
+		C1B2C3D40010000000000021 /* VisionOCRBarcodePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000021 /* VisionOCRBarcodePlugin.swift */; };
+		C1B2C3D40010000000000022 /* WaterfallSpectrogramPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000022 /* WaterfallSpectrogramPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -75,6 +111,43 @@
 		A1B2C3D40000000000000104 /* InstrumentRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstrumentRegistry.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000105 /* SensorSuiteCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorSuiteCoordinator.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000106 /* SensorHubTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorHubTools.swift; sourceTree = "<group>"; };
+		C1B2C3D40002000000000001 /* FilesWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesWorkspaceView.swift; sourceTree = "<group>"; };
+		C1B2C3D40002000000000002 /* ProjectsChatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsChatsView.swift; sourceTree = "<group>"; };
+		C1B2C3D40002000000000003 /* OperationsHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationsHubView.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000001 /* ARCaliperPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARCaliperPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000002 /* ActionButtonIntentsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionButtonIntentsPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000003 /* AnomalyLoggerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnomalyLoggerPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000004 /* BLEBeaconSimulatorPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLEBeaconSimulatorPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000005 /* BLEGATTExplorerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLEGATTExplorerPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000006 /* DTMFModemPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DTMFModemPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000007 /* GPXTrackCompassPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXTrackCompassPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000008 /* IndoorPDRPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndoorPDRPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000009 /* LiDARMeshScannerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiDARMeshScannerPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000000A /* LiveActivitiesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivitiesPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000000B /* MDNSInspectorPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MDNSInspectorPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000000C /* MacroFocusStackPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacroFocusStackPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000000D /* MagneticAnomalyPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagneticAnomalyPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000000E /* MetalNeuralBenchPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalNeuralBenchPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000000F /* MultipeerArrayPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipeerArrayPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000010 /* NetworkDiagnosticsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkDiagnosticsPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000011 /* OpticalColorimeterPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpticalColorimeterPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000012 /* PPGHeartRatePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PPGHeartRatePlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000013 /* PhysicsLabPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhysicsLabPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000014 /* ProRAWInspectorPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProRAWInspectorPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000015 /* RoomRT60Plugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomRT60Plugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000016 /* SignalGeneratorPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalGeneratorPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000017 /* SpatialMicMatrixPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialMicMatrixPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000018 /* StrobeTachometerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrobeTachometerPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000019 /* TelemetryStreamerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryStreamerPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000001A /* USBExternalIOPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = USBExternalIOPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000001B /* UWBRadarPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UWBRadarPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000001C /* UltrasonicSonarPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UltrasonicSonarPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000001D /* VariometerQNHPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VariometerQNHPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000001E /* VehicleGGTimerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleGGTimerPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D4002000000000001F /* VibrationFFTPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibrationFFTPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000020 /* VideoScopesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoScopesPlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000021 /* VisionOCRBarcodePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionOCRBarcodePlugin.swift; sourceTree = "<group>"; };
+		C1B2C3D40020000000000022 /* WaterfallSpectrogramPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterfallSpectrogramPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,7 +157,6 @@
 			files = (
 				B1B2C3D40000000000000211 /* MLXLLM in Frameworks */,
 				B1B2C3D40000000000000213 /* MLXLMCommon in Frameworks */,
-				B1B2C3D40000000000000215 /* MLXHuggingFace in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,6 +201,9 @@
 				461D5D73DE33F6D01C414845 /* TacticalSensorView.swift */,
 				36EC7CDB3D62E8ED3E00BA53 /* ContextDossierView.swift */,
 				0382DB39033D3421A4467D1D /* ContentView.swift */,
+				C1B2C3D40002000000000001 /* FilesWorkspaceView.swift */,
+				C1B2C3D40002000000000002 /* ProjectsChatsView.swift */,
+				C1B2C3D40002000000000003 /* OperationsHubView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -197,6 +272,7 @@
 				A1B2C3D40000000000000103 /* InstrumentPlugin.swift */,
 				A1B2C3D40000000000000104 /* InstrumentRegistry.swift */,
 				A1B2C3D40000000000000105 /* SensorSuiteCoordinator.swift */,
+				C1B2C3D40003000000000001 /* Instruments */,
 			);
 			path = Sensors;
 			sourceTree = "<group>";
@@ -207,6 +283,47 @@
 				9EDFD65E6F0EA18E6B220A12 /* JARVIS */,
 				5151B46607EBC8890D8DFCC2 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		C1B2C3D40003000000000001 /* Instruments */ = {
+			isa = PBXGroup;
+			children = (
+				C1B2C3D40020000000000001 /* ARCaliperPlugin.swift */,
+				C1B2C3D40020000000000002 /* ActionButtonIntentsPlugin.swift */,
+				C1B2C3D40020000000000003 /* AnomalyLoggerPlugin.swift */,
+				C1B2C3D40020000000000004 /* BLEBeaconSimulatorPlugin.swift */,
+				C1B2C3D40020000000000005 /* BLEGATTExplorerPlugin.swift */,
+				C1B2C3D40020000000000006 /* DTMFModemPlugin.swift */,
+				C1B2C3D40020000000000007 /* GPXTrackCompassPlugin.swift */,
+				C1B2C3D40020000000000008 /* IndoorPDRPlugin.swift */,
+				C1B2C3D40020000000000009 /* LiDARMeshScannerPlugin.swift */,
+				C1B2C3D4002000000000000A /* LiveActivitiesPlugin.swift */,
+				C1B2C3D4002000000000000B /* MDNSInspectorPlugin.swift */,
+				C1B2C3D4002000000000000C /* MacroFocusStackPlugin.swift */,
+				C1B2C3D4002000000000000D /* MagneticAnomalyPlugin.swift */,
+				C1B2C3D4002000000000000E /* MetalNeuralBenchPlugin.swift */,
+				C1B2C3D4002000000000000F /* MultipeerArrayPlugin.swift */,
+				C1B2C3D40020000000000010 /* NetworkDiagnosticsPlugin.swift */,
+				C1B2C3D40020000000000011 /* OpticalColorimeterPlugin.swift */,
+				C1B2C3D40020000000000012 /* PPGHeartRatePlugin.swift */,
+				C1B2C3D40020000000000013 /* PhysicsLabPlugin.swift */,
+				C1B2C3D40020000000000014 /* ProRAWInspectorPlugin.swift */,
+				C1B2C3D40020000000000015 /* RoomRT60Plugin.swift */,
+				C1B2C3D40020000000000016 /* SignalGeneratorPlugin.swift */,
+				C1B2C3D40020000000000017 /* SpatialMicMatrixPlugin.swift */,
+				C1B2C3D40020000000000018 /* StrobeTachometerPlugin.swift */,
+				C1B2C3D40020000000000019 /* TelemetryStreamerPlugin.swift */,
+				C1B2C3D4002000000000001A /* USBExternalIOPlugin.swift */,
+				C1B2C3D4002000000000001B /* UWBRadarPlugin.swift */,
+				C1B2C3D4002000000000001C /* UltrasonicSonarPlugin.swift */,
+				C1B2C3D4002000000000001D /* VariometerQNHPlugin.swift */,
+				C1B2C3D4002000000000001E /* VehicleGGTimerPlugin.swift */,
+				C1B2C3D4002000000000001F /* VibrationFFTPlugin.swift */,
+				C1B2C3D40020000000000020 /* VideoScopesPlugin.swift */,
+				C1B2C3D40020000000000021 /* VisionOCRBarcodePlugin.swift */,
+				C1B2C3D40020000000000022 /* WaterfallSpectrogramPlugin.swift */,
+			);
+			path = Instruments;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -228,7 +345,6 @@
 			packageProductDependencies = (
 				B1B2C3D40000000000000212 /* MLXLLM */,
 				B1B2C3D40000000000000214 /* MLXLMCommon */,
-				B1B2C3D40000000000000216 /* MLXHuggingFace */,
 			);
 			productName = JARVIS;
 			productReference = 9375B9B0390733705EC8A2A0 /* JARVIS.app */;
@@ -315,6 +431,43 @@
 				A1B2C3D40000000000000004 /* InstrumentRegistry.swift in Sources */,
 				A1B2C3D40000000000000005 /* SensorSuiteCoordinator.swift in Sources */,
 				A1B2C3D40000000000000006 /* SensorHubTools.swift in Sources */,
+				C1B2C3D40001000000000001 /* FilesWorkspaceView.swift in Sources */,
+				C1B2C3D40001000000000002 /* ProjectsChatsView.swift in Sources */,
+				C1B2C3D40001000000000003 /* OperationsHubView.swift in Sources */,
+				C1B2C3D40010000000000001 /* ARCaliperPlugin.swift in Sources */,
+				C1B2C3D40010000000000002 /* ActionButtonIntentsPlugin.swift in Sources */,
+				C1B2C3D40010000000000003 /* AnomalyLoggerPlugin.swift in Sources */,
+				C1B2C3D40010000000000004 /* BLEBeaconSimulatorPlugin.swift in Sources */,
+				C1B2C3D40010000000000005 /* BLEGATTExplorerPlugin.swift in Sources */,
+				C1B2C3D40010000000000006 /* DTMFModemPlugin.swift in Sources */,
+				C1B2C3D40010000000000007 /* GPXTrackCompassPlugin.swift in Sources */,
+				C1B2C3D40010000000000008 /* IndoorPDRPlugin.swift in Sources */,
+				C1B2C3D40010000000000009 /* LiDARMeshScannerPlugin.swift in Sources */,
+				C1B2C3D4001000000000000A /* LiveActivitiesPlugin.swift in Sources */,
+				C1B2C3D4001000000000000B /* MDNSInspectorPlugin.swift in Sources */,
+				C1B2C3D4001000000000000C /* MacroFocusStackPlugin.swift in Sources */,
+				C1B2C3D4001000000000000D /* MagneticAnomalyPlugin.swift in Sources */,
+				C1B2C3D4001000000000000E /* MetalNeuralBenchPlugin.swift in Sources */,
+				C1B2C3D4001000000000000F /* MultipeerArrayPlugin.swift in Sources */,
+				C1B2C3D40010000000000010 /* NetworkDiagnosticsPlugin.swift in Sources */,
+				C1B2C3D40010000000000011 /* OpticalColorimeterPlugin.swift in Sources */,
+				C1B2C3D40010000000000012 /* PPGHeartRatePlugin.swift in Sources */,
+				C1B2C3D40010000000000013 /* PhysicsLabPlugin.swift in Sources */,
+				C1B2C3D40010000000000014 /* ProRAWInspectorPlugin.swift in Sources */,
+				C1B2C3D40010000000000015 /* RoomRT60Plugin.swift in Sources */,
+				C1B2C3D40010000000000016 /* SignalGeneratorPlugin.swift in Sources */,
+				C1B2C3D40010000000000017 /* SpatialMicMatrixPlugin.swift in Sources */,
+				C1B2C3D40010000000000018 /* StrobeTachometerPlugin.swift in Sources */,
+				C1B2C3D40010000000000019 /* TelemetryStreamerPlugin.swift in Sources */,
+				C1B2C3D4001000000000001A /* USBExternalIOPlugin.swift in Sources */,
+				C1B2C3D4001000000000001B /* UWBRadarPlugin.swift in Sources */,
+				C1B2C3D4001000000000001C /* UltrasonicSonarPlugin.swift in Sources */,
+				C1B2C3D4001000000000001D /* VariometerQNHPlugin.swift in Sources */,
+				C1B2C3D4001000000000001E /* VehicleGGTimerPlugin.swift in Sources */,
+				C1B2C3D4001000000000001F /* VibrationFFTPlugin.swift in Sources */,
+				C1B2C3D40010000000000020 /* VideoScopesPlugin.swift in Sources */,
+				C1B2C3D40010000000000021 /* VisionOCRBarcodePlugin.swift in Sources */,
+				C1B2C3D40010000000000022 /* WaterfallSpectrogramPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -457,11 +610,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B1B2C3D40000000000000210 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
 			productName = MLXLMCommon;
-		};
-		B1B2C3D40000000000000216 /* MLXHuggingFace */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B1B2C3D40000000000000210 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
-			productName = MLXHuggingFace;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

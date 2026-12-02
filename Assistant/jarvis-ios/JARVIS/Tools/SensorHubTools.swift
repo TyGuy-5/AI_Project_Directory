@@ -627,3 +627,228 @@ struct TelemetrySnapshotTool: JarvisTool {
         return ToolResult(success: false, output: "", error: "Failed to write telemetry snapshot.")
     }
 }
+
+// MARK: - 19. Expansion Instrument Catalog & Layout Manager (/instruments)
+
+@MainActor
+struct InstrumentsCatalogTool: JarvisTool {
+    let name = "instruments"
+    let description = "List all 51 instruments, apply Sensor Hub presets, or enable/disable plugins (/instruments [list|preset <name>|enable <query>|disable <query>])"
+    let usage = "/instruments [list|rf|optics|acoustics|motion|silicon|preset <all|field|optics|rf|lowpower>|enable <name>|disable <name>|pause|resume]"
+    let suite: SensorSuiteCoordinator
+
+    func execute(args: String) async -> ToolResult {
+        let trimmed = args.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lower = trimmed.lowercased()
+
+        if lower == "pause" {
+            suite.registry.pauseAll()
+            return ToolResult(success: true, output: "All 34 expansion instrument plugins paused.")
+        }
+        if lower == "resume" {
+            suite.registry.resumeAll()
+            return ToolResult(success: true, output: "All expansion instrument plugins resumed.")
+        }
+
+        if lower.hasPrefix("preset ") {
+            let p = lower.replacingOccurrences(of: "preset ", with: "").trimmingCharacters(in: .whitespaces)
+            let preset: DashboardPreset?
+            if p.contains("all") { preset = .allSensors }
+            else if p.contains("field") || p.contains("nav") { preset = .fieldNav }
+            else if p.contains("opt") || p.contains("photo") || p.contains("lidar") { preset = .opticalPhoto }
+            else if p.contains("rf") || p.contains("hard") || p.contains("net") { preset = .rfHardware }
+            else if p.contains("low") || p.contains("power") { preset = .lowPower }
+            else { preset = nil }
+
+            if let preset {
+                suite.layout.applyPreset(preset, plugins: suite.registry.plugins)
+                return ToolResult(success: true, output: "Applied Sensor Hub preset: \(preset.rawValue) (\(suite.layout.visibleWidgets.count) instruments visible).")
+            }
+            return ToolResult(success: false, output: "", error: "Unknown preset '\(p)'. Try: all, field, optics, rf, lowpower.")
+        }
+
+        if lower.hasPrefix("enable ") || lower.hasPrefix("disable ") {
+            let enabling = lower.hasPrefix("enable ")
+            let query = String(trimmed.dropFirst(enabling ? 7 : 8)).trimmingCharacters(in: .whitespaces).lowercased()
+            guard !query.isEmpty else {
+                return ToolResult(success: false, output: "", error: "Specify an instrument name or ID.")
+            }
+
+            // Search expansion plugins first, then built-in widgets
+            if let plugin = suite.registry.plugins.first(where: {
+                $0.id.lowercased().contains(query) || $0.title.lowercased().contains(query)
+            }) {
+                if let idx = suite.layout.widgets.firstIndex(where: { $0.id == plugin.id }) {
+                    suite.layout.widgets[idx].isEnabled = enabling
+                }
+                return ToolResult(success: true, output: "\(enabling ? "Enabled" : "Disabled") instrument: \(plugin.title).")
+            }
+            if let builtIn = SensorWidgetID.allCases.first(where: {
+                $0.rawValue.lowercased().contains(query) || $0.title.lowercased().contains(query)
+            }) {
+                if let idx = suite.layout.widgets.firstIndex(where: { $0.id == builtIn.rawValue }) {
+                    suite.layout.widgets[idx].isEnabled = enabling
+                }
+                return ToolResult(success: true, output: "\(enabling ? "Enabled" : "Disabled") core instrument: \(builtIn.title).")
+            }
+            return ToolResult(success: false, output: "", error: "No instrument matched '\(query)'.")
+        }
+
+        let catFilter: InstrumentCategory?
+        if lower.contains("rf") || lower.contains("net") { catFilter = .rfConnectivity }
+        else if lower.contains("opt") || lower.contains("vision") || lower.contains("cam") { catFilter = .opticsVision }
+        else if lower.contains("acoust") || lower.contains("dsp") || lower.contains("audio") { catFilter = .acousticsDSP }
+        else if lower.contains("mot") || lower.contains("phys") || lower.contains("nav") { catFilter = .motionPhysics }
+        else if lower.contains("sil") || lower.contains("sys") || lower.contains("usb") { catFilter = .siliconSystem }
+        else { catFilter = nil }
+
+        var lines: [String] = [
+            "── Sensor Hub Suite (\(SensorWidgetID.allCases.count) Core + \(suite.registry.plugins.count) Plugins = \(SensorWidgetID.allCases.count + suite.registry.plugins.count) Modules) ──",
+            "• Active on Bench: \(suite.layout.visibleWidgets.count) visible"
+        ]
+
+        if catFilter == nil {
+            lines.append("• Core Modules (17): " + SensorWidgetID.allCases.map(\.title).joined(separator: ", "))
+        }
+
+        let categories = catFilter.map { [$0] } ?? InstrumentCategory.allCases
+        for cat in categories {
+            let group = suite.registry.plugins.filter { $0.category == cat }
+            lines.append("\n[\(cat.rawValue) — \(group.count)]")
+            for p in group {
+                let enabled = suite.layout.widgets.first(where: { $0.id == p.id })?.isEnabled ?? true
+                lines.append("  \(enabled ? "●" : "○") \(p.title) — \(p.subtitle)")
+            }
+        }
+        return ToolResult(success: true, output: lines.joined(separator: "\n"))
+    }
+}
+
+// MARK: - 20. Direct Expansion Plugin Runner (/plugin)
+
+@MainActor
+struct ExpansionPluginTool: JarvisTool {
+    let name = "plugin"
+    let description = "Inspect or trigger any Sensor Hub expansion plugin (/plugin <metal|usb|netdiag|uwb|anomaly|vario|magnetic|pdr|name> [start|stop])"
+    let usage = "/plugin <query> [start|stop]"
+    let suite: SensorSuiteCoordinator
+
+    func execute(args: String) async -> ToolResult {
+        let trimmed = args.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return ToolResult(success: false, output: "", error: "Usage: /plugin <metal|usb|netdiag|uwb|anomaly|vario|magnetic|pdr|...> [start|stop]")
+        }
+        let lower = trimmed.lowercased()
+        let wantsStop = lower.hasSuffix(" stop") || lower == "stop"
+        let wantsStart = lower.hasSuffix(" start") || lower.hasSuffix(" run")
+        let query = lower
+            .replacingOccurrences(of: " stop", with: "")
+            .replacingOccurrences(of: " start", with: "")
+            .replacingOccurrences(of: " run", with: "")
+            .trimmingCharacters(in: .whitespaces)
+
+        if query.contains("metal") || query.contains("gpu") || query.contains("neural") {
+            if let p = suite.registry.plugin(for: "plugin.metalNeuralBench") as? MetalNeuralBenchPlugin {
+                if !p.isRunning && (wantsStart || p.gpuGFLOPS == nil) {
+                    p.runBenchmark()
+                    for _ in 0..<20 {
+                        try? await Task.sleep(for: .milliseconds(150))
+                        if !p.isRunning { break }
+                    }
+                }
+                return ToolResult(success: true, output: """
+                ── \(p.title) ──
+                • GPU: \(p.gpuName) | Compute Devices: \(p.neuralDeviceCount)
+                • Status: \(p.statusText)
+                • GPU GFLOPS: \(p.gpuGFLOPS.map { String(format: "%.1f", $0) } ?? "--") | Matrix GFLOPS: \(p.matrixGFLOPS.map { String(format: "%.1f", $0) } ?? "--")
+                """)
+            }
+        }
+
+        if query.contains("usb") || query.contains("external") || query.contains("display") {
+            if let p = suite.registry.plugin(for: "plugin.usbExternalIO") as? USBExternalIOPlugin {
+                p.scanIO()
+                let vols = p.volumes.map { "  • \($0.name): \(String(format: "%.1f/%.1f GB", $0.freeGB, $0.totalGB))\($0.isRemovable ? " [USB]" : "")" }
+                let disps = p.externalDisplays.map { "  • Display \($0.id): \($0.resolution) @ \($0.maxHz) Hz" }
+                return ToolResult(success: true, output: (["── \(p.title) ──", "• \(p.statusText)"] + vols + disps).joined(separator: "\n"))
+            }
+        }
+
+        if query.contains("netdiag") || query.contains("dns") || query.contains("tls") || query.contains("probe") {
+            if let p = suite.registry.plugin(for: "plugin.netDiagnostics") as? NetworkDiagnosticsPlugin {
+                if wantsStart || p.dnsMs == nil {
+                    p.runFullProbe()
+                    for _ in 0..<20 {
+                        try? await Task.sleep(for: .milliseconds(200))
+                        if !p.isProbing { break }
+                    }
+                }
+                return ToolResult(success: true, output: """
+                ── \(p.title) (\(p.targetHost):\(p.targetPort)) ──
+                • DNS: \(p.dnsMs.map { String(format: "%.1f ms", $0) } ?? "--") (\(p.resolvedIPs.joined(separator: ", ")))
+                • TCP: \(p.tcpStateText) | HTTP: \(p.httpTimingText)
+                • TLS: \(p.tlsSummary)
+                """)
+            }
+        }
+
+        if query.contains("anomaly") || query.contains("watchdog") {
+            if let p = suite.registry.plugin(for: "plugin.anomalyLogger") as? AnomalyLoggerPlugin {
+                if wantsStop { p.pause() }
+                else if wantsStart { p.arm(context: suite.sharedContext) }
+                return ToolResult(success: true, output: "── \(p.title) ──\n• Armed: \(p.isArmed ? "YES" : "NO") | Status: \(p.statusText)\n• Events Logged: \(p.events.count)")
+            }
+        }
+
+        if query.contains("uwb") {
+            if let p = suite.registry.plugin(for: "plugin.uwbRadar") as? UWBRadarPlugin {
+                if wantsStop { p.pause() }
+                else if wantsStart { p.start() }
+                return ToolResult(success: true, output: "── \(p.title) ──\n• Supported: \(p.isSupported ? "YES" : "NO") | Status: \(p.statusText)\n• Distance: \(p.distanceMeters.map { String(format: "%.2f m", $0) } ?? "--") | Peer: \(p.peerName)")
+            }
+        }
+
+        if query.contains("magnetic") || query.contains("stud") {
+            if let p = suite.registry.plugin(for: "plugin.magneticAnomaly") as? MagneticAnomalyPlugin {
+                if wantsStop { p.pause() }
+                else if wantsStart && !p.isActive { p.start(); try? await Task.sleep(for: .milliseconds(250)) }
+                return ToolResult(success: true, output: String(format: "── %@ ──\n• Status: %@\n• Anomaly Δ|B|: %.1f µT (ΔX %.1f, ΔY %.1f, ΔZ %.1f)", p.title, p.statusText, p.anomalyMagnitudeUT, p.deltaX, p.deltaY, p.deltaZ))
+            }
+        }
+
+        if query.contains("vario") || query.contains("qnh") {
+            if let p = suite.registry.plugin(for: "plugin.variometerQNH") as? VariometerQNHPlugin {
+                if wantsStop { p.pause() }
+                else if wantsStart && !p.isActive { p.start(context: suite.sharedContext); try? await Task.sleep(for: .milliseconds(250)) }
+                return ToolResult(success: true, output: "── \(p.title) ──\n• Status: \(p.statusText)\n• QNH: \(String(format: "%.2f", p.qnhHPa)) hPa | Calibrated Alt: \(p.calibratedAltM.map { String(format: "%.1f m", $0) } ?? "--") | Vario: \(String(format: "%+.2f m/s", p.verticalSpeedMps))")
+            }
+        }
+
+        if query.contains("pdr") || query.contains("indoor") {
+            if let p = suite.registry.plugin(for: "plugin.indoorPDR") as? IndoorPDRPlugin {
+                if wantsStop { p.pause() }
+                else if wantsStart && !p.isActive { p.start(context: suite.sharedContext) }
+                return ToolResult(success: true, output: String(format: "── %@ ──\n• Status: %@\n• Steps: %d | Distance: %.1f m | Displacement: %.1f m", p.title, p.statusText, p.stepCount, p.totalDistanceM, p.displacementM))
+            }
+        }
+
+        // Generic lookup across all 34 plugins
+        if let match = suite.registry.plugins.first(where: {
+            $0.id.lowercased().contains(query) || $0.title.lowercased().contains(query) || $0.subtitle.lowercased().contains(query)
+        }) {
+            if wantsStop { match.pause() }
+            else if wantsStart { match.resume() }
+            return ToolResult(success: true, output: """
+            ── \(match.title) ──
+            • Category: \(match.category.rawValue)
+            • Summary: \(match.subtitle)
+            • Hardware: \(match.hardwareSource)
+            • Overview: \(match.infoOverview)
+            • Usage: \(match.usageTips)
+            (Open the INSTRUMENTS tab to operate its interactive panel.)
+            """)
+        }
+
+        return ToolResult(success: false, output: "", error: "No expansion plugin matched '\(query)'. Try `/instruments` to list all 51 modules.")
+    }
+}

@@ -26,22 +26,41 @@
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>J.A.R.V.I.S. scans nearby Bluetooth 5.3 peripherals and measures live RSSI signal strength.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>J.A.R.V.I.S. broadcasts BLE GATT beacon advertisements for RF calibration.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_sensorhub-uwb._tcp</string>
+		<string>_sensorhub-ary._tcp</string>
+		<string>_matter._tcp</string>
+		<string>_matterc._udp</string>
+		<string>_meshcop._udp</string>
+		<string>_hap._tcp</string>
+		<string>_airplay._tcp</string>
+		<string>_http._tcp</string>
+		<string>_ssh._tcp</string>
+		<string>_smb._tcp</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>J.A.R.V.I.S. uses the iPhone 15 Pro camera for optical motion tracking, facial recognition, LiDAR depth scanning, and manual photography.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>J.A.R.V.I.S. uses Face ID to authenticate operator ALPHA-1 clearance.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>J.A.R.V.I.S. discovers Bonjour, Matter, and Thread services on the local network.</string>
+	<string>J.A.R.V.I.S. discovers Bonjour, Matter, Thread, UWB, and Multipeer devices on the local network.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>J.A.R.V.I.S. reads dual-frequency GNSS coordinates, altitude, speed, compass heading, local weather, and solar/lunar geometry.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>J.A.R.V.I.S. uses the microphone for offline voice commands and real-time 4096-point FFT acoustic analysis.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>J.A.R.V.I.S. reads real-time accelerometer, gyroscope, magnetometer, barometer, and pedometer telemetry.</string>
+	<key>NSNearbyInteractionUsageDescription</key>
+	<string>J.A.R.V.I.S. measures centimeter-level UWB distance and 3D direction to nearby iPhones or UWB accessories.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>J.A.R.V.I.S. saves captured Manual Camera and Photonic Long Exposure photos to your library.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>J.A.R.V.I.S. processes vocal directives offline using on-device Apple Speech Recognition.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NFCReaderUsageDescription</key>
 	<string>J.A.R.V.I.S. reads and writes 13.56 MHz NFC and HF RFID tags.</string>
 	<key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>

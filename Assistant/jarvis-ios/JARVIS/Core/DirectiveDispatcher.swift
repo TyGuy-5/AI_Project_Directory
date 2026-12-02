@@ -182,6 +182,33 @@ final class DirectiveDispatcher {
         if containsAny(lower, ["sensor snapshot", "black box snapshot", "capture telemetry"]) {
             await run("snapshot")
         }
+        if containsAny(lower, ["list instruments", "all instruments", "sensor plugins", "sensor suite", "show instruments"]) {
+            await run("instruments")
+        }
+        if containsAny(lower, ["metal benchmark", "gpu benchmark", "neural bench", "gflops"]) {
+            await run("plugin", args: "metal start")
+        }
+        if containsAny(lower, ["usb drive", "external drive", "external display", "displayport", "usb io"]) {
+            await run("plugin", args: "usb")
+        }
+        if containsAny(lower, ["anomaly watchdog", "arm watchdog", "anomaly logger"]) {
+            await run("plugin", args: lower.contains("stop") || lower.contains("disarm") ? "anomaly stop" : "anomaly start")
+        }
+        if containsAny(lower, ["uwb radar", "ultra wideband", "uwb distance"]) {
+            await run("plugin", args: lower.contains("stop") ? "uwb stop" : "uwb start")
+        }
+        if containsAny(lower, ["dns probe", "tls cert", "network probe", "subnet sweep"]) {
+            await run("plugin", args: "netdiag start")
+        }
+        if containsAny(lower, ["magnetic anomaly", "stud finder", "metal detector"]) {
+            await run("plugin", args: lower.contains("stop") ? "magnetic stop" : "magnetic start")
+        }
+        if containsAny(lower, ["variometer", "qnh altimeter", "climb rate"]) {
+            await run("plugin", args: lower.contains("stop") ? "vario stop" : "vario start")
+        }
+        if containsAny(lower, ["dead reckoning", "indoor pdr", "indoor path"]) {
+            await run("plugin", args: lower.contains("stop") ? "pdr stop" : "pdr start")
+        }
 
         // 14. Semantic fallback via Apple NaturalLanguage when no explicit rule matched
         if results.isEmpty, let emb = embedding {

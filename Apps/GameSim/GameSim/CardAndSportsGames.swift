@@ -73,7 +73,11 @@ private struct PlayingCardTile: View {
             }
         }
         .frame(width: 56, height: 80)
-        .shadow(color: .black.opacity(0.08), radius: 3, y: 2)
+        .shadow(color: .black.opacity(isSelected ? 0.22 : 0.08), radius: isSelected ? 6 : 3, y: isSelected ? 4 : 2)
+        .offset(y: isSelected ? -8 : 0)
+        .scaleEffect(isSelected ? 1.06 : 1.0)
+        .animation(.spring(response: 0.25, dampingFraction: 0.72), value: isSelected)
+        .animation(.easeInOut(duration: 0.22), value: card.faceUp)
     }
 }
 
@@ -105,8 +109,10 @@ struct BlackjackView: View {
                 HStack(spacing: 8) {
                     ForEach(dealerHand) { card in
                         PlayingCardTile(card: card)
+                            .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
                     }
                 }
+                .animation(.spring(response: 0.35, dampingFraction: 0.78), value: dealerHand.count)
                 .frame(minHeight: 84)
             }
 
@@ -120,8 +126,10 @@ struct BlackjackView: View {
                 HStack(spacing: 8) {
                     ForEach(playerHand) { card in
                         PlayingCardTile(card: card)
+                            .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
                     }
                 }
+                .animation(.spring(response: 0.35, dampingFraction: 0.78), value: playerHand.count)
                 .frame(minHeight: 84)
             }
 
@@ -480,12 +488,14 @@ struct FiveCardPokerView: View {
                             .font(.caption2.bold())
                             .foregroundStyle(.yellow)
                     }
+                    .transition(.scale.combined(with: .opacity))
                     .onTapGesture {
                         guard canDraw else { return }
                         if held.contains(idx) { held.remove(idx) } else { held.insert(idx) }
                     }
                 }
             }
+            .animation(.spring(response: 0.32, dampingFraction: 0.75), value: hand)
             .frame(minHeight: 110)
 
             Spacer()
@@ -573,8 +583,10 @@ struct HeartsView: View {
             HStack(spacing: 8) {
                 ForEach(trick) { card in
                     PlayingCardTile(card: card)
+                        .transition(.scale.combined(with: .opacity))
                 }
             }
+            .animation(.spring(response: 0.32, dampingFraction: 0.75), value: trick)
             .frame(height: 90)
 
             Spacer()
@@ -684,8 +696,10 @@ struct SpadesView: View {
             HStack(spacing: 8) {
                 ForEach(trick) { card in
                     PlayingCardTile(card: card)
+                        .transition(.scale.combined(with: .opacity))
                 }
             }
+            .animation(.spring(response: 0.32, dampingFraction: 0.75), value: trick)
             .frame(height: 90)
 
             Spacer()
@@ -771,6 +785,12 @@ struct BasketballView: View {
     @State private var score = 0
     @State private var shotsLeft = 10
     @State private var aimX: CGFloat = 0.5
+    @State private var ballX: CGFloat = 0.5
+    @State private var ballY: CGFloat = 0.78
+    @State private var ballScale: CGFloat = 1.0
+    @State private var ballSpin: Double = 0
+    @State private var isShooting = false
+    @State private var rimPulse = false
     @State private var resultText = "Tap Shoot when aligned with the hoop!"
     @State private var roundID = UUID()
 
@@ -786,6 +806,7 @@ struct BasketballView: View {
 
             Text(resultText)
                 .font(.headline)
+                .animation(.easeInOut(duration: 0.2), value: resultText)
 
             GeometryReader { geo in
                 ZStack {
@@ -799,20 +820,27 @@ struct BasketballView: View {
                         .position(x: geo.size.width * 0.5, y: 70)
 
                     Capsule()
-                        .fill(.orange)
+                        .fill(rimPulse ? .green : .orange)
                         .frame(width: 64, height: 10)
+                        .scaleEffect(rimPulse ? 1.15 : 1.0)
+                        .animation(.spring(response: 0.25, dampingFraction: 0.5), value: rimPulse)
                         .position(x: geo.size.width * 0.5, y: 95)
 
-                    // Moving aim marker
+                    // Basketball
                     Image(systemName: "basketball.fill")
                         .font(.system(size: 42))
                         .foregroundStyle(.orange)
-                        .position(x: aimX * geo.size.width, y: geo.size.height * 0.78)
+                        .rotationEffect(.degrees(ballSpin))
+                        .scaleEffect(ballScale)
+                        .position(
+                            x: (isShooting ? ballX : aimX) * geo.size.width,
+                            y: (isShooting ? ballY : 0.78) * geo.size.height
+                        )
                 }
             }
             .padding(.horizontal)
 
-            Button(shotsLeft == 0 ? "Play Again" : "Shoot!") {
+            Button(shotsLeft == 0 ? "Play Again" : (isShooting ? "Shooting..." : "Shoot!")) {
                 if shotsLeft == 0 {
                     score = 0
                     shotsLeft = 10
@@ -822,6 +850,7 @@ struct BasketballView: View {
                 }
             }
             .buttonStyle(.borderedProminent)
+            .disabled(isShooting)
             .padding(.horizontal)
         }
         .padding(.vertical)
@@ -839,26 +868,66 @@ struct BasketballView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(25))
                 guard current == roundID else { return }
-                t += 0.08
-                aimX = 0.5 + 0.4 * sin(t)
+                if !isShooting {
+                    t += 0.08
+                    aimX = 0.5 + 0.4 * sin(t)
+                }
             }
         }
     }
 
     private func shoot() {
+        guard !isShooting else { return }
         shotsLeft -= 1
-        let offset = abs(aimX - 0.5)
-        if offset < 0.06 {
-            score += 3
-            resultText = "SWISH! +3 pts"
-        } else if offset < 0.14 {
-            score += 2
-            resultText = "Bucket! +2 pts"
-        } else {
-            resultText = "Clank! Missed"
-        }
-        if shotsLeft == 0 && score > bestScore {
-            bestScore = score
+        let startX = aimX
+        let offset = abs(startX - 0.5)
+        let isSwish = offset < 0.06
+        let isBucket = offset < 0.14
+        let targetX: CGFloat = isBucket ? 0.5 : (startX < 0.5 ? 0.34 : 0.66)
+
+        ballX = startX
+        ballY = 0.78
+        ballScale = 1.0
+        ballSpin = 0
+        isShooting = true
+
+        let current = roundID
+        Task {
+            let steps = 18
+            for step in 1...steps {
+                try? await Task.sleep(for: .milliseconds(20))
+                guard current == roundID else { return }
+                let p = Double(step) / Double(steps)
+                let arc = sin(p * .pi) * 0.14
+                ballX = startX + (targetX - startX) * CGFloat(p)
+                ballY = 0.78 - CGFloat(p) * 0.56 - CGFloat(arc)
+                ballScale = 1.0 - CGFloat(p) * 0.35
+                ballSpin += 20
+            }
+
+            guard current == roundID else { return }
+            if isSwish {
+                score += 3
+                resultText = "SWISH! +3 pts"
+                rimPulse = true
+            } else if isBucket {
+                score += 2
+                resultText = "Bucket! +2 pts"
+                rimPulse = true
+            } else {
+                resultText = "Clank! Missed"
+            }
+
+            if shotsLeft == 0 && score > bestScore {
+                bestScore = score
+            }
+
+            try? await Task.sleep(for: .milliseconds(320))
+            guard current == roundID else { return }
+            rimPulse = false
+            isShooting = false
+            ballScale = 1.0
+            ballSpin = 0
         }
     }
 }
@@ -870,6 +939,8 @@ struct PenaltyKicksView: View {
     @State private var goals = 0
     @State private var kicks = 0
     @State private var keeperZone = 1 // 0 left, 1 center, 2 right
+    @State private var ballZone: Int? = nil
+    @State private var isKicking = false
     @State private var statusText = "Pick a corner to shoot!"
 
     var body: some View {
@@ -884,42 +955,61 @@ struct PenaltyKicksView: View {
 
             Text(statusText)
                 .font(.headline)
+                .animation(.easeInOut(duration: 0.2), value: statusText)
 
-            // Goal frame
-            ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.green.opacity(0.18))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(.white, lineWidth: 5)
-                    )
-                    .frame(height: 180)
+            // Goal frame + penalty spot
+            VStack(spacing: 24) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.green.opacity(0.18))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(.white, lineWidth: 5)
+                        )
+                        .frame(height: 180)
 
-                HStack(spacing: 0) {
-                    ForEach(0..<3, id: \.self) { zone in
-                        ZStack {
-                            Color.clear
-                            if keeperZone == zone {
-                                Image(systemName: "figure.stand")
-                                    .font(.system(size: 52))
-                                    .foregroundStyle(.red)
+                    HStack(spacing: 0) {
+                        ForEach(0..<3, id: \.self) { zone in
+                            ZStack {
+                                Color.clear
+                                if keeperZone == zone {
+                                    Image(systemName: "figure.stand")
+                                        .font(.system(size: 52))
+                                        .foregroundStyle(.red)
+                                        .rotationEffect(.degrees(isKicking ? (zone == 0 ? -28 : (zone == 2 ? 28 : 0)) : 0))
+                                        .animation(.spring(response: 0.3, dampingFraction: 0.65), value: keeperZone)
+                                }
                             }
+                            .frame(maxWidth: .infinity)
                         }
-                        .frame(maxWidth: .infinity)
+                    }
+
+                    if let target = ballZone {
+                        let xOffset: CGFloat = target == 0 ? -95 : (target == 2 ? 95 : 0)
+                        Image(systemName: "soccerball")
+                            .font(.system(size: 30))
+                            .offset(x: xOffset, y: 12)
+                            .transition(.scale.combined(with: .move(edge: .bottom)))
                     }
                 }
+                .padding(.horizontal)
+
+                Image(systemName: "soccerball")
+                    .font(.system(size: 38))
+                    .opacity(ballZone == nil ? 1 : 0.2)
+                    .scaleEffect(ballZone == nil ? 1 : 0.6)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: ballZone)
             }
-            .padding(.horizontal)
 
             HStack(spacing: 12) {
-                ForEach(["Left", "Center", "Right"].indices, id: \.self) { idx in
+                ForEach(0..<3, id: \.self) { idx in
                     let titles = ["Left", "Center", "Right"]
                     Button("Shoot \(titles[idx])") {
                         kick(zone: idx)
                     }
                     .buttonStyle(.borderedProminent)
                     .frame(maxWidth: .infinity)
-                    .disabled(kicks >= 5)
+                    .disabled(kicks >= 5 || isKicking)
                 }
             }
             .padding(.horizontal)
@@ -930,6 +1020,8 @@ struct PenaltyKicksView: View {
                 goals = 0
                 kicks = 0
                 keeperZone = 1
+                ballZone = nil
+                isKicking = false
                 statusText = "Pick a corner to shoot!"
             }
             .buttonStyle(.bordered)
@@ -940,14 +1032,20 @@ struct PenaltyKicksView: View {
     }
 
     private func kick(zone: Int) {
+        isKicking = true
         kicks += 1
-        keeperZone = Int.random(in: 0...2)
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.7)) {
+            keeperZone = Int.random(in: 0...2)
+            ballZone = zone
+        }
+
         if zone == keeperZone {
             statusText = "Saved by the keeper!"
         } else {
             goals += 1
             statusText = "GOAL!"
         }
+
         if kicks == 5 {
             if goals >= 3 {
                 wins += 1
@@ -955,6 +1053,13 @@ struct PenaltyKicksView: View {
             } else {
                 statusText = "Shootout Over: \(goals)/5 Goals"
             }
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
+            withAnimation(.easeOut(duration: 0.2)) {
+                ballZone = nil
+            }
+            isKicking = false
         }
     }
 }
@@ -965,6 +1070,12 @@ struct FieldGoalView: View {
     @AppStorage("best_football") private var bestYards = 0
     @State private var yardLine = 25
     @State private var aimX: CGFloat = 0.5
+    @State private var ballX: CGFloat = 0.5
+    @State private var ballY: CGFloat = 0.8
+    @State private var ballScale: CGFloat = 1.0
+    @State private var ballSpin: Double = 0
+    @State private var isKicking = false
+    @State private var postHighlight: Color = .yellow
     @State private var isOver = false
     @State private var statusText = "Tap Kick when centered between the uprights!"
     @State private var roundID = UUID()
@@ -980,6 +1091,7 @@ struct FieldGoalView: View {
 
             Text(statusText)
                 .font(.subheadline.bold())
+                .animation(.easeInOut(duration: 0.2), value: statusText)
 
             GeometryReader { geo in
                 ZStack {
@@ -989,32 +1101,40 @@ struct FieldGoalView: View {
                     // Goalposts
                     VStack(spacing: 0) {
                         HStack(spacing: 90) {
-                            Rectangle().fill(.yellow).frame(width: 8, height: 110)
-                            Rectangle().fill(.yellow).frame(width: 8, height: 110)
+                            Rectangle().fill(postHighlight).frame(width: 8, height: 110)
+                            Rectangle().fill(postHighlight).frame(width: 8, height: 110)
                         }
-                        Rectangle().fill(.yellow).frame(width: 98, height: 8)
-                        Rectangle().fill(.yellow).frame(width: 8, height: 40)
+                        Rectangle().fill(postHighlight).frame(width: 98, height: 8)
+                        Rectangle().fill(postHighlight).frame(width: 8, height: 40)
                     }
+                    .animation(.easeInOut(duration: 0.2), value: postHighlight)
                     .position(x: geo.size.width / 2, y: 110)
 
                     Image(systemName: "football.fill")
                         .font(.system(size: 38))
                         .foregroundStyle(.brown)
-                        .position(x: aimX * geo.size.width, y: geo.size.height * 0.8)
+                        .rotationEffect(.degrees(ballSpin))
+                        .scaleEffect(ballScale)
+                        .position(
+                            x: (isKicking ? ballX : aimX) * geo.size.width,
+                            y: (isKicking ? ballY : 0.8) * geo.size.height
+                        )
                 }
             }
             .padding(.horizontal)
 
-            Button(isOver ? "Play Again" : "Kick!") {
+            Button(isOver ? "Play Again" : (isKicking ? "Kicking..." : "Kick!")) {
                 if isOver {
                     yardLine = 25
                     isOver = false
+                    postHighlight = .yellow
                     statusText = "Tap Kick when centered between the uprights!"
                 } else {
                     kick()
                 }
             }
             .buttonStyle(.borderedProminent)
+            .disabled(isKicking)
             .padding(.horizontal)
         }
         .padding(.vertical)
@@ -1032,21 +1152,56 @@ struct FieldGoalView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(25))
                 guard current == roundID else { return }
-                let speed = 0.06 + Double(yardLine - 25) * 0.002
-                t += speed
-                aimX = 0.5 + 0.4 * sin(t)
+                if !isKicking {
+                    let speed = 0.06 + Double(yardLine - 25) * 0.002
+                    t += speed
+                    aimX = 0.5 + 0.4 * sin(t)
+                }
             }
         }
     }
 
     private func kick() {
-        if abs(aimX - 0.5) < 0.14 {
-            if yardLine > bestYards { bestYards = yardLine }
-            yardLine += 5
-            statusText = "IT'S GOOD! Next: \(yardLine) yds"
-        } else {
-            isOver = true
-            statusText = "Wide! Missed from \(yardLine) yds."
+        guard !isKicking else { return }
+        let launchX = aimX
+        let isGood = abs(launchX - 0.5) < 0.14
+        ballX = launchX
+        ballY = 0.8
+        ballScale = 1.0
+        ballSpin = 0
+        isKicking = true
+
+        let current = roundID
+        Task {
+            let steps = 18
+            for step in 1...steps {
+                try? await Task.sleep(for: .milliseconds(20))
+                guard current == roundID else { return }
+                let p = Double(step) / Double(steps)
+                ballY = 0.8 - CGFloat(p) * 0.62
+                ballX = launchX
+                ballScale = 1.0 - CGFloat(p) * 0.42
+                ballSpin += 30
+            }
+
+            guard current == roundID else { return }
+            if isGood {
+                postHighlight = .green
+                if yardLine > bestYards { bestYards = yardLine }
+                yardLine += 5
+                statusText = "IT'S GOOD! Next: \(yardLine) yds"
+            } else {
+                postHighlight = .red
+                isOver = true
+                statusText = "Wide! Missed from \(yardLine) yds."
+            }
+
+            try? await Task.sleep(for: .milliseconds(450))
+            guard current == roundID else { return }
+            if !isOver { postHighlight = .yellow }
+            ballScale = 1.0
+            ballSpin = 0
+            isKicking = false
         }
     }
 }
@@ -1056,18 +1211,40 @@ struct FieldGoalView: View {
 struct BowlingView: View {
     @AppStorage("best_bowling") private var bestScore = 0
     @State private var frame = 1
-    @State private var pinsStanding = 10
+    @State private var standingPins: [Bool] = Array(repeating: true, count: 10)
     @State private var ballInFrame = 1
     @State private var totalScore = 0
     @State private var aimX: CGFloat = 0.5
-    @State private var statusText = "Tap Bowl to roll!"
+    @State private var ballX: CGFloat = 0.5
+    @State private var ballY: CGFloat = 0.85
+    @State private var ballScale: CGFloat = 1.0
+    @State private var ballRotation: Double = 0
+    @State private var isRolling = false
+    @State private var statusText = "Tap Bowl when aligned with the pins!"
     @State private var roundID = UUID()
+
+    // 10-pin triangle coordinates (normalized to lane width/height): back row (4) to head pin (1)
+    private let pinLayout: [(x: CGFloat, y: CGFloat)] = [
+        // Row 4 (back): pins 6,7,8,9
+        (0.32, 0.13), (0.44, 0.13), (0.56, 0.13), (0.68, 0.13),
+        // Row 3: pins 3,4,5
+        (0.38, 0.19), (0.50, 0.19), (0.62, 0.19),
+        // Row 2: pins 1,2
+        (0.44, 0.25), (0.56, 0.25),
+        // Row 1 (head pin): pin 0
+        (0.50, 0.31)
+    ]
+
+    private var pinsRemaining: Int {
+        standingPins.filter { $0 }.count
+    }
 
     var body: some View {
         VStack(spacing: 16) {
             HStack {
                 ScorePill(title: "SCORE", value: "\(totalScore)")
                 ScorePill(title: "FRAME", value: "\(min(frame, 10))/10")
+                ScorePill(title: "BALL", value: "\(ballInFrame)/2")
                 Spacer()
                 ScorePill(title: "BEST", value: "\(bestScore)")
             }
@@ -1075,40 +1252,96 @@ struct BowlingView: View {
 
             Text(statusText)
                 .font(.headline)
+                .animation(.easeInOut(duration: 0.2), value: statusText)
 
             GeometryReader { geo in
                 ZStack {
-                    RoundedRectangle(cornerRadius: 22)
-                        .fill(Color.brown.opacity(0.18))
+                    // Gutters
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(Color(.secondarySystemBackground))
 
-                    // Pins
-                    HStack(spacing: 10) {
-                        ForEach(0..<pinsStanding, id: \.self) { _ in
-                            Circle()
-                                .fill(.white)
-                                .frame(width: 18, height: 18)
-                                .overlay(Circle().stroke(.red, lineWidth: 2))
+                    // Wood lane surface
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.orange.opacity(0.22), Color.brown.opacity(0.28)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .padding(.horizontal, geo.size.width * 0.14)
+                        .padding(.vertical, 10)
+
+                    // Aim arrows on lane
+                    HStack(spacing: 18) {
+                        ForEach(0..<5, id: \.self) { _ in
+                            Image(systemName: "chevron.up")
+                                .font(.caption2.bold())
+                                .foregroundStyle(.brown.opacity(0.45))
                         }
                     }
-                    .position(x: geo.size.width / 2, y: 60)
+                    .position(x: geo.size.width * 0.5, y: geo.size.height * 0.62)
 
-                    Circle()
-                        .fill(.blue)
-                        .frame(width: 34, height: 34)
-                        .position(x: aimX * geo.size.width, y: geo.size.height * 0.82)
+                    // 10-Pin triangle rack
+                    ForEach(0..<10, id: \.self) { idx in
+                        let pos = pinLayout[idx]
+                        let up = standingPins[idx]
+                        ZStack {
+                            Circle()
+                                .fill(.white)
+                                .frame(width: 20, height: 20)
+                                .overlay(Circle().stroke(.red, lineWidth: 2.5))
+                                .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
+                        }
+                        .scaleEffect(up ? 1.0 : 0.2)
+                        .opacity(up ? 1.0 : 0.0)
+                        .offset(y: up ? 0 : -16)
+                        .animation(.spring(response: 0.32, dampingFraction: 0.65), value: up)
+                        .position(
+                            x: pos.x * geo.size.width,
+                            y: pos.y * geo.size.height
+                        )
+                    }
+
+                    // Bowling ball
+                    ZStack {
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    colors: [.cyan, .blue, .indigo],
+                                    center: .topLeading,
+                                    startRadius: 2,
+                                    endRadius: 22
+                                )
+                            )
+                            .frame(width: 36, height: 36)
+                        // Finger holes
+                        HStack(spacing: 4) {
+                            Circle().fill(.black.opacity(0.6)).frame(width: 4, height: 4)
+                            Circle().fill(.black.opacity(0.6)).frame(width: 4, height: 4)
+                        }
+                        .offset(y: -5)
+                    }
+                    .rotationEffect(.degrees(ballRotation))
+                    .scaleEffect(ballScale)
+                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                    .position(
+                        x: (isRolling ? ballX : aimX) * geo.size.width,
+                        y: (isRolling ? ballY : 0.85) * geo.size.height
+                    )
                 }
             }
             .padding(.horizontal)
 
-            Button(frame > 10 ? "New Game" : "Bowl!") {
+            Button(frame > 10 ? "New Game" : (isRolling ? "Rolling..." : "Bowl!")) {
                 if frame > 10 {
-                    frame = 1; pinsStanding = 10; ballInFrame = 1; totalScore = 0
-                    statusText = "Tap Bowl to roll!"
+                    resetGame()
                 } else {
                     roll()
                 }
             }
             .buttonStyle(.borderedProminent)
+            .disabled(isRolling)
             .padding(.horizontal)
         }
         .padding(.vertical)
@@ -1126,53 +1359,138 @@ struct BowlingView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(25))
                 guard current == roundID else { return }
-                t += 0.08
-                aimX = 0.5 + 0.38 * sin(t)
+                if !isRolling {
+                    t += 0.075
+                    aimX = 0.5 + 0.32 * sin(t)
+                }
             }
         }
     }
 
     private func roll() {
-        let accuracy = max(0, 1.0 - abs(aimX - 0.5) * 3.0)
-        let knocked = min(pinsStanding, max(0, Int(round(Double(pinsStanding) * accuracy))))
-        totalScore += knocked
-        pinsStanding -= knocked
+        guard !isRolling else { return }
+        let launchX = aimX
+        ballX = launchX
+        ballY = 0.85
+        ballScale = 1.0
+        ballRotation = 0
+        isRolling = true
+        statusText = "Rolling..."
 
-        if pinsStanding == 0 {
+        let current = roundID
+        Task {
+            // Animate ball rolling down the lane
+            let steps = 22
+            for step in 1...steps {
+                try? await Task.sleep(for: .milliseconds(22))
+                guard current == roundID else { return }
+                let progress = Double(step) / Double(steps)
+                withAnimation(.linear(duration: 0.022)) {
+                    ballY = 0.85 - CGFloat(progress) * 0.64
+                    // Subtle hook toward center if inside lane, or drift into gutter if wide
+                    let isGutter = abs(launchX - 0.5) > 0.25
+                    ballX = isGutter ? launchX : launchX + (0.5 - launchX) * CGFloat(progress * 0.15)
+                    ballScale = 1.0 - CGFloat(progress) * 0.28
+                    ballRotation += 28
+                }
+            }
+
+            guard current == roundID else { return }
+            resolvePinImpact(at: ballX)
+
+            // Brief pause to show knocked pins before resetting ball / advancing frame
+            try? await Task.sleep(for: .milliseconds(650))
+            guard current == roundID else { return }
+            finishBallTurn()
+        }
+    }
+
+    private func resolvePinImpact(at impactX: CGFloat) {
+        let isGutter = abs(impactX - 0.5) > 0.25
+        guard !isGutter else {
+            statusText = "Gutter ball!"
+            return
+        }
+
+        // Determine which standing pins are knocked down based on proximity to impactX + chain reaction
+        let accuracy = max(0, 1.0 - abs(impactX - 0.5) * 3.6)
+        var knocked = 0
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.65)) {
+            for idx in 0..<10 where standingPins[idx] {
+                let pinDist = abs(pinLayout[idx].x - impactX)
+                let threshold = 0.08 + accuracy * 0.24
+                if pinDist <= threshold || (accuracy > 0.82 && Double.random(in: 0...1) < 0.88) {
+                    standingPins[idx] = false
+                    knocked += 1
+                }
+            }
+        }
+
+        totalScore += knocked
+        if pinsRemaining == 0 {
             if ballInFrame == 1 {
-                totalScore += 5 // Strike bonus
+                totalScore += 5
                 statusText = "STRIKE! (+5 bonus)"
             } else {
-                totalScore += 2 // Spare bonus
+                totalScore += 2
                 statusText = "SPARE! (+2 bonus)"
             }
-            frame += 1
-            pinsStanding = 10
-            ballInFrame = 1
-        } else if ballInFrame == 1 {
-            ballInFrame = 2
-            statusText = "Knocked \(knocked) — \(pinsStanding) left!"
+        } else if knocked == 0 {
+            statusText = "Missed the pins!"
         } else {
-            statusText = "Knocked \(knocked) — Next frame"
+            statusText = "Knocked \(knocked) pin\(knocked == 1 ? "" : "s")!"
+        }
+    }
+
+    private func finishBallTurn() {
+        if pinsRemaining == 0 || ballInFrame == 2 {
             frame += 1
-            pinsStanding = 10
             ballInFrame = 1
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                standingPins = Array(repeating: true, count: 10)
+            }
+        } else {
+            ballInFrame = 2
+            statusText = "Ball 2 — \(pinsRemaining) pin\(pinsRemaining == 1 ? "" : "s") left!"
         }
 
         if frame > 10 {
             if totalScore > bestScore { bestScore = totalScore }
             statusText = "Game Over! Final Score: \(totalScore)"
         }
+
+        ballY = 0.85
+        ballScale = 1.0
+        ballRotation = 0
+        isRolling = false
+    }
+
+    private func resetGame() {
+        frame = 1
+        standingPins = Array(repeating: true, count: 10)
+        ballInFrame = 1
+        totalScore = 0
+        ballY = 0.85
+        ballScale = 1.0
+        isRolling = false
+        statusText = "Tap Bowl when aligned with the pins!"
     }
 }
 
 // MARK: - 50. Archery
 
 struct ArcheryView: View {
+    private struct ArrowHit: Identifiable {
+        let id = UUID()
+        let x: CGFloat
+        let y: CGFloat
+    }
+
     @AppStorage("best_archery") private var bestScore = 0
     @State private var arrowsLeft = 6
     @State private var score = 0
     @State private var aim = CGPoint(x: 0.5, y: 0.5)
+    @State private var hits: [ArrowHit] = []
     @State private var statusText = "Tap Loose Arrow when near the gold!"
     @State private var roundID = UUID()
 
@@ -1188,6 +1506,7 @@ struct ArcheryView: View {
 
             Text(statusText)
                 .font(.subheadline.bold())
+                .animation(.easeInOut(duration: 0.2), value: statusText)
 
             ZStack {
                 Circle().fill(.white).frame(width: 240, height: 240).overlay(Circle().stroke(.gray, lineWidth: 2))
@@ -1195,6 +1514,15 @@ struct ArcheryView: View {
                 Circle().fill(.blue).frame(width: 144, height: 144)
                 Circle().fill(.red).frame(width: 96, height: 96)
                 Circle().fill(.yellow).frame(width: 44, height: 44)
+
+                ForEach(hits) { hit in
+                    Circle()
+                        .fill(.green)
+                        .frame(width: 10, height: 10)
+                        .overlay(Circle().stroke(.white, lineWidth: 1.5))
+                        .offset(x: (hit.x - 0.5) * 240, y: (hit.y - 0.5) * 240)
+                        .transition(.scale(scale: 2.4).combined(with: .opacity))
+                }
 
                 Image(systemName: "plus")
                     .font(.title2.bold())
@@ -1209,6 +1537,7 @@ struct ArcheryView: View {
                 if arrowsLeft == 0 {
                     arrowsLeft = 6
                     score = 0
+                    hits = []
                     statusText = "Tap Loose Arrow when near the gold!"
                 } else {
                     looseArrow()
@@ -1243,6 +1572,9 @@ struct ArcheryView: View {
 
     private func looseArrow() {
         arrowsLeft -= 1
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) {
+            hits.append(ArrowHit(x: aim.x, y: aim.y))
+        }
         let dist = hypot((aim.x - 0.5) * 240, (aim.y - 0.5) * 240)
         let pts: Int
         if dist <= 22 { pts = 10 }

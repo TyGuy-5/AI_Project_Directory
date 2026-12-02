@@ -2,9 +2,24 @@ import SwiftUI
 
 enum HUDTab: String, CaseIterable {
     case terminal = "TERMINAL"
-    case sensor = "SENSOR"
-    case instruments = "INSTRUMENTS"
+    case projects = "PROJECTS"
+    case files = "FILES"
+    case ops = "OPS"
+    case sensor = "VISION"
+    case instruments = "SENSORS"
     case dossier = "DOSSIER"
+
+    var icon: String {
+        switch self {
+        case .terminal: return "terminal"
+        case .projects: return "square.stack.3d.up"
+        case .files: return "folder"
+        case .ops: return "bolt.shield"
+        case .sensor: return "viewfinder"
+        case .instruments: return "waveform.path.ecg"
+        case .dossier: return "person.text.rectangle"
+        }
+    }
 }
 
 struct ContentView: View {
@@ -16,6 +31,8 @@ struct ContentView: View {
     private let quickCommands: [(label: String, cmd: String, autoSubmit: Bool)] = [
         ("/briefing", "/briefing", true),
         ("/diag", "/diag", true),
+        ("/instruments", "/instruments", true),
+        ("/plugin", "/plugin metal start", true),
         ("/sysinfo", "/sysinfo", true),
         ("/gps", "/gps", true),
         ("/lidar", "/lidar", true),
@@ -54,6 +71,38 @@ struct ContentView: View {
                 switch selectedTab {
                 case .terminal:
                     terminalViewport
+                case .projects:
+                    ProjectsChatsView(
+                        engine: engine,
+                        onOpenTerminal: { selectedTab = .terminal },
+                        onOpenFiles: { selectedTab = .files }
+                    )
+                case .files:
+                    FilesWorkspaceView(
+                        engine: engine,
+                        onOpenInTerminal: { payload in
+                            selectedTab = .terminal
+                            if payload.hasPrefix("/") {
+                                // Already dispatched by caller
+                            } else {
+                                inputText = payload
+                                isInputFocused = true
+                            }
+                        }
+                    )
+                case .ops:
+                    OperationsHubView(
+                        engine: engine,
+                        onExecuteInTerminal: { cmd in
+                            selectedTab = .terminal
+                            Task { await engine.submitInput(cmd) }
+                        },
+                        onPrefillInTerminal: { prefix in
+                            selectedTab = .terminal
+                            inputText = prefix
+                            isInputFocused = true
+                        }
+                    )
                 case .sensor:
                     TacticalSensorView(engine: engine)
                 case .instruments:
@@ -65,6 +114,46 @@ struct ContentView: View {
         }
         .onAppear {
             engine.startup()
+        }
+    }
+
+    @ViewBuilder
+    private var llmStatusPill: some View {
+        switch engine.localLLM.status {
+        case .ready:
+            Button {
+                selectedTab = .dossier
+            } label: {
+                Label("MLX ON", systemImage: "cpu.fill")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(HUDTheme.emerald.opacity(0.2))
+                    .foregroundStyle(HUDTheme.emerald)
+                    .clipShape(Capsule())
+            }
+        case .loading(let progress):
+            Text("LLM \(Int(progress * 100))%")
+                .font(.system(size: 9, weight: .bold, design: .monospaced))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(HUDTheme.cyan.opacity(0.2))
+                .foregroundStyle(HUDTheme.cyan)
+                .clipShape(Capsule())
+        case .unloaded, .failed:
+            Button {
+                Task {
+                    await engine.localLLM.loadModel(systemInstructions: engine.activeSystemInstructions())
+                }
+            } label: {
+                Label("LOAD LLM", systemImage: "cpu")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(HUDTheme.amber.opacity(0.2))
+                    .foregroundStyle(HUDTheme.amber)
+                    .clipShape(Capsule())
+            }
         }
     }
 
@@ -130,15 +219,20 @@ struct ContentView: View {
     // MARK: - Mode Switcher
 
     private var tabSwitcher: some View {
-        HStack(spacing: 8) {
-            ForEach(HUDTab.allCases, id: \.self) { tab in
-                Button {
-                    engine.triggerHaptic(.light)
-                    selectedTab = tab
-                } label: {
-                    Text(tab.rawValue)
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .frame(maxWidth: .infinity)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(HUDTab.allCases, id: \.self) { tab in
+                    Button {
+                        engine.triggerHaptic(.light)
+                        selectedTab = tab
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: tab.icon)
+                                .font(.system(size: 10, weight: .bold))
+                            Text(tab.rawValue)
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        }
+                        .padding(.horizontal, 11)
                         .padding(.vertical, 7)
                         .background(selectedTab == tab ? HUDTheme.cyan.opacity(0.18) : Color.clear)
                         .overlay(
@@ -146,11 +240,12 @@ struct ContentView: View {
                                 .stroke(selectedTab == tab ? HUDTheme.cyan : HUDTheme.cyan.opacity(0.2), lineWidth: 1)
                         )
                         .foregroundStyle(selectedTab == tab ? HUDTheme.cyan : HUDTheme.dimText)
+                    }
                 }
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
         .background(Color.black.opacity(0.35))
     }
 
@@ -158,6 +253,60 @@ struct ContentView: View {
 
     private var terminalViewport: some View {
         VStack(spacing: 0) {
+            // Active Project & Thread Strip
+            HStack(spacing: 8) {
+                Button {
+                    selectedTab = .projects
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: engine.activeProject?.iconName ?? "bubble.left.and.bubble.right")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(HUDTheme.cyan)
+                        Text(engine.activeProject.map { "\($0.name) / " } ?? "")
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundStyle(HUDTheme.amber)
+                            + Text(engine.activeThread?.title ?? "Session")
+                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(.white)
+                    }
+                    .lineLimit(1)
+                }
+
+                Spacer()
+
+                llmStatusPill
+
+                Button {
+                    _ = engine.startNewChat(in: engine.activeProjectID)
+                } label: {
+                    Label("NEW", systemImage: "plus")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(HUDTheme.cyan.opacity(0.16))
+                        .foregroundStyle(HUDTheme.cyan)
+                        .clipShape(Capsule())
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .background(HUDTheme.panel.opacity(0.7))
+
+            if case .failed(let message) = engine.localLLM.status {
+                HStack(spacing: 6) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 10))
+                    Text("LLM: \(message)")
+                        .font(.system(size: 10, design: .monospaced))
+                        .lineLimit(2)
+                    Spacer()
+                }
+                .foregroundStyle(.red)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 5)
+                .background(Color.red.opacity(0.12))
+            }
+
             // Quick Command Pills
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import UIKit
+import UserNotifications
 
 /// Central @Observable orchestrator for J.A.R.V.I.S. iOS (Mark I Mobile).
 /// Connects SwiftUI HUD, Tools, OfflineBrain, Voice/Speech, Vision Sensors, and Persistent Storage.
@@ -22,10 +23,24 @@ final class JarvisEngine {
 
     var messages: [ChatMessage] = []
     var activeTimers: [ActiveTimerItem] = []
+    var activeThreadID: UUID
+    var activeProjectID: UUID?
     var reactorState: ReactorState = .standby
     var voiceOutputEnabled: Bool = true
     var handsFreeEnabled: Bool = false
     var isAuthenticatedOperator: Bool = false
+
+    private let activeThreadKey = "jarvis.activeThreadID"
+    private let activeProjectKey = "jarvis.activeProjectID"
+
+    var activeProject: JarvisProject? {
+        guard let pid = activeProjectID else { return nil }
+        return memoryStore.projects.first(where: { $0.id == pid })
+    }
+
+    var activeThread: ChatThread? {
+        memoryStore.threads.first(where: { $0.id == activeThreadID })
+    }
 
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
@@ -44,16 +59,40 @@ final class JarvisEngine {
         self.visionManager = TacticalVisionManager()
         self.sensorSuite = SensorSuiteCoordinator()
 
+        if let savedProjStr = UserDefaults.standard.string(forKey: activeProjectKey),
+           let savedProjID = UUID(uuidString: savedProjStr),
+           memoryStore.projects.contains(where: { $0.id == savedProjID }) {
+            self.activeProjectID = savedProjID
+        } else {
+            self.activeProjectID = nil
+        }
+
+        if let savedThreadStr = UserDefaults.standard.string(forKey: activeThreadKey),
+           let savedThreadID = UUID(uuidString: savedThreadStr),
+           let existing = memoryStore.threads.first(where: { $0.id == savedThreadID }) {
+            self.activeThreadID = existing.id
+            self.activeProjectID = existing.projectID
+            self.messages = existing.messages
+        } else if let firstThread = memoryStore.threads.first {
+            self.activeThreadID = firstThread.id
+            self.activeProjectID = firstThread.projectID
+            self.messages = firstThread.messages
+        } else {
+            let greeting = brain.generateGreeting()
+            let initial = [ChatMessage(role: .assistant, content: greeting, subsystemTag: "MARK I BOOT")]
+            let created = memoryStore.createThread(title: "Primary Command Session", projectID: nil, initialMessages: initial)
+            self.activeThreadID = created.id
+            self.messages = initial
+        }
+
+        if self.messages.isEmpty {
+            let greeting = brain.generateGreeting()
+            self.messages = [ChatMessage(role: .assistant, content: greeting, subsystemTag: "MARK I BOOT")]
+            memoryStore.updateThreadMessages(threadID: activeThreadID, messages: self.messages)
+        }
+
         registerTools()
         wireVoiceCallbacks()
-
-        let saved = memoryStore.loadChatHistory()
-        if saved.isEmpty {
-            let greeting = brain.generateGreeting()
-            messages = [ChatMessage(role: .assistant, content: greeting, subsystemTag: "MARK I BOOT")]
-        } else {
-            messages = saved
-        }
     }
 
     func startup() {
@@ -62,6 +101,11 @@ final class JarvisEngine {
         triggerHaptic(.medium)
         if voiceOutputEnabled, let first = messages.first, messages.count == 1 {
             voiceService.speak(first.content)
+        }
+        if localLLM.autoLoadEnabled && !localLLM.isReady {
+            Task {
+                await localLLM.loadModel(systemInstructions: activeSystemInstructions())
+            }
         }
     }
 
@@ -128,6 +172,64 @@ final class JarvisEngine {
         tools.register(LiDARTool(suite: sensorSuite))
         tools.register(NFCTool(suite: sensorSuite))
         tools.register(TelemetrySnapshotTool(suite: sensorSuite))
+        tools.register(InstrumentsCatalogTool(suite: sensorSuite))
+        tools.register(ExpansionPluginTool(suite: sensorSuite))
+    }
+
+    func activeSystemInstructions() -> String {
+        brain.systemInstructions(activeProject: activeProject)
+    }
+
+    // MARK: - Projects, Threads & Timers Management
+
+    @discardableResult
+    func startNewChat(in projectID: UUID? = nil, title: String = "New Session") -> ChatThread {
+        let resolvedProjectID = projectID ?? activeProjectID
+        let projName = resolvedProjectID.flatMap { pid in memoryStore.projects.first(where: { $0.id == pid })?.name }
+        let greeting = projName.map {
+            "New session initialized in project **\($0)**, \(contextStore.userTitle). How shall we proceed?"
+        } ?? brain.generateGreeting()
+        let initial = [ChatMessage(role: .assistant, content: greeting, subsystemTag: "SESSION INIT")]
+        let thread = memoryStore.createThread(title: title, projectID: resolvedProjectID, initialMessages: initial)
+        selectThread(thread.id)
+        return thread
+    }
+
+    func selectThread(_ threadID: UUID) {
+        guard let thread = memoryStore.threads.first(where: { $0.id == threadID }) else { return }
+        activeThreadID = thread.id
+        activeProjectID = thread.projectID
+        messages = thread.messages
+        UserDefaults.standard.set(thread.id.uuidString, forKey: activeThreadKey)
+        if let pid = thread.projectID {
+            UserDefaults.standard.set(pid.uuidString, forKey: activeProjectKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: activeProjectKey)
+        }
+        localLLM.resetSession(systemInstructions: activeSystemInstructions())
+        triggerHaptic(.light)
+    }
+
+    func selectProject(_ projectID: UUID?) {
+        activeProjectID = projectID
+        if let pid = projectID {
+            UserDefaults.standard.set(pid.uuidString, forKey: activeProjectKey)
+            // Ensure workspace subfolder exists if specified
+            if let proj = memoryStore.projects.first(where: { $0.id == pid }), !proj.workspaceFolder.isEmpty {
+                let ws = workspaceRoot.appendingPathComponent("workspace", isDirectory: true)
+                    .appendingPathComponent(proj.workspaceFolder, isDirectory: true)
+                try? FileManager.default.createDirectory(at: ws, withIntermediateDirectories: true)
+            }
+        } else {
+            UserDefaults.standard.removeObject(forKey: activeProjectKey)
+        }
+        localLLM.resetSession(systemInstructions: activeSystemInstructions())
+    }
+
+    func cancelTimer(id: UUID) {
+        activeTimers.removeAll { $0.id == id }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id.uuidString])
+        triggerHaptic(.light)
     }
 
     // MARK: - Input Handling
@@ -143,7 +245,7 @@ final class JarvisEngine {
         if trimmed.hasPrefix("/") {
             let reply = await handleSlashCommand(trimmed)
             messages.append(ChatMessage(role: .command, content: reply, subsystemTag: "DIRECTIVE"))
-            memoryStore.saveChatHistory(messages)
+            memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
             reactorState = handsFreeEnabled ? .listening : .standby
             if voiceOutputEnabled {
                 voiceService.speak(reply)
@@ -166,7 +268,7 @@ final class JarvisEngine {
         }
 
         messages.append(ChatMessage(role: .assistant, content: responseText, subsystemTag: tag))
-        memoryStore.saveChatHistory(messages)
+        memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
         reactorState = handsFreeEnabled ? .listening : .standby
 
         if voiceOutputEnabled {
@@ -189,8 +291,8 @@ final class JarvisEngine {
         case "clear":
             let greeting = "Conversation buffer cleared, \(contextStore.userTitle). Offline memory remains intact."
             messages = [ChatMessage(role: .assistant, content: greeting, subsystemTag: "RESET")]
-            memoryStore.saveChatHistory(messages)
-            localLLM.resetSession(systemInstructions: brain.systemInstructions())
+            memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
+            localLLM.resetSession(systemInstructions: activeSystemInstructions())
             return greeting
         case "voice":
             if args.lowercased() == "off" {
@@ -215,8 +317,8 @@ final class JarvisEngine {
         triggerHaptic(.medium)
         let greeting = "Conversation buffer cleared, \(contextStore.userTitle). Offline memory remains intact."
         messages = [ChatMessage(role: .assistant, content: greeting, subsystemTag: "RESET")]
-        memoryStore.saveChatHistory(messages)
-        localLLM.resetSession(systemInstructions: brain.systemInstructions())
+        memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
+        localLLM.resetSession(systemInstructions: activeSystemInstructions())
     }
 
     func toggleHandsFree() {

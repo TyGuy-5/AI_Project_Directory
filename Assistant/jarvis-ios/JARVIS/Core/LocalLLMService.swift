@@ -1,9 +1,8 @@
 import Foundation
 import Observation
-#if canImport(MLXLLM) && canImport(MLXLMCommon) && canImport(MLXHuggingFace)
+#if canImport(MLXLLM) && canImport(MLXLMCommon)
 import MLXLLM
 import MLXLMCommon
-import MLXHuggingFace
 #endif
 
 /// Supported 4-bit quantized Apple Silicon (MLX) models for on-device iPhone 15 Pro inference.
@@ -53,12 +52,18 @@ final class LocalLLMService {
         return false
     }
 
-    #if canImport(MLXLLM) && canImport(MLXLMCommon) && canImport(MLXHuggingFace)
+    #if canImport(MLXLLM) && canImport(MLXLMCommon)
     private var modelContainer: ModelContainer?
     private var chatSession: ChatSession?
     #endif
 
     private let modelKey = "jarvis.localLLM.selectedModel"
+    private let autoLoadKey = "jarvis.localLLM.autoLoad"
+
+    var autoLoadEnabled: Bool {
+        get { UserDefaults.standard.bool(forKey: autoLoadKey) }
+        set { UserDefaults.standard.set(newValue, forKey: autoLoadKey) }
+    }
 
     init() {
         if let saved = UserDefaults.standard.string(forKey: modelKey),
@@ -78,12 +83,10 @@ final class LocalLLMService {
         if case .loading = status { return }
         status = .loading(progress: 0.0)
 
-        #if canImport(MLXLLM) && canImport(MLXLMCommon) && canImport(MLXHuggingFace)
+        #if canImport(MLXLLM) && canImport(MLXLMCommon)
         do {
             let configuration = ModelConfiguration(id: selectedModel.rawValue)
             let container = try await LLMModelFactory.shared.loadContainer(
-                from: #hubDownloader(),
-                using: #huggingFaceTokenizerLoader(),
                 configuration: configuration,
                 progressHandler: { [weak self] progress in
                     Task { @MainActor in
@@ -94,6 +97,7 @@ final class LocalLLMService {
             self.modelContainer = container
             self.chatSession = ChatSession(container, instructions: systemInstructions)
             self.status = .ready
+            self.autoLoadEnabled = true
         } catch {
             self.status = .failed(error.localizedDescription)
         }
@@ -103,15 +107,16 @@ final class LocalLLMService {
     }
 
     func unloadModel() {
-        #if canImport(MLXLLM) && canImport(MLXLMCommon) && canImport(MLXHuggingFace)
+        #if canImport(MLXLLM) && canImport(MLXLMCommon)
         chatSession = nil
         modelContainer = nil
         #endif
+        autoLoadEnabled = false
         status = .unloaded
     }
 
     func resetSession(systemInstructions: String) {
-        #if canImport(MLXLLM) && canImport(MLXLMCommon) && canImport(MLXHuggingFace)
+        #if canImport(MLXLLM) && canImport(MLXLMCommon)
         if let container = modelContainer {
             chatSession = ChatSession(container, instructions: systemInstructions)
         }
@@ -119,7 +124,7 @@ final class LocalLLMService {
     }
 
     func generateReply(prompt: String) async throws -> String {
-        #if canImport(MLXLLM) && canImport(MLXLMCommon) && canImport(MLXHuggingFace)
+        #if canImport(MLXLLM) && canImport(MLXLMCommon)
         guard let session = chatSession else {
             throw NSError(domain: "LocalLLMService", code: 1, userInfo: [NSLocalizedDescriptionKey: "Local model not loaded."])
         }

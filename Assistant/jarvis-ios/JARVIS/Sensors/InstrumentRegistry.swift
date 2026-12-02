@@ -8,7 +8,49 @@ import Combine
 @MainActor
 final class InstrumentRegistry: ObservableObject {
     let plugins: [any InstrumentPlugin] = [
-        // Plugins are registered here as each domain is added.
+        // RF, Wireless & Spatial Connectivity (5)
+        UWBRadarPlugin(),
+        BLEGATTExplorerPlugin(),
+        BLEBeaconSimulatorPlugin(),
+        NetworkDiagnosticsPlugin(),
+        MDNSInspectorPlugin(),
+
+        // Optics, Computer Vision & Computational Imaging (9)
+        LiDARMeshScannerPlugin(),
+        ARCaliperPlugin(),
+        VideoScopesPlugin(),
+        ProRAWInspectorPlugin(),
+        OpticalColorimeterPlugin(),
+        PPGHeartRatePlugin(),
+        StrobeTachometerPlugin(),
+        VisionOCRBarcodePlugin(),
+        MacroFocusStackPlugin(),
+
+        // Acoustics & DSP Signal Processing (6)
+        WaterfallSpectrogramPlugin(),
+        SignalGeneratorPlugin(),
+        RoomRT60Plugin(),
+        UltrasonicSonarPlugin(),
+        DTMFModemPlugin(),
+        SpatialMicMatrixPlugin(),
+
+        // Motion, Physics & Field Navigation (7)
+        VibrationFFTPlugin(),
+        VehicleGGTimerPlugin(),
+        VariometerQNHPlugin(),
+        MagneticAnomalyPlugin(),
+        IndoorPDRPlugin(),
+        GPXTrackCompassPlugin(),
+        PhysicsLabPlugin(),
+
+        // Silicon, External I/O & System Integrations (7)
+        MetalNeuralBenchPlugin(),
+        USBExternalIOPlugin(),
+        LiveActivitiesPlugin(),
+        ActionButtonIntentsPlugin(),
+        MultipeerArrayPlugin(),
+        TelemetryStreamerPlugin(),
+        AnomalyLoggerPlugin()
     ]
 
     func plugin(for id: String) -> (any InstrumentPlugin)? {

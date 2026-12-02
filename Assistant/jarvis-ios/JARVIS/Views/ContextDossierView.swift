@@ -50,7 +50,7 @@ struct ContextDossierView: View {
                                 engine.localLLM.unloadModel()
                             } else {
                                 Task {
-                                    await engine.localLLM.loadModel(systemInstructions: engine.brain.systemInstructions())
+                                    await engine.localLLM.loadModel(systemInstructions: engine.activeSystemInstructions())
                                 }
                             }
                         } label: {
