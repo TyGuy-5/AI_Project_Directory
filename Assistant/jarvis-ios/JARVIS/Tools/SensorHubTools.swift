@@ -852,3 +852,17 @@ struct ExpansionPluginTool: JarvisTool {
         return ToolResult(success: false, output: "", error: "No expansion plugin matched '\(query)'. Try `/instruments` to list all 51 modules.")
     }
 }
+
+// MARK: - 21. Live Hardware Sensors Overview (/sensors)
+
+@MainActor
+struct SensorsOverviewTool: JarvisTool {
+    let name = "sensors"
+    let description = "Grounded live hardware telemetry snapshot across all active iPhone sensors"
+    let usage = "/sensors"
+    let suite: SensorSuiteCoordinator
+
+    func execute(args: String) async -> ToolResult {
+        ToolResult(success: true, output: suite.liveHardwareSnapshot())
+    }
+}

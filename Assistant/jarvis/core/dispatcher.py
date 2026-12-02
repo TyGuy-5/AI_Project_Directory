@@ -212,6 +212,41 @@ class DirectiveDispatcher:
                 res = tool.execute("status")
                 executed.append(("git", "status", res))
 
+        # 18. Vorssaint Utility Suite Intents
+        if any(w in lower for w in ("mute mic", "mute my mic", "mute microphone")):
+            if tool := self.registry.get("mic"):
+                executed.append(("mic", "mute", tool.execute("mute")))
+        elif any(w in lower for w in ("unmute mic", "unmute microphone")):
+            if tool := self.registry.get("mic"):
+                executed.append(("mic", "unmute", tool.execute("unmute")))
+
+        if any(w in lower for w in ("keep mac awake", "keep awake", "prevent sleep")):
+            if tool := self.registry.get("awake"):
+                executed.append(("awake", "on", tool.execute("on")))
+        elif any(w in lower for w in ("allow sleep", "stop keeping awake")):
+            if tool := self.registry.get("awake"):
+                executed.append(("awake", "off", tool.execute("off")))
+
+        if any(w in lower for w in ("listening ports", "open ports", "check ports")):
+            if tool := self.registry.get("ports"):
+                executed.append(("ports", "list", tool.execute("list")))
+
+        if any(w in lower for w in ("system alerts", "energy hogs", "check alerts")):
+            if tool := self.registry.get("alerts"):
+                executed.append(("alerts", "", tool.execute("")))
+
+        if any(w in lower for w in ("clipboard history", "recent clips")):
+            if tool := self.registry.get("cliphist"):
+                executed.append(("cliphist", "list", tool.execute("list")))
+
+        if any(w in lower for w in ("ai agents", "claude sessions", "codex sessions", "cursor agents")):
+            if tool := self.registry.get("agents"):
+                executed.append(("agents", "", tool.execute("")))
+
+        if any(w in lower for w in ("toggle dark mode", "dark mode")):
+            if tool := self.registry.get("toggle"):
+                executed.append(("toggle", "darkmode", tool.execute("darkmode")))
+
         return executed
 
     def format_telemetry_injection(self, results: List[Tuple[str, str, ToolResult]]) -> str:

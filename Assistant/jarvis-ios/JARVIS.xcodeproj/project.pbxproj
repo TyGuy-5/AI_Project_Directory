@@ -39,6 +39,7 @@
 		A1B2C3D40000000000000004 /* InstrumentRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000104 /* InstrumentRegistry.swift */; };
 		A1B2C3D40000000000000005 /* SensorSuiteCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000105 /* SensorSuiteCoordinator.swift */; };
 		A1B2C3D40000000000000006 /* SensorHubTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000106 /* SensorHubTools.swift */; };
+		A1B2C3D40000000000000007 /* VorssaintTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000107 /* VorssaintTools.swift */; };
 		C1B2C3D40001000000000001 /* FilesWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40002000000000001 /* FilesWorkspaceView.swift */; };
 		C1B2C3D40001000000000002 /* ProjectsChatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40002000000000002 /* ProjectsChatsView.swift */; };
 		C1B2C3D40001000000000003 /* OperationsHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40002000000000003 /* OperationsHubView.swift */; };
@@ -111,6 +112,7 @@
 		A1B2C3D40000000000000104 /* InstrumentRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstrumentRegistry.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000105 /* SensorSuiteCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorSuiteCoordinator.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000106 /* SensorHubTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorHubTools.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000107 /* VorssaintTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VorssaintTools.swift; sourceTree = "<group>"; };
 		C1B2C3D40002000000000001 /* FilesWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesWorkspaceView.swift; sourceTree = "<group>"; };
 		C1B2C3D40002000000000002 /* ProjectsChatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsChatsView.swift; sourceTree = "<group>"; };
 		C1B2C3D40002000000000003 /* OperationsHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OperationsHubView.swift; sourceTree = "<group>"; };
@@ -260,6 +262,7 @@
 				78A13AABDB3019A6FB7EEBBA /* NoteTools.swift */,
 				D63270CD88AA1963394CD4EE /* SensorTools.swift */,
 				A1B2C3D40000000000000106 /* SensorHubTools.swift */,
+				A1B2C3D40000000000000107 /* VorssaintTools.swift */,
 			);
 			path = Tools;
 			sourceTree = "<group>";
@@ -431,6 +434,7 @@
 				A1B2C3D40000000000000004 /* InstrumentRegistry.swift in Sources */,
 				A1B2C3D40000000000000005 /* SensorSuiteCoordinator.swift in Sources */,
 				A1B2C3D40000000000000006 /* SensorHubTools.swift in Sources */,
+				A1B2C3D40000000000000007 /* VorssaintTools.swift in Sources */,
 				C1B2C3D40001000000000001 /* FilesWorkspaceView.swift in Sources */,
 				C1B2C3D40001000000000002 /* ProjectsChatsView.swift in Sources */,
 				C1B2C3D40001000000000003 /* OperationsHubView.swift in Sources */,

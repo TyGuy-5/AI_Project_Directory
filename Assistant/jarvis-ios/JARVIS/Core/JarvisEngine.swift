@@ -174,6 +174,19 @@ final class JarvisEngine {
         tools.register(TelemetrySnapshotTool(suite: sensorSuite))
         tools.register(InstrumentsCatalogTool(suite: sensorSuite))
         tools.register(ExpansionPluginTool(suite: sensorSuite))
+        tools.register(SensorsOverviewTool(suite: sensorSuite))
+
+        // Vorssaint Utility Suite (iOS-Compatible Tools)
+        tools.register(VorssaintClipHistoryTool(workspaceRoot: workspaceRoot))
+        tools.register(VorssaintSnippetTool(workspaceRoot: workspaceRoot))
+        tools.register(VorssaintCleanURLTool())
+        tools.register(VorssaintShelfTool(workspaceRoot: workspaceRoot))
+        tools.register(VorssaintScratchpadTool(workspaceRoot: workspaceRoot))
+        tools.register(VorssaintUnitConvertTool())
+        tools.register(VorssaintColorTool())
+        tools.register(VorssaintKeepAwakeTool())
+        tools.register(VorssaintAlertsTool(suite: sensorSuite))
+        tools.register(VorssaintOverviewTool())
     }
 
     func activeSystemInstructions() -> String {
