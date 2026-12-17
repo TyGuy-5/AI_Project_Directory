@@ -275,9 +275,9 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Streams live LiDAR depth bitmaps and measures per-lens light intensity (Lux).";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Discovers local Bonjour, Matter, Thread, UWB, and Multipeer devices on your Wi-Fi network.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Displays live dual-frequency GPS coordinates, altitude, speed, and compass heading.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL) and 24-band FFT frequency spectrum.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "Reads barometer air pressure, relative altitude, and live pedometer step data.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "aves captured Manual Camera and Photonic Long Exposure photos.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL), 48-band FFT spectrum, waterfall spectrogram, and acoustic diagnostics.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Reads accelerometer, gyroscope, magnetometer, barometer air pressure, relative altitude, and pedometer step data.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves captured Manual Camera, ProRAW DNG, Focus Bracket, and Photonic Long Exposure photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -319,9 +319,9 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Streams live LiDAR depth bitmaps and measures per-lens light intensity (Lux).";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Discovers local Bonjour, Matter, Thread, UWB, and Multipeer devices on your Wi-Fi network.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Displays live dual-frequency GPS coordinates, altitude, speed, and compass heading.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL) and 24-band FFT frequency spectrum.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "Reads barometer air pressure, relative altitude, and live pedometer step data.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "aves captured Manual Camera and Photonic Long Exposure photos.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL), 48-band FFT spectrum, waterfall spectrogram, and acoustic diagnostics.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Reads accelerometer, gyroscope, magnetometer, barometer air pressure, relative altitude, and pedometer step data.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves captured Manual Camera, ProRAW DNG, Focus Bracket, and Photonic Long Exposure photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

@@ -2,7 +2,6 @@ import SwiftUI
 import Combine
 import Foundation
 import CoreMotion
-import QuartzCore
 import Darwin
 
 enum PhysicsExperimentMode: String, CaseIterable, Identifiable {
@@ -14,17 +13,23 @@ enum PhysicsExperimentMode: String, CaseIterable, Identifiable {
 @MainActor
 final class PhysicsLabPlugin: InstrumentPlugin, ObservableObject {
     let id = "plugin.physicsLab"
-    let title = "Physics Lab (Drop Timer & Gravity g)"
-    let subtitle = "Free-fall height calculator & pendulum period local gravity estimator"
+    let title = "Physics Lab (Drop & Pendulum g)"
+    let subtitle = "Free-fall height timer & pendulum local gravity solver"
     let icon = "atom"
     let accent = LabTheme.amber
     let category = InstrumentCategory.motionPhysics
 
-    let infoOverview = "Two classic mechanics experiments driven by the 100 Hz IMU: (1) Free-Fall Drop Height Timer detects microgravity launch (<0.25 g) and impact (>2.2 g) to compute h = 1/2 g t^2; (2) Pendulum Period & Local Gravity Estimator times gyro zero-crossings to solve g = 4π²L / T²."
-    let hardwareSource = "CoreMotion CMMotionManager (100 Hz Accel & Gyro) | Kinematics Solver"
-    let usageTips = "For Free-Fall, drop the phone gently onto a thick pillow or mattress. For Pendulum g, enter string length L (meters) and swing the phone gently like a pendulum bob."
+    let infoOverview = "Driven by the single shared MotionSensorManager at 100 Hz using hardware timestamps: (1) Free-Fall Drop Timer detects microgravity (< 0.28 g) and impact (> 2.0 g) to compute h = 1/2 g t^2; (2) Pendulum Period times X-axis (pitch) gyro zero-crossings with hysteresis to solve g = 4π²L / T²."
+    let hardwareSource = "Shared MotionSensorManager (100 Hz, Hardware Timestamp) | Kinematics Solver"
+    let usageTips = "For Free-Fall, drop gently onto a soft pillow. For Pendulum g, swing along the screen pitch axis (X rotation rate) with small amplitude (< 15 deg) and enter length L to center of mass."
+    var shouldResumeAfterMasterPause: Bool { false }
+    var isRunning: Bool { isArmed }
 
-    @Published var mode: PhysicsExperimentMode = .freeFall
+    @Published var mode: PhysicsExperimentMode = .freeFall {
+        didSet {
+            if isArmed && oldValue != mode { pause() }
+        }
+    }
     @Published var isArmed: Bool = false
     @Published var freeFallTimeSec: Double? = nil
     @Published var estimatedHeightM: Double? = nil
@@ -35,59 +40,55 @@ final class PhysicsLabPlugin: InstrumentPlugin, ObservableObject {
     @Published var liveG: Double = 1.0
     @Published var statusText: String = "Physics Lab Standby"
 
-    private let motionManager = CMMotionManager()
-    private let queue = OperationQueue()
     private var inFreeFall: Bool = false
     private var fallStartTime: TimeInterval = 0
     private var lastZeroCrossTime: TimeInterval = 0
-    private var prevGyroZ: Double = 0
+    private var prevGyroX: Double = 0
     private var halfPeriods: [Double] = []
+    private weak var boundContext: SharedSensorContext?
 
-    init() {
-        queue.maxConcurrentOperationCount = 1
+    func toggleArm(context: SharedSensorContext) {
+        boundContext = context
+        if isArmed { pause() } else { startExperiment(context: context) }
     }
 
-    func toggleArm() {
-        if isArmed { pause() } else { startExperiment() }
-    }
-
-    func startExperiment() {
-        guard motionManager.isDeviceMotionAvailable else {
-            statusText = "IMU unavailable"
+    func startExperiment(context: SharedSensorContext) {
+        boundContext = context
+        guard let motion = context.motion else {
+            statusText = "Motion manager unavailable"
             return
         }
+        if !motion.isActive { motion.start() }
+
         inFreeFall = false
         fallStartTime = 0
         lastZeroCrossTime = 0
-        prevGyroZ = 0
+        prevGyroX = 0
         halfPeriods.removeAll()
         freeFallTimeSec = nil
         estimatedHeightM = nil
         pendulumPeriodSec = nil
         estimatedGravityG = nil
+        isArmed = true
+        context.setPluginActive(id, isActive: true)
+        statusText = mode == .freeFall ? "Armed — drop onto soft cushion" : "Swing along pitch (X) axis..."
 
-        motionManager.deviceMotionUpdateInterval = 0.01 // 100 Hz
-        motionManager.startDeviceMotionUpdates(to: queue) { [weak self] data, _ in
-            guard let data else { return }
+        motion.requestRate(100.0, ownerID: id)
+        motion.subscribeDeviceMotion(ownerID: id) { [weak self] data in
+            guard let self, self.isArmed else { return }
             let gx = data.gravity.x + data.userAcceleration.x
             let gy = data.gravity.y + data.userAcceleration.y
             let gz = data.gravity.z + data.userAcceleration.z
             let totalG = sqrt(gx * gx + gy * gy + gz * gz)
-            let rotRate = data.rotationRate.x
-            let now = CACurrentMediaTime()
-
-            Task { @MainActor [weak self] in
-                guard let self, self.isArmed else { return }
-                self.liveG = totalG
-                if self.mode == .freeFall {
-                    self.processFreeFall(g: totalG, time: now)
-                } else {
-                    self.processPendulum(rate: rotRate, time: now)
-                }
+            let rotX = data.rotationRate.x
+            let ts = data.timestamp // hardware sample timestamp (no dispatch jitter)
+            self.liveG = totalG
+            if self.mode == .freeFall {
+                self.processFreeFall(g: totalG, time: ts)
+            } else {
+                self.processPendulum(rateX: rotX, time: ts)
             }
         }
-        isArmed = true
-        statusText = mode == .freeFall ? "Armed — drop onto soft cushion" : "Swing gently as pendulum..."
     }
 
     private func processFreeFall(g: Double, time: TimeInterval) {
@@ -95,23 +96,33 @@ final class PhysicsLabPlugin: InstrumentPlugin, ObservableObject {
             inFreeFall = true
             fallStartTime = time
             statusText = "Free-fall detected!"
-        } else if inFreeFall && g > 2.0 {
+        } else if inFreeFall {
             let dt = time - fallStartTime
-            inFreeFall = false
-            if dt > 0.05 && dt < 3.0 {
-                freeFallTimeSec = dt
-                estimatedHeightM = 0.5 * 9.80665 * dt * dt
-                statusText = String(format: "Impact! Δt=%.3fs -> h=%.2f m", dt, estimatedHeightM ?? 0)
-                pause()
+            if dt > 3.5 {
+                inFreeFall = false
+                statusText = "Drop timed out — re-armed"
+                return
+            }
+            if g > 2.0 {
+                inFreeFall = false
+                if dt > 0.05 {
+                    freeFallTimeSec = dt
+                    estimatedHeightM = 0.5 * 9.80665 * dt * dt
+                    let msg = String(format: "Impact! dt=%.3fs -> h=%.2f m", dt, estimatedHeightM ?? 0)
+                    pause()
+                    statusText = msg
+                }
             }
         }
     }
 
-    private func processPendulum(rate: Double, time: TimeInterval) {
-        if (prevGyroZ < 0 && rate >= 0) || (prevGyroZ > 0 && rate <= 0) {
+    private func processPendulum(rateX: Double, time: TimeInterval) {
+        // Hysteresis deadband prevents gyro noise around 0 rad/s from double-triggering.
+        guard abs(rateX) > 0.05 else { return }
+        if (prevGyroX < 0 && rateX > 0) || (prevGyroX > 0 && rateX < 0) {
             if lastZeroCrossTime > 0 {
                 let halfT = time - lastZeroCrossTime
-                if halfT > 0.2 && halfT < 4.0 {
+                if halfT > 0.25 && halfT < 4.0 {
                     halfPeriods.append(halfT)
                     if halfPeriods.count > 8 { halfPeriods.removeFirst() }
                     if halfPeriods.count >= 2 {
@@ -125,23 +136,31 @@ final class PhysicsLabPlugin: InstrumentPlugin, ObservableObject {
             }
             lastZeroCrossTime = time
         }
-        prevGyroZ = rate
+        prevGyroX = rateX
     }
 
     func pause() {
-        motionManager.stopDeviceMotionUpdates()
+        boundContext?.motion?.unsubscribeDeviceMotion(ownerID: id)
+        boundContext?.motion?.releaseRate(ownerID: id)
         isArmed = false
+        inFreeFall = false
+        if statusText.contains("Armed") || statusText.contains("Swing") || statusText.contains("Free-fall") {
+            statusText = "Physics Lab Standby"
+        }
+        boundContext?.setPluginActive(id, isActive: false)
     }
 
     func resume() {}
 
     func makeBody(compact: Bool, context: SharedSensorContext) -> AnyView {
-        AnyView(PhysicsLabView(plugin: self, compact: compact))
+        boundContext = context
+        return AnyView(PhysicsLabView(plugin: self, context: context, compact: compact))
     }
 }
 
 private struct PhysicsLabView: View {
     @ObservedObject var plugin: PhysicsLabPlugin
+    @ObservedObject var context: SharedSensorContext
     let compact: Bool
 
     var body: some View {
@@ -152,6 +171,7 @@ private struct PhysicsLabView: View {
                          ? (plugin.estimatedHeightM.map { String(format: "Drop: %.2f m", $0) } ?? String(format: "Live %.2f g", plugin.liveG))
                          : (plugin.estimatedGravityG.map { String(format: "g = %.3f m/s²", $0) } ?? "Pendulum Ready"))
                         .font(.system(size: 17, weight: .bold, design: .monospaced))
+                        .monospacedDigit()
                         .foregroundStyle(LabTheme.primaryText)
                     Text(plugin.statusText)
                         .font(.system(size: 11))
@@ -159,25 +179,15 @@ private struct PhysicsLabView: View {
                         .lineLimit(1)
                 }
                 Spacer()
-                Button(plugin.isArmed ? "Stop" : "Arm") { plugin.toggleArm() }
-                    .font(.system(size: 12, weight: .bold))
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 38)
-                    .background(plugin.isArmed ? LabTheme.crimson.opacity(0.14) : LabTheme.amber.opacity(0.14))
-                    .foregroundStyle(plugin.isArmed ? LabTheme.crimson : LabTheme.amber)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                Button(plugin.isArmed ? "Stop" : "Arm") { plugin.toggleArm(context: context) }
+                    .buttonStyle(LabActionButtonStyle(color: plugin.isArmed ? LabTheme.crimson : LabTheme.amber, isActive: plugin.isArmed))
             }
 
             if !compact {
-                Picker("Experiment", selection: $plugin.mode) {
-                    ForEach(PhysicsExperimentMode.allCases) { m in
-                        Text(m.rawValue).tag(m)
-                    }
-                }
-                .pickerStyle(.segmented)
+                LabSegmentBar(items: PhysicsExperimentMode.allCases, selection: $plugin.mode, title: \.rawValue, accent: LabTheme.amber)
 
                 if plugin.mode == .freeFall {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         MetricCell(label: "FALL TIME", value: plugin.freeFallTimeSec.map { String(format: "%.3f s", $0) } ?? "--")
                         MetricCell(label: "DROP HEIGHT", value: plugin.estimatedHeightM.map { String(format: "%.2f m", $0) } ?? "--")
                         MetricCell(label: "LIVE ACCEL", value: String(format: "%.2f g", plugin.liveG))
@@ -188,7 +198,7 @@ private struct PhysicsLabView: View {
                             .font(.system(size: 11, design: .monospaced))
                         Slider(value: $plugin.pendulumLengthM, in: 0.15...2.0, step: 0.05)
                     }
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         MetricCell(label: "PERIOD T", value: plugin.pendulumPeriodSec.map { String(format: "%.3f s", $0) } ?? "--")
                         MetricCell(label: "EST GRAVITY", value: plugin.estimatedGravityG.map { String(format: "%.3f m/s²", $0) } ?? "--")
                     }

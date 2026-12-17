@@ -14,9 +14,11 @@ final class PPGHeartRatePlugin: NSObject, InstrumentPlugin, ObservableObject {
     let accent = LabTheme.crimson
     let category = InstrumentCategory.opticsVision
 
-    let infoOverview = "Illuminates fingertip capillaries with the rear torch at low power and extracts the 30 Hz red-channel optical pulse wave plethysmogram (PPG). Detects systolic peaks to compute live BPM and beat-to-beat heart rate variability (RMSSD & SDNN)."
-    let hardwareSource = "Rear Wide Camera (30 fps Red Channel) | Low-Power Torch | Bandpass Peak Detector"
-    let usageTips = "Gently cover the main rear camera lens and flash with your fingertip without pressing too hard (excess pressure restricts capillary blood flow). Hold steady for 8-12 seconds."
+    let infoOverview = "Illuminates fingertip capillaries with the rear torch at low power and extracts the red-channel optical pulse wave plethysmogram (PPG) using presentation timestamps and sample-corrected SDNN/RMSSD HRV metrics."
+    let hardwareSource = "Rear Wide Camera (Red Channel) | Low-Power Torch | Bandpass Peak Detector"
+    let usageTips = "Gently cover the main rear camera lens and flash with your fingertip without pressing hard. Hold steady for 8–12 seconds."
+    var shouldResumeAfterMasterPause: Bool { false }
+    var isRunning: Bool { isActive }
 
     @Published var isActive: Bool = false
     @Published var fingerDetected: Bool = false
@@ -28,79 +30,123 @@ final class PPGHeartRatePlugin: NSObject, InstrumentPlugin, ObservableObject {
     @Published var waveform: [Double] = Array(repeating: 0, count: 90)
 
     private let session = AVCaptureSession()
-    private let queue = DispatchQueue(label: "com.sensorhub.ppg", qos: .userInitiated)
-    private var device: AVCaptureDevice?
+    private let videoQueue = DispatchQueue(label: "com.sensorhub.ppg", qos: .userInitiated)
+    private var activeDevice: AVCaptureDevice?
+    private var sessionGeneration: Int = 0
+    private var isWantingActive: Bool = false
     private nonisolated let dsp = PPGDSPState()
+    private nonisolated(unsafe) var lastUITick: Double = 0
+    private weak var boundContext: SharedSensorContext?
 
     func toggle(context: SharedSensorContext) {
         if isActive { pause() } else { start(context: context) }
     }
 
     func start(context: SharedSensorContext) {
-        context.pauseConflictingCameras()
+        boundContext = context
+        sessionGeneration &+= 1
+        let gen = sessionGeneration
+        isWantingActive = true
         dsp.reset()
-        AVCaptureDevice.requestAccess(for: .video) { granted in
-            Task { @MainActor [weak self] in
-                guard let self, granted else { return }
-                self.configureSession()
+        // Claim BOTH camera and torch under one ownerID so they don't evict each other.
+        context.acquireResources([.camera, .torch], ownerID: id, label: "PPG Heart Rate") { [weak self] in
+            self?.pause()
+        }
+
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            configureSession(generation: gen)
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                Task { @MainActor [weak self] in
+                    guard let self, self.sessionGeneration == gen, self.isWantingActive else { return }
+                    if granted {
+                        self.configureSession(generation: gen)
+                    } else {
+                        self.statusText = "Camera permission denied"
+                        self.isWantingActive = false
+                        self.boundContext?.releaseResources(ownerID: self.id)
+                    }
+                }
             }
+        default:
+            statusText = "Enable Camera access in Settings"
+            isWantingActive = false
+            context.releaseResources(ownerID: id)
         }
     }
 
-    private func configureSession() {
+    private func configureSession(generation gen: Int) {
         let ses = session
-        queue.async { [weak self] in
+        SharedCameraQueue.queue.async { [weak self] in
             guard let self else { return }
             ses.beginConfiguration()
             ses.sessionPreset = .cif352x288
             ses.inputs.forEach { ses.removeInput($0) }
             ses.outputs.forEach { ses.removeOutput($0) }
 
-            if let cam = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-               let input = try? AVCaptureDeviceInput(device: cam),
-               ses.canAddInput(input) {
-                ses.addInput(input)
-                Task { @MainActor [weak self] in self?.device = cam }
-                try? cam.lockForConfiguration()
-                if cam.hasTorch {
-                    try? cam.setTorchModeOn(level: 0.16)
+            guard let cam = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+                  let input = try? AVCaptureDeviceInput(device: cam),
+                  ses.canAddInput(input) else {
+                ses.commitConfiguration()
+                Task { @MainActor [weak self] in
+                    guard let self, self.sessionGeneration == gen else { return }
+                    self.statusText = "Rear camera unavailable"
+                    self.pause()
                 }
-                cam.unlockForConfiguration()
+                return
             }
+            ses.addInput(input)
 
             let out = AVCaptureVideoDataOutput()
             out.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
             out.alwaysDiscardsLateVideoFrames = true
-            out.setSampleBufferDelegate(self, queue: self.queue)
+            out.setSampleBufferDelegate(self, queue: self.videoQueue)
             if ses.canAddOutput(out) { ses.addOutput(out) }
             ses.commitConfiguration()
-            ses.startRunning()
+
             Task { @MainActor [weak self] in
-                self?.isActive = true
-                self?.statusText = "Cover lens + torch lightly with fingertip"
+                guard let self, self.sessionGeneration == gen, self.isWantingActive else {
+                    SharedCameraQueue.queue.async {
+                        _ = SharedTorchHelper.setTorch(on: false, level: 0, device: cam)
+                        if ses.isRunning { ses.stopRunning() }
+                    }
+                    return
+                }
+                self.activeDevice = cam
+                self.isActive = true
+                self.statusText = "Cover lens + torch lightly with fingertip"
+                self.boundContext?.setPluginActive(self.id, isActive: true)
+
+                SharedCameraQueue.queue.async {
+                    if !ses.isRunning { ses.startRunning() }
+                    _ = SharedTorchHelper.setTorch(on: true, level: 0.16, device: cam)
+                }
             }
         }
     }
 
     func pause() {
+        sessionGeneration &+= 1
+        isWantingActive = false
+        isActive = false
         let ses = session
-        let dev = device
-        queue.async {
-            if let dev {
-                try? dev.lockForConfiguration()
-                if dev.hasTorch { dev.torchMode = .off }
-                dev.unlockForConfiguration()
-            }
+        let dev = activeDevice
+        activeDevice = nil
+        SharedCameraQueue.queue.async {
+            _ = SharedTorchHelper.setTorch(on: false, level: 0, device: dev)
             if ses.isRunning { ses.stopRunning() }
         }
-        isActive = false
         statusText = "PPG Standby"
+        boundContext?.setPluginActive(id, isActive: false)
+        boundContext?.releaseResources(ownerID: id)
     }
 
     func resume() {}
 
     func makeBody(compact: Bool, context: SharedSensorContext) -> AnyView {
-        AnyView(PPGHeartRateView(plugin: self, context: context, compact: compact))
+        boundContext = context
+        return AnyView(PPGHeartRateView(plugin: self, context: context, compact: compact))
     }
 }
 
@@ -111,6 +157,7 @@ private nonisolated final class PPGDSPState: @unchecked Sendable {
     private var lastPeakTime: Double = 0
     private var prevFiltered: Double = 0
     private var prevPrevFiltered: Double = 0
+    private var prevTime: Double = 0
     private var dcMean: Double = 0
 
     func reset() {
@@ -120,52 +167,58 @@ private nonisolated final class PPGDSPState: @unchecked Sendable {
         lastPeakTime = 0
         prevFiltered = 0
         prevPrevFiltered = 0
+        prevTime = 0
         dcMean = 0
     }
 
     func process(redMean: Double, greenMean: Double, time: Double) -> (finger: Bool, wave: [Double], bpm: Int?, rmssd: Double?, sdnn: Double?, lastRR: Double?) {
         lock.lock(); defer { lock.unlock() }
-        let finger = redMean > 130.0 && redMean > greenMean * 1.45
+        let finger = redMean > 100.0 && redMean > greenMean * 1.35
         guard finger else {
+            // Reset ALL beat-detection state when finger lifts so stale intervals never pollute next run.
             samples.removeAll()
+            rrIntervalsMs.removeAll()
+            lastPeakTime = 0
+            prevFiltered = 0
+            prevPrevFiltered = 0
+            prevTime = 0
+            dcMean = 0
             return (false, Array(repeating: 0, count: 90), nil, nil, nil, nil)
         }
 
         if dcMean == 0 { dcMean = redMean }
         dcMean = dcMean * 0.92 + redMean * 0.08
-        let ac = -(redMean - dcMean) // inverted absorbance correlates with systolic peak
+        let ac = -(redMean - dcMean)
         let filtered = 0.65 * prevFiltered + 0.35 * ac
 
         samples.append((time, filtered))
         if samples.count > 180 { samples.removeFirst() }
 
-        // Peak detection with refractory period (0.35s => max 171 BPM)
-        if samples.count > 12 {
+        if samples.count > 12 && prevTime > 0 {
             let recent = samples.suffix(45).map { abs($0.v) }
             let rms = Darwin.sqrt(recent.reduce(0) { $0 + $1 * $1 } / Double(max(1, recent.count)))
             if prevFiltered > prevPrevFiltered && prevFiltered > filtered && prevFiltered > rms * 0.65 {
+                let peakT = prevTime
                 if lastPeakTime > 0 {
-                    let dt = time - lastPeakTime
+                    let dt = peakT - lastPeakTime
                     if dt >= 0.35 && dt <= 1.65 {
-                        let rr = dt * 1000.0
-                        rrIntervalsMs.append(rr)
+                        rrIntervalsMs.append(dt * 1000.0)
                         if rrIntervalsMs.count > 24 { rrIntervalsMs.removeFirst() }
-                        lastPeakTime = time
+                        lastPeakTime = peakT
                     } else if dt > 1.65 {
-                        lastPeakTime = time
+                        lastPeakTime = peakT
                     }
                 } else {
-                    lastPeakTime = time
+                    lastPeakTime = peakT
                 }
             }
         }
         prevPrevFiltered = prevFiltered
         prevFiltered = filtered
+        prevTime = time
 
         var wave = samples.suffix(90).map { $0.v }
-        if wave.count < 90 {
-            wave = Array(repeating: 0, count: 90 - wave.count) + wave
-        }
+        if wave.count < 90 { wave = Array(repeating: 0, count: 90 - wave.count) + wave }
 
         var bpmOut: Int? = nil
         var rmssdOut: Double? = nil
@@ -173,7 +226,8 @@ private nonisolated final class PPGDSPState: @unchecked Sendable {
         if rrIntervalsMs.count >= 3 {
             let meanRR = rrIntervalsMs.reduce(0, +) / Double(rrIntervalsMs.count)
             bpmOut = Int((60000.0 / meanRR).rounded())
-            let variance = rrIntervalsMs.reduce(0) { $0 + pow($1 - meanRR, 2) } / Double(rrIntervalsMs.count)
+            // Sample variance (N - 1) for unbiased SDNN
+            let variance = rrIntervalsMs.reduce(0) { $0 + pow($1 - meanRR, 2) } / Double(max(1, rrIntervalsMs.count - 1))
             sdnnOut = Darwin.sqrt(variance)
             var sqDiffSum = 0.0
             for i in 1..<rrIntervalsMs.count {
@@ -197,8 +251,7 @@ extension PPGHeartRatePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
         let strideBytes = CVPixelBufferGetBytesPerRow(pb)
         guard let base = CVPixelBufferGetBaseAddress(pb)?.assumingMemoryBound(to: UInt8.self) else { return }
 
-        var rSum = 0.0, gSum = 0.0
-        var count = 0
+        var rSum = 0.0, gSum = 0.0, count = 0
         for y in stride(from: h / 4, to: (3 * h) / 4, by: 4) {
             let row = base.advanced(by: y * strideBytes)
             for x in stride(from: w / 4, to: (3 * w) / 4, by: 4) {
@@ -210,11 +263,16 @@ extension PPGHeartRatePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
         }
         let rMean = rSum / Double(max(1, count))
         let gMean = gSum / Double(max(1, count))
-        let now = CACurrentMediaTime()
-        let result = dsp.process(redMean: rMean, greenMean: gMean, time: now)
+        let pts = CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+        let time = pts.isFinite && pts > 0 ? pts : CACurrentMediaTime()
+        let result = dsp.process(redMean: rMean, greenMean: gMean, time: time)
+
+        // Throttle SwiftUI updates to ~15 Hz
+        guard time - lastUITick >= 0.065 || lastUITick == 0 else { return }
+        lastUITick = time
 
         Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self, self.isActive else { return }
             self.fingerDetected = result.finger
             self.waveform = result.wave
             self.bpm = result.bpm
@@ -243,6 +301,7 @@ private struct PPGHeartRateView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plugin.bpm.map { "\($0) BPM" } ?? "-- BPM")
                         .font(.system(size: 20, weight: .bold, design: .monospaced))
+                        .monospacedDigit()
                         .foregroundStyle(plugin.fingerDetected ? LabTheme.crimson : LabTheme.primaryText)
                     Text(plugin.statusText)
                         .font(.system(size: 11))
@@ -251,15 +310,10 @@ private struct PPGHeartRateView: View {
                 }
                 Spacer()
                 Button(plugin.isActive ? "Stop" : "Measure") { plugin.toggle(context: context) }
-                    .font(.system(size: 12, weight: .bold))
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 38)
-                    .background(plugin.isActive ? LabTheme.crimson.opacity(0.14) : LabTheme.crimson.opacity(0.10))
-                    .foregroundStyle(LabTheme.crimson)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .buttonStyle(LabActionButtonStyle(color: LabTheme.crimson, isActive: plugin.isActive))
             }
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 MetricCell(label: "LAST RR", value: plugin.lastRRMs.map { String(format: "%.0f ms", $0) } ?? "--")
                 MetricCell(label: "HRV RMSSD", value: plugin.rmssdMs.map { String(format: "%.1f ms", $0) } ?? "--")
                 MetricCell(label: "SDNN", value: plugin.sdnnMs.map { String(format: "%.1f ms", $0) } ?? "--")

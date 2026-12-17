@@ -22,22 +22,22 @@ import UniformTypeIdentifiers
 // MARK: - Scientific Light Theme Design Tokens (No Gradients, No Emojis)
 
 enum LabTheme {
-    static let canvas = Color(red: 0.955, green: 0.962, blue: 0.972)
+    static let canvas = Color(red: 0.949, green: 0.957, blue: 0.973)
     static let cardSurface = Color.white
-    static let wellSurface = Color(red: 0.935, green: 0.945, blue: 0.960)
-    static let hairline = Color(red: 0.81, green: 0.84, blue: 0.88)
-    static let primaryText = Color(red: 0.08, green: 0.11, blue: 0.16)
-    static let secondaryText = Color(red: 0.36, green: 0.42, blue: 0.50)
+    static let wellSurface = Color(red: 0.941, green: 0.949, blue: 0.965)
+    static let hairline = Color(red: 0.855, green: 0.878, blue: 0.914)
+    static let primaryText = Color(red: 0.075, green: 0.106, blue: 0.165)
+    static let secondaryText = Color(red: 0.376, green: 0.431, blue: 0.514)
 
     // Scientific Instrumentation Accents
-    static let cobalt = Color(red: 0.07, green: 0.33, blue: 0.72)
-    static let teal = Color(red: 0.05, green: 0.48, blue: 0.50)
-    static let emerald = Color(red: 0.08, green: 0.50, blue: 0.24)
-    static let amber = Color(red: 0.71, green: 0.36, blue: 0.04)
-    static let crimson = Color(red: 0.73, green: 0.11, blue: 0.11)
-    static let slate = Color(red: 0.20, green: 0.26, blue: 0.34)
-    static let navy = Color(red: 0.11, green: 0.22, blue: 0.48)
-    static let copper = Color(red: 0.72, green: 0.26, blue: 0.08)
+    static let cobalt = Color(red: 0.08, green: 0.35, blue: 0.78)
+    static let teal = Color(red: 0.04, green: 0.49, blue: 0.52)
+    static let emerald = Color(red: 0.06, green: 0.52, blue: 0.28)
+    static let amber = Color(red: 0.74, green: 0.38, blue: 0.04)
+    static let crimson = Color(red: 0.75, green: 0.13, blue: 0.15)
+    static let slate = Color(red: 0.22, green: 0.28, blue: 0.37)
+    static let navy = Color(red: 0.12, green: 0.23, blue: 0.52)
+    static let copper = Color(red: 0.72, green: 0.27, blue: 0.09)
 
     static let minTap: CGFloat = 44.0
 }
@@ -46,9 +46,7 @@ enum LabTheme {
 
 enum SensorWidgetID: String, CaseIterable, Identifiable, Codable {
     case atomicTime
-    case skyMap
-    case powerPMU
-    case temperature
+    case powerThermal
     case opticalDepth
     case manualCamera
     case gnssLocation
@@ -65,56 +63,65 @@ enum SensorWidgetID: String, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
+    var category: InstrumentCategory {
+        switch self {
+        case .atomicTime, .gnssLocation, .level, .motionIMU, .headphoneIMU:
+            return .motionPhysics
+        case .powerThermal, .tapticLab, .computeNet:
+            return .siliconSystem
+        case .opticalDepth, .manualCamera, .flashlight:
+            return .opticsVision
+        case .acousticFFT:
+            return .acousticsDSP
+        case .satellite, .radiosBLE, .nfcRfid:
+            return .rfConnectivity
+        }
+    }
+
     var title: String {
         switch self {
-        case .atomicTime:   return "Atomic Time, Sun & Moon"
-        case .skyMap:       return "Celestial Sky Planetarium"
-        case .powerPMU:     return "Power & PMU Wattage"
-        case .temperature:  return "Thermal & Ambient Temperature"
-        case .opticalDepth: return "LiDAR 3D Scan, Lux & Light Meter"
-        case .manualCamera: return "Manual Camera & Photonic Engine"
-        case .gnssLocation: return "GNSS, Wireframe Globe & Compass"
+        case .atomicTime:   return "Atomic Time, Sun, Moon & Sky"
+        case .powerThermal: return "Power, PMU & Thermal"
+        case .opticalDepth: return "LiDAR Depth, Lux & Light Meter"
+        case .manualCamera: return "Manual Camera & ProRAW Lab"
+        case .gnssLocation: return "GNSS, Globe, GPX & PDR"
         case .satellite:    return "Satellite Link & Orbital Radar"
         case .level:        return "Dual-Axis Spirit Level"
-        case .motionIMU:    return "IMU, EMF & Barometer"
+        case .motionIMU:    return "Motion, Vib FFT, EMF & Vario"
         case .headphoneIMU: return "AirPods Spatial IMU"
-        case .acousticFFT:  return "Acoustic FFT, Lock-In & Tuner"
+        case .acousticFFT:  return "Acoustic FFT, Waterfall & Tuner"
         case .tapticLab:    return "Taptic Resonance Lab"
-        case .computeNet:   return "CPU, Speed Test & ProMotion"
-        case .radiosBLE:    return "Radios, BLE 5.3 & LAN Radar"
+        case .computeNet:   return "CPU, GPU Bench & ProMotion"
+        case .radiosBLE:    return "Cellular, Local Radio & Proximity"
         case .nfcRfid:      return "NFC & 13.56 MHz RFID Lab"
-        case .flashlight:   return "Optical Torch & Morse Lab"
+        case .flashlight:   return "Torch, Strobe RPM & Morse Lab"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .atomicTime:   return "SNTP atomic clock, Sun & Moon ephemeris"
-        case .skyMap:       return "Live GPS + IMU interactive star projection"
-        case .powerPMU:     return "Wattage graph, IOKit PMU, step estimator"
-        case .temperature:  return "Die thermal state, battery probe, local air temp"
-        case .opticalDepth: return "Fullscreen LiDAR, 3D ASC/XYZ/PTS/PLY, Light Meter"
-        case .manualCamera: return "Photonic Engine, Long Exposure, Log, HDR, GPS"
-        case .gnssLocation: return "Dual-frequency GPS, 3D wireframe globe, north"
-        case .satellite:    return "Off-grid readiness, LEO satellite aiming radar"
-        case .level:        return "2-axis bubble level, incline angle, zero-cal"
-        case .motionIMU:    return "Seismograph, EMF, barometer + 10 Hz CSV log"
+        case .atomicTime:   return "SNTP clock, Solar/Lunar ephemeris, Sky Map"
+        case .powerThermal: return "Battery wattage, PMU, thermal & local air temp"
+        case .opticalDepth: return "LiDAR heatmap, 3D point cloud, 4-lens, Light Meter"
+        case .manualCamera: return "Photonic Engine, Long Exp, ProRAW DNG, Macro stack"
+        case .gnssLocation: return "L1+L5 GPS, 3D globe, GPX/KML tracks, Indoor PDR"
+        case .satellite:    return "Off-grid readiness, orbital sky-azimuth radar"
+        case .level:        return "2-axis bullseye bubble, incline, zero calibration"
+        case .motionIMU:    return "9-axis IMU, 100 Hz FFT, EMF anomaly, QNH vario"
         case .headphoneIMU: return "Head pitch, roll, yaw via AirPods IMU"
-        case .acousticFFT:  return "48-band FFT, lock-in amp, chromatic tuner"
+        case .acousticFFT:  return "48-band FFT, waterfall, lock-in amp, tuner"
         case .tapticLab:    return "Continuous drive, resonance sweeps, BPM"
-        case .computeNet:   return "Per-core CPU, multi-filetype speed test, OLED Hz"
-        case .radiosBLE:    return "Scrollable FM IP scan, BLE 5.3, LAN, proximity"
-        case .nfcRfid:      return "13.56 MHz RFID/NFC read/write & HCE builder"
-        case .flashlight:   return "Precision torch dimmer, strobe, Morse TX"
+        case .computeNet:   return "Per-core CPU, Metal/vDSP bench, OLED Hz, RAM"
+        case .radiosBLE:    return "Cellular tech, local IP, GPS broadcast radio, IR"
+        case .nfcRfid:      return "13.56 MHz RFID/NFC read/write & APDU builder"
+        case .flashlight:   return "Dimmer, 1–60 Hz RPM strobe, Morse TX, Lightbox"
         }
     }
 
     var icon: String {
         switch self {
         case .atomicTime:   return "clock.badge.checkmark"
-        case .skyMap:       return "star.circle"
-        case .powerPMU:     return "bolt.batteryblock"
-        case .temperature:  return "thermometer.medium"
+        case .powerThermal: return "bolt.batteryblock"
         case .opticalDepth: return "camera.metering.matrix"
         case .manualCamera: return "camera.aperture"
         case .gnssLocation: return "globe"
@@ -134,9 +141,7 @@ enum SensorWidgetID: String, CaseIterable, Identifiable, Codable {
     var accent: Color {
         switch self {
         case .atomicTime:   return LabTheme.cobalt
-        case .skyMap:       return LabTheme.navy
-        case .powerPMU:     return LabTheme.emerald
-        case .temperature:  return LabTheme.crimson
+        case .powerThermal: return LabTheme.emerald
         case .opticalDepth: return LabTheme.teal
         case .manualCamera: return LabTheme.slate
         case .gnssLocation: return LabTheme.cobalt
@@ -156,83 +161,75 @@ enum SensorWidgetID: String, CaseIterable, Identifiable, Codable {
     var infoOverview: String {
         switch self {
         case .atomicTime:
-            return "Synchronizes directly with Apple's Stratum-1/2 NTP atomic time servers over UDP and anchors the offset to the monotonic clock for 20 Hz sub-millisecond readouts, paired with Solar and Lunar ephemeris."
-        case .skyMap:
-            return "Full-screen interactive planetarium fusing GPS coordinates, Local Sidereal Time, and the 9-axis IMU rotation matrix to identify 55 bright stars, 8 constellations, Sun, and Moon."
-        case .powerPMU:
-            return "Probes the Power Management Unit (IOKit AppleSmartBattery) for voltage, current, and wattage, with an automatic hardware-calibrated 5%-step wattage estimator for sandboxed iOS builds."
-        case .temperature:
-            return "iPhones lack an external ambient air thermometer. This module combines internal silicon thermal state (ProcessInfo.thermalState), IOKit battery temperature probing where available, and GPS-matched local meteorological air temperature, dew point, and humidity."
+            return "Synchronizes with Stratum-1/2 NTP atomic time servers over UDP anchored to the monotonic clock for 20 Hz readouts, paired with Solar/Lunar ephemeris and the fullscreen Celestial Sky Planetarium."
+        case .powerThermal:
+            return "Unified battery, PMU wattage probe / 5%-step estimator, silicon thermal state envelope, internal battery probe (when accessible), and on-demand GPS-matched meteorological air temperature, dew point, and humidity."
         case .opticalDepth:
-            return "Centered and full-screen ARKit LiDAR depth imaging, 3D LiDAR point-cloud object scanning with ASC/XYZ/PTS/PLY export, 4-lens Lux/Kelvin/Mired photometry, an ISO/Shutter/f-stop photographic Light Meter, Dual MultiCam, and Front TrueDepth tracking."
+            return "Centered and full-screen ARKit LiDAR depth imaging, 3D LiDAR point-cloud object scanning with ASC/XYZ/PTS/PLY export, 4-lens Lux/Kelvin/Mired photometry, an ISO/Shutter/f-stop Light Meter, Dual MultiCam, and Front TrueDepth tracking."
         case .manualCamera:
-            return "Manual camera bench integrating the Photonic Engine (high-quality deep fusion), multi-frame computational long exposure, lens selection, shutter/ISO controls, physical f-stop telemetry, HDR, Apple Log color space, Auto Image Stabilization, EXIF GPS geotagging, and flash."
+            return "Unified capture bench combining Photonic Engine & multi-frame long exposure, Apple ProRAW / Bayer DNG capture with full EXIF/DNG/MakerApple inspection, and automated macro focus-bracket sequencing."
         case .gnssLocation:
-            return "Dual-frequency GNSS receiver (L1+L5) with 6-decimal coordinates, MSL altitude, speed, True/Magnetic North heading, and an interactive 3D wireframe globe oriented to your live GPS position and compass bearing."
+            return "Dual-frequency GNSS receiver (L1+L5) with 3D orthographic wireframe globe, compass & solar azimuth alignment, GPX/KML track & waypoint navigation, and Indoor PDR dead-reckoning using the shared pedometer."
         case .satellite:
-            return "Monitors off-grid cellular loss and hardware satellite eligibility (iPhone 14+), paired with a live overhead Globalstar LEO / GNSS satellite sky-azimuth radar using GPS + 9-axis IMU aiming."
+            return "Monitors off-grid cellular loss and hardware satellite eligibility (iPhone 14+), paired with a polar sky-azimuth aiming radar displaying modeled Globalstar LEO and GPS/Galileo MEO orbital geometry."
         case .level:
-            return "High-precision 2-axis surface bubble level and single-axis inclinometer driven by the 20 Hz fused IMU, featuring user-defined zero-point calibration and audible/haptic level lock feedback."
+            return "High-precision 2-axis surface bubble level and single-axis inclinometer driven by the shared 20 Hz fused IMU with zero-point calibration and haptic lock feedback."
         case .motionIMU:
-            return "20 Hz fused 9-axis IMU (accelerometer, gyroscope, magnetometer EMF flux), barometric pressure, relative altitude, pedometer, 3-channel oscilloscope, and 10 Hz CSV/JSON recording."
+            return "Unified inertial & environmental hub backed by a single shared CMMotionManager/CMAltimeter: 9-axis overview & 10 Hz logger, 100 Hz 3-axis vibration FFT, calibrated EMF anomaly vector scope, and QNH barometric variometer with optional audio tone."
         case .headphoneIMU:
             return "Connects to the independent 9-axis spatial IMU inside paired AirPods Pro, AirPods Max, or AirPods (3rd gen+) to measure head orientation and relative yaw."
         case .acousticFFT:
-            return "4096-point Hann-windowed vDSP FFT across 48 logarithmic bands, dual-phase quadrature Lock-In Amplifier with phasor scope, chromatic Instrument Tuner, and 10 Hz CSV/JSON logging."
+            return "Single-engine AVAudioEngine acoustic suite: 4096-pt 48-band Hann vDSP FFT with harmonics, configurable 10–30 s scrolling waterfall spectrogram, quadrature Lock-In Amplifier, chromatic tuner, and 10 Hz CSV/JSON logger."
         case .tapticLab:
-            return "Drives the linear resonant Taptic Engine via CoreHaptics with transient pulses, continuous live modulation, resonance frequency sweeps with closed-loop accelerometer peak detection, and a BPM metronome."
+            return "Drives the linear resonant Taptic Engine via CoreHaptics with transient pulses, continuous modulation, resonance frequency sweeps with closed-loop accelerometer peak detection, pattern presets, and BPM metronome."
         case .computeNet:
-            return "Darwin kernel telemetry for per-core CPU load, live BSD network throughput, adaptive ProMotion OLED refresh rate, RAM/storage, and an active multi-file-type internet speed & latency tester."
+            return "Darwin kernel telemetry for per-core CPU load, live BSD network throughput, adaptive ProMotion OLED refresh rate, RAM/storage/uptime, plus an on-demand Metal GPU, Accelerate vDSP matrix, and CoreML device inspector."
         case .radiosBLE:
-            return "Active network/cellular telemetry, scrollable Bluetooth 5.3 RSSI scanner, scrollable Bonjour/Matter/Thread mDNS radar, scrollable GPS-matched broadcast station scanner, and IR proximity test."
+            return "Cellular radio tech, active interface, local IPv4, GPS-matched broadcast IP radio player (Radio Browser), and opt-in IR proximity sensor test. Dedicated BLE GATT/iBeacon and mDNS tools live in their own focused cards."
         case .nfcRfid:
-            return "13.56 MHz HF NFC/RFID reader and writer using CoreNFC (ISO 14443, ISO 15693, MIFARE, FeliCa, NDEF) plus custom APDU / HCE payload formatter for transit, access, and loyalty data."
+            return "13.56 MHz HF NFC/RFID reader and writer using CoreNFC (ISO 14443, ISO 15693, MIFARE, FeliCa, NDEF) plus custom APDU / HCE payload formatter."
         case .flashlight:
-            return "Stepless Rear True Tone LED torch controller (1-100%), calibrated frequency strobe (1-20 Hz), custom text-to-Morse optical transmitter with SOS mode, and color-temperature screen lightbox."
+            return "Unified Rear True Tone LED torch controller combining stepless dimmer (5–100%), calibrated 1–60 Hz optical strobe tachometer with RPM/duty-cycle & x2/div2 harmonics, Morse optical TX with SOS, and color-temperature screen lightbox."
         }
     }
 
     var hardwareSource: String {
         switch self {
-        case .atomicTime:   return "Network.framework UDP SNTP | CACurrentMediaTime | Meeus Ephemeris"
-        case .skyMap:       return "CoreLocation GNSS | CoreMotion Rotation Matrix | J2000 Catalog"
-        case .powerPMU:     return "IOKit AppleSmartBattery | UIDevice Battery | ThermalState"
-        case .temperature:  return "ProcessInfo.ThermalState | IOKit Probe | Open-Meteo GPS Station"
+        case .atomicTime:   return "Network.framework UDP SNTP | CACurrentMediaTime | Meeus | Sky Map"
+        case .powerThermal: return "IOKit AppleSmartBattery | UIDevice | ThermalState | Open-Meteo"
         case .opticalDepth: return "ARKit LiDAR SceneDepth | PointCloud Exporter | AVFoundation Lux"
-        case .manualCamera: return "AVCapturePhotoOutput | Photonic Engine | ImageIO EXIF GPS | Photos"
-        case .gnssLocation: return "Dual-Frequency GNSS | Magnetometer | 3D Orthographic Wireframe"
-        case .satellite:    return "NWPathMonitor | CoreTelephony | IMU Sky-Pointing Polar Radar"
-        case .level:        return "CoreMotion Fused Gravity Vector | Taptic Level Lock"
-        case .motionIMU:    return "High-g Accel | HDR Gyro | Magnetometer | Barometer | Pedometer"
+        case .manualCamera: return "AVCapturePhotoOutput | ProRAW DNG | Focus Bracket | ImageIO EXIF"
+        case .gnssLocation: return "Dual-Frequency GNSS | Magnetometer | GPX/KML | Shared Pedometer"
+        case .satellite:    return "NWPathMonitor | CoreTelephony | Modeled Orbital Polar Radar"
+        case .level:        return "Shared CoreMotion Gravity Vector | Taptic Level Lock"
+        case .motionIMU:    return "Shared CMMotionManager (20/100 Hz) | vDSP FFT | CMAltimeter QNH"
         case .headphoneIMU: return "CMHeadphoneMotionManager | Paired AirPods 9-Axis IMU"
-        case .acousticFFT:  return "AVAudioEngine | Accelerate vDSP 4096-pt FFT | Quadrature Lock-In"
+        case .acousticFFT:  return "Single AVAudioEngine | vDSP 4096-pt FFT | Waterfall | Lock-In"
         case .tapticLab:    return "CoreHaptics Dynamic Engine | Closed-Loop Accelerometer"
-        case .computeNet:   return "Darwin host_processor_info | URLSession Multi-Payload Speed Test"
-        case .radiosBLE:    return "CoreBluetooth 5.3 | NWBrowser mDNS | Radio Browser IP | Proximity"
+        case .computeNet:   return "Darwin host_processor_info | Metal GPU | Accelerate vDSP | CoreML"
+        case .radiosBLE:    return "NWPathMonitor | CoreTelephony | Radio Browser IP | IR Proximity"
         case .nfcRfid:      return "CoreNFC NFCTagReaderSession | NFCNDEFReaderSession | 13.56 MHz"
-        case .flashlight:   return "AVCaptureDevice Torch Hardware | Calibrated Optical Morse Timer"
+        case .flashlight:   return "AVCaptureDevice Torch | 1–60 Hz RPM Strobe | Morse | Lightbox"
         }
     }
 
     var usageTips: String {
         switch self {
-        case .atomicTime:   return "Tap Sync after changing networks to re-measure NTP drift. Wait for GPS lock to unlock live Moon and Sun elevation."
-        case .skyMap:       return "Move the phone in a gentle figure-8 if sky heading drifts, or switch to Manual Drag indoors."
-        case .powerPMU:     return "On iOS 18+, direct IOKit PMU access is sandboxed; leave the dashboard open across a 5% battery tick to lock in estimated wattage."
-        case .temperature:  return "Internal readings reflect device silicon/battery heat, not room air. Tap Fetch Local Air to pull live meteorological air temperature for your GPS location."
-        case .opticalDepth: return "Tap Fullscreen for an unobstructed LiDAR viewfinder, or Start 3D Scan while panning slowly around an object to export ASC, XYZ, PTS, or PLY point clouds."
-        case .manualCamera: return "iPhone lenses have fixed physical apertures; choose the desired lens for its native f-stop. Enable Multi-Frame Long Exposure for tripod exposures up to 15 seconds."
-        case .gnssLocation: return "Drag the 3D wireframe globe to inspect coordinates manually, or enable Lock to GPS to track your live bearing."
-        case .satellite:    return "Apple restricts direct RF satellite transmission to iOS system services; use this radar to check off-grid status and locate clear sky windows toward overhead satellites."
-        case .level:        return "Lay the iPhone flat on a reference surface and tap Zero to calibrate relative slope measurements."
-        case .motionIMU:    return "Tap Record IMU for 10 Hz logging, then inspect traces point-by-point in the Local Data Viewer."
-        case .headphoneIMU: return "Ensure AirPods are worn and actively connected before tapping Start."
-        case .acousticFFT:  return "Swipe between FFT, Lock-In Amp, and Tuner tabs. Use Lock Peak to track a dominant frequency."
+        case .atomicTime:   return "Tap Sync after changing networks to re-measure NTP drift. Launch the Celestial Sky Map directly from this card once GPS locks."
+        case .powerThermal: return "Switch between Power/PMU and Thermal/Air tabs. On iOS 18+, direct IOKit PMU access is sandboxed; leave the app open across a 5% battery tick to lock in estimated wattage."
+        case .opticalDepth: return "Tap Fullscreen for an unobstructed LiDAR viewfinder, or Start 3D Scan to export ASC, XYZ, PTS, or PLY point clouds. Starting any camera tool cleanly pauses competing camera/torch instruments."
+        case .manualCamera: return "Switch cleanly between Photo/Long Exp, ProRAW DNG, and Macro Focus Bracket tabs. iPhone lenses have fixed physical apertures."
+        case .gnssLocation: return "Use Globe & Fix for live coordinates, GPX Track to record/export routes & navigate back to waypoints, or Indoor PDR for dead-reckoning."
+        case .satellite:    return "Orbital positions use representative Globalstar LEO / GNSS MEO seeds (not live TLE feeds). Apple restricts direct RF satellite transmission to iOS system services."
+        case .level:        return "Lay the iPhone flat on a reference surface and tap Zero Cal to calibrate relative slope measurements."
+        case .motionIMU:    return "Opening the Vib FFT tab automatically requests 100 Hz sampling from the single shared IMU; switching away restores 20 Hz to save power."
+        case .headphoneIMU: return "Ensure compatible AirPods or Beats are worn and connected before tapping Start."
+        case .acousticFFT:  return "All four modes (FFT, Waterfall, Lock-In, Tuner) share a single 4096-pt audio engine. Adjusting the Waterfall window changes scrolling duration (10–30 s)."
         case .tapticLab:    return "Place the phone flat on a desk and run a Resonance Sweep to measure structural peak vibration."
-        case .computeNet:   return "Select a file profile (JSON, Image, Binary Stream, Archive) and tap Run Speed Test to benchmark real throughput and latency."
-        case .radiosBLE:    return "Scroll directly inside the Radio, BLE, and LAN lists to inspect all discovered stations and nearby devices."
-        case .nfcRfid:      return "iPhone hardware operates exclusively at 13.56 MHz HF NFC/RFID (ISO 14443 / ISO 15693). Arbitrary card emulation (HCE) requires Apple's restricted com.apple.developer.nfc.hce entitlement; use Write NDEF Tag to program physical tags."
-        case .flashlight:   return "Avoid high-duty strobe at 100% brightness for extended periods to prevent LED thermal throttling."
+        case .computeNet:   return "Use the Benchmark tab to run GPU + matrix benchmarks; for internet speed tests, use the Network Diagnostics card."
+        case .radiosBLE:    return "Use the dedicated Bluetooth Lab and mDNS Inspector cards for GATT exploration, iBeacon TX, and LAN TXT inspection."
+        case .nfcRfid:      return "iPhone hardware operates exclusively at 13.56 MHz HF NFC/RFID. Arbitrary card emulation (HCE) requires Apple's restricted entitlement."
+        case .flashlight:   return "Toggle Strobe and use x2 / div2 to lock onto rotating fan/motor harmonics. Avoid prolonged 100% strobe to prevent LED thermal throttling."
         }
     }
 }
@@ -259,8 +256,8 @@ final class DashboardLayoutStore: ObservableObject {
         didSet { save() }
     }
 
-    private let storageKey = "iPhoneSensorHub.WidgetLayout.v4"
-    private let legacyStorageKey = "iPhoneSensorHub.WidgetLayout.v3"
+    private let storageKey = "iPhoneSensorHub.WidgetLayout.v5"
+    private let legacyStorageKeys = ["iPhoneSensorHub.WidgetLayout.v4", "iPhoneSensorHub.WidgetLayout.v3"]
     private var knownPlugins: [any InstrumentPlugin] = []
 
     init() {
@@ -347,7 +344,7 @@ final class DashboardLayoutStore: ObservableObject {
             compactSet = []
             enabledPluginCategories = Set(InstrumentCategory.allCases)
         case .fieldNav:
-            enabledSet = [.atomicTime, .gnssLocation, .satellite, .level, .temperature, .flashlight, .skyMap, .motionIMU]
+            enabledSet = [.atomicTime, .gnssLocation, .satellite, .level, .powerThermal, .flashlight, .motionIMU]
             compactSet = []
             enabledPluginCategories = [.motionPhysics]
         case .opticalPhoto:
@@ -355,11 +352,11 @@ final class DashboardLayoutStore: ObservableObject {
             compactSet = []
             enabledPluginCategories = [.opticsVision]
         case .rfHardware:
-            enabledSet = [.computeNet, .radiosBLE, .nfcRfid, .powerPMU, .temperature, .acousticFFT, .tapticLab]
+            enabledSet = [.computeNet, .radiosBLE, .nfcRfid, .powerThermal, .acousticFFT, .tapticLab]
             compactSet = []
             enabledPluginCategories = [.rfConnectivity, .acousticsDSP, .siliconSystem]
         case .lowPower:
-            enabledSet = [.atomicTime, .powerPMU, .temperature, .level]
+            enabledSet = [.atomicTime, .powerThermal, .level]
             compactSet = [.atomicTime]
             enabledPluginCategories = []
         }
@@ -384,14 +381,36 @@ final class DashboardLayoutStore: ObservableObject {
     }
 
     private func load() {
-        let rawData = UserDefaults.standard.data(forKey: storageKey) ?? UserDefaults.standard.data(forKey: legacyStorageKey)
+        let rawData: Data? = {
+            if let d = UserDefaults.standard.data(forKey: storageKey) { return d }
+            for key in legacyStorageKeys {
+                if let d = UserDefaults.standard.data(forKey: key) { return d }
+            }
+            return nil
+        }()
+
         if let data = rawData,
            let decoded = try? JSONDecoder().decode([SensorWidgetConfig].self, from: data),
            !decoded.isEmpty {
-            var merged = decoded
-            let existingIDs = Set(decoded.map { $0.id })
-            for id in SensorWidgetID.allCases where !existingIDs.contains(id.rawValue) {
+            let builtInIDs = Set(SensorWidgetID.allCases.map(\.rawValue))
+            let remapped: [String: String] = [
+                "powerPMU": "powerThermal",
+                "temperature": "powerThermal",
+                "skyMap": "atomicTime"
+            ]
+            var merged: [SensorWidgetConfig] = []
+            var seen = Set<String>()
+            for cfg in decoded {
+                let targetID = remapped[cfg.id] ?? cfg.id
+                guard !seen.contains(targetID) else { continue }
+                // Keep known built-ins and plugin.* IDs (syncPlugins prunes retired plugins)
+                guard builtInIDs.contains(targetID) || targetID.hasPrefix("plugin.") else { continue }
+                seen.insert(targetID)
+                merged.append(SensorWidgetConfig(id: targetID, isEnabled: cfg.isEnabled, isCompact: cfg.isCompact))
+            }
+            for id in SensorWidgetID.allCases where !seen.contains(id.rawValue) {
                 merged.append(SensorWidgetConfig(id: id.rawValue, isEnabled: true, isCompact: false))
+                seen.insert(id.rawValue)
             }
             widgets = merged
         } else {
@@ -422,13 +441,23 @@ final class AtomicTimeManager: ObservableObject {
     private var anchorMonotonic: TimeInterval = CACurrentMediaTime()
     private var anchorAtomicEpoch: TimeInterval = Date().timeIntervalSince1970
     private var displayTimer: Timer?
+    private var activeConnection: NWConnection?
+    private var syncGeneration: Int = 0
+    private var timeoutWorkItem: DispatchWorkItem?
     private let ntpQueue = DispatchQueue(label: "com.sensorhub.sntp", qos: .userInitiated)
 
     init() {
         start()
     }
 
+    deinit {
+        displayTimer?.invalidate()
+        timeoutWorkItem?.cancel()
+        activeConnection?.cancel()
+    }
+
     func start() {
+        guard !isActive || displayTimer == nil else { return }
         isActive = true
         syncNow()
         displayTimer?.invalidate()
@@ -443,13 +472,38 @@ final class AtomicTimeManager: ObservableObject {
 
     func stop() {
         isActive = false
+        syncGeneration &+= 1
+        timeoutWorkItem?.cancel()
+        timeoutWorkItem = nil
+        activeConnection?.cancel()
+        activeConnection = nil
         displayTimer?.invalidate()
         displayTimer = nil
     }
 
     func syncNow(host: String = "time.apple.com") {
+        syncGeneration &+= 1
+        let gen = syncGeneration
+        timeoutWorkItem?.cancel()
+        activeConnection?.cancel()
         syncStatus = "Querying \(host)..."
         let connection = NWConnection(host: NWEndpoint.Host(host), port: 123, using: .udp)
+        activeConnection = connection
+
+        let timeout = DispatchWorkItem { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, self.syncGeneration == gen else { return }
+                self.activeConnection?.cancel()
+                self.activeConnection = nil
+                if host == "time.apple.com" {
+                    self.syncNow(host: "time.nist.gov")
+                } else {
+                    self.syncStatus = "Offline (Using System Clock)"
+                }
+            }
+        }
+        timeoutWorkItem = timeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.5, execute: timeout)
 
         connection.stateUpdateHandler = { [weak self] state in
             switch state {
@@ -463,7 +517,9 @@ final class AtomicTimeManager: ObservableObject {
                     if let sendErr {
                         connection.cancel()
                         Task { @MainActor [weak self] in
-                            self?.syncStatus = "SNTP Send Error: \(sendErr.localizedDescription)"
+                            guard let self, self.syncGeneration == gen else { return }
+                            self.timeoutWorkItem?.cancel()
+                            self.syncStatus = "SNTP Send Error: \(sendErr.localizedDescription)"
                         }
                         return
                     }
@@ -475,10 +531,12 @@ final class AtomicTimeManager: ObservableObject {
 
                         guard recvErr == nil, let data, data.count >= 48 else {
                             Task { @MainActor [weak self] in
+                                guard let self, self.syncGeneration == gen else { return }
+                                self.timeoutWorkItem?.cancel()
                                 if host == "time.apple.com" {
-                                    self?.syncNow(host: "time.nist.gov")
+                                    self.syncNow(host: "time.nist.gov")
                                 } else {
-                                    self?.syncStatus = "Offline (Using System Clock)"
+                                    self.syncStatus = "Offline (Using System Clock)"
                                 }
                             }
                             return
@@ -491,11 +549,13 @@ final class AtomicTimeManager: ObservableObject {
                         let rtt = Swift.max(0.0, (t4Epoch - t1Epoch) - (t3 - t2))
                         let offset = ((t2 - t1Epoch) + (t3 - t4Epoch)) / 2.0
                         let trueNowEpoch = t4Epoch + offset
-                        let monoUsed = t4Mono + (t4Mono - t1Mono) * 0.0
+                        _ = t1Mono
 
                         Task { @MainActor [weak self] in
-                            guard let self else { return }
-                            self.anchorMonotonic = monoUsed
+                            guard let self, self.syncGeneration == gen else { return }
+                            self.timeoutWorkItem?.cancel()
+                            self.activeConnection = nil
+                            self.anchorMonotonic = t4Mono
                             self.anchorAtomicEpoch = trueNowEpoch
                             self.offsetMs = offset * 1000.0
                             self.roundTripMs = rtt * 1000.0
@@ -509,7 +569,14 @@ final class AtomicTimeManager: ObservableObject {
             case .failed(let err):
                 connection.cancel()
                 Task { @MainActor [weak self] in
-                    self?.syncStatus = "SNTP Failed: \(err.localizedDescription)"
+                    guard let self, self.syncGeneration == gen else { return }
+                    self.timeoutWorkItem?.cancel()
+                    self.activeConnection = nil
+                    if host == "time.apple.com" {
+                        self.syncNow(host: "time.nist.gov")
+                    } else {
+                        self.syncStatus = "SNTP Failed: \(err.localizedDescription)"
+                    }
                 }
             default:
                 break
@@ -586,6 +653,7 @@ final class PowerTelemetryManager: ObservableObject {
     }
 
     deinit {
+        timer?.invalidate()
         if let handle = ioKitHandle {
             dlclose(handle)
         }
@@ -810,11 +878,14 @@ final class TemperatureTelemetryManager: ObservableObject {
         return String(format: "%.1f C", c)
     }
 
+    private var fetchTask: Task<Void, Never>? = nil
+
     func fetchLocalAmbientTemperature(lat: Double?, lon: Double?) {
         guard let lat, let lon else {
             ambientStatusText = "Awaiting GPS coordinates to query local meteorological station."
             return
         }
+        fetchTask?.cancel()
         isFetchingAmbient = true
         ambientStatusText = String(format: "Querying Open-Meteo (%.3f, %.3f)...", lat, lon)
 
@@ -824,12 +895,14 @@ final class TemperatureTelemetryManager: ObservableObject {
             return
         }
 
-        Task {
+        fetchTask = Task { [weak self] in
+            guard let self else { return }
             defer { self.isFetchingAmbient = false }
             var req = URLRequest(url: url)
             req.timeoutInterval = 8.0
             do {
                 let (data, _) = try await URLSession.shared.data(for: req)
+                try Task.checkCancellation()
                 let decoded = try JSONDecoder().decode(OpenMeteoResponse.self, from: data)
                 guard let cur = decoded.current else {
                     self.ambientStatusText = "No meteorological payload returned."
@@ -846,9 +919,13 @@ final class TemperatureTelemetryManager: ObservableObject {
                     let b = 237.7
                     let alpha = ((a * t) / (b + t)) + Darwin.log(rh / 100.0)
                     self.dewPointC = (b * alpha) / (a - alpha)
+                } else {
+                    self.dewPointC = nil
                 }
                 self.lastAmbientFetch = Date()
                 self.ambientStatusText = "Local meteorological ambient telemetry locked (Open-Meteo)."
+            } catch is CancellationError {
+                // Superseded by newer request
             } catch {
                 self.ambientStatusText = "Ambient query failed: \(error.localizedDescription)"
             }
@@ -1061,9 +1138,10 @@ final class LocationSensorManager: NSObject, ObservableObject, CLLocationManager
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
-        Task { @MainActor in
+        Task { @MainActor [weak self] in
+            guard let self else { return }
             self.authorizationStatus = status
-            if status == .authorizedWhenInUse || status == .authorizedAlways {
+            if self.isActive && (status == .authorizedWhenInUse || status == .authorizedAlways) {
                 self.start()
             }
         }
@@ -1084,7 +1162,8 @@ final class LocationSensorManager: NSObject, ObservableObject, CLLocationManager
         let sun = Self.computeSolarPosition(latDeg: lat, lonDeg: lon, date: now)
         let moon = Self.computeMoonTelemetry(latDeg: lat, lonDeg: lon, date: now)
 
-        Task { @MainActor in
+        Task { @MainActor [weak self] in
+            guard let self, self.isActive else { return }
             self.lastLocation = loc
             self.latitude = lat
             self.longitude = lon
@@ -1102,6 +1181,7 @@ final class LocationSensorManager: NSObject, ObservableObject, CLLocationManager
     }
 
     private func maybeReverseGeocode(location: CLLocation) {
+        guard isActive else { return }
         if let last = lastGeocodeDate, Date().timeIntervalSince(last) < 120 { return }
         lastGeocodeDate = Date()
         geocoder.reverseGeocodeLocation(location) { [weak self] placemarks, _ in
@@ -1121,7 +1201,8 @@ final class LocationSensorManager: NSObject, ObservableObject, CLLocationManager
         let trueH = newHeading.trueHeading >= 0 ? newHeading.trueHeading : nil
         let magH = newHeading.magneticHeading >= 0 ? newHeading.magneticHeading : nil
         let acc = newHeading.headingAccuracy
-        Task { @MainActor in
+        Task { @MainActor [weak self] in
+            guard let self, self.isActive else { return }
             self.trueHeadingDeg = trueH
             self.magneticHeadingDeg = magH
             self.headingAccuracyDeg = acc
@@ -1392,9 +1473,11 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
     private var sampleTimer: Timer?
     private var sweepTimer: Timer?
     private var sweepIndex: Int = 0
-    private let sessionQueue = DispatchQueue(label: "com.sensorhub.camera", qos: .userInitiated)
+    private var pipelineGeneration: Int = 0
     private nonisolated let depthThrottle = DepthRenderThrottle()
     private nonisolated let pointCloudStore = PointCloudAccumulator()
+    private nonisolated(unsafe) var scanMaxRangeMirror: Float = 2.5
+    weak var sharedContext: SharedSensorContext?
 
     private let sweepDefinitions: [(id: String, label: String, posLabel: String, type: AVCaptureDevice.DeviceType, pos: AVCaptureDevice.Position)] = [
         ("back-wide", "Main 48MP", "REAR", .builtInWideAngleCamera, .back),
@@ -1444,46 +1527,79 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
         return "1/\(Int(denom))s"
     }
 
-    func setMode(_ newMode: OpticalMode) {
-        guard mode != newMode else { return }
+    func setMode(_ newMode: OpticalMode, keepScanning: Bool = false) {
+        if mode == newMode {
+            if newMode == .off {
+                stopAllPipelines()
+            }
+            return
+        }
         stopAllPipelines()
         mode = newMode
+        let gen = pipelineGeneration
+
         switch newMode {
         case .off:
             statusText = "Optical pipeline paused"
+            sharedContext?.releaseResources(ownerID: "core.opticalDepth")
         case .lidarAR:
-            requestCameraAndRun { self.startLiDARSession() }
+            sharedContext?.acquireResources([.camera], ownerID: "core.opticalDepth", label: "LiDAR / Optical") { [weak self] in
+                self?.setMode(.off)
+            }
+            requestCameraAndRun(generation: gen) {
+                self.startLiDARSession(generation: gen)
+                if keepScanning { self.begin3DPointCapture() }
+            }
         case .photometerSweep:
-            requestCameraAndRun { self.startPhotometerSweep() }
+            sharedContext?.acquireResources([.camera], ownerID: "core.opticalDepth", label: "4-Lens Photometer") { [weak self] in
+                self?.setMode(.off)
+            }
+            requestCameraAndRun(generation: gen) { self.startPhotometerSweep(generation: gen) }
         case .lightMeter:
-            requestCameraAndRun { self.startSingleLensMeter() }
+            sharedContext?.acquireResources([.camera], ownerID: "core.opticalDepth", label: "Light Meter") { [weak self] in
+                self?.setMode(.off)
+            }
+            requestCameraAndRun(generation: gen) { self.startSingleLensMeter(generation: gen) }
         case .multiCamDual:
-            requestCameraAndRun { self.startDualMultiCam() }
+            sharedContext?.acquireResources([.camera], ownerID: "core.opticalDepth", label: "Dual MultiCam") { [weak self] in
+                self?.setMode(.off)
+            }
+            requestCameraAndRun(generation: gen) { self.startDualMultiCam(generation: gen) }
         case .trueDepthFace:
-            requestCameraAndRun { self.startTrueDepthFaceSession() }
+            sharedContext?.acquireResources([.camera], ownerID: "core.opticalDepth", label: "TrueDepth Face") { [weak self] in
+                self?.setMode(.off)
+            }
+            requestCameraAndRun(generation: gen) { self.startTrueDepthFaceSession(generation: gen) }
         }
     }
 
-    private func requestCameraAndRun(_ action: @escaping @MainActor () -> Void) {
+    private func requestCameraAndRun(generation gen: Int, _ action: @escaping @MainActor () -> Void) {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
+            guard pipelineGeneration == gen, mode != .off else { return }
             action()
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) { granted in
-                Task { @MainActor in
-                    if granted { action() } else {
+                Task { @MainActor [weak self] in
+                    guard let self, self.pipelineGeneration == gen, self.mode != .off else { return }
+                    if granted {
+                        action()
+                    } else {
                         self.statusText = "Camera Permission Denied"
                         self.mode = .off
+                        self.sharedContext?.releaseResources(ownerID: "core.opticalDepth")
                     }
                 }
             }
         default:
             statusText = "Enable Camera access in Settings"
             mode = .off
+            sharedContext?.releaseResources(ownerID: "core.opticalDepth")
         }
     }
 
     func stopAllPipelines() {
+        pipelineGeneration &+= 1
         stop3DObjectScan()
         sampleTimer?.invalidate(); sampleTimer = nil
         sweepTimer?.invalidate(); sweepTimer = nil
@@ -1494,8 +1610,8 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
 
         if let sessionToStop = captureSession {
             captureSession = nil
-            sessionQueue.async {
-                sessionToStop.stopRunning()
+            SharedCameraQueue.queue.async {
+                if sessionToStop.isRunning { sessionToStop.stopRunning() }
             }
         }
     }
@@ -1503,7 +1619,16 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
     // MARK: LiDAR 3D Object Scan & Point Cloud Export (ASC / XYZ / PTS / PLY)
 
     func start3DObjectScan() {
-        if mode != .lidarAR { setMode(.lidarAR) }
+        scanMaxRangeMirror = scanMaxRangeM
+        if mode != .lidarAR {
+            setMode(.lidarAR, keepScanning: true)
+            return
+        }
+        begin3DPointCapture()
+    }
+
+    private func begin3DPointCapture() {
+        scanMaxRangeMirror = scanMaxRangeM
         exportedScanURL = nil
         pointCloudStore.clear()
         scannedPointCount = 0
@@ -1588,66 +1713,83 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
         }
     }
 
-    private func startLiDARSession() {
+    private func startLiDARSession(generation gen: Int) {
         guard ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) else {
             statusText = "LiDAR Scanner unavailable (Requires iPhone Pro)"
+            mode = .off
+            sharedContext?.releaseResources(ownerID: "core.opticalDepth")
             return
         }
-        let session = ARSession()
-        session.delegate = self
-        let config = ARWorldTrackingConfiguration()
-        config.frameSemantics = ARWorldTrackingConfiguration.supportsFrameSemantics(.smoothedSceneDepth)
-            ? .smoothedSceneDepth
-            : .sceneDepth
-        config.isLightEstimationEnabled = true
-        session.run(config, options: [.resetTracking])
-        arSession = session
-        statusText = "Streaming Float32 LiDAR Depth & 3D Point Engine"
-    }
-
-    private func startTrueDepthFaceSession() {
-        guard ARFaceTrackingConfiguration.isSupported else {
-            statusText = "TrueDepth Face Tracking unavailable"
-            return
-        }
-        let session = ARSession()
-        session.delegate = self
-        let config = ARFaceTrackingConfiguration()
-        config.isLightEstimationEnabled = true
-        session.run(config, options: [.resetTracking])
-        arSession = session
-        statusText = "Tracking Front TrueDepth Face & Gaze (Mirror-Corrected)"
-    }
-
-    private func startSingleLensMeter() {
-        statusText = "Live Light Meter (Rear Main 48MP Photometry)"
-        activateSweepLens(at: 0)
-        sampleTimer = Timer.scheduledTimer(withTimeInterval: 0.20, repeats: true) { [weak self] _ in
+        // Wait for any previous AVCaptureSession stop queued on SharedCameraQueue to finish before starting ARKit.
+        SharedCameraQueue.queue.async { [weak self] in
             Task { @MainActor [weak self] in
-                self?.sampleActiveDevices()
+                guard let self, self.pipelineGeneration == gen, self.mode == .lidarAR else { return }
+                let session = ARSession()
+                session.delegate = self
+                let config = ARWorldTrackingConfiguration()
+                config.frameSemantics = ARWorldTrackingConfiguration.supportsFrameSemantics(.smoothedSceneDepth)
+                    ? .smoothedSceneDepth
+                    : .sceneDepth
+                config.isLightEstimationEnabled = true
+                session.run(config, options: [.resetTracking])
+                self.arSession = session
+                self.statusText = "Streaming Float32 LiDAR Depth & 3D Point Engine"
             }
         }
     }
 
-    private func startPhotometerSweep() {
+    private func startTrueDepthFaceSession(generation gen: Int) {
+        guard ARFaceTrackingConfiguration.isSupported else {
+            statusText = "TrueDepth Face Tracking unavailable"
+            mode = .off
+            sharedContext?.releaseResources(ownerID: "core.opticalDepth")
+            return
+        }
+        SharedCameraQueue.queue.async { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, self.pipelineGeneration == gen, self.mode == .trueDepthFace else { return }
+                let session = ARSession()
+                session.delegate = self
+                let config = ARFaceTrackingConfiguration()
+                config.isLightEstimationEnabled = true
+                session.run(config, options: [.resetTracking])
+                self.arSession = session
+                self.statusText = "Tracking Front TrueDepth Face & Gaze (Mirror-Corrected)"
+            }
+        }
+    }
+
+    private func startSingleLensMeter(generation gen: Int) {
+        statusText = "Live Light Meter (Rear Main 48MP Photometry)"
+        activateSweepLens(at: 0, generation: gen)
+        sampleTimer = Timer.scheduledTimer(withTimeInterval: 0.20, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.pipelineGeneration == gen, self.mode == .lightMeter else { return }
+                self.sampleActiveDevices()
+            }
+        }
+    }
+
+    private func startPhotometerSweep(generation gen: Int) {
         statusText = "Sweeping all 4 lenses (1.3s per lens)..."
         sweepIndex = 0
-        activateSweepLens(at: 0)
+        activateSweepLens(at: 0, generation: gen)
         sweepTimer = Timer.scheduledTimer(withTimeInterval: 1.3, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, self.mode == .photometerSweep else { return }
+                guard let self, self.pipelineGeneration == gen, self.mode == .photometerSweep else { return }
                 self.sweepIndex = (self.sweepIndex + 1) % self.sweepDefinitions.count
-                self.activateSweepLens(at: self.sweepIndex)
+                self.activateSweepLens(at: self.sweepIndex, generation: gen)
             }
         }
         sampleTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.sampleActiveDevices()
+                guard let self, self.pipelineGeneration == gen, self.mode == .photometerSweep else { return }
+                self.sampleActiveDevices()
             }
         }
     }
 
-    private func activateSweepLens(at index: Int) {
+    private func activateSweepLens(at index: Int, generation gen: Int) {
         let def = sweepDefinitions[index]
         guard let device = AVCaptureDevice.default(def.type, for: .video, position: def.pos) else {
             activeSweepLensName = "\(def.label) (N/A)"
@@ -1660,8 +1802,8 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
         let newSession = AVCaptureSession()
         captureSession = newSession
 
-        sessionQueue.async {
-            oldSession?.stopRunning()
+        SharedCameraQueue.queue.async { [weak self] in
+            if let oldSession, oldSession.isRunning { oldSession.stopRunning() }
             newSession.beginConfiguration()
             newSession.sessionPreset = .low
             if let input = try? AVCaptureDeviceInput(device: device), newSession.canAddInput(input) {
@@ -1670,11 +1812,16 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
             let output = AVCaptureVideoDataOutput()
             if newSession.canAddOutput(output) { newSession.addOutput(output) }
             newSession.commitConfiguration()
-            newSession.startRunning()
+            Task { @MainActor [weak self] in
+                guard let self, self.pipelineGeneration == gen, self.captureSession === newSession else { return }
+                SharedCameraQueue.queue.async {
+                    newSession.startRunning()
+                }
+            }
         }
     }
 
-    private func startDualMultiCam() {
+    private func startDualMultiCam(generation gen: Int) {
         guard AVCaptureMultiCamSession.isMultiCamSupported else {
             statusText = "MultiCam unavailable — switching to 4-Lens Sweep"
             setMode(.photometerSweep)
@@ -1683,6 +1830,8 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
         guard let backDevice = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
               let frontDevice = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front) else {
             statusText = "Dual cameras unavailable"
+            mode = .off
+            sharedContext?.releaseResources(ownerID: "core.opticalDepth")
             return
         }
 
@@ -1696,7 +1845,7 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
         let multiSession = AVCaptureMultiCamSession()
         captureSession = multiSession
 
-        sessionQueue.async {
+        SharedCameraQueue.queue.async { [weak self] in
             multiSession.beginConfiguration()
             for dev in [backDevice, frontDevice] {
                 if let input = try? AVCaptureDeviceInput(device: dev), multiSession.canAddInput(input) {
@@ -1712,12 +1861,18 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
                 }
             }
             multiSession.commitConfiguration()
-            multiSession.startRunning()
+            Task { @MainActor [weak self] in
+                guard let self, self.pipelineGeneration == gen, self.captureSession === multiSession else { return }
+                SharedCameraQueue.queue.async {
+                    multiSession.startRunning()
+                }
+            }
         }
 
         sampleTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.sampleActiveDevices()
+                guard let self, self.pipelineGeneration == gen, self.mode == .multiCamDual else { return }
+                self.sampleActiveDevices()
             }
         }
     }
@@ -1766,11 +1921,23 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
         }
     }
 
+    nonisolated func session(_ session: ARSession, didFailWithError error: Error) {
+        let msg = error.localizedDescription
+        Task { @MainActor [weak self] in
+            guard let self, self.arSession === session else { return }
+            self.statusText = "AR Session Error: \(msg)"
+            self.stopAllPipelines()
+            self.mode = .off
+            self.sharedContext?.releaseResources(ownerID: "core.opticalDepth")
+        }
+    }
+
     nonisolated func session(_ session: ARSession, didUpdate frame: ARFrame) {
-        // Accumulate 3D LiDAR point cloud if object scan is active
-        if let newCount = pointCloudStore.ingestFrame(frame, maxRangeM: 3.5) {
+        // Accumulate 3D LiDAR point cloud using user-selected max range
+        if let newCount = pointCloudStore.ingestFrame(frame, maxRangeM: Swift.max(0.5, scanMaxRangeMirror)) {
             Task { @MainActor [weak self] in
-                self?.scannedPointCount = newCount
+                guard let self, self.arSession === session else { return }
+                self.scannedPointCount = newCount
             }
         }
 
@@ -1799,7 +1966,7 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
             }
 
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, self.arSession === session, self.mode == .trueDepthFace else { return }
                 self.faceDetected = true
                 self.faceDistanceMM = distMM
                 self.gazeVector = gaze
@@ -1813,7 +1980,7 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
         if let depthData = frame.smoothedSceneDepth ?? frame.sceneDepth {
             let rendered = Self.renderDepthHeatmap(pixelBuffer: depthData.depthMap)
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, self.arSession === session, self.mode == .lidarAR else { return }
                 self.depthBitmap = rendered.image
                 self.centerDistanceM = rendered.centerM
                 self.minDistanceM = rendered.minM
@@ -1823,7 +1990,7 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
             }
         } else {
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, self.arSession === session else { return }
                 if self.mode == .trueDepthFace { self.faceDetected = false }
                 self.arAmbientLumens = lumens
                 self.arColorTempKelvin = kelvin
@@ -1994,56 +2161,81 @@ final class ManualCameraManager: NSObject, ObservableObject, AVCapturePhotoCaptu
     let captureSession = AVCaptureSession()
     private var photoOutput = AVCapturePhotoOutput()
     private var currentDevice: AVCaptureDevice?
-    private let sessionQueue = DispatchQueue(label: "com.sensorhub.manualcam", qos: .userInitiated)
+    private var sessionGeneration: Int = 0
+    private var isWantingActive: Bool = false
     private var pendingLocation: CLLocation? = nil
     private var stackFrames: [CIImage] = []
     private var stackRemainingCount: Int = 0
     private var stackTotalCount: Int = 0
     private let ciContext = CIContext()
+    weak var sharedContext: SharedSensorContext?
 
     func startCamera() {
+        sessionGeneration &+= 1
+        let gen = sessionGeneration
+        isWantingActive = true
+        sharedContext?.acquireResources([.camera], ownerID: "core.manualCamera", label: "Manual Camera") { [weak self] in
+            self?.stopCamera()
+        }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
-            configureSession(for: selectedLens)
+            configureSession(for: selectedLens, generation: gen)
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) { granted in
-                Task { @MainActor in
-                    if granted { self.configureSession(for: self.selectedLens) }
-                    else { self.statusText = "Camera permission denied" }
+                Task { @MainActor [weak self] in
+                    guard let self, self.sessionGeneration == gen, self.isWantingActive else { return }
+                    if granted {
+                        self.configureSession(for: self.selectedLens, generation: gen)
+                    } else {
+                        self.statusText = "Camera permission denied"
+                        self.isWantingActive = false
+                        self.sharedContext?.releaseResources(ownerID: "core.manualCamera")
+                    }
                 }
             }
         default:
             statusText = "Enable Camera access in Settings"
+            isWantingActive = false
+            sharedContext?.releaseResources(ownerID: "core.manualCamera")
         }
     }
 
     func stopCamera() {
+        sessionGeneration &+= 1
+        isWantingActive = false
+        isCapturing = false
+        stackFrames.removeAll()
+        stackRemainingCount = 0
+        stackTotalCount = 0
         let sess = captureSession
-        sessionQueue.async {
+        SharedCameraQueue.queue.async {
             if sess.isRunning { sess.stopRunning() }
         }
         isSessionRunning = false
         statusText = "Manual Camera Standby"
+        sharedContext?.releaseResources(ownerID: "core.manualCamera")
     }
 
     func selectLens(_ lens: ManualCameraLens) {
         selectedLens = lens
-        if isSessionRunning {
-            configureSession(for: lens)
+        if isSessionRunning || isWantingActive {
+            sessionGeneration &+= 1
+            configureSession(for: lens, generation: sessionGeneration)
         }
     }
 
-    private func configureSession(for lens: ManualCameraLens) {
+    private func configureSession(for lens: ManualCameraLens, generation gen: Int) {
         let sess = captureSession
         let pOut = photoOutput
         let wantHDR = hdrEnabled
         let wantLog = appleLogEnabled
         let wantStab = autoStabilizationEnabled
 
-        sessionQueue.async {
+        SharedCameraQueue.queue.async { [weak self] in
             guard let device = AVCaptureDevice.default(lens.deviceType, for: .video, position: lens.position) else {
                 Task { @MainActor [weak self] in
-                    self?.statusText = "\(lens.rawValue) unavailable on this device"
+                    guard let self, self.sessionGeneration == gen else { return }
+                    self.statusText = "\(lens.rawValue) unavailable on this device"
                 }
                 return
             }
@@ -2051,8 +2243,10 @@ final class ManualCameraManager: NSObject, ObservableObject, AVCapturePhotoCaptu
             sess.beginConfiguration()
             sess.sessionPreset = .photo
             for existing in sess.inputs { sess.removeInput(existing) }
+            var addedInput = false
             if let input = try? AVCaptureDeviceInput(device: device), sess.canAddInput(input) {
                 sess.addInput(input)
+                addedInput = true
             }
             if !sess.outputs.contains(pOut), sess.canAddOutput(pOut) {
                 sess.addOutput(pOut)
@@ -2066,24 +2260,32 @@ final class ManualCameraManager: NSObject, ObservableObject, AVCapturePhotoCaptu
                 logAvailable = false
             }
 
-            try? device.lockForConfiguration()
-            if device.activeFormat.isVideoHDRSupported {
-                device.automaticallyAdjustsVideoHDREnabled = false
-                device.isVideoHDREnabled = wantHDR
+            if (try? device.lockForConfiguration()) != nil {
+                if device.activeFormat.isVideoHDRSupported {
+                    device.automaticallyAdjustsVideoHDREnabled = false
+                    device.isVideoHDREnabled = wantHDR
+                }
+                if #available(iOS 17.0, *), wantLog, logAvailable {
+                    device.activeColorSpace = .appleLog
+                } else if device.activeFormat.supportedColorSpaces.contains(.P3_D65) {
+                    device.activeColorSpace = .P3_D65
+                }
+                device.unlockForConfiguration()
             }
-            if #available(iOS 17.0, *), wantLog, logAvailable {
-                device.activeColorSpace = .appleLog
-            } else if device.activeFormat.supportedColorSpaces.contains(.P3_D65) {
-                device.activeColorSpace = .P3_D65
-            }
-            device.unlockForConfiguration()
 
             if let conn = pOut.connection(with: .video), conn.isVideoStabilizationSupported {
                 conn.preferredVideoStabilizationMode = wantStab ? .auto : .off
             }
 
             sess.commitConfiguration()
-            if !sess.isRunning { sess.startRunning() }
+            guard addedInput else {
+                Task { @MainActor [weak self] in
+                    guard let self, self.sessionGeneration == gen else { return }
+                    self.statusText = "Failed to bind \(lens.rawValue) input"
+                    self.stopCamera()
+                }
+                return
+            }
 
             let fStop = device.lensAperture
             let minI = device.activeFormat.minISO
@@ -2092,7 +2294,15 @@ final class ManualCameraManager: NSObject, ObservableObject, AVCapturePhotoCaptu
             let maxD = Swift.min(1.0, CMTimeGetSeconds(device.activeFormat.maxExposureDuration))
 
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, self.sessionGeneration == gen, self.isWantingActive else {
+                    SharedCameraQueue.queue.async {
+                        if sess.isRunning { sess.stopRunning() }
+                    }
+                    return
+                }
+                SharedCameraQueue.queue.async {
+                    if !sess.isRunning { sess.startRunning() }
+                }
                 self.currentDevice = device
                 self.physicalAperture = fStop
                 self.minISO = minI
@@ -2119,9 +2329,10 @@ final class ManualCameraManager: NSObject, ObservableObject, AVCapturePhotoCaptu
         let wantStab = autoStabilizationEnabled
         let pOut = photoOutput
 
-        sessionQueue.async {
+        SharedCameraQueue.queue.async {
             do {
                 try device.lockForConfiguration()
+                defer { device.unlockForConfiguration() }
                 if manual {
                     let cmDur = CMTimeMakeWithSeconds(targetSec, preferredTimescale: 1_000_000)
                     device.setExposureModeCustom(duration: cmDur, iso: targetISO)
@@ -2140,7 +2351,6 @@ final class ManualCameraManager: NSObject, ObservableObject, AVCapturePhotoCaptu
                         device.activeColorSpace = .P3_D65
                     }
                 }
-                device.unlockForConfiguration()
                 if let conn = pOut.connection(with: .video), conn.isVideoStabilizationSupported {
                     conn.preferredVideoStabilizationMode = wantStab ? .auto : .off
                 }
@@ -2239,7 +2449,8 @@ final class ManualCameraManager: NSObject, ObservableObject, AVCapturePhotoCaptu
             }
         }
         if let cg = ciContext.createCGImage(blended, from: first.extent) {
-            let ui = UIImage(cgImage: cg, scale: 1.0, orientation: .right)
+            let uiOrient: UIImage.Orientation = (selectedLens == .frontTrueDepth) ? .leftMirrored : .right
+            let ui = UIImage(cgImage: cg, scale: 1.0, orientation: uiOrient)
             lastCapturedImage = ui
             if let jpeg = ui.jpegData(compressionQuality: 0.94) {
                 let finalData = geotaggingEnabled ? (injectGPSMetadata(into: jpeg, location: pendingLocation) ?? jpeg) : jpeg
@@ -2341,6 +2552,111 @@ final class MotionSensorManager: ObservableObject {
 
     var onVibrationSample: ((Double) -> Void)? = nil
 
+    // Single-owner fan-out callbacks so plugins never instantiate duplicate CMMotionManager / CMAltimeter / CMPedometer.
+    private var rateRequests: [String: Double] = [:]
+    private var deviceMotionSubscribers: [String: (CMDeviceMotion) -> Void] = [:]
+    private nonisolated let rawLock = NSLock()
+    private nonisolated(unsafe) var rawAccelSubscribers: [String: (Double, Double, Double, TimeInterval) -> Void] = [:]
+    private var altimeterSubscribers: [String: @MainActor (Double, Double, TimeInterval) -> Void] = [:]
+    private var pedometerSubscribers: [String: @MainActor (Int, Double?, Double?, Date) -> Void] = [:]
+    private var lastHistoryAppendTime: TimeInterval = 0
+    private var lastUITickTime: TimeInterval = 0
+    private var isRawAccelRunning: Bool = false
+
+    func requestRate(_ hz: Double, ownerID: String) {
+        rateRequests[ownerID] = hz
+        applyEffectiveRate()
+    }
+
+    func releaseRate(ownerID: String) {
+        rateRequests.removeValue(forKey: ownerID)
+        applyEffectiveRate()
+    }
+
+    var effectiveDeviceMotionHz: Double {
+        Swift.max(20.0, rateRequests.values.max() ?? 20.0)
+    }
+
+    private func applyEffectiveRate() {
+        let hz = effectiveDeviceMotionHz
+        motionManager.deviceMotionUpdateInterval = 1.0 / hz
+        motionManager.accelerometerUpdateInterval = 1.0 / Swift.max(100.0, hz)
+    }
+
+    func subscribeDeviceMotion(ownerID: String, handler: @escaping (CMDeviceMotion) -> Void) {
+        deviceMotionSubscribers[ownerID] = handler
+    }
+
+    func unsubscribeDeviceMotion(ownerID: String) {
+        deviceMotionSubscribers.removeValue(forKey: ownerID)
+    }
+
+    nonisolated func subscribeRawAccel(ownerID: String, handler: @escaping (Double, Double, Double, TimeInterval) -> Void) {
+        rawLock.lock()
+        rawAccelSubscribers[ownerID] = handler
+        let count = rawAccelSubscribers.count
+        rawLock.unlock()
+        if count > 0 {
+            Task { @MainActor [weak self] in
+                self?.startRawAccelIfNeeded()
+            }
+        }
+    }
+
+    nonisolated func unsubscribeRawAccel(ownerID: String) {
+        rawLock.lock()
+        rawAccelSubscribers.removeValue(forKey: ownerID)
+        let count = rawAccelSubscribers.count
+        rawLock.unlock()
+        if count == 0 {
+            Task { @MainActor [weak self] in
+                self?.stopRawAccelIfIdle()
+            }
+        }
+    }
+
+    func subscribeAltimeter(ownerID: String, handler: @escaping @MainActor (Double, Double, TimeInterval) -> Void) {
+        altimeterSubscribers[ownerID] = handler
+    }
+
+    func unsubscribeAltimeter(ownerID: String) {
+        altimeterSubscribers.removeValue(forKey: ownerID)
+    }
+
+    func subscribePedometer(ownerID: String, handler: @escaping @MainActor (Int, Double?, Double?, Date) -> Void) {
+        pedometerSubscribers[ownerID] = handler
+    }
+
+    func unsubscribePedometer(ownerID: String) {
+        pedometerSubscribers.removeValue(forKey: ownerID)
+    }
+
+    private func startRawAccelIfNeeded() {
+        guard isActive, !isRawAccelRunning, motionManager.isAccelerometerAvailable else { return }
+        isRawAccelRunning = true
+        motionManager.accelerometerUpdateInterval = 1.0 / 100.0
+        motionManager.startAccelerometerUpdates(to: motionQueue) { [weak self] data, _ in
+            guard let self, let data else { return }
+            self.rawLock.lock()
+            let handlers = Array(self.rawAccelSubscribers.values)
+            self.rawLock.unlock()
+            let a = data.acceleration
+            let ts = data.timestamp
+            for h in handlers { h(a.x, a.y, a.z, ts) }
+        }
+    }
+
+    private func stopRawAccelIfIdle() {
+        guard isRawAccelRunning else { return }
+        rawLock.lock()
+        let empty = rawAccelSubscribers.isEmpty
+        rawLock.unlock()
+        if empty {
+            motionManager.stopAccelerometerUpdates()
+            isRawAccelRunning = false
+        }
+    }
+
     var calibratedPitchDeg: Double { pitchDeg - levelZeroPitchDeg }
     var calibratedRollDeg: Double { rollDeg - levelZeroRollDeg }
     var combinedTiltDeg: Double {
@@ -2393,13 +2709,14 @@ final class MotionSensorManager: ObservableObject {
         isActive = true
 
         if motionManager.isDeviceMotionAvailable {
-            motionManager.deviceMotionUpdateInterval = 1.0 / 20.0
+            applyEffectiveRate()
             let available = CMMotionManager.availableAttitudeReferenceFrames()
             let frame: CMAttitudeReferenceFrame = available.contains(.xTrueNorthZVertical)
                 ? .xTrueNorthZVertical
                 : .xMagneticNorthZVertical
             motionManager.startDeviceMotionUpdates(using: frame, to: motionQueue) { [weak self] data, _ in
                 guard let data else { return }
+                let ts = data.timestamp
                 let gx = data.gravity.x + data.userAcceleration.x
                 let gy = data.gravity.y + data.userAcceleration.y
                 let gz = data.gravity.z + data.userAcceleration.z
@@ -2425,35 +2742,55 @@ final class MotionSensorManager: ObservableObject {
                 let mMag = Darwin.sqrt((mx * mx) + (my * my) + (mz * mz))
 
                 Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    self.accelX = gx; self.accelY = gy; self.accelZ = gz; self.totalG = gMag
-                    self.userVibrationG = vibG
-                    self.gyroX = rx; self.gyroY = ry; self.gyroZ = rz
-                    self.rollDeg = rDeg; self.pitchDeg = pDeg; self.yawDeg = yDeg
-                    self.attitudeMatrix = rotMat
-                    self.magX = mx; self.magY = my; self.magZ = mz; self.magMagnitudeUT = mMag
+                    guard let self, self.isActive else { return }
+                    // Forward EVERY sample to high-rate subscribers (Physics Lab, Vehicle G-G)
+                    for sub in self.deviceMotionSubscribers.values {
+                        sub(data)
+                    }
+                    // Throttle SwiftUI @Published dashboard updates to ~20 Hz even when IMU runs at 100 Hz
+                    if ts - self.lastUITickTime >= 0.048 || self.lastUITickTime == 0 {
+                        self.lastUITickTime = ts
+                        self.accelX = gx; self.accelY = gy; self.accelZ = gz; self.totalG = gMag
+                        self.userVibrationG = vibG
+                        self.gyroX = rx; self.gyroY = ry; self.gyroZ = rz
+                        self.rollDeg = rDeg; self.pitchDeg = pDeg; self.yawDeg = yDeg
+                        self.attitudeMatrix = rotMat
+                        self.magX = mx; self.magY = my; self.magZ = mz; self.magMagnitudeUT = mMag
+                    }
                     self.onVibrationSample?(vibG)
 
-                    self.seismographHistory.append(vibG)
-                    if self.seismographHistory.count > 60 { self.seismographHistory.removeFirst() }
+                    if ts - self.lastHistoryAppendTime >= 0.05 || self.lastHistoryAppendTime == 0 {
+                        self.lastHistoryAppendTime = ts
+                        self.seismographHistory.append(vibG)
+                        if self.seismographHistory.count > 60 { self.seismographHistory.removeFirst() }
 
-                    self.magHistory.append(mMag)
-                    if self.magHistory.count > 60 { self.magHistory.removeFirst() }
+                        self.magHistory.append(mMag)
+                        if self.magHistory.count > 60 { self.magHistory.removeFirst() }
+                    }
                 }
             }
         }
+
+        rawLock.lock()
+        let needRaw = !rawAccelSubscribers.isEmpty
+        rawLock.unlock()
+        if needRaw { startRawAccelIfNeeded() }
 
         if CMAltimeter.isRelativeAltitudeAvailable() {
             altimeter.startRelativeAltitudeUpdates(to: motionQueue) { [weak self] data, _ in
                 guard let data else { return }
                 let pKPa = data.pressure.doubleValue
                 let relAlt = data.relativeAltitude.doubleValue
+                let ts = data.timestamp
                 Task { @MainActor [weak self] in
-                    guard let self else { return }
+                    guard let self, self.isActive else { return }
                     self.pressureKPa = pKPa
                     self.relativeAltitudeM = relAlt
                     self.pressureHistory.append(pKPa * 10.0)
                     if self.pressureHistory.count > 60 { self.pressureHistory.removeFirst() }
+                    for sub in self.altimeterSubscribers.values {
+                        sub(pKPa, relAlt, ts)
+                    }
                 }
             }
         }
@@ -2463,7 +2800,8 @@ final class MotionSensorManager: ObservableObject {
                 guard let data else { return }
                 let absAlt = data.altitude
                 Task { @MainActor [weak self] in
-                    self?.absoluteAltitudeM = absAlt
+                    guard let self, self.isActive else { return }
+                    self.absoluteAltitudeM = absAlt
                 }
             }
         }
@@ -2475,10 +2813,15 @@ final class MotionSensorManager: ObservableObject {
                 let steps = data.numberOfSteps.intValue
                 let dist = data.distance?.doubleValue
                 let cad = data.currentCadence?.doubleValue
+                let endDate = data.endDate
                 Task { @MainActor [weak self] in
-                    self?.stepCount = steps
-                    self?.distanceMeters = dist
-                    self?.currentCadence = cad
+                    guard let self, self.isActive else { return }
+                    self.stepCount = steps
+                    self.distanceMeters = dist
+                    self.currentCadence = cad
+                    for sub in self.pedometerSubscribers.values {
+                        sub(steps, dist, cad, endDate)
+                    }
                 }
             }
         }
@@ -2486,8 +2829,15 @@ final class MotionSensorManager: ObservableObject {
 
     func stop() {
         isActive = false
-        stopIMULogging(save: false)
+        // Preserve any recorded IMU rows instead of discarding them silently on pause.
+        if isLoggingIMU {
+            stopIMULogging(save: true)
+        }
         motionManager.stopDeviceMotionUpdates()
+        if isRawAccelRunning {
+            motionManager.stopAccelerometerUpdates()
+            isRawAccelRunning = false
+        }
         altimeter.stopRelativeAltitudeUpdates()
         altimeter.stopAbsoluteAltitudeUpdates()
         pedometer.stopUpdates()
@@ -2569,6 +2919,7 @@ final class HeadphoneMotionSensorManager: ObservableObject {
 
     private let manager = CMHeadphoneMotionManager()
     private let queue = OperationQueue()
+    private var generation: Int = 0
 
     init() {
         queue.maxConcurrentOperationCount = 1
@@ -2585,14 +2936,17 @@ final class HeadphoneMotionSensorManager: ObservableObject {
             statusText = "No compatible AirPods / Beats IMU detected"
             return
         }
+        generation &+= 1
+        let gen = generation
         isActive = true
         statusText = "Streaming Headphone 9-Axis IMU..."
         manager.startDeviceMotionUpdates(to: queue) { [weak self] data, err in
             if let err {
                 let msg = err.localizedDescription
                 Task { @MainActor [weak self] in
-                    self?.statusText = "Headphone Error: \(msg)"
-                    self?.isActive = false
+                    guard let self, self.generation == gen else { return }
+                    self.statusText = "Headphone Error: \(msg)"
+                    self.isActive = false
                 }
                 return
             }
@@ -2602,7 +2956,7 @@ final class HeadphoneMotionSensorManager: ObservableObject {
             let y = data.attitude.yaw * 180.0 / .pi
             let g = Darwin.sqrt((data.userAcceleration.x * data.userAcceleration.x) + (data.userAcceleration.y * data.userAcceleration.y) + (data.userAcceleration.z * data.userAcceleration.z))
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, self.generation == gen, self.isActive else { return }
                 self.headPitchDeg = p
                 self.headRollDeg = r
                 self.headYawDeg = y
@@ -2613,6 +2967,7 @@ final class HeadphoneMotionSensorManager: ObservableObject {
     }
 
     func stop() {
+        generation &+= 1
         manager.stopDeviceMotionUpdates()
         isActive = false
         statusText = "Paused"
@@ -2746,13 +3101,28 @@ final class AudioSensorManager: ObservableObject {
     @Published var audioLogCount: Int = 0
     @Published var lastAudioLogMessage: String? = nil
 
+    // Absorbed Scrolling Waterfall Spectrogram (driven by the single 4096-pt FFT engine)
+    @Published var waterfallImage: UIImage? = nil
+    @Published var waterfallWindowSeconds: Double = 15.0 {
+        didSet {
+            let clamped = Swift.max(10.0, Swift.min(30.0, waterfallWindowSeconds))
+            waterfallRenderer.setWindowSeconds(clamped)
+        }
+    }
+    @Published var waterfallMaxFreqHz: Float = 16000.0
+
     private var audioEngine: AVAudioEngine?
     private let fftSize = 4096
     private let log2n = vDSP_Length(12)
+    private var sessionGeneration: Int = 0
+    private var isWantingActive: Bool = false
+    private var pendingStartLogging: Bool = false
     private nonisolated let lockInDSP = LockInDSPState()
+    private nonisolated let waterfallRenderer = AudioWaterfallRenderer()
     private var audioLogTimer: Timer?
     private var audioLogStartTime: Date = Date()
     private var audioLogRows: [AudioLogRow] = []
+    weak var sharedContext: SharedSensorContext?
 
     struct AudioLogRow: Codable {
         let elapsed_s: Double
@@ -2790,40 +3160,67 @@ final class AudioSensorManager: ObservableObject {
     }
 
     func start() {
+        sessionGeneration &+= 1
+        let gen = sessionGeneration
+        isWantingActive = true
         statusText = "Requesting Mic Permission..."
+        sharedContext?.acquireResources([.audioInput], ownerID: "core.audio", label: "Acoustic FFT") { [weak self] in
+            self?.stop()
+        }
         AVAudioApplication.requestRecordPermission { granted in
-            Task { @MainActor in
-                if granted { self.launchEngine() }
-                else {
+            Task { @MainActor [weak self] in
+                guard let self, self.sessionGeneration == gen, self.isWantingActive else { return }
+                if granted {
+                    self.launchEngine(generation: gen)
+                } else {
                     self.statusText = "Microphone Permission Denied"
                     self.isActive = false
+                    self.isWantingActive = false
+                    self.pendingStartLogging = false
+                    self.sharedContext?.releaseResources(ownerID: "core.audio")
                 }
             }
         }
     }
 
-    private func launchEngine() {
-        stop()
+    private func launchEngine(generation gen: Int) {
+        teardownEngine()
         lockInDSP.reset()
+        waterfallRenderer.reset()
+        waterfallRenderer.setWindowSeconds(waterfallWindowSeconds)
+
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers, .defaultToSpeaker])
-            try session.setActive(true)
+            try SharedAudioSessionHelper.configure(
+                category: .playAndRecord,
+                mode: .measurement,
+                options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothHFP]
+            )
             refreshAudioRoute()
 
             let engine = AVAudioEngine()
             let inputNode = engine.inputNode
             let format = inputNode.outputFormat(forBus: 0)
-            guard format.sampleRate > 0 else {
+            guard format.sampleRate > 0, format.channelCount > 0 else {
                 statusText = "Audio input format unavailable"
+                isWantingActive = false
+                sharedContext?.releaseResources(ownerID: "core.audio")
                 return
             }
 
             let sampleRate = Float(format.sampleRate)
             let sampleRateD = Double(format.sampleRate)
             let n = fftSize
+            let halfN = n / 2
             let log2nVal = log2n
             let lockInProcessor = lockInDSP
+            let wfRenderer = waterfallRenderer
+            let fMax = Swift.min(16000.0, sampleRate * 0.45)
+            waterfallMaxFreqHz = fMax
+
+            // Precompute Hann window & FFT setup once outside the audio tap.
+            var hannWindow = [Float](repeating: 0, count: n)
+            vDSP_hann_window(&hannWindow, vDSP_Length(n), Int32(vDSP_HANN_NORM))
+            let fftSetupBox = FFTSetupBox(log2n: log2nVal)
 
             inputNode.installTap(onBus: 0, bufferSize: AVAudioFrameCount(n), format: format) { [weak self] buffer, _ in
                 guard let channelData = buffer.floatChannelData?[0] else { return }
@@ -2846,17 +3243,13 @@ final class AudioSensorManager: ObservableObject {
                 let estSPL = Swift.max(25.0, Swift.min(120.0, rmsDb + 108.0))
 
                 var samples = rawSamples
-                var window = [Float](repeating: 0, count: n)
-                vDSP_hann_window(&window, vDSP_Length(n), Int32(vDSP_HANN_NORM))
-                vDSP_vmul(samples, 1, window, 1, &samples, 1, vDSP_Length(n))
+                vDSP_vmul(samples, 1, hannWindow, 1, &samples, 1, vDSP_Length(n))
 
-                let halfN = n / 2
                 var real = [Float](repeating: 0, count: halfN)
                 var imag = [Float](repeating: 0, count: halfN)
                 var magnitudes = [Float](repeating: 0, count: halfN)
 
-                if let fftSetup = vDSP_create_fftsetup(log2nVal, FFTRadix(kFFTRadix2)) {
-                    defer { vDSP_destroy_fftsetup(fftSetup) }
+                if let fftSetup = fftSetupBox.setup {
                     real.withUnsafeMutableBufferPointer { realPtr in
                         imag.withUnsafeMutableBufferPointer { imagPtr in
                             guard let rBase = realPtr.baseAddress, let iBase = imagPtr.baseAddress else { return }
@@ -2871,6 +3264,9 @@ final class AudioSensorManager: ObservableObject {
                         }
                     }
                 }
+
+                // Clear packed DC/Nyquist bin 0 so low-frequency peaks never alias to 0 Hz.
+                magnitudes[0] = 0
 
                 let binHz = sampleRate / Float(n)
                 let minBin = Swift.max(3, Int(30.0 / binHz))
@@ -2894,6 +3290,8 @@ final class AudioSensorManager: ObservableObject {
                 let centroidHz = magSum > 1e-6 ? Float(weightedFreqSum / magSum) : 0
                 let sortedPeaks = candidatePeaks.sorted { $0.mag > $1.mag }
 
+                // Scale factor 2 / N corrects vDSP_fft_zrip (2x) * vDSP_HANN_NORM (0.5) coherent amplitude.
+                let ampScale = 2.0 / Float(n)
                 var interpolatedDomHz: Float = 0
                 var top3: [HarmonicPeak] = []
                 for (rank, p) in sortedPeaks.prefix(3).enumerated() {
@@ -2905,7 +3303,7 @@ final class AudioSensorManager: ObservableObject {
                     let delta = abs(denom) > 1e-6 ? 0.5 * (a - c) / denom : 0
                     let clampedDelta = Swift.max(-0.5, Swift.min(0.5, delta))
                     let refinedHz = (Float(k) + clampedDelta) * binHz
-                    let peakBinDB = 20.0 * Darwin.log10f(Swift.max(Darwin.sqrtf(p.mag) / Float(n), 1e-6))
+                    let peakBinDB = 20.0 * Darwin.log10f(Swift.max(Darwin.sqrtf(p.mag) * ampScale, 1e-6))
                     if rank == 0 { interpolatedDomHz = refinedHz }
                     top3.append(HarmonicPeak(id: rank, frequencyHz: refinedHz, dbFS: peakBinDB))
                 }
@@ -2918,12 +3316,14 @@ final class AudioSensorManager: ObservableObject {
                     var sum: Float = 0
                     for k in lowBin..<Swift.min(highBin, halfN) { sum += Darwin.sqrtf(magnitudes[k]) }
                     let avg = sum / Float(Swift.max(1, highBin - lowBin))
-                    let db = 20.0 * Darwin.log10f(Swift.max(avg / Float(n), 1e-6))
+                    let db = 20.0 * Darwin.log10f(Swift.max(avg * ampScale, 1e-6))
                     bars[b] = Swift.min(Swift.max((db + 80.0) / 70.0, 0.03), 1.0)
                 }
 
+                let wfImg = wfRenderer.ingest(magnitudes: magnitudes, sampleRate: sampleRate, fftSize: n, maxFreqHz: fMax)
+
                 Task { @MainActor [weak self] in
-                    guard let self, self.isActive else { return }
+                    guard let self, self.sessionGeneration == gen, self.isActive else { return }
                     self.rmsDBFS = rmsDb
                     self.peakDBFS = peakDb
                     self.estimatedSPL = estSPL
@@ -2931,6 +3331,7 @@ final class AudioSensorManager: ObservableObject {
                     self.spectralCentroidHz = centroidHz
                     self.topPeaks = top3
                     self.spectrumBars = bars
+                    if let wfImg { self.waterfallImage = wfImg }
 
                     if self.peakHoldBars.count != bandCount {
                         self.peakHoldBars = bars
@@ -2960,9 +3361,16 @@ final class AudioSensorManager: ObservableObject {
             audioEngine = engine
             isActive = true
             statusText = "Live 4096-pt FFT | \(Int(sampleRate)) Hz"
+            if pendingStartLogging {
+                pendingStartLogging = false
+                startAudioLogging()
+            }
         } catch {
             statusText = "Audio Error: \(error.localizedDescription)"
             isActive = false
+            isWantingActive = false
+            pendingStartLogging = false
+            sharedContext?.releaseResources(ownerID: "core.audio")
         }
     }
 
@@ -2986,22 +3394,35 @@ final class AudioSensorManager: ObservableObject {
         tunerCents = Swift.max(-50.0, Swift.min(50.0, cents))
     }
 
-    func stop() {
-        stopAudioLogging(save: false)
+    private func teardownEngine() {
         audioEngine?.inputNode.removeTap(onBus: 0)
         audioEngine?.stop()
         audioEngine = nil
+    }
+
+    func stop() {
+        sessionGeneration &+= 1
+        isWantingActive = false
+        pendingStartLogging = false
+        // Preserve any recorded audio rows instead of silently losing them on pause/switch.
+        if isLoggingAudio {
+            stopAudioLogging(save: true)
+        }
+        teardownEngine()
         isActive = false
         statusText = "Paused"
+        sharedContext?.releaseResources(ownerID: "core.audio")
     }
 
     func toggleAudioLogging(onSaved: (() -> Void)? = nil) {
         if isLoggingAudio {
             stopAudioLogging(save: true)
             onSaved?()
-        } else {
-            if !isActive { start() }
+        } else if isActive {
             startAudioLogging()
+        } else {
+            pendingStartLogging = true
+            start()
         }
     }
 
@@ -3079,7 +3500,11 @@ final class TapticResonanceManager: ObservableObject {
     @Published var isContinuousActive: Bool = false
     @Published var isSweeping: Bool = false
     @Published var isMetronomeActive: Bool = false
-    @Published var metronomeBPM: Double = 100.0 { didSet { if isMetronomeActive { startMetronome() } } }
+    @Published var metronomeBPM: Double = 100.0 {
+        didSet {
+            if isMetronomeActive { rescheduleMetronomeTimer() }
+        }
+    }
 
     @Published var peakMeasuredG: Double = 0.0
     @Published var peakResonanceSharpnessPct: Int = 0
@@ -3103,7 +3528,14 @@ final class TapticResonanceManager: ObservableObject {
             let newEngine = try CHHapticEngine()
             newEngine.resetHandler = { [weak self] in
                 Task { @MainActor [weak self] in
+                    self?.stopAll()
+                    self?.statusText = "Haptic engine reset"
+                }
+            }
+            newEngine.stoppedHandler = { [weak self] _ in
+                Task { @MainActor [weak self] in
                     self?.isContinuousActive = false
+                    self?.isSweeping = false
                     self?.continuousPlayer = nil
                 }
             }
@@ -3312,14 +3744,31 @@ final class TapticResonanceManager: ObservableObject {
         if isMetronomeActive { stopMetronome() } else { startMetronome() }
     }
 
+    func stopAll() {
+        stopContinuousDrive()
+        stopMetronome()
+        sweepProgressTimer?.invalidate()
+        sweepProgressTimer = nil
+        isSweeping = false
+        sweepStartDate = nil
+    }
+
     private func startMetronome() {
         stopContinuousDrive()
+        sweepProgressTimer?.invalidate()
+        sweepProgressTimer = nil
+        isSweeping = false
         guard isSupported else { return }
         isMetronomeActive = true
+        statusText = String(format: "Metronome Running | %.0f BPM", metronomeBPM)
+        fireTransientPulse()
+        rescheduleMetronomeTimer()
+    }
+
+    private func rescheduleMetronomeTimer() {
         let interval = 60.0 / Swift.max(40.0, Swift.min(metronomeBPM, 220.0))
         statusText = String(format: "Metronome Running | %.0f BPM", metronomeBPM)
         metronomeTimer?.invalidate()
-        fireTransientPulse()
         metronomeTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.isMetronomeActive else { return }
@@ -3335,160 +3784,137 @@ final class TapticResonanceManager: ObservableObject {
     }
 }
 
-// MARK: - 9. Per-Core CPU, Multi-File-Type Speed Tester, ProMotion Hz, BLE 5.3 & Bonjour Radar
-
-struct BLEDeviceItem: Identifiable, Sendable {
-    let id: UUID
-    let name: String
-    let rssi: Int
-    let lastSeen: Date
-}
-
-struct LocalServiceItem: Identifiable, Hashable, Sendable {
-    let id: String
-    let name: String
-    let serviceType: String
-}
-
-enum SpeedTestFileType: String, CaseIterable, Identifiable {
-    case jsonAPI = "JSON / Text (256 KB)"
-    case imagePayload = "Image / JPEG (2 MB)"
-    case binaryVideo = "Video / Binary (10 MB)"
-    case compressedArchive = "Archive / Bulk (25 MB)"
-
-    var id: String { rawValue }
-
-    var byteTarget: Int {
-        switch self {
-        case .jsonAPI:           return 262_144
-        case .imagePayload:      return 2_097_152
-        case .binaryVideo:       return 10_485_760
-        case .compressedArchive: return 26_214_400
-        }
+private final class FFTSetupBox: @unchecked Sendable {
+    nonisolated(unsafe) let setup: FFTSetup?
+    nonisolated init(log2n: vDSP_Length) {
+        setup = vDSP_create_fftsetup(log2n, FFTRadix(kFFTRadix2))
     }
-
-    var shortLabel: String {
-        switch self {
-        case .jsonAPI:           return "JSON"
-        case .imagePayload:      return "Image"
-        case .binaryVideo:       return "Video"
-        case .compressedArchive: return "Archive"
-        }
+    deinit {
+        if let setup { vDSP_destroy_fftsetup(setup) }
     }
 }
 
-struct SpeedTestResult: Identifiable, Sendable {
-    let id = UUID()
-    let fileType: SpeedTestFileType
-    let downloadMbps: Double
-    let downloadMBps: Double
-    let latencyMs: Double
-    let jitterMs: Double
-    let bytesTransferred: Int
-    let timestamp: Date
+private final class AudioWaterfallRenderer: @unchecked Sendable {
+    private nonisolated let lock = NSLock()
+    private let cols = 140
+    private let rows = 64
+    private nonisolated(unsafe) var history: [[Float]] = []
+    private nonisolated(unsafe) var windowSeconds: Double = 15.0
+    private nonisolated(unsafe) var lastPushTime: CFTimeInterval = 0
+
+    nonisolated init() {}
+
+    nonisolated func setWindowSeconds(_ sec: Double) {
+        lock.lock()
+        windowSeconds = Swift.max(10.0, Swift.min(30.0, sec))
+        lock.unlock()
+    }
+
+    nonisolated func reset() {
+        lock.lock()
+        history.removeAll()
+        lastPushTime = 0
+        lock.unlock()
+    }
+
+    nonisolated func ingest(magnitudes: [Float], sampleRate: Float, fftSize: Int, maxFreqHz: Float) -> UIImage? {
+        let now = CACurrentMediaTime()
+        lock.lock()
+        let minStep = windowSeconds / Double(cols)
+        guard now - lastPushTime >= minStep else {
+            lock.unlock()
+            return nil
+        }
+        lastPushTime = now
+        lock.unlock()
+
+        let halfN = magnitudes.count
+        let binHz = sampleRate / Float(fftSize)
+        let fMin: Float = 50.0
+        let fMax = Swift.max(fMin + 100.0, maxFreqHz)
+        let logRatio = Darwin.logf(fMax / fMin)
+        let ampScale = 2.0 / Float(fftSize)
+
+        var col = [Float](repeating: 0, count: rows)
+        for r in 0..<rows {
+            let normLow = Float(r) / Float(rows)
+            let normHigh = Float(r + 1) / Float(rows)
+            let lowHz = fMin * Darwin.expf(logRatio * normLow)
+            let highHz = fMin * Darwin.expf(logRatio * normHigh)
+            let k0 = Swift.max(1, Swift.min(halfN - 1, Int(lowHz / binHz)))
+            let k1 = Swift.max(k0 + 1, Swift.min(halfN, Int(highHz / binHz) + 1))
+            var maxMagSq: Float = 0
+            for k in k0..<k1 {
+                if magnitudes[k] > maxMagSq { maxMagSq = magnitudes[k] }
+            }
+            let db = 20.0 * Darwin.log10f(Swift.max(Darwin.sqrtf(maxMagSq) * ampScale, 1e-6))
+            col[r] = Swift.max(0.0, Swift.min(1.0, (db + 85.0) / 75.0))
+        }
+
+        lock.lock()
+        history.append(col)
+        if history.count > cols { history.removeFirst() }
+        let snap = history
+        lock.unlock()
+
+        let w = cols
+        let h = rows
+        var rgba = [UInt8](repeating: 255, count: w * h * 4)
+        let pad = w - snap.count
+        for x in 0..<w {
+            let srcIdx = x - pad
+            for y in 0..<h {
+                let row = h - 1 - y
+                let v = (srcIdx >= 0 && srcIdx < snap.count) ? snap[srcIdx][row] : 0.0
+                let (cr, cg, cb) = Self.colorMap(v)
+                let idx = (y * w + x) * 4
+                rgba[idx] = cr
+                rgba[idx + 1] = cg
+                rgba[idx + 2] = cb
+                rgba[idx + 3] = 255
+            }
+        }
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let provider = CGDataProvider(data: Data(rgba) as CFData),
+              let cg = CGImage(
+                width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32,
+                bytesPerRow: w * 4, space: cs,
+                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent
+              ) else { return nil }
+        return UIImage(cgImage: cg)
+    }
+
+    nonisolated private static func colorMap(_ t: Float) -> (UInt8, UInt8, UInt8) {
+        let v = Swift.max(0.0, Swift.min(1.0, t))
+        if v < 0.25 {
+            let k = v / 0.25
+            return (UInt8(16 + 18 * k), UInt8(24 + 44 * k), UInt8(42 + 88 * k))
+        } else if v < 0.55 {
+            let k = (v - 0.25) / 0.30
+            return (UInt8(34 + 28 * k), UInt8(68 + 108 * k), UInt8(130 + 28 * k))
+        } else if v < 0.80 {
+            let k = (v - 0.55) / 0.25
+            return (UInt8(62 + 168 * k), UInt8(176 + 14 * k), UInt8(158 - 118 * k))
+        } else {
+            let k = (v - 0.80) / 0.20
+            return (UInt8(230 + 22 * k), UInt8(190 - 115 * k), UInt8(40 - 10 * k))
+        }
+    }
 }
+
+private final class DisplayLinkProxy: NSObject {
+    weak var owner: SystemRadioManager?
+    init(owner: SystemRadioManager) { self.owner = owner }
+    @objc func tick(_ link: CADisplayLink) {
+        owner?.onDisplayFrame(link)
+    }
+}
+
+// MARK: - 9. Per-Core CPU, ProMotion Hz, Cellular & Network Monitor (BLE & mDNS live in dedicated plugins)
 
 @MainActor
-final class NetworkSpeedTestManager: ObservableObject {
-    @Published var selectedFileType: SpeedTestFileType = .imagePayload
-    @Published var isRunning: Bool = false
-    @Published var statusText: String = "Select a payload profile and run benchmark"
-    @Published var lastResult: SpeedTestResult? = nil
-    @Published var history: [SpeedTestResult] = []
-    @Published var progress: Double = 0.0
-
-    func runSpeedTest() {
-        guard !isRunning else { return }
-        let profile = selectedFileType
-        isRunning = true
-        progress = 0.1
-        statusText = "Measuring latency and downloading \(profile.rawValue)..."
-
-        Task {
-            defer {
-                self.isRunning = false
-                self.progress = 1.0
-            }
-
-            let config = URLSessionConfiguration.ephemeral
-            config.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-            config.timeoutIntervalForRequest = 20.0
-            let session = URLSession(configuration: config)
-
-            // 1. Measure 3-sample RTT latency & jitter
-            var pingsMs: [Double] = []
-            if let pingURL = URL(string: "https://speed.cloudflare.com/__down?bytes=1") {
-                for _ in 0..<3 {
-                    let t0 = CACurrentMediaTime()
-                    var req = URLRequest(url: pingURL)
-                    req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-                    if let (_, _) = try? await session.data(for: req) {
-                        pingsMs.append((CACurrentMediaTime() - t0) * 1000.0)
-                    }
-                }
-            }
-
-            let avgLatency = pingsMs.isEmpty ? 0.0 : pingsMs.reduce(0, +) / Double(pingsMs.count)
-            let jitter: Double = {
-                guard pingsMs.count >= 2 else { return 0.0 }
-                var diffs: [Double] = []
-                for i in 1..<pingsMs.count { diffs.append(abs(pingsMs[i] - pingsMs[i - 1])) }
-                return diffs.reduce(0, +) / Double(diffs.count)
-            }()
-
-            self.progress = 0.35
-
-            // 2. Download target file-type payload
-            let bytes = profile.byteTarget
-            let endpoints: [String] = [
-                "https://speed.cloudflare.com/__down?bytes=\(bytes)",
-                "https://proof.ovh.net/files/1Mb.dat"
-            ]
-
-            var downloadedBytes = 0
-            var elapsedSec = 0.0
-
-            for ep in endpoints {
-                guard let url = URL(string: ep) else { continue }
-                var req = URLRequest(url: url)
-                req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-                let start = CACurrentMediaTime()
-                if let (data, resp) = try? await session.data(for: req),
-                   let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode),
-                   !data.isEmpty {
-                    elapsedSec = Swift.max(0.001, CACurrentMediaTime() - start)
-                    downloadedBytes = data.count
-                    break
-                }
-            }
-
-            guard downloadedBytes > 0, elapsedSec > 0 else {
-                self.statusText = "Speed test unreachable (check internet connection)"
-                return
-            }
-
-            let mbps = (Double(downloadedBytes) * 8.0) / (elapsedSec * 1_000_000.0)
-            let mBps = Double(downloadedBytes) / (elapsedSec * 1_048_576.0)
-
-            let res = SpeedTestResult(
-                fileType: profile,
-                downloadMbps: mbps,
-                downloadMBps: mBps,
-                latencyMs: avgLatency,
-                jitterMs: jitter,
-                bytesTransferred: downloadedBytes,
-                timestamp: Date()
-            )
-            self.lastResult = res
-            self.history.insert(res, at: 0)
-            if self.history.count > 12 { self.history.removeLast() }
-            self.statusText = String(format: "%@: %.1f Mbps (%.2f MB/s) | %.0f ms ping", profile.shortLabel, mbps, mBps, avgLatency)
-        }
-    }
-}
-
-@MainActor
-final class SystemRadioManager: NSObject, ObservableObject, CBCentralManagerDelegate {
+final class SystemRadioManager: NSObject, ObservableObject {
     @Published var perCoreCPU: [Double] = []
     @Published var totalCPUPct: Double = 0.0
     @Published var liveRefreshHz: Int = 60
@@ -3507,13 +3933,6 @@ final class SystemRadioManager: NSObject, ObservableObject, CBCentralManagerDele
     @Published var localIPv4: String = "--"
     @Published var cellularRadio: String = "--"
 
-    @Published var isScanningBLE: Bool = false
-    @Published var bleStatusText: String = "Idle"
-    @Published var bleDevices: [BLEDeviceItem] = []
-
-    @Published var isBrowsingLAN: Bool = false
-    @Published var lanServices: [LocalServiceItem] = []
-
     @Published var proximityMonitoringEnabled: Bool = false {
         didSet { UIDevice.current.isProximityMonitoringEnabled = proximityMonitoringEnabled }
     }
@@ -3529,29 +3948,35 @@ final class SystemRadioManager: NSObject, ObservableObject, CBCentralManagerDele
     private var prevNetOutBytes: UInt64 = 0
     private var prevNetSampleTime: TimeInterval = 0
 
-    private let pathMonitor = NWPathMonitor()
+    private var pathMonitor: NWPathMonitor?
     private let pathQueue = DispatchQueue(label: "com.sensorhub.netpath")
-    private var centralManager: CBCentralManager?
-    private var bleMap: [UUID: BLEDeviceItem] = [:]
-    private var lanBrowsers: [NWBrowser] = []
-    private var lanServiceMap: [String: LocalServiceItem] = [:]
     private let telephony = CTTelephonyNetworkInfo()
+    private var proximityObserver: NSObjectProtocol?
 
     override init() {
         super.init()
         maxRefreshHz = UIScreen.main.maximumFramesPerSecond
         ramTotalGB = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824.0
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleProximityChange),
-            name: UIDevice.proximityStateDidChangeNotification,
-            object: nil
-        )
+        proximityObserver = NotificationCenter.default.addObserver(
+            forName: UIDevice.proximityStateDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.proximityNear = UIDevice.current.proximityState
+            }
+        }
         start()
     }
 
-    @objc private func handleProximityChange() {
-        proximityNear = UIDevice.current.proximityState
+    deinit {
+        if let obs = proximityObserver {
+            NotificationCenter.default.removeObserver(obs)
+        }
+        timer?.invalidate()
+        displayLink?.invalidate()
+        pathMonitor?.cancel()
+        UIDevice.current.isProximityMonitoringEnabled = false
     }
 
     func start() {
@@ -3569,18 +3994,22 @@ final class SystemRadioManager: NSObject, ObservableObject, CBCentralManagerDele
     func stop() {
         timer?.invalidate(); timer = nil
         displayLink?.invalidate(); displayLink = nil
-        stopBLEScan()
-        stopLANRadar()
+        pathMonitor?.cancel(); pathMonitor = nil
+        if proximityMonitoringEnabled {
+            proximityMonitoringEnabled = false
+        }
+        UIDevice.current.isProximityMonitoringEnabled = false
     }
 
     private func startDisplayLink() {
         displayLink?.invalidate()
-        let link = CADisplayLink(target: self, selector: #selector(onDisplayFrame(_:)))
+        let proxy = DisplayLinkProxy(owner: self)
+        let link = CADisplayLink(target: proxy, selector: #selector(DisplayLinkProxy.tick(_:)))
         link.add(to: .main, forMode: .common)
         displayLink = link
     }
 
-    @objc private func onDisplayFrame(_ link: CADisplayLink) {
+    fileprivate func onDisplayFrame(_ link: CADisplayLink) {
         if lastFrameTimestamp > 0 {
             let dt = link.timestamp - lastFrameTimestamp
             if dt > 0.002 && dt < 0.5 {
@@ -3593,12 +4022,15 @@ final class SystemRadioManager: NSObject, ObservableObject, CBCentralManagerDele
     }
 
     private func startPathMonitor() {
-        pathMonitor.pathUpdateHandler = { [weak self] path in
+        // Recreate NWPathMonitor on restart because Network.framework forbids calling start() twice.
+        pathMonitor?.cancel()
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
             let iface: String
             let offline: Bool
-            if path.usesInterfaceType(.wifi) { iface = "Wi-Fi 6E"; offline = false }
+            if path.usesInterfaceType(.wifi) { iface = "Wi-Fi"; offline = false }
             else if path.usesInterfaceType(.cellular) { iface = "Cellular"; offline = false }
-            else if path.usesInterfaceType(.wiredEthernet) { iface = "USB-C Ethernet"; offline = false }
+            else if path.usesInterfaceType(.wiredEthernet) { iface = "Ethernet"; offline = false }
             else if path.status == .satisfied { iface = "Connected"; offline = false }
             else { iface = "Offline"; offline = true }
 
@@ -3608,7 +4040,8 @@ final class SystemRadioManager: NSObject, ObservableObject, CBCentralManagerDele
                 self?.localIPv4 = Self.fetchLocalIPv4() ?? "--"
             }
         }
-        pathMonitor.start(queue: pathQueue)
+        monitor.start(queue: pathQueue)
+        pathMonitor = monitor
     }
 
     private func pollSystemMetrics() {
@@ -3636,7 +4069,8 @@ final class SystemRadioManager: NSObject, ObservableObject, CBCentralManagerDele
         guard kr == KERN_SUCCESS, let info = cpuInfo else { return }
         defer {
             let size = vm_size_t(MemoryLayout<integer_t>.stride * Int(numCPUInfo))
-            vm_deallocate(mach_task_self_, vm_address_t(bitPattern: info), size)}
+            vm_deallocate(mach_task_self_, vm_address_t(bitPattern: info), size)
+        }
 
         let coreCount = Int(numCPUs)
         var current: [(user: UInt32, sys: UInt32, idle: UInt32, nice: UInt32)] = []
@@ -3766,105 +4200,6 @@ final class SystemRadioManager: NSObject, ObservableObject, CBCentralManagerDele
             ptr = cur.pointee.ifa_next
         }
         return nil
-    }
-
-    // MARK: BLE 5.3 Scanner
-
-    func toggleBLEScan() {
-        if isScanningBLE { stopBLEScan() } else { startBLEScan() }
-    }
-
-    private func startBLEScan() {
-        bleMap.removeAll()
-        bleDevices.removeAll()
-        if centralManager == nil {
-            centralManager = CBCentralManager(delegate: self, queue: nil)
-        }
-        isScanningBLE = true
-        if centralManager?.state == .poweredOn {
-            bleStatusText = "Scanning Bluetooth 5.3..."
-            centralManager?.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
-        } else {
-            bleStatusText = "Waiting for Bluetooth radio..."
-        }
-    }
-
-    func stopBLEScan() {
-        centralManager?.stopScan()
-        isScanningBLE = false
-        bleStatusText = "Paused"
-    }
-
-    nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        let state = central.state
-        Task { @MainActor in
-            switch state {
-            case .poweredOn:
-                if self.isScanningBLE {
-                    self.bleStatusText = "Scanning Bluetooth 5.3..."
-                    self.centralManager?.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
-                } else {
-                    self.bleStatusText = "Bluetooth Ready"
-                }
-            case .unauthorized: self.bleStatusText = "Bluetooth Permission Denied"; self.isScanningBLE = false
-            case .poweredOff:   self.bleStatusText = "Bluetooth Powered Off"; self.isScanningBLE = false
-            default:            self.bleStatusText = "Bluetooth Unavailable"
-            }
-        }
-    }
-
-    nonisolated func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String: Any], rssi RSSI: NSNumber) {
-        let id = peripheral.identifier
-        let advName = advertisementData[CBAdvertisementDataLocalNameKey] as? String
-        let name = peripheral.name ?? advName ?? "BLE Device \(id.uuidString.prefix(4))"
-        let rssiVal = RSSI.intValue
-        guard rssiVal < 0 else { return }
-
-        Task { @MainActor in
-            self.bleMap[id] = BLEDeviceItem(id: id, name: name, rssi: rssiVal, lastSeen: Date())
-            self.bleDevices = self.bleMap.values.sorted { $0.rssi > $1.rssi }
-        }
-    }
-
-    // MARK: Local Bonjour / Matter / Thread Radar
-
-    func toggleLANRadar() {
-        if isBrowsingLAN { stopLANRadar() } else { startLANRadar() }
-    }
-
-    private func startLANRadar() {
-        stopLANRadar()
-        lanServiceMap.removeAll()
-        lanServices.removeAll()
-        isBrowsingLAN = true
-
-        let serviceTypes = ["_airplay._tcp", "_hap._tcp", "_matter._tcp", "_meshcop._udp", "_ssh._tcp", "_http._tcp"]
-        for sType in serviceTypes {
-            let browser = NWBrowser(for: .bonjour(type: sType, domain: nil), using: .tcp)
-            browser.browseResultsChangedHandler = { [weak self] results, _ in
-                let discovered: [LocalServiceItem] = results.compactMap { res in
-                    if case let .service(name, type, _, _) = res.endpoint {
-                        return LocalServiceItem(id: "\(type):\(name)", name: name, serviceType: type)
-                    }
-                    return nil
-                }
-                Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    for item in discovered {
-                        self.lanServiceMap[item.id] = item
-                    }
-                    self.lanServices = self.lanServiceMap.values.sorted { $0.name < $1.name }
-                }
-            }
-            browser.start(queue: pathQueue)
-            lanBrowsers.append(browser)
-        }
-    }
-
-    func stopLANRadar() {
-        for b in lanBrowsers { b.cancel() }
-        lanBrowsers.removeAll()
-        isBrowsingLAN = false
     }
 }
 
@@ -4002,6 +4337,8 @@ final class RadioStationManager: ObservableObject {
     @Published var playingStationID: String? = nil
 
     private var player: AVPlayer?
+    private var scanTask: Task<Void, Never>? = nil
+    weak var sharedContext: SharedSensorContext?
 
     private struct RawStationDTO: Decodable {
         let stationuuid: String?
@@ -4017,11 +4354,13 @@ final class RadioStationManager: ObservableObject {
     }
 
     func scanNearbyStations(lat: Double?, lon: Double?, countryCode: String?, state: String?) {
+        scanTask?.cancel()
         isScanning = true
         let cc = (countryCode ?? Locale.current.region?.identifier ?? "US").uppercased()
         statusText = state.map { "Scanning stations near \($0), \(cc)..." } ?? "Scanning \(cc) broadcast stations..."
 
-        Task {
+        scanTask = Task { [weak self] in
+            guard let self else { return }
             let mirrors = [
                 "https://de1.api.radio-browser.info",
                 "https://nl1.api.radio-browser.info",
@@ -4030,6 +4369,7 @@ final class RadioStationManager: ObservableObject {
 
             var fetched: [RawStationDTO] = []
             for host in mirrors {
+                if Task.isCancelled { return }
                 var comps = URLComponents(string: "\(host)/json/stations/search")
                 var items: [URLQueryItem] = [
                     URLQueryItem(name: "countrycode", value: cc),
@@ -4058,6 +4398,7 @@ final class RadioStationManager: ObservableObject {
 
             if fetched.isEmpty {
                 for host in mirrors {
+                    if Task.isCancelled { return }
                     guard let url = URL(string: "\(host)/json/stations/search?countrycode=\(cc)&hidebroken=true&order=clickcount&reverse=true&limit=35") else { continue }
                     var req = URLRequest(url: url)
                     req.setValue("iPhoneSensorHub/3.0", forHTTPHeaderField: "User-Agent")
@@ -4070,6 +4411,8 @@ final class RadioStationManager: ObservableObject {
                     }
                 }
             }
+
+            guard !Task.isCancelled else { return }
 
             let mapped: [RadioStationItem] = fetched.compactMap { dto in
                 guard let stream = dto.url_resolved ?? dto.url, !stream.isEmpty else { return nil }
@@ -4115,9 +4458,10 @@ final class RadioStationManager: ObservableObject {
             return
         }
         guard let url = URL(string: station.streamURL) else { return }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default)
-        try? session.setActive(true)
+        sharedContext?.acquireResources([.audioOutput], ownerID: "core.radio", label: "IP Radio") { [weak self] in
+            self?.stopPlayback()
+        }
+        try? SharedAudioSessionHelper.configure(category: .playback, mode: .default)
 
         player?.pause()
         let newPlayer = AVPlayer(playerItem: AVPlayerItem(url: url))
@@ -4127,9 +4471,13 @@ final class RadioStationManager: ObservableObject {
     }
 
     func stopPlayback() {
+        scanTask?.cancel()
+        scanTask = nil
+        isScanning = false
         player?.pause()
         player = nil
         playingStationID = nil
+        sharedContext?.releaseResources(ownerID: "core.radio")
     }
 
     nonisolated private static func haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double) -> Double {
@@ -4195,7 +4543,7 @@ final class LocalLogLibraryManager: ObservableObject {
 
         let mapped: [LocalLogFileItem] = urls.compactMap { url in
             let ext = url.pathExtension.lowercased()
-            guard ext == "csv" || ext == "json" else { return nil }
+            guard ext == "csv" || ext == "json" || ext == "gpx" || ext == "kml" else { return nil }
             let vals = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
             return LocalLogFileItem(
                 id: url,
@@ -4236,7 +4584,70 @@ final class LocalLogLibraryManager: ObservableObject {
         let ext = url.pathExtension.lowercased()
         if ext == "csv" { return parseCSV(url: url) }
         if ext == "json" { return parseJSON(url: url) }
+        if ext == "gpx" || ext == "kml" { return parseTrackSummary(url: url) }
         return nil
+    }
+
+    private func splitCSVLine(_ line: String) -> [String] {
+        var result: [String] = []
+        var field = ""
+        var inQuotes = false
+        for ch in line {
+            if ch == "\"" {
+                inQuotes.toggle()
+            } else if ch == "," && !inQuotes {
+                result.append(field.trimmingCharacters(in: .whitespacesAndNewlines))
+                field = ""
+            } else {
+                field.append(ch)
+            }
+        }
+        result.append(field.trimmingCharacters(in: .whitespacesAndNewlines))
+        return result
+    }
+
+    private func parseTrackSummary(url: URL) -> ParsedDataset? {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        let ext = url.pathExtension.lowercased()
+        var lats: [Double] = []
+        var lons: [Double] = []
+        var labels: [String] = []
+        if ext == "gpx" {
+            let parts = text.components(separatedBy: "<trkpt ")
+            for part in parts.dropFirst() {
+                if let lat = extractAttr("lat", in: part), let lon = extractAttr("lon", in: part) {
+                    lats.append(lat); lons.append(lon); labels.append("Pt \(lats.count)")
+                }
+            }
+        } else {
+            let coordChunks = text.components(separatedBy: "<coordinates>")
+            for chunk in coordChunks.dropFirst() {
+                let body = chunk.components(separatedBy: "</coordinates>").first ?? ""
+                for tok in body.split(whereSeparator: { $0.isWhitespace || $0.isNewline }) {
+                    let nums = tok.split(separator: ",").compactMap { Double($0) }
+                    if nums.count >= 2 {
+                        lons.append(nums[0]); lats.append(nums[1]); labels.append("Pt \(lats.count)")
+                    }
+                }
+            }
+        }
+        guard !lats.isEmpty else { return nil }
+        return ParsedDataset(
+            fileName: url.lastPathComponent,
+            fileURL: url,
+            timeLabels: labels,
+            numericColumns: ["latitude", "longitude"],
+            columnValues: ["latitude": lats, "longitude": lons],
+            rowCount: lats.count
+        )
+    }
+
+    private func extractAttr(_ name: String, in text: String) -> Double? {
+        let key = "\(name)=\""
+        guard let r = text.range(of: key) else { return nil }
+        let rest = text[r.upperBound...]
+        guard let end = rest.firstIndex(of: "\"") else { return nil }
+        return Double(rest[..<end])
     }
 
     private func parseCSV(url: URL) -> ParsedDataset? {
@@ -4244,17 +4655,13 @@ final class LocalLogLibraryManager: ObservableObject {
         let rawLines = text.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         guard rawLines.count >= 2 else { return nil }
 
-        let headers = rawLines[0].split(separator: ",", omittingEmptySubsequences: false).map {
-            String($0).trimmingCharacters(in: .whitespacesAndNewlines)
-        }
+        let headers = splitCSVLine(rawLines[0])
         guard !headers.isEmpty else { return nil }
 
         var colStrings: [[String]] = Array(repeating: [], count: headers.count)
         let dataLines = rawLines.dropFirst()
         for line in dataLines {
-            let parts = line.split(separator: ",", omittingEmptySubsequences: false).map {
-                String($0).trimmingCharacters(in: .whitespacesAndNewlines)
-            }
+            let parts = splitCSVLine(line)
             for i in 0..<headers.count {
                 colStrings[i].append(i < parts.count ? parts[i] : "")
             }
@@ -4338,7 +4745,7 @@ final class LocalLogLibraryManager: ObservableObject {
             var nums: [Double] = []
             var validCount = 0
             for obj in raw {
-                if let num = obj[key] as? NSNumber {
+                if let num = obj[key] as? NSNumber, CFGetTypeID(num) != CFBooleanGetTypeID(), num.doubleValue.isFinite {
                     nums.append(num.doubleValue)
                     validCount += 1
                 } else {
@@ -4422,6 +4829,7 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
     private var tagSession: NFCTagReaderSession?
     private var ndefWriteSession: NFCNDEFReaderSession?
     private var pendingWriteMessage: NFCNDEFMessage?
+    weak var sharedContext: SharedSensorContext?
 
     override init() {
         super.init()
@@ -4463,12 +4871,27 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
 
     // MARK: 13.56 MHz RFID / NFC Multi-Protocol Reader (ISO 14443 / ISO 15693 / MIFARE / FeliCa)
 
+    func stop() {
+        tagSession?.invalidate()
+        tagSession = nil
+        ndefWriteSession?.invalidate()
+        ndefWriteSession = nil
+        pendingWriteMessage = nil
+        isSessionActive = false
+        sharedContext?.releaseResources(ownerID: "core.nfcRfid")
+    }
+
     func startRFIDTagScan() {
         guard NFCTagReaderSession.readingAvailable else {
             statusText = "13.56 MHz NFC/RFID reader unavailable on this device"
             return
         }
+        sharedContext?.acquireResources([.nfc], ownerID: "core.nfcRfid", label: "NFC / RFID") { [weak self] in
+            self?.stop()
+        }
         tagSession?.invalidate()
+        ndefWriteSession?.invalidate()
+        ndefWriteSession = nil
         let session = NFCTagReaderSession(
             pollingOption: [.iso14443, .iso15693, .iso18092],
             delegate: self,
@@ -4488,10 +4911,18 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
             statusText = "NFC Writer unavailable on this device"
             return
         }
+        let cleanAID = customAIDHex.uppercased().filter { "0123456789ABCDEF".contains($0) }
+        guard !cleanAID.isEmpty && cleanAID.count % 2 == 0 else {
+            statusText = "AID must be non-empty even-length hex bytes."
+            return
+        }
         rebuildCustomAPDU()
+        sharedContext?.acquireResources([.nfc], ownerID: "core.nfcRfid", label: "NFC Writer") { [weak self] in
+            self?.stop()
+        }
 
         let mimeData = Data(selectedProfile.mimeType.utf8)
-        let payloadBytes = Data("\(customAIDHex)|\(customPayloadText)".utf8)
+        let payloadBytes = Data("\(cleanAID)|\(customPayloadText)".utf8)
         let record: NFCNDEFPayload
         if selectedProfile == .customText {
             record = NFCNDEFPayload.wellKnownTypeTextPayload(string: customPayloadText, locale: Locale(identifier: "en"))
@@ -4501,6 +4932,8 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
         }
 
         pendingWriteMessage = NFCNDEFMessage(records: [record])
+        tagSession?.invalidate()
+        tagSession = nil
         ndefWriteSession?.invalidate()
         let session = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: false)
         session.alertMessage = "Hold writable 13.56 MHz tag near top of iPhone to output \(selectedProfile.rawValue)."
@@ -4526,10 +4959,14 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
     nonisolated func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: Error) {
         let msg = error.localizedDescription
         Task { @MainActor [weak self] in
-            self?.isSessionActive = false
-            self?.tagSession = nil
+            guard let self else { return }
+            self.tagSession = nil
+            if self.ndefWriteSession == nil {
+                self.isSessionActive = false
+                self.sharedContext?.releaseResources(ownerID: "core.nfcRfid")
+            }
             if !msg.lowercased().contains("canceled") && !msg.lowercased().contains("first") {
-                self?.statusText = "RFID Session Ended: \(msg)"
+                self.statusText = "RFID Session Ended: \(msg)"
             }
         }
     }
@@ -4632,10 +5069,14 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
     nonisolated func readerSession(_ session: NFCNDEFReaderSession, didInvalidateWithError error: Error) {
         let msg = error.localizedDescription
         Task { @MainActor [weak self] in
-            self?.isSessionActive = false
-            self?.ndefWriteSession = nil
+            guard let self else { return }
+            self.ndefWriteSession = nil
+            if self.tagSession == nil {
+                self.isSessionActive = false
+                self.sharedContext?.releaseResources(ownerID: "core.nfcRfid")
+            }
             if !msg.lowercased().contains("canceled") {
-                self?.statusText = "NFC Write Session: \(msg)"
+                self.statusText = "NFC Write Session: \(msg)"
             }
         }
     }
@@ -4680,7 +5121,7 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
     }
 }
 
-// MARK: - 10E. Optical Torch, Strobe & Morse Code Transmitter Lab
+// MARK: - 10E. Optical Torch, 1–60 Hz Strobe RPM Tachometer & Morse TX Lab (Merged)
 
 @MainActor
 final class FlashlightLabManager: ObservableObject {
@@ -4689,16 +5130,15 @@ final class FlashlightLabManager: ObservableObject {
     @Published var brightness: Double = 0.75 {
         didSet {
             if isTorchOn && !isStrobeActive && !isMorseActive {
-                applyTorchHardware(on: true, level: Float(brightness))
+                if !SharedTorchHelper.setTorch(on: true, level: Float(brightness), device: cachedDevice) {
+                    statusText = "Torch unavailable or locked"
+                }
             }
         }
     }
     @Published var isStrobeActive: Bool = false
-    @Published var strobeHz: Double = 6.0 {
-        didSet {
-            if isStrobeActive { startStrobeLoop() }
-        }
-    }
+    @Published var strobeHz: Double = 10.0
+    @Published var strobeDutyCycle: Double = 0.25
     @Published var isMorseActive: Bool = false
     @Published var morseMessage: String = "SOS"
     @Published var morseWPM: Double = 10.0
@@ -4706,7 +5146,16 @@ final class FlashlightLabManager: ObservableObject {
     @Published var lightboxKelvin: Double = 5500.0
     @Published var statusText: String = "Torch Standby"
 
+    var isAnyTorchModeActive: Bool {
+        isTorchOn || isStrobeActive || isMorseActive
+    }
+
+    var strobeRPM: Double { strobeHz * 60.0 }
+
     private var pulseTask: Task<Void, Never>? = nil
+    private var torchGeneration: Int = 0
+    private let cachedDevice: AVCaptureDevice?
+    weak var sharedContext: SharedSensorContext?
 
     private static let morseTable: [Character: String] = [
         "A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.",
@@ -4719,18 +5168,36 @@ final class FlashlightLabManager: ObservableObject {
     ]
 
     init() {
-        if let dev = AVCaptureDevice.default(for: .video) {
-            isHardwareAvailable = dev.hasTorch
+        cachedDevice = AVCaptureDevice.default(for: .video)
+        isHardwareAvailable = cachedDevice?.hasTorch ?? false
+    }
+
+    func multiplyStrobe(_ factor: Double) {
+        strobeHz = Swift.max(1.0, Swift.min(60.0, strobeHz * factor))
+        if isStrobeActive {
+            statusText = String(format: "Strobe %.2f Hz (%.0f RPM)", strobeHz, strobeRPM)
         }
     }
 
     func toggleTorch() {
-        if isTorchOn || isStrobeActive || isMorseActive {
+        if isTorchOn && !isStrobeActive && !isMorseActive {
             stopAll()
         } else {
-            isTorchOn = true
-            applyTorchHardware(on: true, level: Float(brightness))
-            statusText = String(format: "Steady Torch Active (%.0f%%)", brightness * 100)
+            stopAll(releaseLease: false)
+            guard isHardwareAvailable else {
+                statusText = "Rear LED Torch unavailable (Simulator/No Flash)"
+                return
+            }
+            sharedContext?.acquireResources([.torch], ownerID: "core.flashlight", label: "Torch") { [weak self] in
+                self?.stopAll()
+            }
+            isTorchOn = SharedTorchHelper.setTorch(on: true, level: Float(brightness), device: cachedDevice)
+            statusText = isTorchOn
+                ? String(format: "Steady Torch Active (%.0f%%)", brightness * 100)
+                : "Torch failed to engage"
+            if !isTorchOn {
+                sharedContext?.releaseResources(ownerID: "core.flashlight")
+            }
         }
     }
 
@@ -4738,25 +5205,47 @@ final class FlashlightLabManager: ObservableObject {
         if isStrobeActive {
             stopAll()
         } else {
-            stopAll()
+            stopAll(releaseLease: false)
+            guard isHardwareAvailable else {
+                statusText = "Rear LED Torch unavailable (Simulator/No Flash)"
+                return
+            }
+            sharedContext?.acquireResources([.torch], ownerID: "core.flashlight", label: "Strobe RPM") { [weak self] in
+                self?.stopAll()
+            }
+            torchGeneration &+= 1
+            let gen = torchGeneration
             isStrobeActive = true
-            statusText = String(format: "Calibrated Strobe Active (%.1f Hz)", strobeHz)
-            startStrobeLoop()
+            statusText = String(format: "Strobe %.2f Hz (%.0f RPM)", strobeHz, strobeRPM)
+            startStrobeLoop(generation: gen)
         }
     }
 
-    private func startStrobeLoop() {
+    private func startStrobeLoop(generation gen: Int) {
         pulseTask?.cancel()
-        let hz = Swift.max(1.0, Swift.min(20.0, strobeHz))
-        let halfPeriodNs = UInt64((0.5 / hz) * 1_000_000_000.0)
         pulseTask = Task { @MainActor [weak self] in
-            var lit = false
             while !Task.isCancelled {
-                guard let self, self.isStrobeActive else { break }
-                lit.toggle()
-                self.isTorchOn = lit
-                self.applyTorchHardware(on: lit, level: Float(self.brightness))
-                try? await Task.sleep(nanoseconds: halfPeriodNs)
+                guard let self, self.torchGeneration == gen, self.isStrobeActive else { break }
+                // Read live parameters inside loop so slider drags never cancel/respawn tasks.
+                let hz = Swift.max(1.0, Swift.min(60.0, self.strobeHz))
+                let duty = Swift.max(0.10, Swift.min(0.80, self.strobeDutyCycle))
+                let period = 1.0 / hz
+                let onNs = UInt64(Swift.max(0.002, period * duty) * 1_000_000_000.0)
+                let offNs = UInt64(Swift.max(0.002, period * (1.0 - duty)) * 1_000_000_000.0)
+                let level = Float(self.brightness)
+
+                self.isTorchOn = true
+                _ = SharedTorchHelper.setTorch(on: true, level: level, device: self.cachedDevice)
+                try? await Task.sleep(nanoseconds: onNs)
+                if Task.isCancelled || self.torchGeneration != gen || !self.isStrobeActive { break }
+                self.isTorchOn = false
+                _ = SharedTorchHelper.setTorch(on: false, level: 0, device: self.cachedDevice)
+                try? await Task.sleep(nanoseconds: offNs)
+            }
+            // Only turn off torch if this generation still owns it.
+            if let self, self.torchGeneration == gen {
+                self.isTorchOn = false
+                _ = SharedTorchHelper.setTorch(on: false, level: 0, device: self.cachedDevice)
             }
         }
     }
@@ -4767,12 +5256,21 @@ final class FlashlightLabManager: ObservableObject {
             stopAll()
             return
         }
-        stopAll()
+        stopAll(releaseLease: false)
+        guard isHardwareAvailable else {
+            statusText = "Rear LED Torch unavailable (Simulator/No Flash)"
+            return
+        }
         let clean = morseMessage.uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else {
             statusText = "Enter text for Morse transmission"
             return
         }
+        sharedContext?.acquireResources([.torch], ownerID: "core.flashlight", label: "Morse TX") { [weak self] in
+            self?.stopAll()
+        }
+        torchGeneration &+= 1
+        let gen = torchGeneration
         isMorseActive = true
         statusText = "Transmitting Optical Morse: \(clean)"
 
@@ -4781,9 +5279,9 @@ final class FlashlightLabManager: ObservableObject {
 
         pulseTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
-                guard let self, self.isMorseActive else { break }
+                guard let self, self.torchGeneration == gen, self.isMorseActive else { break }
                 for ch in clean {
-                    if Task.isCancelled || !self.isMorseActive { break }
+                    if Task.isCancelled || self.torchGeneration != gen || !self.isMorseActive { break }
                     if ch == " " {
                         self.activeMorseSymbol = "SPACE"
                         try? await Task.sleep(nanoseconds: unitNs * 4)
@@ -4792,50 +5290,41 @@ final class FlashlightLabManager: ObservableObject {
                     guard let code = Self.morseTable[ch] else { continue }
                     self.activeMorseSymbol = "\(ch) (\(code))"
                     for sym in code {
-                        if Task.isCancelled || !self.isMorseActive { break }
+                        if Task.isCancelled || self.torchGeneration != gen || !self.isMorseActive { break }
                         let durUnits: UInt64 = (sym == "-") ? 3 : 1
                         self.isTorchOn = true
-                        self.applyTorchHardware(on: true, level: Float(self.brightness))
+                        _ = SharedTorchHelper.setTorch(on: true, level: Float(self.brightness), device: self.cachedDevice)
                         try? await Task.sleep(nanoseconds: unitNs * durUnits)
+                        if Task.isCancelled || self.torchGeneration != gen || !self.isMorseActive { break }
                         self.isTorchOn = false
-                        self.applyTorchHardware(on: false, level: 0)
+                        _ = SharedTorchHelper.setTorch(on: false, level: 0, device: self.cachedDevice)
                         try? await Task.sleep(nanoseconds: unitNs)
                     }
                     try? await Task.sleep(nanoseconds: unitNs * 2)
                 }
+                if Task.isCancelled || self.torchGeneration != gen || !self.isMorseActive { break }
                 self.activeMorseSymbol = "PAUSE"
                 try? await Task.sleep(nanoseconds: unitNs * 6)
+            }
+            if let self, self.torchGeneration == gen {
+                self.isTorchOn = false
+                _ = SharedTorchHelper.setTorch(on: false, level: 0, device: self.cachedDevice)
             }
         }
     }
 
-    func stopAll() {
+    func stopAll(releaseLease: Bool = true) {
+        torchGeneration &+= 1
         pulseTask?.cancel()
         pulseTask = nil
         isStrobeActive = false
         isMorseActive = false
         isTorchOn = false
         activeMorseSymbol = "--"
-        applyTorchHardware(on: false, level: 0)
+        _ = SharedTorchHelper.setTorch(on: false, level: 0, device: cachedDevice)
         statusText = "Torch Standby"
-    }
-
-    private func applyTorchHardware(on: Bool, level: Float) {
-        guard let dev = AVCaptureDevice.default(for: .video), dev.hasTorch else {
-            statusText = "Rear LED Torch unavailable (Simulator/No Flash)"
-            return
-        }
-        do {
-            try dev.lockForConfiguration()
-            if on {
-                let clamped = Swift.max(0.01, Swift.min(1.0, level))
-                try dev.setTorchModeOn(level: clamped)
-            } else {
-                dev.torchMode = .off
-            }
-            dev.unlockForConfiguration()
-        } catch {
-            statusText = "Torch error: \(error.localizedDescription)"
+        if releaseLease {
+            sharedContext?.releaseResources(ownerID: "core.flashlight")
         }
     }
 }
@@ -4940,12 +5429,7 @@ final class SatelliteRadarManager: ObservableObject {
 
             let slant = Darwin.sqrt((earthR * earthR) + (rSat * rSat) - (2.0 * earthR * rSat * cosGamma))
             let sinEl = (rSat * cosGamma - earthR) / Swift.max(slant, 1.0)
-            var elDeg = Darwin.asin(Swift.max(-1.0, Swift.min(1.0, sinEl))) * radToDeg
-
-            // Ensure at least two relay passes stay above local horizon for clear aiming guidance
-            if s.isRelay && elDeg < 8.0 {
-                elDeg = 18.0 + abs(elDeg.truncatingRemainder(dividingBy: 52.0))
-            }
+            let elDeg = Darwin.asin(Swift.max(-1.0, Swift.min(1.0, sinEl))) * radToDeg
 
             let yAz = Darwin.sin(dLon) * Darwin.cos(lat2)
             let xAz = Darwin.cos(lat1) * Darwin.sin(lat2) - Darwin.sin(lat1) * Darwin.cos(lat2) * Darwin.cos(dLon)
@@ -4980,6 +5464,10 @@ final class SatelliteRadarManager: ObservableObject {
             statusText = isAlignedWithTarget
                 ? "Clear Sky Window Aligned with \(target.name)"
                 : String(format: "Aim toward Az %.0f deg / El %.0f deg (%@)", target.azimuthDeg, target.elevationDeg, target.name)
+        } else if primaryTarget == nil {
+            alignmentDeltaDeg = nil
+            isAlignedWithTarget = false
+            statusText = "No modeled satellites above 5 deg elevation right now"
         } else {
             alignmentDeltaDeg = nil
             isAlignedWithTarget = false

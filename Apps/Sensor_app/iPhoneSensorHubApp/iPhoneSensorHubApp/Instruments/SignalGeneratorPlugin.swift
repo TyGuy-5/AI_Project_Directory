@@ -19,44 +19,56 @@ enum SignalWaveform: String, CaseIterable, Identifiable {
 @MainActor
 final class SignalGeneratorPlugin: InstrumentPlugin, ObservableObject {
     let id = "plugin.signalGenerator"
-    let title = "Precision Stereo Signal Generator"
-    let subtitle = "Sine, Square, Triangle, Saw, Chirp & White/Pink/Brown noise with L/R phase"
+    let title = "Stereo Signal Generator"
+    let subtitle = "Sine, Square, Tri, Saw, Chirp & White/Pink/Brown noise"
     let icon = "waveform.badge.plus"
     let accent = LabTheme.cobalt
     let category = InstrumentCategory.acousticsDSP
 
-    let infoOverview = "Synthesizes real-time sample-accurate audio waveforms (Sine, Square, Triangle, Sawtooth, logarithmic Chirp sweep, White, Pink, and Brown noise) via AVAudioSourceNode with independent Left/Right frequency and phase offset controls."
-    let hardwareSource = "AVAudioEngine | AVAudioSourceNode Stereo DSP Synthesizer"
-    let usageTips = "Start with lower gain (15-25%) before attaching headphones or USB-C audio interfaces. Use independent Right frequency & phase offset for stereo speaker polarity and beat-frequency tests."
+    let infoOverview = "Synthesizes real-time stereo audio waveforms (Sine, Square, Triangle, Sawtooth, smooth logarithmic Chirp sweep 40 Hz–16 kHz, White, Pink, and Brown noise) via AVAudioSourceNode with logarithmic frequency sliders and independent L/R frequency and phase offset."
+    let hardwareSource = "AVAudioEngine | AVAudioSourceNode Stereo DSP | SharedAudioSessionHelper"
+    let usageTips = "Start with lower gain (15–25%) before attaching headphones or USB-C audio interfaces. Log-scaled frequency sliders give fine low-bass resolution."
+    var shouldResumeAfterMasterPause: Bool { false }
+    var isRunning: Bool { isPlaying }
 
     @Published var isPlaying: Bool = false
     @Published var waveform: SignalWaveform = .sine { didSet { syncDSP() } }
-    @Published var leftFreqHz: Double = 440.0 { didSet { syncDSP() } }
-    @Published var rightFreqHz: Double = 440.0 { didSet { syncDSP() } }
+    @Published var leftFreqLog: Double = log10(440.0) { didSet { syncDSP() } }
+    @Published var rightFreqLog: Double = log10(440.0) { didSet { syncDSP() } }
     @Published var rightPhaseDeg: Double = 0.0 { didSet { syncDSP() } }
     @Published var gain: Double = 0.20 { didSet { syncDSP() } }
-    @Published var linkStereoFreq: Bool = true
+    @Published var linkStereoFreq: Bool = true { didSet { syncDSP() } }
     @Published var statusText: String = "Generator Standby"
+
+    var leftFreqHz: Double { pow(10.0, leftFreqLog) }
+    var rightFreqHz: Double { pow(10.0, rightFreqLog) }
 
     private var engine: AVAudioEngine?
     private var sourceNode: AVAudioSourceNode?
     private nonisolated let dsp = SignalGeneratorDSPState()
+    private weak var boundContext: SharedSensorContext?
 
     func toggle(context: SharedSensorContext) {
         if isPlaying { pause() } else { start(context: context) }
     }
 
     func start(context: SharedSensorContext) {
-        context.pauseConflictingAudio()
+        pause()
+        boundContext = context
+        context.acquireResources([.audioOutput], ownerID: id, label: "Signal Gen") { [weak self] in
+            self?.pause()
+        }
         syncDSP()
         do {
+            try SharedAudioSessionHelper.configure(category: .playback, mode: .default)
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .default, options: [])
-            try session.setActive(true)
-
             let eng = AVAudioEngine()
             let sr = session.sampleRate > 0 ? session.sampleRate : 48000.0
-            guard let format = AVAudioFormat(standardFormatWithSampleRate: sr, channels: 2) else { return }
+            guard let format = AVAudioFormat(standardFormatWithSampleRate: sr, channels: 2) else {
+                statusText = "Stereo output format unavailable"
+                context.releaseResources(ownerID: id)
+                return
+            }
             let dspRef = dsp
             dspRef.reset(sampleRate: sr)
 
@@ -77,10 +89,12 @@ final class SignalGeneratorPlugin: InstrumentPlugin, ObservableObject {
             engine = eng
             sourceNode = node
             isPlaying = true
-            statusText = String(format: "Outputting %@ @ %.0f Hz", waveform.rawValue, leftFreqHz)
+            context.setPluginActive(id, isActive: true)
+            updateStatusText()
         } catch {
             statusText = "Audio TX Error: \(error.localizedDescription)"
             isPlaying = false
+            context.releaseResources(ownerID: id)
         }
     }
 
@@ -93,7 +107,17 @@ final class SignalGeneratorPlugin: InstrumentPlugin, ObservableObject {
             rightPhaseRad: rightPhaseDeg * .pi / 180.0,
             gain: Float(gain)
         )
-        if isPlaying {
+        if isPlaying { updateStatusText() }
+    }
+
+    private func updateStatusText() {
+        switch waveform {
+        case .chirp:
+            statusText = "Outputting Log Chirp (40 Hz–16 kHz, 3s)"
+        case .whiteNoise, .pinkNoise, .brownNoise:
+            statusText = "Outputting \(waveform.rawValue) Noise (Mono L=R)"
+        default:
+            let rFreq = linkStereoFreq ? leftFreqHz : rightFreqHz
             statusText = String(format: "%@ | L %.0f Hz | R %.0f Hz", waveform.rawValue, leftFreqHz, rFreq)
         }
     }
@@ -104,12 +128,15 @@ final class SignalGeneratorPlugin: InstrumentPlugin, ObservableObject {
         sourceNode = nil
         isPlaying = false
         statusText = "Generator Standby"
+        boundContext?.setPluginActive(id, isActive: false)
+        boundContext?.releaseResources(ownerID: id)
     }
 
     func resume() {}
 
     func makeBody(compact: Bool, context: SharedSensorContext) -> AnyView {
-        AnyView(SignalGeneratorView(plugin: self, context: context, compact: compact))
+        boundContext = context
+        return AnyView(SignalGeneratorView(plugin: self, context: context, compact: compact))
     }
 }
 
@@ -120,6 +147,7 @@ private nonisolated final class SignalGeneratorDSPState: @unchecked Sendable {
     private var rightHz: Double = 440
     private var rightPhaseOffset: Double = 0
     private var gain: Float = 0.2
+    private var smoothGain: Float = 0.0
     private var sampleRate: Double = 48000
     private var phaseL: Double = 0
     private var phaseR: Double = 0
@@ -132,7 +160,10 @@ private nonisolated final class SignalGeneratorDSPState: @unchecked Sendable {
     func reset(sampleRate: Double) {
         lock.lock(); defer { lock.unlock() }
         self.sampleRate = sampleRate
-        phaseL = 0; phaseR = 0; chirpPhase = 0; chirpElapsed = 0; brownLast = 0
+        phaseL = 0; phaseR = 0; chirpPhase = 0; chirpElapsed = 0
+        pinkB = (0, 0, 0, 0, 0, 0, 0)
+        brownLast = 0
+        smoothGain = 0.0
     }
 
     func update(waveform: SignalWaveform, leftHz: Double, rightHz: Double, rightPhaseRad: Double, gain: Float) {
@@ -156,12 +187,13 @@ private nonisolated final class SignalGeneratorDSPState: @unchecked Sendable {
         let lHz = leftHz
         let rHz = rightHz
         let rOff = rightPhaseOffset
-        let g = gain
+        let targetGain = gain
         let sr = sampleRate
         lock.unlock()
 
         let twoPi = 2.0 * Double.pi
         for i in 0..<count {
+            smoothGain += (targetGain - smoothGain) * 0.005
             let sL: Double
             let sR: Double
             switch wf {
@@ -181,16 +213,18 @@ private nonisolated final class SignalGeneratorDSPState: @unchecked Sendable {
                 sR = 2.0 * (pR / twoPi - floor(pR / twoPi + 0.5))
             case .chirp:
                 let duration = 3.0
-                let t = chirpElapsed.truncatingRemainder(dividingBy: duration) / duration
-                let instHz = 40.0 * pow(16000.0 / 40.0, t)
+                let pos = chirpElapsed.truncatingRemainder(dividingBy: duration)
+                let t = pos / duration
+                let instHz = 40.0 * pow(min(16000.0, sr * 0.45) / 40.0, t)
+                // Taper ends by 30 ms to eliminate loop-wrap clicks.
+                let env = min(1.0, min(pos / 0.03, (duration - pos) / 0.03))
                 chirpPhase += twoPi * instHz / sr
                 if chirpPhase > twoPi { chirpPhase -= twoPi }
                 chirpElapsed += 1.0 / sr
-                let val = sin(chirpPhase)
+                let val = sin(chirpPhase) * env
                 sL = val; sR = val
             case .whiteNoise:
-                let w = nextWhite()
-                sL = w; sR = w
+                let w = nextWhite(); sL = w; sR = w
             case .pinkNoise:
                 let w = nextWhite()
                 pinkB.0 = 0.99886 * pinkB.0 + w * 0.0555179
@@ -208,9 +242,8 @@ private nonisolated final class SignalGeneratorDSPState: @unchecked Sendable {
                 let br = max(-1.0, min(1.0, brownLast * 3.5))
                 sL = br; sR = br
             }
-
-            left[i] = Float(sL) * g
-            right[i] = Float(sR) * g
+            left[i] = Float(sL) * smoothGain
+            right[i] = Float(sR) * smoothGain
             phaseL += twoPi * lHz / sr
             if phaseL > twoPi { phaseL -= twoPi }
             phaseR += twoPi * rHz / sr
@@ -224,12 +257,21 @@ private struct SignalGeneratorView: View {
     @ObservedObject var context: SharedSensorContext
     let compact: Bool
 
+    private var headerText: String {
+        switch plugin.waveform {
+        case .chirp: return "40–16k Hz Sweep"
+        case .whiteNoise, .pinkNoise, .brownNoise: return "\(plugin.waveform.rawValue) Noise"
+        default: return String(format: "%.0f Hz | %.0f%%", plugin.leftFreqHz, plugin.gain * 100)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(format: "%.0f Hz | %.0f%% Gain", plugin.leftFreqHz, plugin.gain * 100))
+                    Text(headerText)
                         .font(.system(size: 16, weight: .bold, design: .monospaced))
+                        .monospacedDigit()
                         .foregroundStyle(LabTheme.primaryText)
                     Text(plugin.statusText)
                         .font(.system(size: 11))
@@ -238,12 +280,7 @@ private struct SignalGeneratorView: View {
                 }
                 Spacer()
                 Button(plugin.isPlaying ? "Mute" : "Generate") { plugin.toggle(context: context) }
-                    .font(.system(size: 12, weight: .bold))
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 38)
-                    .background(plugin.isPlaying ? LabTheme.crimson.opacity(0.14) : LabTheme.cobalt.opacity(0.14))
-                    .foregroundStyle(plugin.isPlaying ? LabTheme.crimson : LabTheme.cobalt)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .buttonStyle(LabActionButtonStyle(color: plugin.isPlaying ? LabTheme.crimson : LabTheme.cobalt, isActive: plugin.isPlaying))
             }
 
             if !compact {
@@ -262,28 +299,30 @@ private struct SignalGeneratorView: View {
                 }
 
                 VStack(spacing: 6) {
-                    HStack {
-                        Text(String(format: "L Freq: %.0f Hz", plugin.leftFreqHz))
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        Spacer()
-                        Toggle("Link L/R", isOn: $plugin.linkStereoFreq)
-                            .font(.system(size: 11))
-                            .fixedSize()
-                    }
-                    Slider(value: $plugin.leftFreqHz, in: 20...18000)
-
-                    if !plugin.linkStereoFreq {
+                    let isTone = ![SignalWaveform.chirp, .whiteNoise, .pinkNoise, .brownNoise].contains(plugin.waveform)
+                    if isTone {
                         HStack {
-                            Text(String(format: "R Freq: %.0f Hz", plugin.rightFreqHz))
-                                .font(.system(size: 11, design: .monospaced))
-                            Slider(value: $plugin.rightFreqHz, in: 20...18000)
+                            Text(String(format: "L Freq: %.0f Hz", plugin.leftFreqHz))
+                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            Spacer()
+                            Toggle("Link L/R", isOn: $plugin.linkStereoFreq)
+                                .font(.system(size: 11))
+                                .fixedSize()
                         }
-                    }
+                        Slider(value: $plugin.leftFreqLog, in: log10(20.0)...log10(18000.0))
 
-                    HStack {
-                        Text(String(format: "R Phase: %.0f°", plugin.rightPhaseDeg))
-                            .font(.system(size: 11, design: .monospaced))
-                        Slider(value: $plugin.rightPhaseDeg, in: 0...360, step: 5)
+                        if !plugin.linkStereoFreq {
+                            HStack {
+                                Text(String(format: "R Freq: %.0f Hz", plugin.rightFreqHz))
+                                    .font(.system(size: 11, design: .monospaced))
+                                Slider(value: $plugin.rightFreqLog, in: log10(20.0)...log10(18000.0))
+                            }
+                        }
+                        HStack {
+                            Text(String(format: "R Phase: %.0f°", plugin.rightPhaseDeg))
+                                .font(.system(size: 11, design: .monospaced))
+                            Slider(value: $plugin.rightPhaseDeg, in: 0...360, step: 5)
+                        }
                     }
                     HStack {
                         Text(String(format: "Gain: %.0f%%", plugin.gain * 100))

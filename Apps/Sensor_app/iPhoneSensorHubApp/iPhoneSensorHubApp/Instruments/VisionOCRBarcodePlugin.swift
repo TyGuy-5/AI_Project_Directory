@@ -2,6 +2,7 @@ import SwiftUI
 import Combine
 import Foundation
 @preconcurrency import AVFoundation
+import CoreImage
 import Vision
 import UIKit
 
@@ -21,19 +22,25 @@ struct DecodedSymbolItem: Identifiable {
 @MainActor
 final class VisionOCRBarcodePlugin: NSObject, InstrumentPlugin, ObservableObject {
     let id = "plugin.visionOCR"
-    let title = "Machine Code & OCR Vision Lab"
-    let subtitle = "QR, Aztec, DataMatrix, PDF417, EAN/UPC & live text with raw hex"
+    let title = "Barcode & OCR Vision Lab"
+    let subtitle = "QR, Aztec, DataMatrix, PDF417, EAN/UPC & live text"
     let icon = "qrcode.viewfinder"
     let accent = LabTheme.navy
     let category = InstrumentCategory.opticsVision
 
-    let infoOverview = "Runs Apple's Vision neural pipeline on live rear camera frames to decode QR, Aztec, DataMatrix, PDF417, EAN-13, UPC-E, and Code128 barcodes (with raw UTF-8 + hex byte inspection) or perform real-time printed text OCR."
+    let infoOverview = "Runs Apple's Vision pipeline on live rear camera frames to decode QR, Aztec, DataMatrix, PDF417, EAN-13, UPC-E, and Code128 barcodes (with UTF-8 hex preview) or perform real-time printed text OCR."
     let hardwareSource = "AVCaptureVideoDataOutput | Vision VNDetectBarcodesRequest & VNRecognizeTextRequest"
     let usageTips = "Switch between Barcodes/QR and Live OCR, tap Scan, and point at any label, PCB DataMatrix, or printed page."
+    var shouldResumeAfterMasterPause: Bool { false }
+    var isRunning: Bool { isActive }
 
     @Published var isActive: Bool = false
     @Published var mode: VisionLabMode = .barcodes {
-        didSet { modeMirror = mode }
+        didSet {
+            modeLock.lock()
+            modeMirror = mode
+            modeLock.unlock()
+        }
     }
     @Published var decodedCodes: [DecodedSymbolItem] = []
     @Published var ocrLines: [String] = []
@@ -41,66 +48,110 @@ final class VisionOCRBarcodePlugin: NSObject, InstrumentPlugin, ObservableObject
     @Published var statusText: String = "Vision Lab Standby"
 
     private let session = AVCaptureSession()
-    private let queue = DispatchQueue(label: "com.sensorhub.visionlab", qos: .userInitiated)
-    private nonisolated(unsafe) var lastFrameTime: CFAbsoluteTime = 0
+    private let videoQueue = DispatchQueue(label: "com.sensorhub.visionlab", qos: .userInitiated)
+    private let ciContext = CIContext()
+    private var sessionGeneration: Int = 0
+    private var isWantingActive: Bool = false
+    private nonisolated let modeLock = NSLock()
     private nonisolated(unsafe) var modeMirror: VisionLabMode = .barcodes
+    private nonisolated(unsafe) var lastFrameTime: CFAbsoluteTime = 0
+    private weak var boundContext: SharedSensorContext?
 
     func toggle(context: SharedSensorContext) {
         if isActive { pause() } else { start(context: context) }
     }
 
     func start(context: SharedSensorContext) {
-        context.pauseConflictingCameras()
-        AVCaptureDevice.requestAccess(for: .video) { granted in
-            Task { @MainActor [weak self] in
-                guard let self, granted else { return }
-                self.configureSession()
+        boundContext = context
+        sessionGeneration &+= 1
+        let gen = sessionGeneration
+        isWantingActive = true
+        context.acquireResources([.camera], ownerID: id, label: "Vision OCR") { [weak self] in
+            self?.pause()
+        }
+
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            configureSession(generation: gen)
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                Task { @MainActor [weak self] in
+                    guard let self, self.sessionGeneration == gen, self.isWantingActive else { return }
+                    if granted {
+                        self.configureSession(generation: gen)
+                    } else {
+                        self.statusText = "Camera permission denied"
+                        self.isWantingActive = false
+                        self.boundContext?.releaseResources(ownerID: self.id)
+                    }
+                }
             }
+        default:
+            statusText = "Enable Camera access in Settings"
+            isWantingActive = false
+            context.releaseResources(ownerID: id)
         }
     }
 
-    private func configureSession() {
+    private func configureSession(generation gen: Int) {
         let ses = session
-        queue.async { [weak self] in
+        SharedCameraQueue.queue.async { [weak self] in
             guard let self else { return }
             ses.beginConfiguration()
             ses.sessionPreset = .hd1280x720
             ses.inputs.forEach { ses.removeInput($0) }
             ses.outputs.forEach { ses.removeOutput($0) }
-            if let cam = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-               let input = try? AVCaptureDeviceInput(device: cam),
-               ses.canAddInput(input) {
-                ses.addInput(input)
+            guard let cam = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+                  let input = try? AVCaptureDeviceInput(device: cam),
+                  ses.canAddInput(input) else {
+                ses.commitConfiguration()
+                Task { @MainActor [weak self] in
+                    guard let self, self.sessionGeneration == gen else { return }
+                    self.statusText = "Rear camera unavailable"
+                    self.pause()
+                }
+                return
             }
+            ses.addInput(input)
             let out = AVCaptureVideoDataOutput()
             out.alwaysDiscardsLateVideoFrames = true
-            out.setSampleBufferDelegate(self, queue: self.queue)
+            out.setSampleBufferDelegate(self, queue: self.videoQueue)
             if ses.canAddOutput(out) { ses.addOutput(out) }
             if let conn = out.connection(with: .video), conn.isVideoRotationAngleSupported(90) {
                 conn.videoRotationAngle = 90
             }
             ses.commitConfiguration()
-            ses.startRunning()
+
             Task { @MainActor [weak self] in
-                self?.isActive = true
-                self?.statusText = "Scanning..."
+                guard let self, self.sessionGeneration == gen, self.isWantingActive else { return }
+                SharedCameraQueue.queue.async {
+                    if !ses.isRunning { ses.startRunning() }
+                }
+                self.isActive = true
+                self.statusText = "Scanning..."
+                self.boundContext?.setPluginActive(self.id, isActive: true)
             }
         }
     }
 
     func pause() {
+        sessionGeneration &+= 1
+        isWantingActive = false
+        isActive = false
         let ses = session
-        queue.async {
+        SharedCameraQueue.queue.async {
             if ses.isRunning { ses.stopRunning() }
         }
-        isActive = false
         statusText = "Vision Lab Standby"
+        boundContext?.setPluginActive(id, isActive: false)
+        boundContext?.releaseResources(ownerID: id)
     }
 
     func resume() {}
 
     func makeBody(compact: Bool, context: SharedSensorContext) -> AnyView {
-        AnyView(VisionOCRBarcodeView(plugin: self, context: context, compact: compact))
+        boundContext = context
+        return AnyView(VisionOCRBarcodeView(plugin: self, context: context, compact: compact))
     }
 }
 
@@ -111,31 +162,31 @@ extension VisionOCRBarcodePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
         lastFrameTime = now
 
         guard let pb = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        modeLock.lock()
         let activeMode = modeMirror
+        modeLock.unlock()
 
         let ci = CIImage(cvPixelBuffer: pb)
-        let ctx = CIContext()
-        let preview = ctx.createCGImage(ci, from: ci.extent).map { UIImage(cgImage: $0) }
+        let preview = ciContext.createCGImage(ci, from: ci.extent).map { UIImage(cgImage: $0) }
 
         let handler = VNImageRequestHandler(cvPixelBuffer: pb, orientation: .up, options: [:])
         if activeMode == .barcodes {
             let req = VNDetectBarcodesRequest()
             try? handler.perform([req])
             let results = req.results ?? []
-            let items: [DecodedSymbolItem] = results.compactMap { obs in
+            let items: [DecodedSymbolItem] = results.map { obs in
                 let payload = obs.payloadStringValue ?? "(Binary Payload)"
                 let data = payload.data(using: .utf8) ?? Data()
-                let hex = data.prefix(32).map { String(format: "%02X", $0) }.joined(separator: " ")
+                let truncated = data.count > 32 ? " ..." : ""
+                let hex = data.prefix(32).map { String(format: "%02X", $0) }.joined(separator: " ") + truncated
                 let sym = obs.symbology.rawValue.replacingOccurrences(of: "VNBarcodeSymbology", with: "")
                 return DecodedSymbolItem(symbology: sym, payload: payload, hexDump: hex)
             }
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, self.isActive else { return }
                 if let preview { self.previewImage = preview }
-                if !items.isEmpty {
-                    self.decodedCodes = items
-                    self.statusText = "Decoded \(items.count) code(s)"
-                }
+                self.decodedCodes = items
+                self.statusText = items.isEmpty ? "Scanning for barcodes..." : "Decoded \(items.count) code(s)"
             }
         } else {
             let req = VNRecognizeTextRequest()
@@ -143,7 +194,7 @@ extension VisionOCRBarcodePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
             try? handler.perform([req])
             let lines = (req.results ?? []).compactMap { $0.topCandidates(1).first?.string }
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, self.isActive else { return }
                 if let preview { self.previewImage = preview }
                 self.ocrLines = lines
                 self.statusText = "\(lines.count) OCR lines"
@@ -170,21 +221,11 @@ private struct VisionOCRBarcodeView: View {
                 }
                 Spacer()
                 Button(plugin.isActive ? "Stop" : "Scan") { plugin.toggle(context: context) }
-                    .font(.system(size: 12, weight: .bold))
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 38)
-                    .background(plugin.isActive ? LabTheme.crimson.opacity(0.14) : LabTheme.navy.opacity(0.14))
-                    .foregroundStyle(plugin.isActive ? LabTheme.crimson : LabTheme.navy)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .buttonStyle(LabActionButtonStyle(color: plugin.isActive ? LabTheme.crimson : LabTheme.navy, isActive: plugin.isActive))
             }
 
             if !compact {
-                Picker("Mode", selection: $plugin.mode) {
-                    ForEach(VisionLabMode.allCases) { m in
-                        Text(m.rawValue).tag(m)
-                    }
-                }
-                .pickerStyle(.segmented)
+                LabSegmentBar(items: VisionLabMode.allCases, selection: $plugin.mode, title: \.rawValue, accent: LabTheme.navy)
 
                 if let img = plugin.previewImage {
                     Image(uiImage: img)
@@ -207,7 +248,7 @@ private struct VisionOCRBarcodeView: View {
                                         .font(.system(size: 12, weight: .semibold))
                                         .foregroundStyle(LabTheme.primaryText)
                                         .textSelection(.enabled)
-                                    Text("HEX: \(code.hexDump)")
+                                    Text("UTF-8 HEX: \(code.hexDump)")
                                         .font(.system(size: 10, design: .monospaced))
                                         .foregroundStyle(LabTheme.secondaryText)
                                 }
@@ -230,7 +271,7 @@ private struct VisionOCRBarcodeView: View {
                         }
                     }
                 }
-                .frame(height: 120)
+                .frame(maxHeight: 130)
             }
         }
     }
