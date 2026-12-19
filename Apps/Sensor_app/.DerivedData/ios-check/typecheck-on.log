@@ -1,0 +1,142 @@
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/NavigationSky/SatelliteRadar/SatelliteRadarEngine.swift:100:17: warning: initialization of immutable value 'gamma' was never used; consider replacing with assignment to '_' or removing it [#no-usage]
+ 98 | 
+ 99 |             let cosGamma = Swift.max(-1.0, Swift.min(1.0, Darwin.sin(lat1) * Darwin.sin(lat2) + Darwin.cos(lat1) * Darwin.cos(lat2) * Darwin.cos(dLon)))
+100 |             let gamma = Darwin.acos(cosGamma)
+    |                 `- warning: initialization of immutable value 'gamma' was never used; consider replacing with assignment to '_' or removing it [#no-usage]
+101 |             let rSat = earthR + s.altitudeKm
+102 | 
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/SiliconSystem/Proximity/ProximityEngine.swift:31:26: warning: main actor-isolated property 'isProximityMonitoringEnabled' can not be mutated from a nonisolated context
+29 |             NotificationCenter.default.removeObserver(observer)
+30 |         }
+31 |         UIDevice.current.isProximityMonitoringEnabled = false
+   |                          `- warning: main actor-isolated property 'isProximityMonitoringEnabled' can not be mutated from a nonisolated context
+32 |     }
+33 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIDevice.h:56:63: note: mutation of this property is only permitted within the actor
+54 | @property(nonatomic,readonly) float                         batteryLevel API_AVAILABLE(ios(3.0)) API_UNAVAILABLE(tvos);  // 0 .. 1.0. -1.0 if UIDeviceBatteryStateUnknown
+55 | 
+56 | @property(nonatomic,getter=isProximityMonitoringEnabled) BOOL proximityMonitoringEnabled API_AVAILABLE(ios(3.0)); // default is NO
+   |                                                               `- note: mutation of this property is only permitted within the actor
+57 | @property(nonatomic,readonly)                            BOOL proximityState API_AVAILABLE(ios(3.0));  // always returns NO if no proximity detector
+58 | 
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/SiliconSystem/Proximity/ProximityEngine.swift:31:18: warning: main actor-isolated class property 'current' can not be mutated from a nonisolated context
+29 |             NotificationCenter.default.removeObserver(observer)
+30 |         }
+31 |         UIDevice.current.isProximityMonitoringEnabled = false
+   |                  `- warning: main actor-isolated class property 'current' can not be mutated from a nonisolated context
+32 |     }
+33 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIDevice.h:37:49: note: mutation of this class property is only permitted within the actor
+35 | @interface UIDevice : NSObject
+36 | 
+37 | @property(class, nonatomic, readonly) UIDevice *currentDevice;
+   |                                                 `- note: mutation of this class property is only permitted within the actor
+38 | 
+39 | @property(nonatomic,readonly,strong) NSString    *name;              // Synonym for model. Prior to iOS 16, user-assigned device name (e.g. @"My iPhone").
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/Spatial3D/LiDARDepth/OpticalDepthEngine.swift:463:84: warning: main actor-isolated property 'fileExtension' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+461 |             let stamp = Int(Date().timeIntervalSince1970)
+462 |             let dir = LocalLogLibraryManager.logsDirectoryURL()
+463 |             let fileURL = dir.appendingPathComponent("lidar_scan_\(stamp).\(format.fileExtension)")
+    |                                                                                    `- warning: main actor-isolated property 'fileExtension' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+464 | 
+465 |             var out = String()
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:262:21: warning: capture of 'session' with non-Sendable type 'NFCTagReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+260 |                         summary = "Raw RFID / No NDEF Records"
+261 |                     }
+262 |                     session.alertMessage = "Detected \(standard) [\(uidHex)]"
+    |                     `- warning: capture of 'session' with non-Sendable type 'NFCTagReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+263 |                     session.invalidate()
+264 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/CoreNFC.framework/Headers/NFCTagReaderSession.h:82:12: note: class 'NFCTagReaderSession' does not conform to the 'Sendable' protocol
+ 80 |  */
+ 81 | API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, macos, tvos, visionos)
+ 82 | @interface NFCTagReaderSession : NFCReaderSession
+    |            `- note: class 'NFCTagReaderSession' does not conform to the 'Sendable' protocol
+ 83 | 
+ 84 | /*!
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:321:17: warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+319 |         session.connect(to: tag) { [weak self] err in
+320 |             if let err {
+321 |                 session.invalidate(errorMessage: "Connect error: \(err.localizedDescription)")
+    |                 `- warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+322 |                 return
+323 |             }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/CoreNFC.framework/Headers/NFCNDEFReaderSession.h:102:12: note: class 'NFCNDEFReaderSession' does not conform to the 'Sendable' protocol
+100 |  */
+101 | API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, macos, tvos, visionos)
+102 | @interface NFCNDEFReaderSession : NFCReaderSession
+    |            `- note: class 'NFCNDEFReaderSession' does not conform to the 'Sendable' protocol
+103 | 
+104 | - (instancetype)init NS_UNAVAILABLE;
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:324:13: warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in a '@Sendable' closure [#SendableClosureCaptures]
+322 |                 return
+323 |             }
+324 |             tag.queryNDEFStatus { status, _, queryErr in
+    |             `- warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in a '@Sendable' closure [#SendableClosureCaptures]
+325 |                 if let queryErr {
+326 |                     session.invalidate(errorMessage: "Query error: \(queryErr.localizedDescription)")
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/CoreNFC.framework/Headers/NFCNDEFTag.h:38:11: note: protocol 'NFCNDEFTag' does not conform to the 'Sendable' protocol
+36 |  */
+37 | API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, macos, tvos, visionos)
+38 | @protocol NFCNDEFTag <NSObject, NSSecureCoding, NSCopying>
+   |           `- note: protocol 'NFCNDEFTag' does not conform to the 'Sendable' protocol
+39 | 
+40 | /*!
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:326:21: warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+324 |             tag.queryNDEFStatus { status, _, queryErr in
+325 |                 if let queryErr {
+326 |                     session.invalidate(errorMessage: "Query error: \(queryErr.localizedDescription)")
+    |                     `- warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+327 |                     return
+328 |                 }
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:338:21: warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in a '@Sendable' closure [#SendableClosureCaptures]
+336 |                         return
+337 |                     }
+338 |                     tag.writeNDEF(msg) { writeErr in
+    |                     `- warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in a '@Sendable' closure [#SendableClosureCaptures]
+339 |                         if let writeErr {
+340 |                             session.invalidate(errorMessage: "Write failed: \(writeErr.localizedDescription)")
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:335:25: warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in an isolated closure; this is an error in the Swift 6 language mode
+333 |                 Task { @MainActor [weak self] in
+334 |                     guard let msg = self?.pendingWriteMessage else {
+335 |                         session.invalidate(errorMessage: "No payload queued.")
+    |                         `- warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in an isolated closure; this is an error in the Swift 6 language mode
+336 |                         return
+337 |                     }
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:338:21: warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in an isolated closure; this is an error in the Swift 6 language mode
+336 |                         return
+337 |                     }
+338 |                     tag.writeNDEF(msg) { writeErr in
+    |                     `- warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in an isolated closure; this is an error in the Swift 6 language mode
+339 |                         if let writeErr {
+340 |                             session.invalidate(errorMessage: "Write failed: \(writeErr.localizedDescription)")
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:340:29: warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+338 |                     tag.writeNDEF(msg) { writeErr in
+339 |                         if let writeErr {
+340 |                             session.invalidate(errorMessage: "Write failed: \(writeErr.localizedDescription)")
+    |                             `- warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+341 |                         } else {
+342 |                             session.alertMessage = "13.56 MHz Payload Written Successfully."
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/CoreNFC.framework/Headers/NFCNDEFReaderSession.h:102:12: note: class 'NFCNDEFReaderSession' does not conform to the 'Sendable' protocol
+100 |  */
+101 | API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, macos, tvos, visionos)
+102 | @interface NFCNDEFReaderSession : NFCReaderSession
+    |            `- note: class 'NFCNDEFReaderSession' does not conform to the 'Sendable' protocol
+103 | 
+104 | - (instancetype)init NS_UNAVAILABLE;
+
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>

@@ -1,0 +1,45 @@
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/NavigationSky/SatelliteRadar/SatelliteRadarEngine.swift:100:17: warning: initialization of immutable value 'gamma' was never used; consider replacing with assignment to '_' or removing it [#no-usage]
+ 98 | 
+ 99 |             let cosGamma = Swift.max(-1.0, Swift.min(1.0, Darwin.sin(lat1) * Darwin.sin(lat2) + Darwin.cos(lat1) * Darwin.cos(lat2) * Darwin.cos(dLon)))
+100 |             let gamma = Darwin.acos(cosGamma)
+    |                 `- warning: initialization of immutable value 'gamma' was never used; consider replacing with assignment to '_' or removing it [#no-usage]
+101 |             let rSat = earthR + s.altitudeKm
+102 | 
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/SiliconSystem/Proximity/ProximityEngine.swift:31:26: warning: main actor-isolated property 'isProximityMonitoringEnabled' can not be mutated from a nonisolated context
+29 |             NotificationCenter.default.removeObserver(observer)
+30 |         }
+31 |         UIDevice.current.isProximityMonitoringEnabled = false
+   |                          `- warning: main actor-isolated property 'isProximityMonitoringEnabled' can not be mutated from a nonisolated context
+32 |     }
+33 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIDevice.h:56:63: note: mutation of this property is only permitted within the actor
+54 | @property(nonatomic,readonly) float                         batteryLevel API_AVAILABLE(ios(3.0)) API_UNAVAILABLE(tvos);  // 0 .. 1.0. -1.0 if UIDeviceBatteryStateUnknown
+55 | 
+56 | @property(nonatomic,getter=isProximityMonitoringEnabled) BOOL proximityMonitoringEnabled API_AVAILABLE(ios(3.0)); // default is NO
+   |                                                               `- note: mutation of this property is only permitted within the actor
+57 | @property(nonatomic,readonly)                            BOOL proximityState API_AVAILABLE(ios(3.0));  // always returns NO if no proximity detector
+58 | 
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/SiliconSystem/Proximity/ProximityEngine.swift:31:18: warning: main actor-isolated class property 'current' can not be mutated from a nonisolated context
+29 |             NotificationCenter.default.removeObserver(observer)
+30 |         }
+31 |         UIDevice.current.isProximityMonitoringEnabled = false
+   |                  `- warning: main actor-isolated class property 'current' can not be mutated from a nonisolated context
+32 |     }
+33 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIDevice.h:37:49: note: mutation of this class property is only permitted within the actor
+35 | @interface UIDevice : NSObject
+36 | 
+37 | @property(class, nonatomic, readonly) UIDevice *currentDevice;
+   |                                                 `- note: mutation of this class property is only permitted within the actor
+38 | 
+39 | @property(nonatomic,readonly,strong) NSString    *name;              // Synonym for model. Prior to iOS 16, user-assigned device name (e.g. @"My iPhone").
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/Spatial3D/LiDARDepth/OpticalDepthEngine.swift:463:84: warning: main actor-isolated property 'fileExtension' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+461 |             let stamp = Int(Date().timeIntervalSince1970)
+462 |             let dir = LocalLogLibraryManager.logsDirectoryURL()
+463 |             let fileURL = dir.appendingPathComponent("lidar_scan_\(stamp).\(format.fileExtension)")
+    |                                                                                    `- warning: main actor-isolated property 'fileExtension' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+464 | 
+465 |             var out = String()

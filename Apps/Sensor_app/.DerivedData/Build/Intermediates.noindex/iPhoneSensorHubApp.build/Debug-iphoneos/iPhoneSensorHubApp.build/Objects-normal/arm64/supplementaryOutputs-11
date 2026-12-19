@@ -1,0 +1,23 @@
+{
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/ScriptWorkbench/ScriptEngine.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/ScriptEngine.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/ScriptEngine.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/ScriptEngine.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/ScriptEngine.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/ScriptEngine.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/SensorHubCore.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubCore.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubCore.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubCore.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubCore.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubCore.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/SensorHubLabs.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubLabs.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubLabs.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubLabs.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubLabs.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SensorHubLabs.swiftdeps"
+  }
+}

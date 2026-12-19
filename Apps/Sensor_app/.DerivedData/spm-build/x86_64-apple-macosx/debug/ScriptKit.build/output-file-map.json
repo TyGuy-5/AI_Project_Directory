@@ -1,0 +1,33 @@
+{
+  "": {
+    "swift-dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/master.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/Packages/ScriptKit/Sources/ScriptKit/CInterpreter.swift": {
+    "dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/CInterpreter.d",
+    "object": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/CInterpreter.swift.o",
+    "swiftmodule": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/CInterpreter~partial.swiftmodule",
+    "swift-dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/CInterpreter.swiftdeps",
+    "diagnostics": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/CInterpreter.dia"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/Packages/ScriptKit/Sources/ScriptKit/PythonInterpreter.swift": {
+    "dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/PythonInterpreter.d",
+    "object": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/PythonInterpreter.swift.o",
+    "swiftmodule": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/PythonInterpreter~partial.swiftmodule",
+    "swift-dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/PythonInterpreter.swiftdeps",
+    "diagnostics": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/PythonInterpreter.dia"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/Packages/ScriptKit/Sources/ScriptKit/RInterpreter.swift": {
+    "dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/RInterpreter.d",
+    "object": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/RInterpreter.swift.o",
+    "swiftmodule": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/RInterpreter~partial.swiftmodule",
+    "swift-dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/RInterpreter.swiftdeps",
+    "diagnostics": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/RInterpreter.dia"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/Packages/ScriptKit/Sources/ScriptKit/ScriptEngine.swift": {
+    "dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/ScriptEngine.d",
+    "object": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/ScriptEngine.swift.o",
+    "swiftmodule": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/ScriptEngine~partial.swiftmodule",
+    "swift-dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/ScriptEngine.swiftdeps",
+    "diagnostics": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKit.build/ScriptEngine.dia"
+  }
+}

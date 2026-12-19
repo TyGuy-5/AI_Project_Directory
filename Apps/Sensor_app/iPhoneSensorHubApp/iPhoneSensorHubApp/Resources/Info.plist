@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>MKDirectionsApplicationSupportedModes</key>
+	<array/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_sensorhub-uwb._tcp</string>
+		<string>_sensorhub-uwb._udp</string>
+		<string>_sensorhub-ary._tcp</string>
+		<string>_sensorhub-ary._udp</string>
+		<string>_matter._tcp</string>
+		<string>_matterc._udp</string>
+		<string>_meshcop._udp</string>
+		<string>_hap._tcp</string>
+		<string>_airplay._tcp</string>
+		<string>_http._tcp</string>
+		<string>_ssh._tcp</string>
+		<string>_smb._tcp</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array/>
+	<key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>
+	<array>
+		<string>A0000000031010</string>
+		<string>A0000000041010</string>
+		<string>D2760000850101</string>
+		<string>F0010203040506</string>
+	</array>
+</dict>
+</plist>

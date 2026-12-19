@@ -1,0 +1,23 @@
+{
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/USBExternalIOPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/USBExternalIOPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/USBExternalIOPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/USBExternalIOPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/USBExternalIOPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/USBExternalIOPlugin.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/UWBRadarPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/UWBRadarPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/UWBRadarPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/UWBRadarPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/UWBRadarPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/UWBRadarPlugin.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/VehicleGGTimerPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/VehicleGGTimerPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/VehicleGGTimerPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/VehicleGGTimerPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/VehicleGGTimerPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/VehicleGGTimerPlugin.swiftdeps"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "object" : {
+    "artifacts" : [
+
+    ],
+    "dependencies" : [
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "scriptkit",
+          "kind" : "fileSystem",
+          "location" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/Packages/ScriptKit",
+          "name" : "ScriptKit"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/Packages/ScriptKit"
+        },
+        "subpath" : "scriptkit"
+      }
+    ],
+    "prebuilts" : [
+
+    ]
+  },
+  "version" : 7
+}

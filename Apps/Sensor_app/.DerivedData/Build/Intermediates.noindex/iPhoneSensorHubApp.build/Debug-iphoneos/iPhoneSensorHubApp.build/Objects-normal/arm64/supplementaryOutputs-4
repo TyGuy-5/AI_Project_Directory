@@ -1,0 +1,23 @@
+{
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/NetworkDiagnosticsPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/NetworkDiagnosticsPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/NetworkDiagnosticsPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/NetworkDiagnosticsPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/NetworkDiagnosticsPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/NetworkDiagnosticsPlugin.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/PPGHeartRatePlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PPGHeartRatePlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PPGHeartRatePlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PPGHeartRatePlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PPGHeartRatePlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PPGHeartRatePlugin.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/PhysicsLabPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PhysicsLabPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PhysicsLabPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PhysicsLabPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PhysicsLabPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/PhysicsLabPlugin.swiftdeps"
+  }
+}

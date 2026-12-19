@@ -1,0 +1,23 @@
+{
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/SpatialCapturePlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialCapturePlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialCapturePlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialCapturePlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialCapturePlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialCapturePlugin.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/SpatialMicMatrixPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialMicMatrixPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialMicMatrixPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialMicMatrixPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialMicMatrixPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SpatialMicMatrixPlugin.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/SystemIntegrationsPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SystemIntegrationsPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SystemIntegrationsPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SystemIntegrationsPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SystemIntegrationsPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/SystemIntegrationsPlugin.swiftdeps"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/CameraScopesColorPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/CameraScopesColorPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/CameraScopesColorPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/CameraScopesColorPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/CameraScopesColorPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/CameraScopesColorPlugin.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/DTMFModemPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/DTMFModemPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/DTMFModemPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/DTMFModemPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/DTMFModemPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/DTMFModemPlugin.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/HealthKitPlugin.swift" : {
+    "const-values" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/HealthKitPlugin.swiftconstvalues",
+    "dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/HealthKitPlugin.d",
+    "diagnostics" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/HealthKitPlugin.dia",
+    "object" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/HealthKitPlugin.o",
+    "swift-dependencies" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/Build/Intermediates.noindex/iPhoneSensorHubApp.build/Debug-iphoneos/iPhoneSensorHubApp.build/Objects-normal/arm64/HealthKitPlugin.swiftdeps"
+  }
+}

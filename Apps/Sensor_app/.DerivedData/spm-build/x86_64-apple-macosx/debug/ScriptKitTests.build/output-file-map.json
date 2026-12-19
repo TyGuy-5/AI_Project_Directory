@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKitTests.build/master.swiftdeps"
+  },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/Packages/ScriptKit/Tests/ScriptKitTests/ScriptKitTests.swift": {
+    "dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKitTests.build/ScriptKitTests.d",
+    "object": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKitTests.build/ScriptKitTests.swift.o",
+    "swiftmodule": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKitTests.build/ScriptKitTests~partial.swiftmodule",
+    "swift-dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKitTests.build/ScriptKitTests.swiftdeps",
+    "diagnostics": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/.DerivedData/spm-build/x86_64-apple-macosx/debug/ScriptKitTests.build/ScriptKitTests.dia"
+  }
+}
