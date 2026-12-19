@@ -4,6 +4,7 @@ import Combine
 import CoreLocation
 import CoreMotion
 @preconcurrency import AVFoundation
+import AVKit
 import UIKit
 import simd
 import UniformTypeIdentifiers
@@ -1214,6 +1215,12 @@ struct SensorHubDashboardView: View {
                 }
                 .buttonStyle(LabActionButtonStyle(color: manualCam.isSessionRunning ? LabTheme.crimson : LabTheme.slate, isActive: manualCam.isSessionRunning, filledWhenInactive: true))
             }
+            if manualCam.isSessionRunning {
+                VolumeShutterBridge(isEnabled: true) {
+                    manualCam.capturePhoto(currentLocation: location.lastLocation)
+                }
+                .frame(width: 0, height: 0)
+            }
 
             ZStack {
                 if manualCam.isSessionRunning {
@@ -1699,7 +1706,7 @@ struct SensorHubDashboardView: View {
                 HStack(spacing: 8) {
                     MetricCell(label: "PITCH (Y)", value: String(format: "%+.1f°", p))
                     MetricCell(label: "ROLL (X)", value: String(format: "%+.1f°", r))
-                    MetricCell(label: "COMBINED", value: isLevel ? "LEVEL" : String(format: "%.1f°", tilt), accent: isLevel ? LabTheme.emerald : nil)
+                    MetricCell(label: "ORIENT", value: motion.deviceOrientationText, accent: isLevel ? LabTheme.emerald : nil)
                 }
 
                 if !compact {
@@ -1799,6 +1806,11 @@ struct SensorHubDashboardView: View {
                             MetricCell(label: "REL ALT", value: motion.relativeAltitudeM.map { String(format: "%+.2f m", $0) } ?? "--")
                             MetricCell(label: "STEPS TODAY", value: motion.stepCount.map { "\($0)" } ?? "--")
                             MetricCell(label: "YAW", value: String(format: "%+.0f°", motion.yawDeg))
+                        }
+                        HStack(spacing: 8) {
+                            MetricCell(label: "ACTIVITY", value: motion.activityLabel, accent: LabTheme.emerald)
+                            MetricCell(label: "CONFIDENCE", value: motion.activityConfidence)
+                            MetricCell(label: "ORIENT / SHAKE", value: "\(motion.deviceOrientationText) · \(motion.shakeCount)")
                         }
                         HStack(spacing: 8) {
                             Button {
@@ -2645,6 +2657,10 @@ struct LiDARFullscreenView: View {
 
     var body: some View {
         ZStack {
+            VolumeShutterBridge(isEnabled: true) {
+                if optical.isScanning3D { optical.stop3DObjectScan() } else { optical.start3DObjectScan() }
+            }
+            .frame(width: 0, height: 0)
             Color(red: 0.05, green: 0.07, blue: 0.10).ignoresSafeArea()
             if let img = optical.depthBitmap {
                 Image(uiImage: img).resizable().aspectRatio(contentMode: .fit).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -3009,6 +3025,40 @@ struct WidgetCard<Content: View>: View {
         .sheet(isPresented: $showInfoSheet) {
             WidgetInfoSheet(widgetID: id)
         }
+    }
+}
+
+struct VolumeShutterBridge: UIViewRepresentable {
+    var isEnabled: Bool
+    var onTrigger: () -> Void
+
+    final class Coordinator {
+        var onTrigger: () -> Void
+        var interaction: AVCaptureEventInteraction?
+        init(onTrigger: @escaping () -> Void) { self.onTrigger = onTrigger }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onTrigger: onTrigger)
+    }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView(frame: .zero)
+        view.isUserInteractionEnabled = false
+        let interaction = AVCaptureEventInteraction { event in
+            if event.phase == .ended {
+                context.coordinator.onTrigger()
+            }
+        }
+        interaction.isEnabled = isEnabled
+        view.addInteraction(interaction)
+        context.coordinator.interaction = interaction
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        context.coordinator.onTrigger = onTrigger
+        context.coordinator.interaction?.isEnabled = isEnabled
     }
 }
 

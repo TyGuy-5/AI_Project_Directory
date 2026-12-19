@@ -7,9 +7,18 @@ import Vision
 import UIKit
 
 enum VisionLabMode: String, CaseIterable, Identifiable {
-    case barcodes = "Barcodes / QR"
-    case ocrText = "Live OCR"
+    case barcodes = "Barcodes"
+    case ocrText = "OCR"
+    case bodyPose = "Body Pose"
+    case handPose = "Hand Pose"
     var id: String { rawValue }
+}
+
+struct PoseOverlayData: Sendable {
+    let points: [CGPoint] // normalized (0..1, top-left origin)
+    let segments: [(CGPoint, CGPoint)]
+    let subjectCount: Int
+    let jointCount: Int
 }
 
 struct DecodedSymbolItem: Identifiable {
@@ -22,15 +31,15 @@ struct DecodedSymbolItem: Identifiable {
 @MainActor
 final class VisionOCRBarcodePlugin: NSObject, InstrumentPlugin, ObservableObject {
     let id = "plugin.visionOCR"
-    let title = "Barcode & OCR Vision Lab"
-    let subtitle = "QR, Aztec, DataMatrix, PDF417, EAN/UPC & live text"
-    let icon = "qrcode.viewfinder"
+    let title = "Vision Lab: Code, OCR & Pose"
+    let subtitle = "Barcodes, live text OCR, 2D body & hand skeletons"
+    let icon = "figure.stand.line.dotted.figure.stand"
     let accent = LabTheme.navy
     let category = InstrumentCategory.opticsVision
 
-    let infoOverview = "Runs Apple's Vision pipeline on live rear camera frames to decode QR, Aztec, DataMatrix, PDF417, EAN-13, UPC-E, and Code128 barcodes (with UTF-8 hex preview) or perform real-time printed text OCR."
-    let hardwareSource = "AVCaptureVideoDataOutput | Vision VNDetectBarcodesRequest & VNRecognizeTextRequest"
-    let usageTips = "Switch between Barcodes/QR and Live OCR, tap Scan, and point at any label, PCB DataMatrix, or printed page."
+    let infoOverview = "Runs Apple's Vision pipeline on live rear camera frames to decode QR/Aztec/DataMatrix/PDF417/EAN/UPC barcodes, recognize printed text (OCR), or track 2D human body and hand finger joints with a live skeleton overlay."
+    let hardwareSource = "AVCaptureVideoDataOutput | Vision Barcode, OCR, Body Pose & Hand Pose"
+    let usageTips = "Switch between Barcodes, OCR, Body Pose, and Hand Pose, tap Scan, and frame the target."
     var shouldResumeAfterMasterPause: Bool { false }
     var isRunning: Bool { isActive }
 
@@ -44,6 +53,7 @@ final class VisionOCRBarcodePlugin: NSObject, InstrumentPlugin, ObservableObject
     }
     @Published var decodedCodes: [DecodedSymbolItem] = []
     @Published var ocrLines: [String] = []
+    @Published var poseOverlay: PoseOverlayData? = nil
     @Published var previewImage: UIImage? = nil
     @Published var statusText: String = "Vision Lab Standby"
 
@@ -170,7 +180,8 @@ extension VisionOCRBarcodePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
         let preview = ciContext.createCGImage(ci, from: ci.extent).map { UIImage(cgImage: $0) }
 
         let handler = VNImageRequestHandler(cvPixelBuffer: pb, orientation: .up, options: [:])
-        if activeMode == .barcodes {
+        switch activeMode {
+        case .barcodes:
             let req = VNDetectBarcodesRequest()
             try? handler.perform([req])
             let results = req.results ?? []
@@ -185,10 +196,11 @@ extension VisionOCRBarcodePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
             Task { @MainActor [weak self] in
                 guard let self, self.isActive else { return }
                 if let preview { self.previewImage = preview }
+                self.poseOverlay = nil
                 self.decodedCodes = items
                 self.statusText = items.isEmpty ? "Scanning for barcodes..." : "Decoded \(items.count) code(s)"
             }
-        } else {
+        case .ocrText:
             let req = VNRecognizeTextRequest()
             req.recognitionLevel = .accurate
             try? handler.perform([req])
@@ -196,8 +208,81 @@ extension VisionOCRBarcodePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
             Task { @MainActor [weak self] in
                 guard let self, self.isActive else { return }
                 if let preview { self.previewImage = preview }
+                self.poseOverlay = nil
                 self.ocrLines = lines
                 self.statusText = "\(lines.count) OCR lines"
+            }
+        case .bodyPose:
+            let req = VNDetectHumanBodyPoseRequest()
+            try? handler.perform([req])
+            let obsList = req.results ?? []
+            let pairs: [(VNHumanBodyPoseObservation.JointName, VNHumanBodyPoseObservation.JointName)] = [
+                (.nose, .neck), (.neck, .leftShoulder), (.neck, .rightShoulder),
+                (.leftShoulder, .leftElbow), (.leftElbow, .leftWrist),
+                (.rightShoulder, .rightElbow), (.rightElbow, .rightWrist),
+                (.neck, .root), (.root, .leftHip), (.root, .rightHip),
+                (.leftHip, .leftKnee), (.leftKnee, .leftAnkle),
+                (.rightHip, .rightKnee), (.rightKnee, .rightAnkle)
+            ]
+            var pts: [CGPoint] = []
+            var segs: [(CGPoint, CGPoint)] = []
+            for obs in obsList {
+                guard let dict = try? obs.recognizedPoints(.all) else { continue }
+                for (_, p) in dict where p.confidence > 0.25 {
+                    pts.append(CGPoint(x: p.location.x, y: 1.0 - p.location.y))
+                }
+                for (a, b) in pairs {
+                    if let pa = dict[a], let pb = dict[b], pa.confidence > 0.25, pb.confidence > 0.25 {
+                        segs.append((
+                            CGPoint(x: pa.location.x, y: 1.0 - pa.location.y),
+                            CGPoint(x: pb.location.x, y: 1.0 - pb.location.y)
+                        ))
+                    }
+                }
+            }
+            let overlay = PoseOverlayData(points: pts, segments: segs, subjectCount: obsList.count, jointCount: pts.count)
+            Task { @MainActor [weak self] in
+                guard let self, self.isActive else { return }
+                if let preview { self.previewImage = preview }
+                self.poseOverlay = overlay
+                self.statusText = obsList.isEmpty ? "No body detected" : "\(obsList.count) person(s) · \(pts.count) joints"
+            }
+        case .handPose:
+            let req = VNDetectHumanHandPoseRequest()
+            req.maximumHandCount = 2
+            try? handler.perform([req])
+            let obsList = req.results ?? []
+            let chains: [[VNHumanHandPoseObservation.JointName]] = [
+                [.wrist, .thumbCMC, .thumbMP, .thumbIP, .thumbTip],
+                [.wrist, .indexMCP, .indexPIP, .indexDIP, .indexTip],
+                [.wrist, .middleMCP, .middlePIP, .middleDIP, .middleTip],
+                [.wrist, .ringMCP, .ringPIP, .ringDIP, .ringTip],
+                [.wrist, .littleMCP, .littlePIP, .littleDIP, .littleTip]
+            ]
+            var pts: [CGPoint] = []
+            var segs: [(CGPoint, CGPoint)] = []
+            for obs in obsList {
+                guard let dict = try? obs.recognizedPoints(.all) else { continue }
+                for (_, p) in dict where p.confidence > 0.25 {
+                    pts.append(CGPoint(x: p.location.x, y: 1.0 - p.location.y))
+                }
+                for chain in chains {
+                    for i in 0..<(chain.count - 1) {
+                        if let pa = dict[chain[i]], let pb = dict[chain[i + 1]], pa.confidence > 0.25, pb.confidence > 0.25 {
+                            segs.append((
+                                CGPoint(x: pa.location.x, y: 1.0 - pa.location.y),
+                                CGPoint(x: pb.location.x, y: 1.0 - pb.location.y)
+                            ))
+                        }
+                    }
+                }
+            }
+            let overlay = PoseOverlayData(points: pts, segments: segs, subjectCount: obsList.count, jointCount: pts.count)
+            Task { @MainActor [weak self] in
+                guard let self, self.isActive else { return }
+                if let preview { self.previewImage = preview }
+                self.poseOverlay = overlay
+                self.statusText = obsList.isEmpty ? "No hands detected" : "\(obsList.count) hand(s) · \(pts.count) joints"
             }
         }
     }
@@ -212,7 +297,7 @@ private struct VisionOCRBarcodeView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(plugin.mode == .barcodes ? "\(plugin.decodedCodes.count) Codes" : "\(plugin.ocrLines.count) Text Lines")
+                    Text(headlineText)
                         .font(.system(size: 16, weight: .bold, design: .monospaced))
                         .foregroundStyle(LabTheme.primaryText)
                     Text(plugin.statusText)
@@ -228,51 +313,89 @@ private struct VisionOCRBarcodeView: View {
                 LabSegmentBar(items: VisionLabMode.allCases, selection: $plugin.mode, title: \.rawValue, accent: LabTheme.navy)
 
                 if let img = plugin.previewImage {
-                    Image(uiImage: img)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(height: 120)
-                        .clipped()
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    ZStack {
+                        Image(uiImage: img)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 190)
+                        if let pose = plugin.poseOverlay, (plugin.mode == .bodyPose || plugin.mode == .handPose) {
+                            Canvas { ctx, size in
+                                for (a, b) in pose.segments {
+                                    var path = Path()
+                                    path.move(to: CGPoint(x: a.x * size.width, y: a.y * size.height))
+                                    path.addLine(to: CGPoint(x: b.x * size.width, y: b.y * size.height))
+                                    ctx.stroke(path, with: .color(LabTheme.emerald), lineWidth: 2.5)
+                                }
+                                for p in pose.points {
+                                    let r: CGFloat = 4.0
+                                    ctx.fill(
+                                        Path(ellipseIn: CGRect(x: p.x * size.width - r, y: p.y * size.height - r, width: r * 2, height: r * 2)),
+                                        with: .color(LabTheme.amber)
+                                    )
+                                }
+                            }
+                            .frame(maxHeight: 190)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .background(Color.black.opacity(0.06))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
 
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 6) {
-                        if plugin.mode == .barcodes {
-                            ForEach(plugin.decodedCodes) { code in
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(code.symbology)
-                                        .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                        .foregroundStyle(LabTheme.navy)
-                                    Text(code.payload)
-                                        .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(LabTheme.primaryText)
-                                        .textSelection(.enabled)
-                                    Text("UTF-8 HEX: \(code.hexDump)")
-                                        .font(.system(size: 10, design: .monospaced))
-                                        .foregroundStyle(LabTheme.secondaryText)
-                                }
-                                .padding(8)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(LabTheme.wellSurface)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                            }
-                        } else {
-                            ForEach(Array(plugin.ocrLines.enumerated()), id: \.offset) { _, line in
-                                Text(line)
-                                    .font(.system(size: 11, design: .monospaced))
-                                    .foregroundStyle(LabTheme.primaryText)
-                                    .textSelection(.enabled)
-                                    .padding(6)
+                if plugin.mode == .barcodes || plugin.mode == .ocrText {
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 6) {
+                            if plugin.mode == .barcodes {
+                                ForEach(plugin.decodedCodes) { code in
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(code.symbology)
+                                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(LabTheme.navy)
+                                        Text(code.payload)
+                                            .font(.system(size: 12, weight: .semibold))
+                                            .foregroundStyle(LabTheme.primaryText)
+                                            .textSelection(.enabled)
+                                        Text("UTF-8 HEX: \(code.hexDump)")
+                                            .font(.system(size: 10, design: .monospaced))
+                                            .foregroundStyle(LabTheme.secondaryText)
+                                    }
+                                    .padding(8)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .background(LabTheme.wellSurface)
-                                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                                }
+                            } else {
+                                ForEach(Array(plugin.ocrLines.enumerated()), id: \.offset) { _, line in
+                                    Text(line)
+                                        .font(.system(size: 11, design: .monospaced))
+                                        .foregroundStyle(LabTheme.primaryText)
+                                        .textSelection(.enabled)
+                                        .padding(6)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .background(LabTheme.wellSurface)
+                                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                                }
                             }
                         }
                     }
+                    .frame(maxHeight: 130)
+                } else if let pose = plugin.poseOverlay {
+                    HStack(spacing: 8) {
+                        MetricCell(label: "SUBJECTS", value: "\(pose.subjectCount)")
+                        MetricCell(label: "JOINTS", value: "\(pose.jointCount)", accent: LabTheme.emerald)
+                        MetricCell(label: "BONES", value: "\(pose.segments.count)")
+                    }
                 }
-                .frame(maxHeight: 130)
             }
+        }
+    }
+
+    private var headlineText: String {
+        switch plugin.mode {
+        case .barcodes: return "\(plugin.decodedCodes.count) Codes"
+        case .ocrText:  return "\(plugin.ocrLines.count) Text Lines"
+        case .bodyPose: return "\(plugin.poseOverlay?.jointCount ?? 0) Body Joints"
+        case .handPose: return "\(plugin.poseOverlay?.jointCount ?? 0) Hand Joints"
         }
     }
 }

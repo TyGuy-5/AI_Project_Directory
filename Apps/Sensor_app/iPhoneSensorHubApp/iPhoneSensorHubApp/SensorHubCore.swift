@@ -2516,7 +2516,20 @@ final class ManualCameraManager: NSObject, ObservableObject, AVCapturePhotoCaptu
     }
 }
 
-// MARK: - 5. 9-Axis IMU, Level Calibration, EMF Magnetometer, Barometer & Local Logger
+// MARK: - 5. 9-Axis IMU, Level Calibration, Activity, Orientation, Shake, EMF & Barometer
+
+extension Notification.Name {
+    static let deviceDidShake = Notification.Name("com.sensorhub.deviceDidShake")
+}
+
+extension UIWindow {
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        if motion == .motionShake {
+            NotificationCenter.default.post(name: .deviceDidShake, object: nil)
+        }
+        super.motionEnded(motion, with: event)
+    }
+}
 
 @MainActor
 final class MotionSensorManager: ObservableObject {
@@ -2539,6 +2552,14 @@ final class MotionSensorManager: ObservableObject {
     @Published var stepCount: Int? = nil
     @Published var distanceMeters: Double? = nil
     @Published var currentCadence: Double? = nil
+
+    // Activity Recognition (CMMotionActivityManager), Device Orientation & Shake Events
+    @Published var activityLabel: String = "--"
+    @Published var activityConfidence: String = "--"
+    @Published var activitySummary: String = "Waiting for motion activity..."
+    @Published var deviceOrientationText: String = "Unknown"
+    @Published var shakeCount: Int = 0
+    @Published var lastShakeTime: Date? = nil
 
     @Published var seismographHistory: [Double] = Array(repeating: 0, count: 60)
     @Published var magHistory: [Double] = Array(repeating: 0, count: 60)
@@ -2679,7 +2700,10 @@ final class MotionSensorManager: ObservableObject {
     private let motionManager = CMMotionManager()
     private let altimeter = CMAltimeter()
     private let pedometer = CMPedometer()
+    private let activityManager = CMMotionActivityManager()
     private let motionQueue = OperationQueue()
+    private var orientationObserver: NSObjectProtocol?
+    private var shakeObserver: NSObjectProtocol?
     private var imuLogTimer: Timer?
     private var imuLogStartTime: Date = Date()
     private var imuLogRows: [IMULogRow] = []
@@ -2702,7 +2726,47 @@ final class MotionSensorManager: ObservableObject {
     init() {
         motionQueue.maxConcurrentOperationCount = 1
         motionQueue.qualityOfService = .userInitiated
+        UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+        updateDeviceOrientationText()
+        orientationObserver = NotificationCenter.default.addObserver(
+            forName: UIDevice.orientationDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.updateDeviceOrientationText()
+            }
+        }
+        shakeObserver = NotificationCenter.default.addObserver(
+            forName: .deviceDidShake,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.isActive else { return }
+                self.shakeCount += 1
+                self.lastShakeTime = Date()
+                UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+            }
+        }
         start()
+    }
+
+    deinit {
+        if let obs = orientationObserver { NotificationCenter.default.removeObserver(obs) }
+        if let obs = shakeObserver { NotificationCenter.default.removeObserver(obs) }
+    }
+
+    private func updateDeviceOrientationText() {
+        switch UIDevice.current.orientation {
+        case .portrait:           deviceOrientationText = "Portrait"
+        case .portraitUpsideDown: deviceOrientationText = "Upside Down"
+        case .landscapeLeft:      deviceOrientationText = "Landscape Left"
+        case .landscapeRight:     deviceOrientationText = "Landscape Right"
+        case .faceUp:             deviceOrientationText = "Face Up"
+        case .faceDown:           deviceOrientationText = "Face Down"
+        default:                  break
+        }
     }
 
     func start() {
@@ -2825,6 +2889,37 @@ final class MotionSensorManager: ObservableObject {
                 }
             }
         }
+
+        if CMMotionActivityManager.isActivityAvailable() {
+            activityManager.startActivityUpdates(to: motionQueue) { [weak self] activity in
+                guard let activity else { return }
+                var flags: [String] = []
+                if activity.stationary { flags.append("Stationary") }
+                if activity.walking { flags.append("Walking") }
+                if activity.running { flags.append("Running") }
+                if activity.cycling { flags.append("Cycling") }
+                if activity.automotive { flags.append("Automotive") }
+                if activity.unknown && flags.isEmpty { flags.append("Unknown") }
+                let label = flags.isEmpty ? "Indeterminate" : flags.joined(separator: " + ")
+                let conf: String
+                switch activity.confidence {
+                case .high:   conf = "High"
+                case .medium: conf = "Med"
+                case .low:    conf = "Low"
+                @unknown default: conf = "?"
+                }
+                Task { @MainActor [weak self] in
+                    guard let self, self.isActive else { return }
+                    self.activityLabel = label
+                    self.activityConfidence = conf
+                    self.activitySummary = "\(label) (\(conf) confidence)"
+                }
+            }
+        } else {
+            activityLabel = "N/A"
+            activityConfidence = "--"
+            activitySummary = "Activity coprocessor unavailable"
+        }
     }
 
     func stop() {
@@ -2841,6 +2936,7 @@ final class MotionSensorManager: ObservableObject {
         altimeter.stopRelativeAltitudeUpdates()
         altimeter.stopAbsoluteAltitudeUpdates()
         pedometer.stopUpdates()
+        activityManager.stopActivityUpdates()
     }
 
     func toggleIMULogging(onSaved: (() -> Void)? = nil) {

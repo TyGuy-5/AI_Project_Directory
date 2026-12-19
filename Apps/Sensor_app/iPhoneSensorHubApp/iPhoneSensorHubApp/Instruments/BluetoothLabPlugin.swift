@@ -7,9 +7,20 @@ import CoreLocation
 // MARK: - Unified Bluetooth Scanner, GATT Explorer & iBeacon TX Lab
 
 enum BluetoothLabTab: String, CaseIterable, Identifiable {
-    case scanner = "Scanner & GATT"
-    case beacon = "iBeacon / TX"
+    case scanner = "BLE & GATT"
+    case beaconRX = "iBeacon RX"
+    case beacon = "TX"
     var id: String { rawValue }
+}
+
+struct RangedBeaconItem: Identifiable, Sendable {
+    var id: String { "\(uuid)-\(major)-\(minor)" }
+    let uuid: String
+    let major: Int
+    let minor: Int
+    let rssi: Int
+    let accuracyM: Double
+    let proximityText: String
 }
 
 enum BeaconTxMode: String, CaseIterable, Identifiable {
@@ -41,18 +52,18 @@ struct GATTCharRow: Identifiable, Sendable {
 }
 
 @MainActor
-final class BluetoothLabPlugin: NSObject, ObservableObject, InstrumentPlugin, CBCentralManagerDelegate, CBPeripheralDelegate, CBPeripheralManagerDelegate {
+final class BluetoothLabPlugin: NSObject, ObservableObject, InstrumentPlugin, CBCentralManagerDelegate, CBPeripheralDelegate, CBPeripheralManagerDelegate, CLLocationManagerDelegate {
     let id = "plugin.bluetoothLab"
     let title = "Bluetooth & iBeacon Lab"
-    let subtitle = "BLE 5.3 RSSI, GATT Explorer & iBeacon TX"
+    let subtitle = "BLE 5.3 RSSI, GATT Explorer & iBeacon RX/TX"
     let icon = "dot.radiowaves.left.and.right"
     let accent = LabTheme.cobalt
     let category: InstrumentCategory = .rfConnectivity
-    let infoOverview = "Single unified Bluetooth Low Energy workbench replacing duplicate RSSI/GATT/Beacon cards: scan peripherals with RSSI & connectability, connect to browse GATT services/characteristics with live Read/Notify decoding, or transmit as a BLE GATT peripheral / iBeacon."
-    let hardwareSource = "CoreBluetooth (CBCentralManager + CBPeripheralManager) | CoreLocation CLBeaconRegion"
-    let usageTips = "Changing beacon parameters while broadcasting automatically restarts the advertisement. Only connect to devices you own."
+    let infoOverview = "Single unified Bluetooth Low Energy workbench: scan peripherals with RSSI & connectability, browse GATT services/characteristics with live Read/Notify decoding, range nearby iBeacons (RX), or transmit as a BLE GATT peripheral / iBeacon (TX)."
+    let hardwareSource = "CoreBluetooth (CBCentralManager + CBPeripheralManager) | CoreLocation CLBeaconIdentityConstraint"
+    let usageTips = "iBeacon RX requires Location permission and a matching 128-bit UUID. Changing TX parameters while broadcasting restarts the advertisement."
     var shouldResumeAfterMasterPause: Bool { false }
-    var isRunning: Bool { isScanning || isAdvertising || activePeripheral != nil }
+    var isRunning: Bool { isScanning || isRangingBeacons || isAdvertising || activePeripheral != nil }
 
     @Published var activeTab: BluetoothLabTab = .scanner
 
@@ -74,6 +85,15 @@ final class BluetoothLabPlugin: NSObject, ObservableObject, InstrumentPlugin, CB
     @Published var isAdvertising: Bool = false
     @Published var txStatusText: String = "Transmitter Idle"
     @Published var readRequestsCount: Int = 0
+
+    // iBeacon RX ranging state
+    @Published var rxUUIDString: String = "E2C56DB5-DFFB-48D2-B060-D0F5A71096E0"
+    @Published var isRangingBeacons: Bool = false
+    @Published var rxStatusText: String = "iBeacon Receiver Idle"
+    @Published var rangedBeacons: [RangedBeaconItem] = []
+
+    private var beaconLocationManager: CLLocationManager?
+    private var activeBeaconConstraint: CLBeaconIdentityConstraint?
 
     private var central: CBCentralManager?
     private var peripheralCache: [UUID: CBPeripheral] = [:]
@@ -247,10 +267,101 @@ final class BluetoothLabPlugin: NSObject, ObservableObject, InstrumentPlugin, CB
         boundContext?.setPluginActive(id, isActive: isRunning)
     }
 
+    func toggleBeaconRanging() {
+        if isRangingBeacons { stopBeaconRanging() } else { startBeaconRanging() }
+    }
+
+    func startBeaconRanging() {
+        guard let uuid = UUID(uuidString: rxUUIDString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            rxStatusText = "Invalid 128-bit UUID"
+            return
+        }
+        if beaconLocationManager == nil {
+            let mgr = CLLocationManager()
+            mgr.delegate = self
+            beaconLocationManager = mgr
+        }
+        guard let mgr = beaconLocationManager else { return }
+        switch mgr.authorizationStatus {
+        case .notDetermined:
+            rxStatusText = "Requesting Location permission..."
+            isRangingBeacons = true
+            mgr.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse, .authorizedAlways:
+            beginRanging(uuid: uuid, manager: mgr)
+        default:
+            isRangingBeacons = false
+            rxStatusText = "Enable Location access for iBeacon RX"
+        }
+    }
+
+    private func beginRanging(uuid: UUID, manager: CLLocationManager) {
+        if let old = activeBeaconConstraint {
+            manager.stopRangingBeacons(satisfying: old)
+        }
+        let constraint = CLBeaconIdentityConstraint(uuid: uuid)
+        activeBeaconConstraint = constraint
+        isRangingBeacons = true
+        rxStatusText = "Ranging \(uuid.uuidString.prefix(8))..."
+        manager.startRangingBeacons(satisfying: constraint)
+        boundContext?.setPluginActive(id, isActive: true)
+    }
+
+    func stopBeaconRanging(resetStatus: Bool = true) {
+        if let old = activeBeaconConstraint {
+            beaconLocationManager?.stopRangingBeacons(satisfying: old)
+            activeBeaconConstraint = nil
+        }
+        isRangingBeacons = false
+        if resetStatus { rxStatusText = "iBeacon Receiver Idle" }
+        boundContext?.setPluginActive(id, isActive: isRunning)
+    }
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        Task { @MainActor [weak self] in
+            guard let self, self.isRangingBeacons else { return }
+            if status == .authorizedWhenInUse || status == .authorizedAlways {
+                if let uuid = UUID(uuidString: self.rxUUIDString.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                    self.beginRanging(uuid: uuid, manager: manager)
+                }
+            } else if status == .denied || status == .restricted {
+                self.stopBeaconRanging(resetStatus: false)
+                self.rxStatusText = "Location permission denied"
+            }
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didRange beacons: [CLBeacon], satisfying beaconConstraint: CLBeaconIdentityConstraint) {
+        let mapped: [RangedBeaconItem] = beacons.map { b in
+            let prox: String
+            switch b.proximity {
+            case .immediate: prox = "Immediate"
+            case .near:      prox = "Near"
+            case .far:       prox = "Far"
+            default:         prox = "Unknown"
+            }
+            return RangedBeaconItem(
+                uuid: b.uuid.uuidString,
+                major: b.major.intValue,
+                minor: b.minor.intValue,
+                rssi: b.rssi,
+                accuracyM: b.accuracy,
+                proximityText: prox
+            )
+        }.sorted { $0.rssi > $1.rssi }
+        Task { @MainActor [weak self] in
+            guard let self, self.isRangingBeacons else { return }
+            self.rangedBeacons = mapped
+            self.rxStatusText = mapped.isEmpty ? "Ranging... no matching beacons" : "\(mapped.count) beacon(s) in range"
+        }
+    }
+
     func pause() {
         stopScan()
         disconnect(resetStatus: false)
         stopAdvertising(resetStatus: false)
+        stopBeaconRanging(resetStatus: false)
         boundContext?.setPluginActive(id, isActive: false)
     }
 
@@ -552,9 +663,12 @@ private struct BluetoothLabView: View {
         VStack(alignment: .leading, spacing: 10) {
             LabSegmentBar(items: BluetoothLabTab.allCases, selection: $plugin.activeTab, title: \.rawValue, accent: plugin.accent)
 
-            if plugin.activeTab == .scanner {
+            switch plugin.activeTab {
+            case .scanner:
                 scannerSection
-            } else {
+            case .beaconRX:
+                beaconRXSection
+            case .beacon:
                 beaconSection
             }
         }
@@ -669,6 +783,63 @@ private struct BluetoothLabView: View {
                     .padding(6)
                     .background(LabTheme.wellSurface)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+            }
+        }
+    }
+
+    private var beaconRXSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(plugin.rxStatusText)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(LabTheme.secondaryText)
+                    .lineLimit(2)
+                Spacer()
+                Button(plugin.isRangingBeacons ? "Stop RX" : "Range") { plugin.toggleBeaconRanging() }
+                    .buttonStyle(LabActionButtonStyle(color: plugin.isRangingBeacons ? LabTheme.crimson : LabTheme.teal, isActive: plugin.isRangingBeacons))
+            }
+
+            if !compact {
+                HStack(spacing: 8) {
+                    TextField("iBeacon UUID", text: $plugin.rxUUIDString)
+                        .font(.system(size: 11, design: .monospaced))
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .textFieldStyle(.roundedBorder)
+                    Button("Use TX") { plugin.rxUUIDString = plugin.uuidString }
+                        .font(.system(size: 10.5, weight: .bold))
+                        .padding(.horizontal, 9)
+                        .frame(minHeight: 34)
+                        .background(LabTheme.wellSurface)
+                        .foregroundStyle(LabTheme.primaryText)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(LabTheme.hairline, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+
+                if plugin.rangedBeacons.isEmpty {
+                    Text("No iBeacons matched yet. Standard Apple AirLocate UUID is pre-filled.")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(LabTheme.secondaryText)
+                } else {
+                    ForEach(plugin.rangedBeacons) { b in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Maj \(b.major) · Min \(b.minor)")
+                                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                                    .foregroundStyle(LabTheme.primaryText)
+                                Text("\(b.proximityText) · \(b.accuracyM >= 0 ? String(format: "%.2f m", b.accuracyM) : "--")")
+                                    .font(.system(size: 10, design: .monospaced))
+                                    .foregroundStyle(LabTheme.secondaryText)
+                            }
+                            Spacer()
+                            Text("\(b.rssi) dBm")
+                                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                                .foregroundStyle(b.rssi > -65 ? LabTheme.emerald : LabTheme.cobalt)
+                        }
+                        .padding(8)
+                        .background(LabTheme.wellSurface, in: RoundedRectangle(cornerRadius: 8))
+                    }
                 }
             }
         }

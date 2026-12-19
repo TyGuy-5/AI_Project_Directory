@@ -1,6 +1,6 @@
 # iPhone Sensor Hub
 
-A native SwiftUI hardware telemetry workbench and multi-instrument dashboard for iPhone Pro devices. Built with a light, scientific-forward interface (`LabTheme` v2) free of decorative gradients, it consolidates **36 instruments** (15 core dashboard cards + 21 drop-in plugins) across optics, LiDAR 3D scanning, RF/wireless diagnostics, acoustics, inertial kinematics, orbital geometry, Darwin kernel telemetry, and an on-device Python/C/R script workbench.
+A native SwiftUI hardware telemetry workbench and multi-instrument dashboard for iPhone Pro devices. Built with a light, scientific-forward interface (`LabTheme` v2) free of decorative gradients, it consolidates **40 instruments** (15 core dashboard cards + 25 drop-in plugins) across optics, LiDAR/RoomPlan/Object Capture 3D scanning, RF/wireless diagnostics, acoustics & audio AI, inertial kinematics/activity/HealthKit, orbital geometry, Darwin kernel telemetry, multitouch/Face ID, and an on-device Python/C/R script workbench.
 
 ## Architecture
 
@@ -10,9 +10,9 @@ The project uses a **Drop-In Plugin Architecture** backed by centralized hardwar
 - `SensorHubLabs.swift` — Absorbed domain lab engines: `CameraExtrasManager` (ProRAW DNG inspector & macro focus bracket), `NavigationTrackManager` (GPX/KML track recorder & Indoor PDR), `MotionLabAnalyzers` (100 Hz vibration FFT, calibrated EMF anomaly scope, QNH variometer), and `ComputeBenchManager` (Metal GPU & `vDSP_mmul` benchmarks + CoreML accelerator summary).
 - `SensorHubUI.swift` — `@main` app entry point, redesigned dashboard (category filter chips, search, live active-hardware stop strip, collapsible cards, tabbed merged labs, background `scenePhase` cleanup), fullscreen viewfinders (LiDAR, Celestial Sky Map, Color-Temperature Lightbox), 3D orthographic wireframe globe, finger-scrubbing Local Data Viewer (`.csv`, `.json`, `.gpx`, `.kml`), and 1024×1024 flat dial App Icon PNG exporter.
 - `PluginSystem/InstrumentPlugin.swift` — `InstrumentPlugin` protocol, `HardwareResource` arbitration (`.camera`, `.torch`, `.audioInput`, `.audioOutput`, `.nfc`), `SharedCameraQueue`, `SharedAudioSessionHelper`, `SharedTorchHelper`, `LabFormatters`, `SharedSensorContext` (including `AVAudioSession.interruptionNotification` handling), `LabSegmentBar`, `LabActionButtonStyle`, and `PluginWidgetCard`.
-- `PluginSystem/InstrumentRegistry.swift` — Central registry of the 21 plugins with safe `pauseAll`/`resumeAll` (restores only safe passive monitors) and `pauseForBackground`.
+- `PluginSystem/InstrumentRegistry.swift` — Central registry of the 25 plugins with safe `pauseAll`/`resumeAll` (restores only safe passive monitors) and `pauseForBackground`.
 - `ScriptWorkbench/` — Pure-Swift sandboxed AST interpreters (`ScriptEngine.swift`, `PythonInterpreter.swift`, `CInterpreter.swift`, `RInterpreter.swift`) with line-by-line debugging, watch expressions, inline plot output, and sandboxed file I/O against `Documents/Scripts/` and `Documents/SensorLogs/`.
-- `Instruments/` — Self-contained drop-in `.swift` files (21 modules across 5 domains). Add a future instrument by dropping one `.swift` file into `Instruments/` and appending it to `InstrumentRegistry.plugins` (`PBXFileSystemSynchronizedRootGroup` picks up files automatically).
+- `Instruments/` — Self-contained drop-in `.swift` files (25 modules across 5 domains). Add a future instrument by dropping one `.swift` file into `Instruments/` and appending it to `InstrumentRegistry.plugins` (`PBXFileSystemSynchronizedRootGroup` picks up files automatically).
 
 ## Hardware Arbitration & Lifecycle Safety
 
@@ -33,7 +33,7 @@ The project uses a **Drop-In Plugin Architecture** backed by centralized hardwar
 | **GNSS, Globe, GPX & PDR** | Dual-frequency L1+L5 GNSS, True/Magnetic heading, interactive 3D wireframe globe, **GPX/KML track recorder & waypoint compass** (merged), and **Indoor PDR** dead-reckoning path (merged). | `CoreLocation`, shared `CMPedometer`, `SwiftUI Canvas` |
 | **Satellite Link & Orbital Radar** | Off-grid/satellite eligibility indicator and polar sky-azimuth radar tracking representative Globalstar LEO relay passes and GPS/Galileo MEO satellites (without synthetic elevation clamping). | `NWPathMonitor`, `CoreLocation`, `CoreMotion` |
 | **Dual-Axis Spirit Level** | 20 Hz 2-axis bullseye bubble level and inclinometer with Zero calibration, reset, and haptic feedback. | Shared `MotionSensorManager`, `UIKit` Haptics |
-| **Motion, Vib FFT, EMF & Vario** | Tabbed 9-axis IMU/EMF/Barometer oscilloscope & save-on-stop 10 Hz logger, **100 Hz 3-axis Vibration FFT** (merged), **calibrated EMF anomaly scope** (merged), and **QNH Variometer** with smooth audio-arbitrated vario tone (merged). | Shared `MotionSensorManager`, `Accelerate` (`vDSP`), `AVAudioEngine` |
+| **Motion, Vib FFT, EMF & Vario** | Tabbed 9-axis IMU/EMF/Barometer oscilloscope & save-on-stop 10 Hz logger, **Activity Recognition (`CMMotionActivityManager`)**, **Device Orientation & Shake detector**, **100 Hz 3-axis Vibration FFT** (merged), **calibrated EMF anomaly scope** (merged), and **QNH Variometer** with smooth audio-arbitrated vario tone (merged). | Shared `MotionSensorManager`, `Accelerate` (`vDSP`), `AVAudioEngine` |
 | **AirPods Spatial IMU** | Head pitch, roll, yaw, head acceleration, and delta-yaw relative to iPhone from paired AirPods Pro/Max/3+. | `CMHeadphoneMotionManager` |
 | **Acoustic FFT, Waterfall & Tuner** | 4096-pt Hann-windowed `vDSP` FFT (48 log bands, peak hold, harmonics), **10–30 s scrolling Waterfall Spectrogram** (merged), quadrature Lock-In Amplifier phasor scope, instrument tuner, route inspector, and save-on-stop 10 Hz logger. | `AVAudioEngine`, `Accelerate` (`vDSP`) |
 | **Taptic Resonance Lab** | Transient pulses, continuous intensity/sharpness drive, resonance sweeps with closed-loop accel peak-G readout, pattern bank, and jitter-free BPM metronome. | `CoreHaptics`, shared `MotionSensorManager` |
@@ -42,30 +42,34 @@ The project uses a **Drop-In Plugin Architecture** backed by centralized hardwar
 | **NFC & 13.56 MHz RFID Lab** | Multi-protocol 13.56 MHz RFID/NFC scanner & tag writer (ISO 14443, ISO 15693, MIFARE, FeliCa, NDEF) with validated even-length hex AID/APDU builder and NFC lease arbitration. | `CoreNFC` |
 | **Torch, Strobe RPM & Morse Lab** | Stepless LED torch dimmer (5–100%), **1–60 Hz RPM tachometer strobe** with duty-cycle & multiplier controls (merged), text-to-Morse optical TX with SOS, and fullscreen 2200K–9000K screen lightbox. | `AVFoundation` Torch (`SharedTorchHelper`) |
 
-## Expansion Instrument Plugins (21 Modules in `Instruments/`)
+## Expansion Instrument Plugins (25 Modules in `Instruments/`)
 
 - **RF, Wireless & Spatial Connectivity (4)**:
   - `UWBRadarPlugin` (`NearbyInteraction` + `MultipeerConnectivity`, range sparkline & deterministic invite tie-break)
-  - `BluetoothLabPlugin` (merged BLE GATT Explorer + iBeacon/GATT Peripheral TX Simulator)
+  - `BluetoothLabPlugin` (merged BLE GATT Explorer + **iBeacon RX ranging** + iBeacon/GATT Peripheral TX Simulator)
   - `NetworkDiagnosticsPlugin` (DNS/TCP/TLS/HTTP Waterfall + merged multi-file **Speed Test** + WoL & /24 Subnet Sweep)
   - `MDNSInspectorPlugin` (single source of truth Bonjour/Matter/Thread mDNS radar with diff updates & TXT hex fallback)
-- **Optics, AR & Computational Imaging (4)**:
+- **Optics, AR & Computational Imaging (5)**:
   - `LiDARARMeasurePlugin` (merged LiDAR 3D Room Mesh `.obj`/`.stl`/`.usdz` + AR Caliper with 3D pins, Newell area, & volume)
+  - `SpatialCapturePlugin` (**Spatial Video** stereo `.mov` + **RoomPlan** parametric floor plan `.usdz` + **RealityKit Object Capture**)
   - `CameraScopesColorPlugin` (merged Luma Waveform / RGB Parade / Rec.709 Vectorscope / Sobel Focus Peaking / Zebras + CIE L\*a\*b\*/XYZ/HEX Colorimeter)
-  - `VisionOCRBarcodePlugin` (live OCR & barcode scanning sharing `SharedCameraQueue`)
+  - `VisionOCRBarcodePlugin` (live barcodes, OCR, plus **2D Body Pose & Hand Pose** tracking skeletons)
   - `PPGHeartRatePlugin` (camera+torch PPG heart rate & unbiased `N-1` SDNN HRV)
-- **Acoustics & DSP Signal Processing (5)**:
+- **Acoustics & DSP Signal Processing (6)**:
   - `SignalGeneratorPlugin` (click-free stereo Sine/Square/Tri/Saw/Chirp/White/Pink/Brown generator)
   - `RoomRT60Plugin` (180 ms log sweep pulse, noise-floor subtraction, least-squares EDT & T20)
   - `UltrasonicSonarPlugin` (matched-filter chirp sonar with corrected correlation direction & adjustable speed of sound)
   - `DTMFModemPlugin` (Goertzel DTMF, full A–Z/0–9 Morse encode/decode, and framed FSK modem)
   - `SpatialMicMatrixPlugin` (capsule selector, polar/beam diagnostics, mono-safe routing)
-- **Motion, Physics & Vehicle (2)**:
+  - `AudioIntelligencePlugin` (**SoundAnalysis** 300+ classes + **Speech** live transcription + **ShazamKit** track matching)
+- **Motion, Physics & Vehicle (3)**:
   - `VehicleGGTimerPlugin` (50 Hz shared IMU G-G friction circle + GPS-gated 0–60 / 0–100 / 1/4-mile timer)
   - `PhysicsLabPlugin` (100 Hz shared IMU Free-Fall drop timer & Pendulum `g` estimator)
-- **Silicon, External I/O & System Integrations (6)**:
+  - `HealthKitPlugin` (read-only **HealthKit** steps, walking steadiness/gait, headphone audio exposure, & Watch-synced vitals)
+- **Silicon, External I/O & System Integrations (7)**:
   - `USBExternalIOPlugin` (external storage picker & 32 MB `F_NOCACHE` uncached read/write benchmark)
   - `ScriptWorkbenchPlugin` (on-device Python / C / R IDE, breakpoint & step debugger, watch expressions, inline line/histogram plots, and read/edit/save access to `Scripts/` & `SensorLogs/`)
+  - `TouchAndAuthPlugin` (**Multitouch** live coordinates/radius inspector + **Face ID / LocalAuthentication** pass/fail test)
   - `SystemIntegrationsPlugin` (merged ActivityKit Live Activities controls + Action Button / Shortcuts `AppIntents`)
   - `MultipeerArrayPlugin` (encrypted peer telemetry array with Δt epoch & pressure display)
   - `TelemetryStreamerPlugin` (validated UDP/TCP JSON & OSC streamer with live rate reschedule)
@@ -91,4 +95,5 @@ The project uses a **Drop-In Plugin Architecture** backed by centralized hardwar
 - **Restricted Entitlements**: Host Card Emulation (`com.apple.developer.nfc.hce`), user-assigned device names, and LAN broadcast/multicast WoL (`255.255.255.255`) require special Apple entitlements / `.entitlements` configuration.
 - **PMU Wattage & Ambient Temp**: iOS sandboxes direct IOKit `AppleSmartBattery` reads on personal builds (engaging the calibrated 5%-step estimator), and ambient temperature uses GPS meteorological data rather than an external thermistor.
 - **Fixed Optics & Radio Chips**: iPhone lenses have fixed apertures, and iPhones lack an FM tuner chip or direct third-party satellite RF transmit access.
-- **Physical Device Validation**: Hardware-dependent features (LiDAR, UWB, NFC, torch strobe timing, CoreMotion, BLE advertising/scanning, and live audio routing) must be verified on a physical iPhone.
+- **HealthKit & ShazamKit Capabilities**: Reading HealthKit on a physical device requires adding the **HealthKit** capability in Xcode Signing & Capabilities; ShazamKit catalog matching requires enabling the **ShazamKit** app service for your Bundle ID in Apple Developer portal.
+- **Physical Device Validation**: Hardware-dependent features (LiDAR, RoomPlan, Object Capture, Spatial Video, UWB, NFC, torch strobe timing, CoreMotion/Activity, BLE/iBeacon RX/TX, Face ID, HealthKit, and live audio/speech routing) must be verified on a physical iPhone.

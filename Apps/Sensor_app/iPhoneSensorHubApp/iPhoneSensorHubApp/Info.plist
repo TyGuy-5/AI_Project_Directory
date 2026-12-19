@@ -19,6 +19,12 @@
 	</array>
 	<key>NSNearbyInteractionUsageDescription</key>
 	<string>Measures centimeter-level UWB distance and 3D direction to nearby iPhones or UWB accessories.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Transcribes live microphone audio into text inside the Audio Intelligence lab.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Tests biometric pass/fail authentication inside the Touch &amp; Face ID lab.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Reads optional iPhone motion, walking steadiness, headphone audio, and Watch-synced health metrics inside the HealthKit inspector.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>

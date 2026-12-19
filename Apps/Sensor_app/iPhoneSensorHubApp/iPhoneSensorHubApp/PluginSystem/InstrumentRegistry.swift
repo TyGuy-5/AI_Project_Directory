@@ -12,26 +12,30 @@ final class InstrumentRegistry: ObservableObject {
         NetworkDiagnosticsPlugin(),    // Upgraded: DNS/TCP/TLS/HTTP/WoL/Sweep + Multi-File Speed Test
         MDNSInspectorPlugin(),         // Single source of truth (removed duplicate core LAN radar)
 
-        // Optics, AR & Computational Imaging (4)
+        // Optics, AR & Computational Imaging (5)
         LiDARARMeasurePlugin(),        // Merged: LiDAR 3D Room Mesh + AR Caliper/Area/Volume
+        SpatialCapturePlugin(),        // Spatial Video + RoomPlan Floor Plans + Object Capture
         CameraScopesColorPlugin(),     // Merged: Video Scopes/Focus Peaking + CIE Lab Colorimeter
-        VisionOCRBarcodePlugin(),
+        VisionOCRBarcodePlugin(),      // Barcodes, OCR, Body Pose & Hand Pose
         PPGHeartRatePlugin(),
 
-        // Acoustics & DSP Signal Processing (5)
+        // Acoustics & DSP Signal Processing (6)
         SignalGeneratorPlugin(),
         RoomRT60Plugin(),
         UltrasonicSonarPlugin(),
         DTMFModemPlugin(),
         SpatialMicMatrixPlugin(),
+        AudioIntelligencePlugin(),     // SoundAnalysis + Speech Recognition + ShazamKit
 
-        // Motion, Physics & Vehicle (2)
+        // Motion, Physics & Vehicle (3)
         VehicleGGTimerPlugin(),
         PhysicsLabPlugin(),
+        HealthKitPlugin(),             // Read-only HealthKit gait/audio/Watch telemetry
 
-        // Silicon, External I/O & System Integrations (6)
+        // Silicon, External I/O & System Integrations (7)
         USBExternalIOPlugin(),
         ScriptWorkbenchPlugin(),       // On-device Python / C / R IDE, debugger, plots & SensorLogs I/O
+        TouchAndAuthPlugin(),          // Multitouch Inspector + Face ID (LocalAuthentication)
         SystemIntegrationsPlugin(),    // Merged: Live Activities + Action Button / Shortcuts Intents
         MultipeerArrayPlugin(),
         TelemetryStreamerPlugin(),
