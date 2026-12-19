@@ -1,0 +1,97 @@
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:262:21: warning: capture of 'session' with non-Sendable type 'NFCTagReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+260 |                         summary = "Raw RFID / No NDEF Records"
+261 |                     }
+262 |                     session.alertMessage = "Detected \(standard) [\(uidHex)]"
+    |                     `- warning: capture of 'session' with non-Sendable type 'NFCTagReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+263 |                     session.invalidate()
+264 | 
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/CoreNFC.framework/Headers/NFCTagReaderSession.h:82:12: note: class 'NFCTagReaderSession' does not conform to the 'Sendable' protocol
+ 80 |  */
+ 81 | API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, macos, tvos, visionos)
+ 82 | @interface NFCTagReaderSession : NFCReaderSession
+    |            `- note: class 'NFCTagReaderSession' does not conform to the 'Sendable' protocol
+ 83 | 
+ 84 | /*!
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:321:17: warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+319 |         session.connect(to: tag) { [weak self] err in
+320 |             if let err {
+321 |                 session.invalidate(errorMessage: "Connect error: \(err.localizedDescription)")
+    |                 `- warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+322 |                 return
+323 |             }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/CoreNFC.framework/Headers/NFCNDEFReaderSession.h:102:12: note: class 'NFCNDEFReaderSession' does not conform to the 'Sendable' protocol
+100 |  */
+101 | API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, macos, tvos, visionos)
+102 | @interface NFCNDEFReaderSession : NFCReaderSession
+    |            `- note: class 'NFCNDEFReaderSession' does not conform to the 'Sendable' protocol
+103 | 
+104 | - (instancetype)init NS_UNAVAILABLE;
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:324:13: warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in a '@Sendable' closure [#SendableClosureCaptures]
+322 |                 return
+323 |             }
+324 |             tag.queryNDEFStatus { status, _, queryErr in
+    |             `- warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in a '@Sendable' closure [#SendableClosureCaptures]
+325 |                 if let queryErr {
+326 |                     session.invalidate(errorMessage: "Query error: \(queryErr.localizedDescription)")
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/CoreNFC.framework/Headers/NFCNDEFTag.h:38:11: note: protocol 'NFCNDEFTag' does not conform to the 'Sendable' protocol
+36 |  */
+37 | API_AVAILABLE(ios(13.0)) API_UNAVAILABLE(watchos, macos, tvos, visionos)
+38 | @protocol NFCNDEFTag <NSObject, NSSecureCoding, NSCopying>
+   |           `- note: protocol 'NFCNDEFTag' does not conform to the 'Sendable' protocol
+39 | 
+40 | /*!
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:326:21: warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+324 |             tag.queryNDEFStatus { status, _, queryErr in
+325 |                 if let queryErr {
+326 |                     session.invalidate(errorMessage: "Query error: \(queryErr.localizedDescription)")
+    |                     `- warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+327 |                     return
+328 |                 }
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:338:21: warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in a '@Sendable' closure [#SendableClosureCaptures]
+336 |                         return
+337 |                     }
+338 |                     tag.writeNDEF(msg) { writeErr in
+    |                     `- warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in a '@Sendable' closure [#SendableClosureCaptures]
+339 |                         if let writeErr {
+340 |                             session.invalidate(errorMessage: "Write failed: \(writeErr.localizedDescription)")
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:335:25: warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in an isolated closure; this is an error in the Swift 6 language mode
+333 |                 Task { @MainActor [weak self] in
+334 |                     guard let msg = self?.pendingWriteMessage else {
+335 |                         session.invalidate(errorMessage: "No payload queued.")
+    |                         `- warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in an isolated closure; this is an error in the Swift 6 language mode
+336 |                         return
+337 |                     }
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:338:21: warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in an isolated closure; this is an error in the Swift 6 language mode
+336 |                         return
+337 |                     }
+338 |                     tag.writeNDEF(msg) { writeErr in
+    |                     `- warning: capture of 'tag' with non-Sendable type 'any NFCNDEFTag' in an isolated closure; this is an error in the Swift 6 language mode
+339 |                         if let writeErr {
+340 |                             session.invalidate(errorMessage: "Write failed: \(writeErr.localizedDescription)")
+
+/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Sensor_app/iPhoneSensorHubApp/iPhoneSensorHubApp/Instruments/WirelessNetwork/NFCRFID/NFCRFIDEngine.swift:340:29: warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+338 |                     tag.writeNDEF(msg) { writeErr in
+339 |                         if let writeErr {
+340 |                             session.invalidate(errorMessage: "Write failed: \(writeErr.localizedDescription)")
+    |                             `- warning: capture of 'session' with non-Sendable type 'NFCNDEFReaderSession' in a '@Sendable' closure [#SendableClosureCaptures]
+341 |                         } else {
+342 |                             session.alertMessage = "13.56 MHz Payload Written Successfully."
+
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/CoreNFC.framework/Headers/NFCNDEFReaderSession.h:102:12: note: class 'NFCNDEFReaderSession' does not conform to the 'Sendable' protocol
+100 |  */
+101 | API_AVAILABLE(ios(11.0)) API_UNAVAILABLE(watchos, macos, tvos, visionos)
+102 | @interface NFCNDEFReaderSession : NFCReaderSession
+    |            `- note: class 'NFCNDEFReaderSession' does not conform to the 'Sendable' protocol
+103 | 
+104 | - (instancetype)init NS_UNAVAILABLE;
+
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
