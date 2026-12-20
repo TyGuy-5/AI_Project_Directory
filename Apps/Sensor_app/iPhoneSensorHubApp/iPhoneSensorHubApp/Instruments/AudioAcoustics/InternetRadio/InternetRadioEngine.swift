@@ -156,13 +156,17 @@ final class RadioStationManager: ObservableObject {
     }
 
     func stopPlayback() {
-        scanTask?.cancel()
-        scanTask = nil
-        isScanning = false
         player?.pause()
         player = nil
         playingStationID = nil
         sharedContext?.releaseResources(ownerID: "instrument.internetRadio")
+    }
+
+    func stopAll() {
+        scanTask?.cancel()
+        scanTask = nil
+        isScanning = false
+        stopPlayback()
     }
 
     nonisolated private static func haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double) -> Double {

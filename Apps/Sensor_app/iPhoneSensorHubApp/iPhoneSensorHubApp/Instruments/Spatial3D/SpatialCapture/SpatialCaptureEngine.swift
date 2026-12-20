@@ -142,15 +142,16 @@ final class SpatialCapturePlugin: NSObject, ObservableObject, AVCaptureFileOutpu
             sess.commitConfiguration()
             sess.startRunning()
 
+            let spatialEnabled = spatialReady
             Task { @MainActor [weak self] in
                 guard let self, self.sessionGeneration == gen else {
                     SharedCameraQueue.queue.async { if sess.isRunning { sess.stopRunning() } }
                     return
                 }
                 self.movieOutput = mOut
-                self.isSpatialSupportedHardware = spatialReady
+                self.isSpatialSupportedHardware = spatialEnabled
                 self.isSpatialPreviewActive = true
-                self.statusText = spatialReady ? "Spatial Stereo Video Ready" : "Standard video only (Spatial unsupported here)"
+                self.statusText = spatialEnabled ? "Spatial Stereo Video Ready" : "Standard video only (Spatial unsupported here)"
                 self.boundContext?.setPluginActive(self.id, isActive: true)
             }
         }

@@ -29,7 +29,7 @@ final class InternetRadioInstrument: InstrumentPlugin {
     }
 
     var isRunning: Bool { radioScanner.playingStationID != nil }
-    func pause() { radioScanner.stopPlayback() }
+    func pause() { radioScanner.stopAll() }
     func resume() {}
 
     func makeBody(compact: Bool, context: SharedSensorContext) -> AnyView {

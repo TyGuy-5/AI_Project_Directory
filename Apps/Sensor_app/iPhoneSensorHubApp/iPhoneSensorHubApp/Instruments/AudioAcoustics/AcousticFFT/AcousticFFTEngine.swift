@@ -359,6 +359,9 @@ final class AudioSensorManager: ObservableObject {
                 }
 
                 let wfImg = wfRenderer.ingest(magnitudes: magnitudes, sampleRate: bufSR, fftSize: n, maxFreqHz: bufFMax)
+                let domHz = interpolatedDomHz
+                let peaksSnapshot = top3
+                let barsSnapshot = bars
 
                 Task { @MainActor [weak self] in
                     guard let self, self.sessionGeneration == gen, self.isActive else { return }
@@ -370,17 +373,17 @@ final class AudioSensorManager: ObservableObject {
                     self.rmsDBFS = rmsDb
                     self.peakDBFS = peakDb
                     self.estimatedSPL = estSPL
-                    self.dominantFrequencyHz = interpolatedDomHz
+                    self.dominantFrequencyHz = domHz
                     self.spectralCentroidHz = centroidHz
-                    self.topPeaks = top3
-                    self.spectrumBars = bars
+                    self.topPeaks = peaksSnapshot
+                    self.spectrumBars = barsSnapshot
                     if let wfImg { self.waterfallImage = wfImg }
 
                     if self.peakHoldBars.count != bandCount {
-                        self.peakHoldBars = bars
+                        self.peakHoldBars = barsSnapshot
                     } else {
                         for i in 0..<bandCount {
-                            self.peakHoldBars[i] = Swift.max(bars[i], self.peakHoldBars[i] - 0.025)
+                            self.peakHoldBars[i] = Swift.max(barsSnapshot[i], self.peakHoldBars[i] - 0.025)
                         }
                     }
 
@@ -395,7 +398,7 @@ final class AudioSensorManager: ObservableObject {
                     self.lockInHistory.append(lockRes.magDB)
                     if self.lockInHistory.count > 60 { self.lockInHistory.removeFirst() }
 
-                    self.updateTuner(frequencyHz: Double(interpolatedDomHz), rmsDB: rmsDb)
+                    self.updateTuner(frequencyHz: Double(domHz), rmsDB: rmsDb)
                 }
             }
 

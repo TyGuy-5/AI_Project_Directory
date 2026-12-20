@@ -12,8 +12,8 @@ iPhoneSensorHubApp/
 │   │   ├── AppEnvironment.swift         // Composition root wiring hubs, engines & registry
 │   │   └── LifecycleCoordinator.swift   // scenePhase cleanup & Master Pause (isPassiveSafe)
 │   ├── DesignSystem/
-│   │   ├── LabTheme.swift, LabFormatters.swift
-│   │   ├── Components/                  // LabSegmentBar, LabActionButtonStyle, PluginWidgetCard, SuiteWidgetCard, MetricCell, StatusPill, HardwareBridges
+│   │   ├── LabTheme.swift, LabFormatters.swift, SensorTheoryReference.swift
+│   │   ├── Components/                  // LabSegmentBar, LabActionButtonStyle, PluginWidgetCard, SuiteWidgetCard, MetricCell, StatusPill, HardwareBridges, SensorTheoryViews
 │   │   └── Charts/                      // SparklineChartView, ScopeChartView, HeatmapChartView, WaterfallChartView
 │   ├── Platform/                        // UI-free hardware hubs & arbitration (no instrument imports)
 │   │   ├── Arbitration/                 // HardwareResource, HardwareLease, SharedSensorContext
@@ -35,7 +35,7 @@ iPhoneSensorHubApp/
 │   │   ├── DashboardView.swift, DashboardFilterBar.swift, ActiveHardwareStrip.swift, DashboardSheets.swift
 │   │   ├── LayoutStore.swift            // DashboardLayoutStore v6 (alias-map migration from v3/v4/v5)
 │   │   └── Presets.swift                // Tag-query presets (no hardcoded ID lists)
-│   ├── Resources/                       // Info.plist, iPhoneSensorHubApp.entitlements, star_catalog.json (54 stars, 8 constellations)
+│   ├── Resources/                       // Info.plist, iPhoneSensorHubApp.entitlements, star_catalog.json (54 stars, 8 constellations), sensor_theory_reference.json (27 entries)
 │   └── Assets.xcassets/
 ├── Packages/ScriptKit/                  // Pure-Swift sandboxed Python / C / R AST interpreters + unit tests
 └── Tests/                               // Standalone architecture tests (leases, ref-counting, v6 migration, presets, catalog)
@@ -58,6 +58,7 @@ See [AGENTS.md](AGENTS.md) for enforced dependency rules (`App → Dashboard →
 - **Capability Flags**: Set in `SWIFT_ACTIVE_COMPILATION_CONDITIONS`: `NFC_ENABLED`, `HEALTHKIT_ENABLED`, `SHAZAMKIT_ENABLED`. Removing flags cleanly compiles out the gated capability for free Personal Team builds.
 - **Tag-Query Presets & Safe Master Pause**: Presets query `InstrumentDescriptor.tags`; Master Pause remembers/resumes only instruments declaring `isPassiveSafe == true`.
 - **LayoutStore v6 Migration**: Legacy v3/v4/v5 merged card IDs fan out through `DashboardLayoutStore.legacyAliases` so splitting suites preserves visibility, compact state, and order.
+- **Sensor Theory Reference**: `Resources/sensor_theory_reference.json` provides a searchable 27-entry field guide (6 domains, equations, history, use cases, app limits, sampling/aliasing & accuracy tables, and further reading) inside `AllSensorsGuideSheet` (`Theory Ref` tab) and linked contextually inside every instrument's `PluginInfoSheet`.
 
 ## Instrument Domains (8 Categories)
 

@@ -3,6 +3,12 @@ import Foundation
 import Combine
 @preconcurrency import CoreNFC
 
+// CoreNFC reader session & tag APIs are not annotated Sendable in the SDK,
+// but Apple explicitly permits invoking invalidate()/query/write across queues.
+private struct NFCSendableBox<T>: @unchecked Sendable {
+    let value: T
+}
+
 enum NFCPayloadProfile: String, CaseIterable, Identifiable {
     case tapToPay = "Tap-to-Pay (EMV)"
     case transitPass = "Transit Pass"
@@ -250,6 +256,7 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
             }()
 
             if let ndefTag = ndefCapable {
+                let sessionBox = NFCSendableBox(value: session)
                 ndefTag.readNDEF { message, _ in
                     let summary: String
                     if let recs = message?.records, !recs.isEmpty {
@@ -259,8 +266,8 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
                     } else {
                         summary = "Raw RFID / No NDEF Records"
                     }
-                    session.alertMessage = "Detected \(standard) [\(uidHex)]"
-                    session.invalidate()
+                    sessionBox.value.alertMessage = "Detected \(standard) [\(uidHex)]"
+                    sessionBox.value.invalidate()
 
                     let item = ScannedRFTagItem(
                         standard: standard,
@@ -316,31 +323,33 @@ final class NFCRFIDManager: NSObject, ObservableObject, NFCTagReaderSessionDeleg
 
     nonisolated func readerSession(_ session: NFCNDEFReaderSession, didDetect tags: [NFCNDEFTag]) {
         guard let tag = tags.first else { return }
+        let sessionBox = NFCSendableBox(value: session)
+        let tagBox = NFCSendableBox(value: tag)
         session.connect(to: tag) { [weak self] err in
             if let err {
-                session.invalidate(errorMessage: "Connect error: \(err.localizedDescription)")
+                sessionBox.value.invalidate(errorMessage: "Connect error: \(err.localizedDescription)")
                 return
             }
-            tag.queryNDEFStatus { status, _, queryErr in
+            tagBox.value.queryNDEFStatus { status, _, queryErr in
                 if let queryErr {
-                    session.invalidate(errorMessage: "Query error: \(queryErr.localizedDescription)")
+                    sessionBox.value.invalidate(errorMessage: "Query error: \(queryErr.localizedDescription)")
                     return
                 }
                 guard status == .readWrite else {
-                    session.invalidate(errorMessage: "Tag is read-only or not NDEF formatted.")
+                    sessionBox.value.invalidate(errorMessage: "Tag is read-only or not NDEF formatted.")
                     return
                 }
                 Task { @MainActor [weak self] in
                     guard let msg = self?.pendingWriteMessage else {
-                        session.invalidate(errorMessage: "No payload queued.")
+                        sessionBox.value.invalidate(errorMessage: "No payload queued.")
                         return
                     }
-                    tag.writeNDEF(msg) { writeErr in
+                    tagBox.value.writeNDEF(msg) { writeErr in
                         if let writeErr {
-                            session.invalidate(errorMessage: "Write failed: \(writeErr.localizedDescription)")
+                            sessionBox.value.invalidate(errorMessage: "Write failed: \(writeErr.localizedDescription)")
                         } else {
-                            session.alertMessage = "13.56 MHz Payload Written Successfully."
-                            session.invalidate()
+                            sessionBox.value.alertMessage = "13.56 MHz Payload Written Successfully."
+                            sessionBox.value.invalidate()
                             Task { @MainActor [weak self] in
                                 self?.statusText = "Wrote \(self?.selectedProfile.rawValue ?? "NDEF") to 13.56 MHz tag."
                             }

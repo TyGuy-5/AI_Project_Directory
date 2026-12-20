@@ -231,7 +231,7 @@ extension VisionOCRBarcodePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
                 guard let self, self.isActive else { return }
                 if let preview { self.previewImage = preview }
                 self.poseOverlay = overlay
-                self.statusText = obsList.isEmpty ? "No body detected" : "\(obsList.count) person(s) · \(pts.count) joints"
+                self.statusText = obsList.isEmpty ? "No body detected" : "\(obsList.count) person(s) · \(overlay.jointCount) joints"
             }
         case .handPose:
             let req = VNDetectHumanHandPoseRequest()
@@ -268,7 +268,7 @@ extension VisionOCRBarcodePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
                 guard let self, self.isActive else { return }
                 if let preview { self.previewImage = preview }
                 self.poseOverlay = overlay
-                self.statusText = obsList.isEmpty ? "No hands detected" : "\(obsList.count) hand(s) · \(pts.count) joints"
+                self.statusText = obsList.isEmpty ? "No hands detected" : "\(obsList.count) hand(s) · \(overlay.jointCount) joints"
             }
         }
     }

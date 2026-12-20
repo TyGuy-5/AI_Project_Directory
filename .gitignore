@@ -6,3 +6,6 @@
 
 *.mp4
 *.pdf
+
+.DerivedData/
+Apps/Sensor_app/.DerivedData/

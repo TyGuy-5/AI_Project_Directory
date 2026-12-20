@@ -372,6 +372,8 @@ final class ScriptWorkbenchPlugin: ObservableObject {
             }
 
             let elapsedMs = (CACurrentMediaTime() - t0) * 1000.0
+            let finalRunError = runError
+            let finalUnexpectedError = unexpectedError
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.isExecuting = false
@@ -382,7 +384,7 @@ final class ScriptWorkbenchPlugin: ObservableObject {
                 self.boundContext?.setPluginActive(self.id, isActive: false)
                 self.refreshFiles()
 
-                if let err = runError {
+                if let err = finalRunError {
                     if err.message == "Execution stopped by user" {
                         self.appendConsole("[stopped]\n", isError: false)
                         self.statusText = "Stopped"
@@ -392,9 +394,9 @@ final class ScriptWorkbenchPlugin: ObservableObject {
                         self.statusText = "Error: \(err.description)"
                         self.drawerTab = .console
                     }
-                } else if let unexpectedError {
-                    self.appendConsole("ERROR: \(unexpectedError)\n", isError: true)
-                    self.statusText = "Error: \(unexpectedError)"
+                } else if let finalUnexpectedError {
+                    self.appendConsole("ERROR: \(finalUnexpectedError)\n", isError: true)
+                    self.statusText = "Error: \(finalUnexpectedError)"
                     self.drawerTab = .console
                 } else {
                     self.statusText = String(format: "Finished in %.1f ms%@", elapsedMs, self.plots.isEmpty ? "" : " · \(self.plots.count) plot(s)")
