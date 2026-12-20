@@ -1,2 +1,0 @@
-Target dependency graph (1 target)
-Target 'iPhoneSensorHubApp' in project 'iPhoneSensorHubApp' (no dependencies)
