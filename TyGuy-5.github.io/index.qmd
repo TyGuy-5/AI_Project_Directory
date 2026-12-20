@@ -17,7 +17,7 @@ about:
       href: https://www.linkedin.com/in/tyler-celotta/
     - icon: file-earmark-text
       text: Résumé
-      href: Resume.pdf
+      href: 2-27-26_Resume.pdf
 ---
 
 Physics student at Reed College in a 3/2 dual degree program — BA Physics at Reed, BS Mechanical Engineering at Columbia. I build things in the shop, model things in code, photograph people and places, and spend too much time outdoors.
@@ -156,12 +156,11 @@ Physics student at Reed College in a 3/2 dual degree program — BA Physics at R
 
 <div class="tc-resume-row">
 <span class="tc-resume-label">Full résumé available for download</span>
-<a href="Resume.pdf" class="tc-cta-link tc-cta-filled" target="_blank">Download Résumé →</a>
+<a href="docs/Resume.pdf" class="tc-cta-link tc-cta-filled" target="_blank">Download Résumé →</a>
 </div>
 
 <div style="padding: 1rem 0 2.5rem;">
-<a href="Portfolio.html" class="tc-cta-link tc-cta-filled">View Portfolio →</a>
-<a href="Photography.html" class="tc-cta-link">Photography</a>
-<a href="Blog.html" class="tc-cta-link">Documents</a>
-</div>
-```
+<a href="Portfolio.qmd" class="tc-cta-link tc-cta-filled">View Portfolio →</a>
+<a href="Photography.qmd" class="tc-cta-link">Photography</a>
+<a href="Blog.qmd" class="tc-cta-link">Documents</a>
+</div>.  

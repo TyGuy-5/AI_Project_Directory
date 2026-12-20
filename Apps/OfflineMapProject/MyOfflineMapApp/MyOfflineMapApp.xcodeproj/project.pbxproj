@@ -1,0 +1,780 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00FD4F2D00CECB39E34C44DA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 57C61E553A49403BD1A43EC9 /* Assets.xcassets */; };
+		1479A827D2E6590A1F030DB1 /* GPXParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F14064440AB8B569A5196E /* GPXParser.swift */; };
+		19FE13B675E4D577C9EDA925 /* ElevationProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C693D85E215A6E4BB2F6569D /* ElevationProfileView.swift */; };
+		1DAA072AEAFC0B709D0E589C /* Tier4_RealWorldWorkloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829BFAAB27B83ACD69017C90 /* Tier4_RealWorldWorkloadTests.swift */; };
+		1F354B9B7E3A3E0CB1B94274 /* TrailNavigationHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 738E52AF8323B7E23DD2589A /* TrailNavigationHUD.swift */; };
+		227D6C3FB9CBF6541AB99CBD /* SearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5410B8020863F00899978A0 /* SearchService.swift */; };
+		23C51F4A9CBE827731D32D19 /* DirectionsBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F95FC02A45A0949367E5012 /* DirectionsBarView.swift */; };
+		24EFDA78593125681C16E082 /* RouteEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79BA0ED0048BBBFCA72CD387 /* RouteEndpoint.swift */; };
+		2AD8926CC8996408268735C0 /* RegionalTrailDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F2E3E37F4B02E9E59E2B2A4 /* RegionalTrailDownloader.swift */; };
+		2F4DC20C91535CE53980994D /* style.json in Resources */ = {isa = PBXBuildFile; fileRef = 74D8DE2C6F784D142BCFE0B7 /* style.json */; };
+		31E3DA3E7D79409C52A23DB0 /* Tier1_FeatureCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F82704F2A0E229D8F7C062 /* Tier1_FeatureCoverageTests.swift */; };
+		33828416CEAAC403B47DF2AC /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = 5521EE1424ECB62E9950DBC7 /* THIRD_PARTY_NOTICES.md */; };
+		3C653AEB143EEA555F6FD295 /* TrailNavigatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A246997111795BE8E9E79511 /* TrailNavigatorTests.swift */; };
+		3D04CF037DA1F52D649FC8DC /* OfflineDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1805091007FB4DC4E1C3AD36 /* OfflineDataManager.swift */; };
+		41576E9F8605CBD6EEC52704 /* Valhalla in Frameworks */ = {isa = PBXBuildFile; productRef = DF695E2799927027B092EC11 /* Valhalla */; };
+		4F4FD7278AF000C489CB915C /* Tier2_BoundaryCornerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1728D0BE019AC3D949BC63EF /* Tier2_BoundaryCornerTests.swift */; };
+		5220ED61197396A6521F5BCC /* GPXParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01ED0AA511BFA10DFD6247E2 /* GPXParserTests.swift */; };
+		58F7A1FB3ACB538936C8E39C /* MyOfflineMapApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E73B6400BE26C024B3A94B1B /* MyOfflineMapApp.swift */; };
+		5DA4E7C4D8B4837ED3E446B2 /* Tier5_AdversarialHardeningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B8061DC75B4A9A171F024C9 /* Tier5_AdversarialHardeningTests.swift */; };
+		5F13620587CDA7807A9A21EE /* RemediationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22AF1F83F8468EDA4EA0B062 /* RemediationTests.swift */; };
+		625001CA43540C0553F08591 /* TrailAudioAlertService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D822BF375AB366D2D5651C4B /* TrailAudioAlertService.swift */; };
+		64590052A436E995310B6A23 /* GPXModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EE7902DB714BC66F23519C7 /* GPXModels.swift */; };
+		64D453D025D733B298A3C7A9 /* MyOfflineMapAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB00E630BBAC19EC3EE7B49C /* MyOfflineMapAppTests.swift */; };
+		6BD11416C3364D4517CD29EA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6904B7A77BBDB455A0AABC52 /* PrivacyInfo.xcprivacy */; };
+		719B88965876DD3C51B45E0D /* MockURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6435AB3DC1019A7443C49953 /* MockURLProtocol.swift */; };
+		7313D48097AA5F2B48C24D67 /* MockAudioAlertSpy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D384A5D1B061EFB6637EDD54 /* MockAudioAlertSpy.swift */; };
+		99C10A26C211A0BD6FAE6B4F /* GeoJSONConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE55BED76BD8801A9896B7C9 /* GeoJSONConverter.swift */; };
+		A0EC39E2F3CD4099AEE14126 /* TrailTestFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37C88DC9B97FB3B7C9DEAA7C /* TrailTestFixtures.swift */; };
+		AA0363B7B1706D43C37A27BB /* LocationSequenceBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 722C4CF63EBF1F0DB8EA0E43 /* LocationSequenceBuilder.swift */; };
+		AA16D50E7B667575769B7CE2 /* TrailManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3DF6D268BA8110CABAEE19A /* TrailManager.swift */; };
+		B0A565CD5585E55547C33037 /* MapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C1C59C7C8FB5E65096D971 /* MapView.swift */; };
+		B41847EC0417AD30EF458CC7 /* TrailOverlayManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BCA955121E14F2B7245EB7 /* TrailOverlayManager.swift */; };
+		B832C3190B861273E29C1031 /* NavigationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153ED26CBF26AD10CFB12A55 /* NavigationViewModel.swift */; };
+		B964D7962C2E3437D1A08087 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186CAEA7EEF1766A5DA7B0C3 /* LocationManager.swift */; };
+		C26FCAF5AE5E0C2CBEAD726B /* Tier3_CrossFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566391CD582EC01A790D0BD8 /* Tier3_CrossFeatureTests.swift */; };
+		C63EB958E98FF723F2C61DD6 /* RoutingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20EA830837D02B303BC7AAB0 /* RoutingService.swift */; };
+		D12495ED9DB56D2E2AE35750 /* SQLite in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0C3B1C3E72782F28DF3D3C /* SQLite */; };
+		D3C54AC2558D0314808A5FD9 /* RoutePlanningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16FF0A5D5E4D203333459E5F /* RoutePlanningTests.swift */; };
+		D9B0930F7D6FC8EF1DC0166E /* ValhallaModels in Frameworks */ = {isa = PBXBuildFile; productRef = 20A7CB20D08E90F147C1880B /* ValhallaModels */; };
+		DDB35F73AEB4645F45A88C6F /* TrailDownloaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A5A3832226A84270EC83643 /* TrailDownloaderTests.swift */; };
+		DDC463558DD7F23B558EADA5 /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = 86E98EC3D5984F96263D8C08 /* MapLibre */; };
+		E8C5E39C8824FCE3137F917D /* TrailListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E3D573D379FEE415B52D16E /* TrailListView.swift */; };
+		E9923609168138DF1F1C1FFE /* TrailNavigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F163109A1C24CE1A1800940E /* TrailNavigator.swift */; };
+		F104C0F7B9E670CCBE2AA828 /* RoutePreviewHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4B63034CD6DEF9367268DC9 /* RoutePreviewHUD.swift */; };
+		F92F07840484410625902C08 /* RegionalTrailsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF23ED969788CF6C00FFB1D /* RegionalTrailsSheet.swift */; };
+		F9A814DC7EBED70C4FD2FCC2 /* valhalla.json in Resources */ = {isa = PBXBuildFile; fileRef = 3636A0804871279E5E42232D /* valhalla.json */; };
+		FE2B65D4BD569E3144DB115C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F786A07CFD41403368A3F6B6 /* ContentView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		801CC48DAA47F14FF6EF9523 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A77E225D3D4A0E86EB6DF76 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BB5AA8FCF1D7F18FEBF1F60A;
+			remoteInfo = MyOfflineMapApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		01ED0AA511BFA10DFD6247E2 /* GPXParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXParserTests.swift; sourceTree = "<group>"; };
+		10BCA955121E14F2B7245EB7 /* TrailOverlayManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailOverlayManager.swift; sourceTree = "<group>"; };
+		153ED26CBF26AD10CFB12A55 /* NavigationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationViewModel.swift; sourceTree = "<group>"; };
+		16FF0A5D5E4D203333459E5F /* RoutePlanningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePlanningTests.swift; sourceTree = "<group>"; };
+		1728D0BE019AC3D949BC63EF /* Tier2_BoundaryCornerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tier2_BoundaryCornerTests.swift; sourceTree = "<group>"; };
+		1805091007FB4DC4E1C3AD36 /* OfflineDataManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineDataManager.swift; sourceTree = "<group>"; };
+		186CAEA7EEF1766A5DA7B0C3 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
+		1FF23ED969788CF6C00FFB1D /* RegionalTrailsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionalTrailsSheet.swift; sourceTree = "<group>"; };
+		20EA830837D02B303BC7AAB0 /* RoutingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutingService.swift; sourceTree = "<group>"; };
+		22AF1F83F8468EDA4EA0B062 /* RemediationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemediationTests.swift; sourceTree = "<group>"; };
+		3636A0804871279E5E42232D /* valhalla.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = valhalla.json; sourceTree = "<group>"; };
+		37C88DC9B97FB3B7C9DEAA7C /* TrailTestFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailTestFixtures.swift; sourceTree = "<group>"; };
+		4B11291E84E5D96F67EDD6FD /* MyOfflineMapAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MyOfflineMapAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5521EE1424ECB62E9950DBC7 /* THIRD_PARTY_NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = THIRD_PARTY_NOTICES.md; sourceTree = "<group>"; };
+		566391CD582EC01A790D0BD8 /* Tier3_CrossFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tier3_CrossFeatureTests.swift; sourceTree = "<group>"; };
+		57C61E553A49403BD1A43EC9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5B8061DC75B4A9A171F024C9 /* Tier5_AdversarialHardeningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tier5_AdversarialHardeningTests.swift; sourceTree = "<group>"; };
+		5EE7902DB714BC66F23519C7 /* GPXModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXModels.swift; sourceTree = "<group>"; };
+		5F2E3E37F4B02E9E59E2B2A4 /* RegionalTrailDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionalTrailDownloader.swift; sourceTree = "<group>"; };
+		6435AB3DC1019A7443C49953 /* MockURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockURLProtocol.swift; sourceTree = "<group>"; };
+		67C1C59C7C8FB5E65096D971 /* MapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapView.swift; sourceTree = "<group>"; };
+		6904B7A77BBDB455A0AABC52 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		6F95FC02A45A0949367E5012 /* DirectionsBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectionsBarView.swift; sourceTree = "<group>"; };
+		722C4CF63EBF1F0DB8EA0E43 /* LocationSequenceBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationSequenceBuilder.swift; sourceTree = "<group>"; };
+		738E52AF8323B7E23DD2589A /* TrailNavigationHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailNavigationHUD.swift; sourceTree = "<group>"; };
+		74D8DE2C6F784D142BCFE0B7 /* style.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = style.json; sourceTree = "<group>"; };
+		79BA0ED0048BBBFCA72CD387 /* RouteEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteEndpoint.swift; sourceTree = "<group>"; };
+		829BFAAB27B83ACD69017C90 /* Tier4_RealWorldWorkloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tier4_RealWorldWorkloadTests.swift; sourceTree = "<group>"; };
+		9A5A3832226A84270EC83643 /* TrailDownloaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailDownloaderTests.swift; sourceTree = "<group>"; };
+		9E3D573D379FEE415B52D16E /* TrailListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailListView.swift; sourceTree = "<group>"; };
+		A246997111795BE8E9E79511 /* TrailNavigatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailNavigatorTests.swift; sourceTree = "<group>"; };
+		B3F82704F2A0E229D8F7C062 /* Tier1_FeatureCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tier1_FeatureCoverageTests.swift; sourceTree = "<group>"; };
+		C5410B8020863F00899978A0 /* SearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchService.swift; sourceTree = "<group>"; };
+		C693D85E215A6E4BB2F6569D /* ElevationProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevationProfileView.swift; sourceTree = "<group>"; };
+		D384A5D1B061EFB6637EDD54 /* MockAudioAlertSpy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockAudioAlertSpy.swift; sourceTree = "<group>"; };
+		D822BF375AB366D2D5651C4B /* TrailAudioAlertService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailAudioAlertService.swift; sourceTree = "<group>"; };
+		DB00E630BBAC19EC3EE7B49C /* MyOfflineMapAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyOfflineMapAppTests.swift; sourceTree = "<group>"; };
+		DE55BED76BD8801A9896B7C9 /* GeoJSONConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoJSONConverter.swift; sourceTree = "<group>"; };
+		E4B63034CD6DEF9367268DC9 /* RoutePreviewHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePreviewHUD.swift; sourceTree = "<group>"; };
+		E73B6400BE26C024B3A94B1B /* MyOfflineMapApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyOfflineMapApp.swift; sourceTree = "<group>"; };
+		F163109A1C24CE1A1800940E /* TrailNavigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailNavigator.swift; sourceTree = "<group>"; };
+		F2D63B995C4023B1448740A9 /* MyOfflineMapApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MyOfflineMapApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F3DF6D268BA8110CABAEE19A /* TrailManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailManager.swift; sourceTree = "<group>"; };
+		F786A07CFD41403368A3F6B6 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F8F14064440AB8B569A5196E /* GPXParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXParser.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		07FF48ACC03E33F62E693D26 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DDC463558DD7F23B558EADA5 /* MapLibre in Frameworks */,
+				D12495ED9DB56D2E2AE35750 /* SQLite in Frameworks */,
+				41576E9F8605CBD6EEC52704 /* Valhalla in Frameworks */,
+				D9B0930F7D6FC8EF1DC0166E /* ValhallaModels in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		16ECDB686CBF813B2D673F61 /* E2E */ = {
+			isa = PBXGroup;
+			children = (
+				222C0D017721463519FD23E4 /* Harness */,
+				2D319256E1202A27BDC0A0FA /* Tiers */,
+			);
+			path = E2E;
+			sourceTree = "<group>";
+		};
+		222C0D017721463519FD23E4 /* Harness */ = {
+			isa = PBXGroup;
+			children = (
+				722C4CF63EBF1F0DB8EA0E43 /* LocationSequenceBuilder.swift */,
+				D384A5D1B061EFB6637EDD54 /* MockAudioAlertSpy.swift */,
+				6435AB3DC1019A7443C49953 /* MockURLProtocol.swift */,
+				37C88DC9B97FB3B7C9DEAA7C /* TrailTestFixtures.swift */,
+			);
+			path = Harness;
+			sourceTree = "<group>";
+		};
+		2D319256E1202A27BDC0A0FA /* Tiers */ = {
+			isa = PBXGroup;
+			children = (
+				B3F82704F2A0E229D8F7C062 /* Tier1_FeatureCoverageTests.swift */,
+				1728D0BE019AC3D949BC63EF /* Tier2_BoundaryCornerTests.swift */,
+				566391CD582EC01A790D0BD8 /* Tier3_CrossFeatureTests.swift */,
+				829BFAAB27B83ACD69017C90 /* Tier4_RealWorldWorkloadTests.swift */,
+				5B8061DC75B4A9A171F024C9 /* Tier5_AdversarialHardeningTests.swift */,
+			);
+			path = Tiers;
+			sourceTree = "<group>";
+		};
+		7ACD2D7E25E80BD67F88A02E /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				DE55BED76BD8801A9896B7C9 /* GeoJSONConverter.swift */,
+				F8F14064440AB8B569A5196E /* GPXParser.swift */,
+				5F2E3E37F4B02E9E59E2B2A4 /* RegionalTrailDownloader.swift */,
+				D822BF375AB366D2D5651C4B /* TrailAudioAlertService.swift */,
+				F3DF6D268BA8110CABAEE19A /* TrailManager.swift */,
+				F163109A1C24CE1A1800940E /* TrailNavigator.swift */,
+				10BCA955121E14F2B7245EB7 /* TrailOverlayManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		8FBEB3D2F6B89A918DF6B44E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F2D63B995C4023B1448740A9 /* MyOfflineMapApp.app */,
+				4B11291E84E5D96F67EDD6FD /* MyOfflineMapAppTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9C9516769F11C879A316736C /* MyOfflineMapAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				01ED0AA511BFA10DFD6247E2 /* GPXParserTests.swift */,
+				DB00E630BBAC19EC3EE7B49C /* MyOfflineMapAppTests.swift */,
+				22AF1F83F8468EDA4EA0B062 /* RemediationTests.swift */,
+				16FF0A5D5E4D203333459E5F /* RoutePlanningTests.swift */,
+				9A5A3832226A84270EC83643 /* TrailDownloaderTests.swift */,
+				A246997111795BE8E9E79511 /* TrailNavigatorTests.swift */,
+				16ECDB686CBF813B2D673F61 /* E2E */,
+			);
+			name = MyOfflineMapAppTests;
+			path = Tests/MyOfflineMapAppTests;
+			sourceTree = "<group>";
+		};
+		AC0E3796B4EBEC9F376DC712 = {
+			isa = PBXGroup;
+			children = (
+				9C9516769F11C879A316736C /* MyOfflineMapAppTests */,
+				EE21BD48E0C1F84721638FB4 /* Resources */,
+				E7069518B6C054EC39CE77A3 /* Sources */,
+				8FBEB3D2F6B89A918DF6B44E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CD59359FBE4492D2BD1D7D20 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				6F95FC02A45A0949367E5012 /* DirectionsBarView.swift */,
+				C693D85E215A6E4BB2F6569D /* ElevationProfileView.swift */,
+				1FF23ED969788CF6C00FFB1D /* RegionalTrailsSheet.swift */,
+				E4B63034CD6DEF9367268DC9 /* RoutePreviewHUD.swift */,
+				9E3D573D379FEE415B52D16E /* TrailListView.swift */,
+				738E52AF8323B7E23DD2589A /* TrailNavigationHUD.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		CEFBD7297E924A0176C02419 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				5EE7902DB714BC66F23519C7 /* GPXModels.swift */,
+				79BA0ED0048BBBFCA72CD387 /* RouteEndpoint.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		E7069518B6C054EC39CE77A3 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				F786A07CFD41403368A3F6B6 /* ContentView.swift */,
+				186CAEA7EEF1766A5DA7B0C3 /* LocationManager.swift */,
+				67C1C59C7C8FB5E65096D971 /* MapView.swift */,
+				E73B6400BE26C024B3A94B1B /* MyOfflineMapApp.swift */,
+				153ED26CBF26AD10CFB12A55 /* NavigationViewModel.swift */,
+				1805091007FB4DC4E1C3AD36 /* OfflineDataManager.swift */,
+				20EA830837D02B303BC7AAB0 /* RoutingService.swift */,
+				C5410B8020863F00899978A0 /* SearchService.swift */,
+				CEFBD7297E924A0176C02419 /* Models */,
+				7ACD2D7E25E80BD67F88A02E /* Services */,
+				CD59359FBE4492D2BD1D7D20 /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		EE21BD48E0C1F84721638FB4 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				57C61E553A49403BD1A43EC9 /* Assets.xcassets */,
+				6904B7A77BBDB455A0AABC52 /* PrivacyInfo.xcprivacy */,
+				74D8DE2C6F784D142BCFE0B7 /* style.json */,
+				5521EE1424ECB62E9950DBC7 /* THIRD_PARTY_NOTICES.md */,
+				3636A0804871279E5E42232D /* valhalla.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BB5AA8FCF1D7F18FEBF1F60A /* MyOfflineMapApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 64A316B54B16EB62BF93142E /* Build configuration list for PBXNativeTarget "MyOfflineMapApp" */;
+			buildPhases = (
+				996D26777A60DCFE50ED25E2 /* Sources */,
+				75B7F4018F731132F9709B77 /* Resources */,
+				07FF48ACC03E33F62E693D26 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MyOfflineMapApp;
+			packageProductDependencies = (
+				86E98EC3D5984F96263D8C08 /* MapLibre */,
+				1A0C3B1C3E72782F28DF3D3C /* SQLite */,
+				DF695E2799927027B092EC11 /* Valhalla */,
+				20A7CB20D08E90F147C1880B /* ValhallaModels */,
+			);
+			productName = MyOfflineMapApp;
+			productReference = F2D63B995C4023B1448740A9 /* MyOfflineMapApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D55D852B285ED2FE2A672157 /* MyOfflineMapAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D070D053EA65F239F4E440F /* Build configuration list for PBXNativeTarget "MyOfflineMapAppTests" */;
+			buildPhases = (
+				CDDE2DB32B1EF6D9F47627D2 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B986FEF2F2A2A7B480337262 /* PBXTargetDependency */,
+			);
+			name = MyOfflineMapAppTests;
+			packageProductDependencies = (
+			);
+			productName = MyOfflineMapAppTests;
+			productReference = 4B11291E84E5D96F67EDD6FD /* MyOfflineMapAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1A77E225D3D4A0E86EB6DF76 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					BB5AA8FCF1D7F18FEBF1F60A = {
+						ProvisioningStyle = Automatic;
+					};
+					D55D852B285ED2FE2A672157 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 14F6BA8925A4788BEB444328 /* Build configuration list for PBXProject "MyOfflineMapApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = AC0E3796B4EBEC9F376DC712;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0F8EA846798FCD061B2A9A08 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */,
+				9894783E4480205704201F41 /* XCRemoteSwiftPackageReference "SQLite.swift" */,
+				62753F535B799E1513E99FFA /* XCRemoteSwiftPackageReference "valhalla-mobile" */,
+				F6ABF2AFE9D9C97E20C637D9 /* XCRemoteSwiftPackageReference "valhalla-openapi-models-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8FBEB3D2F6B89A918DF6B44E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BB5AA8FCF1D7F18FEBF1F60A /* MyOfflineMapApp */,
+				D55D852B285ED2FE2A672157 /* MyOfflineMapAppTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		75B7F4018F731132F9709B77 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00FD4F2D00CECB39E34C44DA /* Assets.xcassets in Resources */,
+				6BD11416C3364D4517CD29EA /* PrivacyInfo.xcprivacy in Resources */,
+				33828416CEAAC403B47DF2AC /* THIRD_PARTY_NOTICES.md in Resources */,
+				2F4DC20C91535CE53980994D /* style.json in Resources */,
+				F9A814DC7EBED70C4FD2FCC2 /* valhalla.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		996D26777A60DCFE50ED25E2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FE2B65D4BD569E3144DB115C /* ContentView.swift in Sources */,
+				23C51F4A9CBE827731D32D19 /* DirectionsBarView.swift in Sources */,
+				19FE13B675E4D577C9EDA925 /* ElevationProfileView.swift in Sources */,
+				64590052A436E995310B6A23 /* GPXModels.swift in Sources */,
+				1479A827D2E6590A1F030DB1 /* GPXParser.swift in Sources */,
+				99C10A26C211A0BD6FAE6B4F /* GeoJSONConverter.swift in Sources */,
+				B964D7962C2E3437D1A08087 /* LocationManager.swift in Sources */,
+				B0A565CD5585E55547C33037 /* MapView.swift in Sources */,
+				58F7A1FB3ACB538936C8E39C /* MyOfflineMapApp.swift in Sources */,
+				B832C3190B861273E29C1031 /* NavigationViewModel.swift in Sources */,
+				3D04CF037DA1F52D649FC8DC /* OfflineDataManager.swift in Sources */,
+				2AD8926CC8996408268735C0 /* RegionalTrailDownloader.swift in Sources */,
+				F92F07840484410625902C08 /* RegionalTrailsSheet.swift in Sources */,
+				24EFDA78593125681C16E082 /* RouteEndpoint.swift in Sources */,
+				F104C0F7B9E670CCBE2AA828 /* RoutePreviewHUD.swift in Sources */,
+				C63EB958E98FF723F2C61DD6 /* RoutingService.swift in Sources */,
+				227D6C3FB9CBF6541AB99CBD /* SearchService.swift in Sources */,
+				625001CA43540C0553F08591 /* TrailAudioAlertService.swift in Sources */,
+				E8C5E39C8824FCE3137F917D /* TrailListView.swift in Sources */,
+				AA16D50E7B667575769B7CE2 /* TrailManager.swift in Sources */,
+				1F354B9B7E3A3E0CB1B94274 /* TrailNavigationHUD.swift in Sources */,
+				E9923609168138DF1F1C1FFE /* TrailNavigator.swift in Sources */,
+				B41847EC0417AD30EF458CC7 /* TrailOverlayManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CDDE2DB32B1EF6D9F47627D2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5220ED61197396A6521F5BCC /* GPXParserTests.swift in Sources */,
+				AA0363B7B1706D43C37A27BB /* LocationSequenceBuilder.swift in Sources */,
+				7313D48097AA5F2B48C24D67 /* MockAudioAlertSpy.swift in Sources */,
+				719B88965876DD3C51B45E0D /* MockURLProtocol.swift in Sources */,
+				64D453D025D733B298A3C7A9 /* MyOfflineMapAppTests.swift in Sources */,
+				5F13620587CDA7807A9A21EE /* RemediationTests.swift in Sources */,
+				D3C54AC2558D0314808A5FD9 /* RoutePlanningTests.swift in Sources */,
+				31E3DA3E7D79409C52A23DB0 /* Tier1_FeatureCoverageTests.swift in Sources */,
+				4F4FD7278AF000C489CB915C /* Tier2_BoundaryCornerTests.swift in Sources */,
+				C26FCAF5AE5E0C2CBEAD726B /* Tier3_CrossFeatureTests.swift in Sources */,
+				1DAA072AEAFC0B709D0E589C /* Tier4_RealWorldWorkloadTests.swift in Sources */,
+				5DA4E7C4D8B4837ED3E446B2 /* Tier5_AdversarialHardeningTests.swift in Sources */,
+				DDB35F73AEB4645F45A88C6F /* TrailDownloaderTests.swift in Sources */,
+				3C653AEB143EEA555F6FD295 /* TrailNavigatorTests.swift in Sources */,
+				A0EC39E2F3CD4099AEE14126 /* TrailTestFixtures.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B986FEF2F2A2A7B480337262 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BB5AA8FCF1D7F18FEBF1F60A /* MyOfflineMapApp */;
+			targetProxy = 801CC48DAA47F14FF6EF9523 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		73A3334A8F13CE0219FC6E98 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyguy5.MyOfflineMapAppTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyOfflineMapApp.app/MyOfflineMapApp";
+			};
+			name = Release;
+		};
+		A9B4C358DD60071B94D02910 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.10;
+			};
+			name = Release;
+		};
+		B3C57005403A8FD4CD1433B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Resources/MyOfflineMapApp.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Offline Maps";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "We need continuous background location for uninterrupted offline turn-by-turn navigation and voice guidance when your screen is locked.";
+				INFOPLIST_KEY_NSLocationTemporaryUsageDescriptionDictionary = "[\"NavigationAccuracy\": \"We need full GPS accuracy to track your location along roads and deliver turn-by-turn guidance.\"]";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We need your location for offline routing, speedometer, and map tracking.";
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = (
+					arm64,
+					"location-services",
+				);
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
+					UIInterfaceOrientationPortrait,
+					UIInterfaceOrientationLandscapeLeft,
+					UIInterfaceOrientationLandscapeRight,
+				);
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = (
+					UIInterfaceOrientationPortrait,
+					UIInterfaceOrientationPortraitUpsideDown,
+					UIInterfaceOrientationLandscapeLeft,
+					UIInterfaceOrientationLandscapeRight,
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyguy5.MyOfflineMapApp.debug;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E8E7FDF3F75AD2415ADC41F8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyguy5.MyOfflineMapAppTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyOfflineMapApp.app/MyOfflineMapApp";
+			};
+			name = Debug;
+		};
+		F19DEBB18F3B9D2C020E3CEB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.10;
+			};
+			name = Debug;
+		};
+		FE6C70506C5530630C509850 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Resources/MyOfflineMapApp.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Offline Maps";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "We need continuous background location for uninterrupted offline turn-by-turn navigation and voice guidance when your screen is locked.";
+				INFOPLIST_KEY_NSLocationTemporaryUsageDescriptionDictionary = "[\"NavigationAccuracy\": \"We need full GPS accuracy to track your location along roads and deliver turn-by-turn guidance.\"]";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We need your location for offline routing, speedometer, and map tracking.";
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = (
+					arm64,
+					"location-services",
+				);
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
+					UIInterfaceOrientationPortrait,
+					UIInterfaceOrientationLandscapeLeft,
+					UIInterfaceOrientationLandscapeRight,
+				);
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = (
+					UIInterfaceOrientationPortrait,
+					UIInterfaceOrientationPortraitUpsideDown,
+					UIInterfaceOrientationLandscapeLeft,
+					UIInterfaceOrientationLandscapeRight,
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyguy5.MyOfflineMapApp;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		14F6BA8925A4788BEB444328 /* Build configuration list for PBXProject "MyOfflineMapApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F19DEBB18F3B9D2C020E3CEB /* Debug */,
+				A9B4C358DD60071B94D02910 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4D070D053EA65F239F4E440F /* Build configuration list for PBXNativeTarget "MyOfflineMapAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E8E7FDF3F75AD2415ADC41F8 /* Debug */,
+				73A3334A8F13CE0219FC6E98 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		64A316B54B16EB62BF93142E /* Build configuration list for PBXNativeTarget "MyOfflineMapApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B3C57005403A8FD4CD1433B4 /* Debug */,
+				FE6C70506C5530630C509850 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		0F8EA846798FCD061B2A9A08 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
+			requirement = {
+				kind = exactVersion;
+				version = 6.27.0;
+			};
+		};
+		62753F535B799E1513E99FFA /* XCRemoteSwiftPackageReference "valhalla-mobile" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Rallista/valhalla-mobile";
+			requirement = {
+				kind = revision;
+				revision = 1f1f79685dc8b24d0a701a90d60f3ce72fcad09f;
+			};
+		};
+		9894783E4480205704201F41 /* XCRemoteSwiftPackageReference "SQLite.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stephencelis/SQLite.swift";
+			requirement = {
+				kind = exactVersion;
+				version = 0.16.0;
+			};
+		};
+		F6ABF2AFE9D9C97E20C637D9 /* XCRemoteSwiftPackageReference "valhalla-openapi-models-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Rallista/valhalla-openapi-models-swift";
+			requirement = {
+				kind = exactVersion;
+				version = 0.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1A0C3B1C3E72782F28DF3D3C /* SQLite */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9894783E4480205704201F41 /* XCRemoteSwiftPackageReference "SQLite.swift" */;
+			productName = SQLite;
+		};
+		20A7CB20D08E90F147C1880B /* ValhallaModels */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F6ABF2AFE9D9C97E20C637D9 /* XCRemoteSwiftPackageReference "valhalla-openapi-models-swift" */;
+			productName = ValhallaModels;
+		};
+		86E98EC3D5984F96263D8C08 /* MapLibre */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0F8EA846798FCD061B2A9A08 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */;
+			productName = MapLibre;
+		};
+		DF695E2799927027B092EC11 /* Valhalla */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 62753F535B799E1513E99FFA /* XCRemoteSwiftPackageReference "valhalla-mobile" */;
+			productName = Valhalla;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 1A77E225D3D4A0E86EB6DF76 /* Project object */;
+}

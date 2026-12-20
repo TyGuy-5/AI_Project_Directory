@@ -44,27 +44,6 @@ from ..tools.briefing_tools import DailyBriefingTool
 from ..tools.macos_tools import ClipboardTool, AppLauncherTool, SystemVolumeTool, TimerTool
 from ..tools.git_tools import GitTool
 from ..tools.fetch_tools import WebFetchTool
-from ..tools.vorssaint_tools import (
-    ClipHistoryTool,
-    SnippetTool,
-    CleanURLTool,
-    ShelfTool,
-    ScratchpadTool,
-    UnitConvertTool,
-    ColorTool,
-    MicControlTool,
-    OutputAudioTool,
-    PortManagerTool,
-    HomebrewTool,
-    CleanerTool,
-    UninstallerTool,
-    KeepAwakeTool,
-    QuickTogglesTool,
-    QuitAppsTool,
-    SystemAlertsTool,
-    MediaTools,
-    AIAgentsTool,
-)
 from .dispatcher import DirectiveDispatcher
 
 
@@ -144,30 +123,6 @@ class JarvisEngine:
 
         if self.config.get("tools.apple_music", True):
             self.tools.register(AppleMusicTool())
-
-        if self.config.get("tools.vorssaint", True):
-            for vt in (
-                ClipHistoryTool(),
-                SnippetTool(),
-                CleanURLTool(),
-                ShelfTool(),
-                ScratchpadTool(),
-                UnitConvertTool(),
-                ColorTool(),
-                MicControlTool(),
-                OutputAudioTool(),
-                PortManagerTool(),
-                HomebrewTool(),
-                CleanerTool(),
-                UninstallerTool(),
-                KeepAwakeTool(),
-                QuickTogglesTool(),
-                QuitAppsTool(),
-                SystemAlertsTool(),
-                MediaTools(),
-                AIAgentsTool(),
-            ):
-                self.tools.register(vt)
 
     def _setup_client(self):
         self.client = OllamaClient(

@@ -6,10 +6,6 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		525C101130B82BD600A7586D /* ScriptKit in Frameworks */ = {isa = PBXBuildFile; productRef = 525C101030B82BD600A7586D /* ScriptKit */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
 		525C0FEC30B8216900A7586D /* iPhoneSensorHubApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iPhoneSensorHubApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -18,7 +14,7 @@
 		525C100A30B82BD600A7586D /* Exceptions for "iPhoneSensorHubApp" folder in "iPhoneSensorHubApp" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Resources/Info.plist,
+				Info.plist,
 			);
 			target = 525C0FEB30B8216900A7586D /* iPhoneSensorHubApp */;
 		};
@@ -40,7 +36,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				525C101130B82BD600A7586D /* ScriptKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -83,7 +78,6 @@
 			);
 			name = iPhoneSensorHubApp;
 			packageProductDependencies = (
-				525C101030B82BD600A7586D /* ScriptKit */,
 			);
 			productName = iPhoneSensorHubApp;
 			productReference = 525C0FEC30B8216900A7586D /* iPhoneSensorHubApp.app */;
@@ -113,9 +107,6 @@
 			);
 			mainGroup = 525C0FE330B8216900A7586D;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				525C100F30B82BD600A7586D /* XCLocalSwiftPackageReference "Packages/ScriptKit" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 525C0FED30B8216900A7586D /* Products */;
 			projectDirPath = "";
@@ -272,28 +263,21 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				CODE_SIGN_ENTITLEMENTS = iPhoneSensorHubApp/Resources/iPhoneSensorHubApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = 4SDWZ7D38A;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = iPhoneSensorHubApp/Resources/Info.plist;
+				INFOPLIST_FILE = iPhoneSensorHubApp/Info.plist;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Reads and writes 13.56 MHz NFC and HF RFID tags.";
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Allows downloading of camera data";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Scans nearby Bluetooth 5.3 peripherals and measures live RSSI signal strength.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Streams live LiDAR depth bitmaps and measures per-lens light intensity (Lux).";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Tests biometric pass/fail authentication inside the Touch & Face ID lab.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Reads optional iPhone motion, walking steadiness, headphone audio, and Watch-synced health metrics inside the HealthKit inspector.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Discovers local Bonjour, Matter, Thread, UWB, and Multipeer devices on your Wi-Fi network.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Displays live dual-frequency GPS coordinates, altitude, speed, and compass heading.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL), 48-band FFT spectrum, waterfall spectrogram, and acoustic diagnostics.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "Reads accelerometer, gyroscope, magnetometer, barometer air pressure, relative altitude, and pedometer step data.";
-				INFOPLIST_KEY_NSNearbyInteractionUsageDescription = "Measures centimeter-level UWB distance and 3D direction to nearby iPhones or UWB accessories.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves captured Manual Camera, ProRAW DNG, Focus Bracket, and Photonic Long Exposure photos.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Transcribes live microphone audio into text inside the Audio Intelligence lab.";
-				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL) and 24-band FFT frequency spectrum.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Reads barometer air pressure, relative altitude, and live pedometer step data.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "aves captured Manual Camera and Photonic Long Exposure photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -308,7 +292,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tyler-celotta.iPhoneSensorHubApp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) NFC_ENABLED HEALTHKIT_ENABLED SHAZAMKIT_ENABLED";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -324,28 +307,21 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				CODE_SIGN_ENTITLEMENTS = iPhoneSensorHubApp/Resources/iPhoneSensorHubApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = 4SDWZ7D38A;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = iPhoneSensorHubApp/Resources/Info.plist;
+				INFOPLIST_FILE = iPhoneSensorHubApp/Info.plist;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Reads and writes 13.56 MHz NFC and HF RFID tags.";
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Allows downloading of camera data";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Scans nearby Bluetooth 5.3 peripherals and measures live RSSI signal strength.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Streams live LiDAR depth bitmaps and measures per-lens light intensity (Lux).";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Tests biometric pass/fail authentication inside the Touch & Face ID lab.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Reads optional iPhone motion, walking steadiness, headphone audio, and Watch-synced health metrics inside the HealthKit inspector.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Discovers local Bonjour, Matter, Thread, UWB, and Multipeer devices on your Wi-Fi network.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Displays live dual-frequency GPS coordinates, altitude, speed, and compass heading.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL), 48-band FFT spectrum, waterfall spectrogram, and acoustic diagnostics.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "Reads accelerometer, gyroscope, magnetometer, barometer air pressure, relative altitude, and pedometer step data.";
-				INFOPLIST_KEY_NSNearbyInteractionUsageDescription = "Measures centimeter-level UWB distance and 3D direction to nearby iPhones or UWB accessories.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves captured Manual Camera, ProRAW DNG, Focus Bracket, and Photonic Long Exposure photos.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Transcribes live microphone audio into text inside the Audio Intelligence lab.";
-				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL) and 24-band FFT frequency spectrum.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Reads barometer air pressure, relative altitude, and live pedometer step data.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "aves captured Manual Camera and Photonic Long Exposure photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -360,7 +336,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.tyler-celotta.iPhoneSensorHubApp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) NFC_ENABLED HEALTHKIT_ENABLED SHAZAMKIT_ENABLED";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -392,21 +367,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCLocalSwiftPackageReference section */
-		525C100F30B82BD600A7586D /* XCLocalSwiftPackageReference "Packages/ScriptKit" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/ScriptKit;
-		};
-/* End XCLocalSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		525C101030B82BD600A7586D /* ScriptKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 525C100F30B82BD600A7586D /* XCLocalSwiftPackageReference "Packages/ScriptKit" */;
-			productName = ScriptKit;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 525C0FE430B8216900A7586D /* Project object */;
 }
