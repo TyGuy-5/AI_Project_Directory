@@ -373,6 +373,11 @@ struct PluginInfoSheet: View {
                     infoSection(title: "WHAT IT MEASURES", text: plugin.infoOverview)
                     infoSection(title: "HARDWARE & FRAMEWORKS", text: plugin.hardwareSource)
                     infoSection(title: "OPERATING NOTES", text: plugin.usageTips)
+
+                    let related = SensorTheoryStore.relatedEntries(for: plugin.id)
+                    if !related.isEmpty {
+                        SensorTheoryLinkSection(entries: related, accent: plugin.accent)
+                    }
                 }
                 .padding(16)
             }

@@ -1,0 +1,551 @@
+{
+  "title": "Sensor Theory Reference",
+  "subtitle": "A field guide to the 27 physical sensors and radios behind the app's 40 instruments.",
+  "howToRead": "Entries are grouped by domain: Inertial & Environmental, Positioning & Time, Optics, Audio & Haptics, Radios, and Silicon, Power & Touch. Each entry has five parts: What it is, Theory and math, History, Use cases, and In this app (with limits). Equations are written in plain text so they copy cleanly into code comments.",
+  "vendorNote": "Apple does not publish part numbers or datasheets for its sensors. Chip vendors and figures come from public teardowns or Apple's published specifications and should be treated as indicative. Noise, bias, and range figures are typical consumer-MEMS values, not guarantees for your unit. Always confirm on a physical iPhone.",
+  "conventions": "g = 9.80665 m/s² · Angles in radians unless stated · c = 299,792,458 m/s · Apple coordinates: x right, y toward top of screen, z out of screen.",
+  "domains": [
+    {
+      "id": "inertial",
+      "title": "Inertial & Environmental",
+      "part": "Part 1",
+      "symbol": "gyroscope",
+      "entries": [
+        {
+          "number": 1,
+          "title": "Accelerometer (3-axis MEMS)",
+          "whatItIs": "A silicon chip that measures proper acceleration (specific force) along three axes. At rest it feels the floor pushing up on it, about 1 g; in free fall it reads about 0. CoreMotion reports raw values in g, and with the opposite sign to physical specific force: lying face up, the z axis reads about −1. CMDeviceMotion separates the signal into a gravity vector and userAcceleration. Update rates through CMMotionManager top out around 100 Hz; the newer CMBatchedSensorManager (iOS 17+) advertises much higher batched rates (up to 800 Hz accelerometer) on supported hardware, so check isAccelerometerSupported at runtime.",
+          "theoryIntro": "Inside the package is a proof mass suspended on springs, obeying m·x'' + c·x' + k·x = −m·a. Well below resonance, static deflection is x = a / ω0² with ω0 = √(k/m). Comb fingers on the mass and the frame form differential capacitors, C = ε·A/d, so deflection changes capacitance, and an ASIC converts that to digital counts. This exposes the core design trade: sensitivity goes as 1/ω0², bandwidth as ω0, so you cannot have both. Noise is dominated by Brownian (thermal-mechanical) motion, a_n = √(4·kB·T·ω0 / (m·Q)) per √Hz. Consumer parts land near 100–200 µg/√Hz, so RMS noise over bandwidth B is σ = a_n·√B.",
+          "theoryBullets": [
+            "Tilt from gravity: pitch = atan2(−ax, √(ay² + az²)), roll = atan2(ay, az) (sign-adjust for CoreMotion’s convention). A 1° tilt is a 17.5 mg change, which is why bias matters.",
+            "Bias cancellation (Zero calibration): measure a surface, rotate the phone 180°, measure again, and average: offset = (θ0 + θ180) / 2.",
+            "FFT limits: at fs = 100 Hz the Nyquist limit is 50 Hz and bin width is Δf = fs/N (0.098 Hz for N = 1024). Remove gravity first, apply a Hann window, and use Parseval’s relation for RMS. Velocity from acceleration at a tone is v = a/(2πf).",
+            "Free fall: drop time t = √(2h/g); h = 1 m gives 0.452 s. At 100 Hz sampling, ±10 ms is about ±2% of that.",
+            "Pendulum: T = 2π√(L/g), so g = 4π²L/T².",
+            "Friction circle (G-G): √(a_lon² + a_lat²) ≤ μ·g, with μ near 0.9–1.0 for road tires."
+          ],
+          "history": "Hooke’s spring law (1660) and Newton’s second law are the foundations. Strain-gauge and piezoelectric accelerometers matured in the 1940s–50s for aviation and ballistics. The turning point was Analog Devices’ ADXL50, the first mass-produced surface-micromachined MEMS accelerometer (demonstrated 1991, commercial 1993), built for airbag crash sensing. The Nintendo Wii remote (2006, ADXL330) taught the public what motion input was, and the 2007 iPhone shipped with a 3-axis accelerometer (teardowns point to an STMicroelectronics part) for auto-rotation.",
+          "useCases": "Screen rotation, step counting, crash detection, fall detection, vibration surveys, level tools, vehicle performance logging, gesture input, and seismology hobby work.",
+          "inThisApp": "This is the app’s most reused sensor: the spirit level, 9-axis scope, vibration FFT, variometer, Vehicle G-G, Physics Lab, anomaly logger, and PDR all share it through the single MotionSensorManager (MotionHub). Two honest limits: 100 Hz sampling means the vibration FFT only sees 0–50 Hz (building sway, footfalls, ride comfort, tremor, not bearing faults), and anything above Nyquist aliases back in (a 60 Hz tone appears at 40 Hz). Consider CMBatchedSensorManager if you need more bandwidth."
+        },
+        {
+          "number": 2,
+          "title": "Gyroscope (3-axis MEMS Coriolis)",
+          "whatItIs": "Measures angular velocity about three axes, reported in rad/s as CMRotationRate. It is the “fast and smooth” half of orientation tracking: precise over short intervals, but it cannot know absolute direction.",
+          "theoryIntro": "MEMS gyros are vibratory. A drive mode oscillates a mass at velocity v = x_d·ω_d·cos(ω_d·t). When the chip rotates at rate Ω, the Coriolis force F = −2m·(Ω × v) pushes the mass sideways into an orthogonal sense mode. The sense displacement, demodulated at the drive frequency, is proportional to Ω. Matching the two mode frequencies amplifies the signal by Q.",
+          "theoryBullets": [
+            "Angle by integration: θ(t) = ∫ω dt. Any constant bias b grows linearly: a 0.1 °/s bias is 6° of error per minute.",
+            "Noise characterization: Allan variance σ²(τ) separates angle random walk (slope −1/2, units °/√h), bias instability (flat floor), and rate random walk (slope +1/2).",
+            "Complementary filter: θ̂_k = α(θ̂_{k−1} + ω_k·Δt) + (1−α)·θ_accel, with α = τ/(τ + Δt). The gyro handles fast motion; gravity from the accelerometer corrects slow drift.",
+            "Quaternion kinematics: q̇ = ½ · q ⊗ (0, ω). Apple’s CMDeviceMotion runs a sensor-fusion filter (in the family of Madgwick/Mahony/Kalman) so you get a drift-managed attitude quaternion.",
+            "Yaw is unobservable from gyro and gravity alone. That is why reference frames such as xMagneticNorthZVertical bring in the magnetometer."
+          ],
+          "history": "Léon Foucault coined “gyroscope” in 1852 while demonstrating Earth’s rotation. Sperry and Anschütz-Kaempfe built gyrocompasses around 1908. The Sagnac effect (1913) led to the ring laser gyro (1963) and fiber-optic gyro (1976). MEMS tuning-fork gyros emerged from Draper Laboratory in the early 1990s. The iPhone 4 (2010) was the first mainstream phone with a 3-axis gyro (teardowns: STMicroelectronics).",
+          "useCases": "Camera stabilization (OIS/EIS), AR/VR head and device tracking, games, drones, dead reckoning, panorama capture, and rotation-rate analysis.",
+          "inThisApp": "Feeds attitude for the Celestial Sky Map, the Pendulum, PDR heading changes, and AirPods-relative yaw comparisons. Treat raw gyro integration beyond a few seconds as unreliable without fusion."
+        },
+        {
+          "number": 3,
+          "title": "Magnetometer (3-axis)",
+          "whatItIs": "Measures the magnetic flux density vector in microtesla (µT), reported by CMMagnetometerData (raw) or CMCalibratedMagneticField (bias-corrected). Earth’s field is roughly 25–65 µT depending on location, with a dip angle that points steeply down at high latitudes.",
+          "theoryIntro": "Phone magnetometers use Hall-effect or magnetoresistive (AMR/TMR) elements. In a Hall element, current I in a conductor in field B produces a transverse voltage V_H = (I·B)/(n·q·t), where n is carrier density, q the charge, and t the thickness. Magnetoresistive elements change resistance with field, which gives better sensitivity.",
+          "theoryBullets": [
+            "Heading: first tilt-compensate using gravity to get the horizontal components Bx_h, By_h, then ψ = atan2(−By_h, Bx_h) (sign depends on axis convention). True north = magnetic heading + declination, which CoreLocation’s CLHeading provides.",
+            "Distortion model: B_meas = S·B_true + b. Hard-iron effects (permanent magnets, such as the iPhone’s own MagSafe ring and a car’s speakers) produce an offset b. Soft-iron effects (nearby ferrous metal) distort the response matrix S. Calibration fits an ellipsoid to rotated samples and inverts it. A perfect sphere of radius |B| means a good calibration.",
+            "EMF anomaly scope: subtract a rolling baseline, Δ = |B| − baseline, and flag excursions. Mains fields at 50/60 Hz are a classic source, but at 100 Hz sampling a 60 Hz field aliases to 40 Hz and a 50 Hz field sits exactly at Nyquist.",
+            "Dipole falloff: a magnet’s field drops as 1/r³, so detecting distance changes is very sensitive."
+          ],
+          "history": "Lodestone compasses appear in China by the Song dynasty (11th century), and William Gilbert’s De Magnete (1600) argued that Earth itself is a magnet. Ørsted (1820) linked electricity and magnetism, Kelvin discovered anisotropic magnetoresistance (1856), and Edwin Hall found the Hall effect (1879). Phone compasses arrived with the iPhone 3GS (2009) using an AKM-type sensor.",
+          "useCases": "Navigation, metal and wiring detection, AR orientation, MagSafe accessory detection, and field-site EMF surveys.",
+          "inThisApp": "Drives True/Magnetic heading, the sky-map azimuth, and the EMF scope. It is not a calibrated EMF safety meter, and indoors near steel it can be off by tens of degrees."
+        },
+        {
+          "number": 4,
+          "title": "Barometer (MEMS pressure sensor)",
+          "whatItIs": "Measures absolute air pressure through CMAltimeter (relative altitude and pressure in kPa, about 1 Hz). Introduced with the iPhone 6 (2014; teardowns point to a Bosch part).",
+          "theoryIntro": "A thin silicon membrane over a sealed cavity flexes with pressure; piezoresistors in a Wheatstone bridge (or a capacitive gap) convert strain to voltage. Typical resolution is on the order of 0.01 hPa.",
+          "theoryBullets": [
+            "International barometric formula: h = 44330 · [1 − (P/P0)^(1/5.255)] meters, with P0 = 1013.25 hPa. Near sea level, 1 hPa ≈ 8.3 m, so a 3 m floor change is ≈ 0.36 hPa.",
+            "QNH (sea-level pressure): P0 = P · (1 − L·h/(T0 + L·h))^(−g·M/(R·L)), with lapse rate L = 0.0065 K/m, M = 0.0289644 kg/mol, R = 8.31447 J/(mol·K).",
+            "Variometer: vertical speed v = dh/dt, low-pass filtered so the audio tone tracks climbing and sinking without jitter.",
+            "Error sources: temperature drift, weather fronts (up to ±10 hPa over days), HVAC pressurization, wind on the port, and slamming doors."
+          ],
+          "history": "Torricelli built the mercury barometer in 1643, Pascal’s experiment (Périer, 1648) proved pressure falls with altitude, and Lucien Vidi patented the aneroid barometer in 1844. MEMS barometers became practical for phones in the 2010s, mainly to speed up GPS altitude fixes and floor detection.",
+          "useCases": "Floor-level indoor positioning, hiking, paragliding variometers, weather trend tracking, and fusion with GNSS altitude.",
+          "inThisApp": "Feeds the QNH Variometer and altitude readouts. Good for relative change over minutes; absolute altitude requires a local reference pressure."
+        },
+        {
+          "number": 5,
+          "title": "Pedometer & Motion Co-processor (M-series)",
+          "whatItIs": "A low-power always-on processor (first the M7 in the iPhone 5s, 2013) that fuses the accelerometer, gyro, magnetometer and barometer. Through CMPedometer and CMMotionActivityManager it reports steps, distance, cadence, pace, floors, and activity class (stationary, walking, running, cycling, automotive). HealthKit adds walking steadiness and gait metrics.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Step detection: low-pass the acceleration magnitude |a| = √(ax² + ay² + az²), subtract gravity, and detect peaks above an adaptive threshold with a minimum interval of about 0.25 s. Walking cadence is typically 1.5–2.5 Hz.",
+            "Step length: the Weinberg model L = K·(a_max − a_min)^(1/4), with K calibrated per person.",
+            "Pedestrian dead reckoning (PDR): x_{k+1} = x_k + L·sin(ψ_k), y_{k+1} = y_k + L·cos(ψ_k). Position error grows with distance because heading error accumulates (a constant 5° heading error produces about 8.7% cross-track error).",
+            "Floors: barometric altitude changes of ~3 m per floor.",
+            "Activity classification: features from accelerometer variance and dominant frequency feed a trained classifier."
+          ],
+          "history": "Leonardo da Vinci sketched a step counter, and Thomas Jefferson owned a mechanical pedometer. The 10,000-steps idea traces to the 1965 Japanese Manpo-kei (“10,000 steps meter”) marketing campaign. Apple’s M7 (2013) made always-on motion tracking power-practical on phones.",
+          "useCases": "Fitness, health research, indoor tracking when GNSS is unavailable, and context awareness (silence notifications while driving).",
+          "inThisApp": "One shared CMPedometer powers the PDR dead-reckoning path and the Navigation card. PDR is a short-range estimator; expect meters of drift after a few hundred steps."
+        },
+        {
+          "number": 6,
+          "title": "AirPods Head-Tracking IMU",
+          "whatItIs": "The accelerometer and gyroscope inside AirPods Pro, AirPods Max, and newer AirPods models, read through CMHeadphoneMotionManager (iOS 14+). It reports head attitude (pitch, roll, yaw as a quaternion), rotation rate, and user acceleration relative to where tracking started.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Relative orientation: q_rel = q_phone⁻¹ ⊗ q_head. Convert to Euler angles for display.",
+            "Delta-yaw: Δψ = wrap(ψ_head − ψ_phone), with wrap(x) = ((x + π) mod 2π) − π to stay in [−π, π).",
+            "Spatial audio: the renderer rotates the sound field by the inverse head rotation, R(q_head)⁻¹, so sources stay fixed in space. Head-tracking latency needs to stay in the tens of milliseconds to feel stable.",
+            "Drift: an earbud IMU has no absolute yaw reference, so yaw slowly walks and the system periodically re-centers."
+          ],
+          "history": "Head tracking came out of flight simulators and VR headsets (Sutherland’s 1968 “Sword of Damocles”). Apple added spatial audio with head tracking to AirPods Pro in 2020 and exposed the motion data to developers in iOS 14.",
+          "useCases": "Posture and neck-motion monitoring, nodding or head-shake input for accessibility, immersive audio, and games.",
+          "inThisApp": "Displays head pitch/roll/yaw, head acceleration and delta-yaw against the phone. Requires compatible AirPods connected and worn, and results vary with fit."
+        }
+      ]
+    },
+    {
+      "id": "positioning",
+      "title": "Positioning & Time",
+      "part": "Part 2",
+      "symbol": "location.north.circle",
+      "entries": [
+        {
+          "number": 7,
+          "title": "GNSS Receiver (GPS, Galileo, GLONASS, BeiDou, QZSS; L1 + L5)",
+          "whatItIs": "A radio receiver that listens to navigation satellites and solves for position, velocity, and time. CoreLocation exposes it as CLLocation (latitude, longitude, altitude, speed, course, accuracy). Newer Pro models (from the iPhone 14 Pro generation, per Apple’s published specs) add the L5 band at 1176.45 MHz alongside L1 at 1575.42 MHz.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Pseudorange: ρ_i = c·(t_rx − t_tx,i) = r_i + c·(δt_r − δt_s,i) + I_i + T_i + ε_i, where r is the geometric range and I and T are ionospheric and tropospheric delays.",
+            "Four unknowns (x, y, z, receiver clock bias δt_r) need at least four satellites. Linearize and solve by least squares: Δρ = H·Δx, where each row of H is [−u_x, −u_y, −u_z, 1] and u is the unit line-of-sight vector. Then Δx = (HᵀH)⁻¹Hᵀ·Δρ.",
+            "Dilution of precision: GDOP = √trace((HᵀH)⁻¹). Satellites bunched together give a large DOP and a poor fix.",
+            "Dual-frequency ionosphere removal: the delay scales as I = 40.3·TEC/f². With two frequencies, ρ_IF = (f1²·ρ1 − f2²·ρ2)/(f1² − f2²) = 2.261·ρ1 − 1.261·ρ2 removes it to first order, at the cost of about 3× noise amplification. L5’s 10.23 Mchip/s code rate (10× L1 C/A) also resists multipath, which is the main reason L5 helps in cities.",
+            "Doppler velocity: the carrier frequency shift gives speed to ~0.1 m/s independent of position.",
+            "Relativity: GPS satellite clocks run about +38 µs/day fast (+45.7 from gravity, −7.2 from velocity) and are pre-corrected; without that, errors would grow ~10 km/day.",
+            "Distance on a sphere (track length): haversine, d = 2R·asin(√(sin²(Δφ/2) + cosφ1·cosφ2·sin²(Δλ/2))), R = 6,371 km.",
+            "Globe view (orthographic): x = R·cosφ·sin(λ−λ0), y = R·[cosφ0·sinφ − sinφ0·cosφ·cos(λ−λ0)]."
+          ],
+          "history": "Sputnik (1957) showed that Doppler shifts could locate a receiver, leading to the Navy’s Transit (1960). Navstar GPS launched its first satellite in 1978 and reached full operational capability in 1995. Selective Availability was switched off on May 2, 2000, which instantly improved civilian accuracy from ~100 m to ~10 m. Russia’s GLONASS, the EU’s Galileo, and China’s BeiDou followed; modern chips track all of them at once.",
+          "useCases": "Navigation, fitness tracking, surveying, geotagging photos (EXIF), timing, and vehicle performance timing.",
+          "inThisApp": "Drives the GNSS card, heading, GPX/KML track recorder, 3D globe, GPS-gated 0–60 / quarter-mile timers, and location-matched weather and radio lookups via the shared LocationHub. Typical open-sky accuracy is ~3–5 m; indoors or in canyons it degrades."
+        },
+        {
+          "number": 8,
+          "title": "Atomic Time, Sun, Moon & the Star Catalog",
+          "whatItIs": "Not a sensor but a measurement chain: a network time protocol that disciplines the phone’s clock to an atomic reference, plus astronomy formulas that turn that clock and your GNSS position into Sun, Moon, and star directions.",
+          "theoryIntro": "The sky map rotates catalog directions by the inverse of the device attitude quaternion so the screen acts as a window onto the sky.",
+          "theoryBullets": [
+            "SNTP exchange: client records t0 (send), server records t1 (receive) and t2 (reply), client records t3 (receive). Offset θ = ((t1 − t0) + (t2 − t3)) / 2; round-trip delay δ = (t3 − t0) − (t2 − t1). Error is bounded by ±δ/2. Stratum counts hops from the reference clock.",
+            "Monotonic anchoring: store CACurrentMediaTime at sync and compute UTC_now = t_server + (mono_now − mono_at_sync) + θ. An uncorrected phone crystal drifts roughly ±20 ppm, about 1.7 s per day.",
+            "Julian date: JD = unix_seconds / 86400 + 2440587.5, and n = JD − 2451545.0 is days since J2000.",
+            "Sun (low-precision): L = 280.460° + 0.9856474°·n, g = 357.528° + 0.9856003°·n, λ = L + 1.915°·sin g + 0.020°·sin 2g, ε = 23.439° − 0.0000004°·n. Convert to RA/Dec, then to altitude/azimuth.",
+            "Horizontal coordinates: GMST = 18.697374558 + 24.06570982441908·D hours, LST = GMST + longitude/15, hour angle H = LST − α, and sin(alt) = sinφ·sinδ + cosφ·cosδ·cos H.",
+            "Sunrise and sunset use a geometric altitude of −0.833° (refraction plus solar radius). Refraction near the horizon is about 34 arcminutes.",
+            "Moon: truncated Meeus periodic series; illuminated fraction k = (1 + cos i)/2; synodic month is 29.530589 days.",
+            "Star magnitudes follow Pogson’s law: m1 − m2 = −2.5·log10(F1/F2)."
+          ],
+          "history": "The second was defined by the caesium-133 hyperfine transition, 9,192,631,770 cycles, in 1967. David Mills designed NTP in the early 1980s (RFC 958 in 1985, NTPv4 in RFC 5905), and SNTP is its simplified client form. Leap seconds keep UTC within 0.9 s of Earth rotation (27 added since 1972; the international community voted in 2022 to retire them by 2035). Hipparchus compiled a star catalog around 129 BC, Ptolemy’s Almagest listed 1,022 stars, and the Hipparcos and Gaia missions now map billions.",
+          "useCases": "Time-stamping logs across devices, astronomy and astrophotography planning, solar panel orientation, photography golden-hour planning, and navigation.",
+          "inThisApp": "UDP SNTP syncs against time.apple.com with time.nist.gov as fallback, and reports offset, RTT, and stratum. The Sun/Moon formulas are low-precision: roughly 0.01°–0.05° for the Sun and a few tenths of a degree for the Moon, more than enough for finding them in the sky but not for eclipse prediction. The 55-star, 8-constellation catalog is deliberately small (Resources/star_catalog.json)."
+        },
+        {
+          "number": 9,
+          "title": "Satellite Link & Orbital Geometry",
+          "whatItIs": "An eligibility indicator and a polar sky radar showing representative Globalstar LEO relay passes and GPS/Galileo MEO satellites. iPhone 14 and later use Globalstar satellites for Emergency SOS, and iOS later added Messages via satellite. Third-party apps cannot transmit over that link, so this instrument is a visualization.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Kepler’s third law: T = 2π·√(a³/μ) with μ = 3.986004418×10¹⁴ m³/s². A GPS orbit (a ≈ 26,560 km) gives T ≈ 11 h 58 min, a half sidereal day. A Globalstar orbit (altitude ≈ 1,414 km, a ≈ 7,792 km) gives T ≈ 114 min.",
+            "Orbital speed: v = √(μ/a): about 3.9 km/s for GPS and 7.2 km/s for Globalstar.",
+            "Elevation from geometry: convert satellite and observer to ECEF, take difference vector, rotate into local East-North-Up, and compute el = asin(Up/|range|), az = atan2(East, North).",
+            "Coverage: maximum Earth-central angle above elevation ε is λ = acos(R·cosε / a) − ε. For Globalstar at 10°, λ ≈ 26° (footprint radius near 2,900 km), so a pass lasts up to roughly 15 minutes.",
+            "Slant range: d = −R·sinε + √(a² − R²·cos²ε).",
+            "Free-space path loss: FSPL = 20·log10(4π·d·f/c). At d = 2,000 km and f = 1.6 GHz that is about 162.5 dB, which is why the phone needs a clear sky view and a deliberate pointing hint.",
+            "Doppler: f_d = −f·v_r/c. At L-band the shift from a LEO satellite reaches tens of kHz.",
+            "Polar radar plot: r = (90° − el)/90°, x = r·sin(az), y = r·cos(az) with north up. Satellites below the horizon are hidden rather than clamped to 0°."
+          ],
+          "history": "Kepler published his three laws in 1609 and 1619, Arthur C. Clarke proposed geostationary relays in 1945, Sputnik launched in 1957, and Telstar 1 (1962) was the first active communications satellite. Iridium and Globalstar both entered service in 1998, and Apple invested $450 million in Globalstar’s infrastructure in 2022. Operational orbit prediction uses SGP4, developed at NORAD (Spacetrack Report No. 3, 1980), fed with two-line element sets.",
+          "useCases": "Emergency messaging off-grid, GNSS planning, and amateur satellite observing.",
+          "inThisApp": "The passes are representative, not live. For real predictions, feed fresh TLEs from CelesTrak into an SGP4 library. Eligibility depends on the iPhone model and region."
+        }
+      ]
+    },
+    {
+      "id": "optics",
+      "title": "Optics",
+      "part": "Part 3",
+      "symbol": "camera.aperture",
+      "entries": [
+        {
+          "number": 10,
+          "title": "Camera Image Sensor (stacked back-illuminated CMOS)",
+          "whatItIs": "The rear cameras (main, ultra-wide, telephoto) and front camera each contain a CMOS sensor. Pro models use a large quad-Bayer main sensor (48 MP on recent generations) that bins 2×2 into 12 MP images for low light. Apertures are fixed, so exposure is controlled by shutter time and ISO only.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Photon to digital number: noise adds in quadrature, SNR = S / √(S + σ_read² + D·t). Dynamic range is DR = 20·log10(FWC/σ_read) dB.",
+            "Exposure value: EV = log2(N²/t). At fixed N, doubling t or doubling ISO each add one stop. EV100 = EV − log2(ISO/100).",
+            "Frame stacking: averaging M aligned frames improves SNR by √M, the basis of multi-frame long exposure.",
+            "Depth of field and focus stacking: hyperfocal distance H = f²/(N·c) + f, where c is the circle of confusion. A macro focus bracket steps the lens position so sharp slices overlap.",
+            "Bayer mosaic: 50% green, 25% red, 25% blue; demosaicing interpolates missing colors, followed by white balance, 3×3 color matrix, and tone curve.",
+            "Rolling shutter skew: skew = rows × row_time; fast panning bends vertical lines.",
+            "Stereo (Spatial Video): two lenses separated by baseline B observe disparity d = f·B/Z, giving depth Z.",
+            "ProRAW (iOS 14.3, iPhone 12 Pro) is a linear DNG retaining computational multi-frame merging with editing headroom. Apple Log and P3 arrived with iPhone 15 Pro video.",
+            "Vision ML runs 2D body pose (19 joints) and hand pose (21 landmarks) returning normalized coordinates."
+          ],
+          "history": "Daguerre announced the daguerreotype in 1839. Willard Boyle and George Smith invented the CCD at Bell Labs in 1969 (Nobel 2009), Kodak’s Steve Sasson built a 0.01 MP digital camera in 1975, Bryce Bayer patented his color filter array in 1976, and Eric Fossum’s JPL team commercialized the CMOS active-pixel sensor in the 1990s. Philippe Kahn shared the first phone photo in 1997, Sharp’s J-SH04 (2000) was the first commercial camera phone, and the original iPhone had a 2 MP camera.",
+          "useCases": "Photography, document scanning, OCR and barcode reading, computer vision, AR, and scientific imaging.",
+          "inThisApp": "Powers the Manual Camera (ISO/shutter, long exposure, HDR), ProRAW DNG inspector, Macro Focus Bracket, Vision OCR/Barcode/Pose, and Spatial Capture. Captures are written through ImageIO with GPS EXIF, and saved to Photos only on opt-in. Raw-like access to Bayer data is limited to ProRAW on supported models."
+        },
+        {
+          "number": 11,
+          "title": "Photometry & Colour Measurement (camera as meter)",
+          "whatItIs": "The app converts camera exposure metadata and pixel values into lux, foot-candles, EV100, correlated colour temperature (Kelvin), tint, and CIE colour coordinates, and renders broadcast-style scopes.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Photopic response: luminous quantities weight radiant power by V(λ), peaking at 555 nm (683 lm/W).",
+            "Reflected-light equation: N²/t = L·S/K with K ≈ 12.5, giving L = 0.125·2^EV100 cd/m².",
+            "Incident-light equation: N²/t = E·S/C with C ≈ 250, giving E = 2.5·2^EV100 lux (1 fc = 10.764 lux). Typical: moonlight 0.1–1 lx, living room 50–150 lx, office 300–500 lx, overcast 1,000–10,000 lx, direct sun ~100,000 lx.",
+            "sRGB to XYZ: linearize c_lin = ((c + 0.055)/1.055)^2.4 (for c > 0.04045), then Y = 0.2126R + 0.7152G + 0.0722B, X = 0.4124R + 0.3576G + 0.1805B, Z = 0.0193R + 0.1192G + 0.9505B.",
+            "Chromaticity and CCT: x = X/(X+Y+Z), y = Y/(X+Y+Z); McCamy: CCT = 449n³ + 3525n² + 6823.3n + 5520.33 with n = (x − 0.3320)/(0.1858 − y). Mired = 10⁶/T. Tint is signed distance from the Planckian locus (Duv).",
+            "CIE Lab: L* = 116·f(Y/Yn) − 16, a* = 500·[f(X/Xn) − f(Y/Yn)], b* = 200·[f(Y/Yn) − f(Z/Zn)], f(t) = t^(1/3) above (6/29)³. ΔE = √(ΔL² + Δa² + Δb²); ~2.3 is a just-noticeable difference.",
+            "Scopes (Rec.709): Y' = 0.2126R' + 0.7152G' + 0.0722B', Cb = (B' − Y')/1.8556, Cr = (R' − Y')/1.5748. Waveform plots luma per column; RGB parade plots channels; vectorscope plots (Cb, Cr). Zebras flag pixels above IRE threshold. Focus peaking uses Sobel G = √(Gx² + Gy²)."
+          ],
+          "history": "The Weston photoelectric exposure meter (1932) brought selenium cells to photography, and Adams and Archer’s Zone System (c. 1940) tied meter readings to print tones. The CIE 1931 standard observer, based on Wright and Guild’s experiments, defined XYZ. The candela’s modern definition arrived in 1979, and McCamy published his CCT formula in 1992.",
+          "useCases": "Photography and cinematography exposure, lighting design, plant-grow lighting checks, colour matching, and display calibration checks.",
+          "inThisApp": "The 4-lens sweep reports a lux estimate per lens, and the Colorimeter reads a region of the frame. Honest caveat: a camera measures luminance of what it faces, not illuminance falling on a surface, and phone tone mapping / auto white balance alters pixels. Treat lux as ±20–30%, and aim at a neutral white diffuser for better illuminance estimates."
+        },
+        {
+          "number": 12,
+          "title": "LiDAR Scanner (direct time-of-flight SPAD array)",
+          "whatItIs": "A vertical-cavity surface-emitting laser (VCSEL) fires infrared pulses and an array of single-photon avalanche diodes (SPADs) times their return. It first appeared on the iPad Pro in March 2020 and the iPhone 12 Pro in October 2020, with practical range of about 5 m.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Direct time of flight: d = c·Δt/2. One metre is a 6.67 ns round trip, so 1 cm demands ~67 ps timing. Jitter σ_t maps to range noise σ_d = c·σ_t/2 (100 ps → 1.5 cm).",
+            "TCSPC histogramming: SPADs count arrival times per pixel; the peak is the surface and the floor is ambient sunlight (bright sun reduces usable range).",
+            "Densification: ARKit fuses sparse LiDAR dots with RGB and a neural network to deliver a 256×192 Float32 depth map in metres plus a confidence map.",
+            "Back-projection to 3D: X = (u − cx)·Z/fx, Y = (v − cy)·Z/fy, Z = depth(u,v). Transform by camera pose to build a world-space point cloud (.ply, .xyz, .asc, .pts).",
+            "Mesh reconstruction: volumetric surfacing (marching cubes, Lorensen & Cline 1987); ARMeshAnchor exposes per-face classification.",
+            "Polygon area (Newell): N = ½·Σ (Pi × Pi+1), Area = |N|; volume = base area × height.",
+            "Photogrammetry: Object Capture uses structure-from-motion and multi-view stereo with epipolar geometry to triangulate points."
+          ],
+          "history": "Lidar followed the laser (Maiman, 1960). Apollo 15 carried a laser altimeter in 1971, Velodyne’s spinning lidar rose out of the 2005 DARPA Grand Challenge, and Microsoft’s Kinect (2010 structured light, 2013 time-of-flight) put depth sensing in living rooms. RoomPlan (iOS 16) added parametric room scanning.",
+          "useCases": "AR placement, room measurement, 3D scanning, low-light autofocus, accessibility (people and door detection), and architecture or insurance documentation.",
+          "inThisApp": "Powers the LiDAR depth heatmap, point-cloud export, 3D room mesh (.obj/.stl/.usdz), AR Caliper, RoomPlan floor plans, and Object Capture. Accuracy is typically centimetres at close range, worse on glass, mirrors, black surfaces, and at long range."
+        },
+        {
+          "number": 13,
+          "title": "TrueDepth Camera & Face ID (structured light)",
+          "whatItIs": "The front sensor array: an infrared dot projector (a VCSEL with a diffractive element), an infrared camera, a flood illuminator, proximity and ambient-light sensors, and the front RGB camera. Apple states the projector casts over 30,000 invisible dots.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Triangulation: Z = f·b/d. Depth uncertainty grows with distance squared: σ_Z ≈ Z²·σ_d / (f·b), which is why structured light excels at arm’s length.",
+            "Face ID: neural embedding from IR + depth compared against the enrolled template inside the Secure Enclave. Apple quotes ~1 in 1,000,000 false-accept rate (vs ~1 in 50,000 for Touch ID), with caveats for twins and children.",
+            "Gaze & expression (ARKit): 1,220-vertex face mesh, 52 blendshape coefficients in [0, 1]. Gaze ray intersected with the screen plane: P = E + t·d with P_z = 0.",
+            "Dual MultiCam: AVCaptureMultiCamSession streams front and back cameras simultaneously within hardware bandwidth limits."
+          ],
+          "history": "Structured-light depth came to the mass market through PrimeSense and the 2010 Kinect; Apple acquired PrimeSense in 2013. Touch ID debuted in 2013 (after the AuthenTec acquisition) and Face ID with the iPhone X in November 2017.",
+          "useCases": "Authentication, face-tracked AR, Animoji and Memoji, attention awareness, and portrait depth effects.",
+          "inThisApp": "Used for face and gaze tracking, and the Touch & Auth lab calls LocalAuthentication, which returns only pass or fail plus an error code; Apple never exposes biometric data. After repeated failures biometrics lock out until the passcode is used. Bright sunlight and IR-blocking sunglasses reduce reliability."
+        },
+        {
+          "number": 14,
+          "title": "Torch LED, Strobe & Morse (optical transmitter)",
+          "whatItIs": "The flash LED array driven continuously as a torch through AVCaptureDevice with a level from 0 to 1. The app also uses it as a stroboscope, a Morse transmitter, and (using the display) a colour-temperature lightbox.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Stroboscopic principle: a rotating mark lit at f_s appears frozen when f_rot = k·f_s (integer k); otherwise f_apparent = f_rot − n·f_s. RPM = 60·f_rot. Pick the highest strobe rate giving a single stable image; the multiplier control resolves harmonics.",
+            "Motion blur from duty cycle: blur_angle = 360°·f_rot·t_on. At 1,800 rpm (30 Hz) and 5% duty cycle (t_on ≈ 1.67 ms), blur ≈ 18°.",
+            "Morse timing (ITU): dot = 1 unit, dash = 3, intra-character gap = 1, inter-letter = 3, inter-word = 7. PARIS = 50 units, so unit_ms = 1200 / WPM (60 ms at 20 WPM). SOS is ··· −−− ···.",
+            "Lightbox colour temperature: Planck’s law B(λ,T) = (2hc²/λ⁵)/(e^(hc/λkT) − 1), Wien’s peak λ_max = 2.898×10⁻³/T m. Screen approximates 2,200–9,000 K by mixing RGB.",
+            "White LED physics: a blue GaN die excites a yellow phosphor; iOS may throttle the torch when hot."
+          ],
+          "history": "Plateau’s phenakistoscope (1832) was the first stroboscopic device, and Harold Edgerton’s MIT stroboscopes and General Radio’s Strobotac (1931) made high-speed photography and tachometers practical. Holonyak demonstrated the visible-spectrum LED in 1962; Akasaki, Amano, and Nakamura’s blue LED (Nobel 2014) enabled the white LED, and the iPhone 4 added an LED flash in 2010. Samuel Morse and Alfred Vail developed the code in the 1830s–40s, and SOS was adopted in 1906.",
+          "useCases": "Fan, motor, and turntable speed checks, signalling, flashlight use, and optical data experiments.",
+          "inThisApp": "Torch commands are scheduled in software, not hardware-timed, so jitter limits the usable strobe rate to about 1–60 Hz (higher rpm via harmonics). Safety: flashing at roughly 3–60 Hz, especially 15–25 Hz, can trigger seizures in people with photosensitive epilepsy. Avoid long full-power runs because the torch heats up."
+        },
+        {
+          "number": 15,
+          "title": "Photoplethysmography (camera + torch heart rate and HRV)",
+          "whatItIs": "The fingertip covers the rear camera and torch. Each pulse briefly swells the arteries, absorbing slightly more light, and the camera sees that as a tiny periodic dip in brightness. From the waveform the app extracts heart rate and heart-rate variability.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Beer–Lambert law: I = I0·e^(−ε·c·d). DC = steady tissue/venous absorption; AC = pulsatile arterial component. Perfusion index PI = AC/DC × 100% (typically 1–5% at fingertip).",
+            "Signal chain: average red channel, detrend, band-pass 0.7–4 Hz (42–240 bpm). Detect peaks, IBI_i = t_{i+1} − t_i, HR = 60 / mean(IBI) (or FFT HR = 60·f_peak).",
+            "HRV metrics: SDNN = √(Σ(IBI_i − mean)² / (N − 1)), RMSSD = √(mean((IBI_{i+1} − IBI_i)²)), and pNN50 (share of successive differences > 50 ms).",
+            "Sampling limit: at 30 fps (33 ms frame spacing), quantization noise is Δt/√12 ≈ 9.6 ms; SDNN_meas² ≈ SDNN_true² + σ_q². Parabolic peak interpolation helps, but HRV ≤ ~10 ms is unreliable.",
+            "Pulse oximetry (not done here): R = (AC_red/DC_red)/(AC_ir/DC_ir) requires a true IR channel, so a phone camera cannot measure SpO2 properly."
+          ],
+          "history": "Hertzman and Spealman coined the term photoplethysmography in 1937. Takuo Aoyagi invented the modern pulse oximeter at Nihon Kohden in 1972. Poh, McDuff, and Picard demonstrated webcam-based PPG in 2010, and Apple Watch introduced green-LED optical heart rate in 2015.",
+          "useCases": "Resting heart rate, recovery tracking, stress trend and breathing-pattern research, and teaching signal processing.",
+          "inThisApp": "A wellness and learning tool, not a medical device. Expect about ±2–5 bpm at rest with a still finger. Light pressure, cold fingers, motion, and heat from the torch all degrade the signal; cover both the lens and the LED fully."
+        },
+        {
+          "number": 16,
+          "title": "Infrared Proximity Sensor (and Ambient Light Sensor)",
+          "whatItIs": "An infrared LED and photodiode pair near the earpiece (grouped with the TrueDepth array on Face ID models) that detects whether something is close to the screen. Apps get one Boolean through UIDevice.proximityState once proximityMonitoringEnabled is set, which is why the app makes it opt-in: enabling it can blank the screen. The ambient light sensor beside it has no public API; the app uses the camera for lux instead.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Reflection: I_r ∝ ρ·cosθ·I0 / r² (ρ = IR reflectivity). Inverse-square makes short range very sensitive; dark/IR-absorbing materials can be missed.",
+            "Synchronous detection: LED is pulsed at a known rate and demodulated to reject steady sunlight and ambient IR.",
+            "Crosstalk calibration: firmware subtracts a stored baseline count from cover-glass light leakage.",
+            "Hysteresis: two thresholds T_near > T_far prevent state flicker near the boundary.",
+            "Photodiode: I = R·P, with responsivity R ≈ 0.5 A/W near 940 nm."
+          ],
+          "history": "Infrared proximity detection was long used in automatic faucets and hand dryers. The original iPhone (2007) was the first mainstream phone to pair a proximity sensor with an ambient light sensor, turning the screen off against the ear. From the iPhone X it moved into the TrueDepth module.",
+          "useCases": "Screen blanking during calls, pocket detection, gesture triggers, and testing cases and covers.",
+          "inThisApp": "Reported as near/far only, not a distance in centimetres. Detection range is a few centimetres, and results depend on the target’s colour and material."
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "title": "Audio & Haptics",
+      "part": "Part 4",
+      "symbol": "waveform",
+      "entries": [
+        {
+          "number": 17,
+          "title": "Microphone Array (MEMS) and Spectral Analysis",
+          "whatItIs": "iPhones carry several MEMS microphones (bottom, front/receiver, and rear) used for calls, noise suppression, beamforming, and spatial capture. Through AVAudioEngine the app taps the input at 48 kHz (or 44.1). Using a measurement-style AVAudioSession mode reduces automatic gain control and voice processing that would distort level readings. AVAudioSession also exposes input data sources and polar patterns (omnidirectional, cardioid, subcardioid) on supported hardware.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "MEMS transducer: diaphragm over a perforated backplate forms a capacitor; typical −26 dBFS at 94 dB SPL, AOP 120–130 dB SPL, SNR 64–70 dB(A).",
+            "Sound pressure level: L = 20·log10(p_rms / 20 µPa); 1 Pa = 94 dB SPL. If −26 dBFS → 94 dB SPL, then SPL ≈ dBFS + 120 (±3–5 dB calibrated).",
+            "FFT: X[k] = Σ x[n]·w[n]·e^(−j2πkn/N). At N = 4096, 48 kHz: Δf = 11.72 Hz, frame = 85 ms. Hann window: coherent gain 0.5, ENBW 1.5 bins, max scalloping loss 1.42 dB.",
+            "Peak refinement: parabolic interpolation on dB bins α, β, γ gives δ = ½·(α − γ)/(α − 2β + γ), f = (k + δ)·Δf.",
+            "Tuner: midi = 69 + 12·log2(f/440), cents = 1200·log2(f/f_target).",
+            "Spectrogram (waterfall): STFT obeys Δt·Δf ≥ 1/(4π).",
+            "Lock-in amplifier: X = (2/N)·Σ x[n]·cos(2πfn/fs), Y = (2/N)·Σ x[n]·sin(2πfn/fs), R = √(X²+Y²), φ = atan2(Y, X).",
+            "First-order polar patterns: g(θ) = a + (1−a)·cosθ (omni a=1, cardioid a=0.5, figure-8 a=0).",
+            "Audio AI: SoundAnalysis (300+ classes), Speech transcription, ShazamKit peak-pair spectrogram fingerprint hashing."
+          ],
+          "history": "Alexander Graham Bell’s 1876 telephone used a liquid transmitter; E. C. Wente’s condenser microphone at Bell Labs (1916) set the template for capacitive mics. Fourier published his transform in 1822, and Cooley and Tukey popularized the FFT in 1965. Knowles shipped the first mass-produced MEMS microphone around 2003, and Shazam launched in 2002 on Avery Wang’s fingerprint algorithm (Apple acquired it in 2018).",
+          "useCases": "Voice, sound-level checks, instrument tuning, acoustic diagnostics, speech recognition, and music identification.",
+          "inThisApp": "Drives the Acoustic FFT, Waterfall, Tuner, Lock-In, Spatial Mic Matrix, and Audio Intelligence plugins via the shared AudioEngineHub input-tap fan-out (allowing passive monitoring like AnomalyLogger alongside FFT)."
+        },
+        {
+          "number": 18,
+          "title": "Speaker + Microphone as an Active Acoustic Sensor",
+          "whatItIs": "The speaker transmits a known signal and the mic listens for what returns. The app uses this for signal generation, room reverberation measurement (RT60), ultrasonic sonar, and DTMF/FSK data tones.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Generators: x[n] = A·sin(2πfn/fs + φ) with raised-cosine fade. White (flat), pink (−3 dB/oct, 1/f), brown (−6 dB/oct, 1/f²). Linear chirp: sin(2π(f0·t + (f1−f0)·t²/(2T))). Log sweep (Farina, 2000): sin(2π·f0·T/ln(f1/f0)·(e^(t·ln(f1/f0)/T) − 1)).",
+            "Sonar: matched filter y[n] = Σ x_ref[m]·r[n+m]. Range R = c·τ/2, c = 331.3 + 0.606·T(°C) m/s (343.2 at 20 °C). Resolution ΔR = c/(2B) (4 kHz sweep ≈ 4.3 cm). Gain = 10·log10(B·T) dB. Doppler Δf = 2·v·f/c (1 m/s at 20 kHz ≈ 117 Hz). 48 kHz limit = 24 kHz; speakers roll off above ~20 kHz.",
+            "RT60 (Sabine): RT60 = 0.161·V/A s. Schroeder backward integration E(t) = ∫ₜ^∞ h²(τ) dτ. EDT = 0 to −10 dB slope (×6); T20 = −5 to −25 dB (×3), T = −60/s after noise-floor subtraction (needs ~35 dB dynamic range).",
+            "DTMF: row (697, 770, 852, 941 Hz) + column (1209, 1336, 1477, 1633 Hz). Goertzel: s[n] = x[n] + 2cos(2πk/N)·s[n−1] − s[n−2], P = s1² + s2² − 2cos(2πk/N)·s1·s2, k = f·N/fs.",
+            "FSK modem: Bell 103 used 1070/1270 Hz at 300 baud, start/stop framing, non-coherent energy detection."
+          ],
+          "history": "Wallace Clement Sabine established architectural acoustics at Harvard in the 1890s; Langevin’s quartz ultrasonic echo ranging followed in 1915–18 (spurred by the Titanic disaster and WWI). Bell Labs’ Touch-Tone DTMF launched commercially in 1963 and Bell 103 modems in 1962; Goertzel published his algorithm in 1958.",
+          "useCases": "Room acoustics tuning, near-field ranging and gesture sensing, audio equipment testing, hearing demonstrations, and data-over-sound.",
+          "inThisApp": "RT60 and Sonar acquire the duplex .audioPlayAndRecord lease so playback and recording run simultaneously. Calibrate speaker-to-mic latency using the direct-path peak, and keep echo cancellation and gain control off."
+        },
+        {
+          "number": 19,
+          "title": "Taptic Engine (Linear Resonant Actuator)",
+          "whatItIs": "A voice-coil actuator that moves a small mass on springs to produce precise taps and textures. CoreHaptics (iOS 13+, supported on iPhone 8 and later) drives it with transient events (a single tap) and continuous events with intensity and sharpness parameters from 0 to 1.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Actuation: Lorentz force F = B·I·L driving m·x'' + c·x' + k·x = F(t). Resonance f0 = (1/2π)·√(k/m) (~150–200 Hz, model-dependent).",
+            "Quality factor: Q = 1/(2ζ). Ring-up/down time constant τ = 2Q/ω0 (Q=10, f0=170 Hz → τ ≈ 19 ms).",
+            "Closed-loop resonance sweep: drive swept continuous haptics and sample accelerometer peak G.",
+            "Acceleration from displacement: a = A·ω².",
+            "Sampling caveat: at 100 Hz, a 170 Hz vibration aliases to 30 Hz (|170 − 2·100|). Treat peak-G as relative comparison unless using batched high-rate accel.",
+            "Metronome: interval T = 60/BPM; schedule events inside a CHHapticPattern to avoid Foundation Timer jitter.",
+            "Perception: Pacinian corpuscles peak ~200–300 Hz; Meissner ~20–50 Hz."
+          ],
+          "history": "Vibration alerts arrived with pagers in the 1950s–60s, and phones used eccentric rotating mass motors for decades. Immersion Corporation commercialized haptics from 1993. Apple introduced the Taptic Engine with Apple Watch and the Force Touch trackpad (2015), the iPhone 6s, and the iPhone 7’s solid-state Home button (2016).",
+          "useCases": "Interface feedback, accessibility cues, notifications, gaming, rhythm and tempo training, and mechanical resonance testing.",
+          "inThisApp": "Runs the Taptic Resonance Lab through a CHHapticEngine that must be started and restarted after interruptions, and shares the motion pipeline for the response measurement."
+        }
+      ]
+    },
+    {
+      "id": "radios",
+      "title": "Radios",
+      "part": "Part 5",
+      "symbol": "antenna.radiowaves.left.and.right",
+      "entries": [
+        {
+          "number": 20,
+          "title": "NFC & 13.56 MHz RFID (CoreNFC)",
+          "whatItIs": "A short-range inductive radio at 13.56 MHz that reads and writes tags. In this app: ISO 14443 (Types A/B, including MIFARE), ISO 15693 (vicinity), FeliCa (ISO 18092), NDEF messages, and ISO 7816 APDUs.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Near-field coupling: wavelength is 22.1 m, so link is magnetic. On-axis field H = N·I·a² / (2·(a² + z²)^(3/2)), falling as 1/z³. Mutual inductance M = k·√(L1·L2); induced voltage V = ω·M·I1.",
+            "Resonance: f = 1/(2π·√(L·C)) = 13.56 MHz.",
+            "Load modulation: passive tag switches a coil load, modulating a subcarrier (847.5 kHz ISO 14443, 423.75 kHz ISO 15693).",
+            "Protocols: ISO 14443-A (100% ASK, modified Miller, 106–848 kbps), Type B (10% ASK, NRZ-L), FeliCa (212/424 kbps).",
+            "APDU (ISO 7816-4): CLA INS P1 P2 [Lc data] [Le]. SELECT by AID: 00 A4 04 00 Lc AID; success = 90 00. AIDs are 5–16 bytes (even-length hex).",
+            "NDEF: flags (MB, ME, SR, TNF), type (U URI, T text), payload."
+          ],
+          "history": "Leon Theremin’s covert “Thing” (1945) was a passive resonant bug, Harry Stockman described reflected-power communication in 1948, and Mario Cardullo’s 1973 patent is often cited as the first RFID tag. Sony and Philips developed NFC from 2002, the NFC Forum formed in 2004, and the Nokia 6131 (2006) was the first NFC phone. Apple Pay and the iPhone 6 (2014) brought NFC payments, CoreNFC arrived in iOS 11 (reading NDEF on iPhone 7), and iOS 13 added full tag read/write. MIFARE Classic debuted in 1994 and its Crypto-1 cipher was broken in 2008; FeliCa underpins Japan’s Suica transit card.",
+          "useCases": "Payments, transit and access badges, product authentication, smart posters, and debugging cards you own.",
+          "inThisApp": "Requires a physical iPhone 7 or later and the Near Field Communication Tag Reading capability (gated by NFC_ENABLED for Personal Team builds). iOS shows a system sheet, times out after ~60 s, and needs ISO 7816 AIDs declared in Info.plist. Host Card Emulation requires restricted entitlements. Read/write only tags you own."
+        },
+        {
+          "number": 21,
+          "title": "Ultra-Wideband (U1/U2 chip)",
+          "whatItIs": "An impulse-radio chip that measures distance to nearby UWB devices to centimetre accuracy, and direction when the geometry allows. Apple’s U1 arrived in the iPhone 11 (2019) and U2 with the iPhone 15. The NearbyInteraction framework exposes NINearbyObject distance (metres) and direction (a unit vector).",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Bandwidth & pulses: IEEE 802.15.4 UWB uses ≥500 MHz bandwidth (ch 5: 6.49 GHz, ch 9: 7.99 GHz). ~2 ns pulses resolve multipath separated by c/B ≈ 0.6 m. Shannon: C = B·log2(1 + SNR).",
+            "Two-way ranging: single-sided ToF = (T_round − T_reply)/2 (sensitive to clock drift). Double-sided cancels drift: ToF = (Ra·Rb − Da·Db)/(Ra + Rb + Da + Db). d = c·ToF (1 ns = 30 cm).",
+            "Angle of arrival: antenna spacing d_ant ≤ λ/2 (~1.9 cm at 7.99 GHz), θ = asin(λ·Δφ/(2π·d_ant)), usable FoV ≈ ±60°.",
+            "Secure ranging: 802.15.4z scrambled timestamp sequence (STS) prevents distance-shortening relay attacks.",
+            "Multipeer exchange: swap NIDiscoveryTokens over MultipeerConnectivity with a deterministic tie-break so simultaneous invites do not collide."
+          ],
+          "history": "Marconi’s spark-gap transmitters were effectively UWB; impulse radar developed through the 1960s–70s (Ross, Harmuth). The FCC allowed unlicensed UWB in 2002 (power limit −41.3 dBm/MHz), IEEE 802.15.4a followed in 2007, and 4z in 2020. AirTag Precision Finding launched in 2021, and UWB underpins the Car Connectivity Consortium’s Digital Key and the FiRa Consortium (2019).",
+          "useCases": "Finding items, keyless entry with relay-attack resistance, spatial handoff, indoor positioning, and AR interactions.",
+          "inThisApp": "Works only between devices that both have UWB chips and support Nearby Interaction, ideally line-of-sight (a body between them blocks it). UWB is restricted or disabled in some countries."
+        },
+        {
+          "number": 22,
+          "title": "Bluetooth Low Energy (CoreBluetooth + iBeacon)",
+          "whatItIs": "A 2.4 GHz radio used for GATT exploration, RSSI-based ranging, iBeacon reception, and peripheral simulation. CoreBluetooth provides central (scanner) and peripheral (advertiser) roles; CoreLocation handles iBeacon regions.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "PHY: 40 channels spaced 2 MHz. Advertising channels 37, 38, 39 (2402, 2426, 2480 MHz) sit between Wi-Fi channels. 1M GFSK PHY, plus BT5 2M & coded long-range (125/500 kbit/s).",
+            "Friis equation: Pr = Pt·Gt·Gr·(λ/(4πd))².",
+            "Log-distance RSSI model: RSSI(d) = A − 10·n·log10(d/1 m), so d = 10^((A − RSSI)/(10·n)). Example: A = −59 dBm, n = 2.5, RSSI = −75 dBm → d ≈ 4.4 m.",
+            "Shadowing noise: ±6 dB error at n = 2.5 shifts distance by 10^(6/25) ≈ 1.7×. Use EMA s_k = α·r_k + (1−α)·s_{k−1} or Kalman smoothing.",
+            "iBeacon packet: 16-byte UUID, 2-byte major, 2-byte minor, 1-byte measured power. CoreLocation reports immediate/near/far.",
+            "GATT: services/characteristics/descriptors (16-bit SIG UUIDs like 0x180D Heart Rate, or 128-bit). Default ATT MTU 23 bytes, negotiable up to 517.",
+            "iOS limits: no MAC addresses exposed; peripheral advertising restricted to local name, service UUIDs, and foreground CLBeaconRegion."
+          ],
+          "history": "Jaap Haartsen at Ericsson began work in 1994, the Bluetooth SIG formed in 1998, and the name honours the Viking king Harald “Bluetooth” Gormsson. Nokia’s Wibree became Bluetooth Low Energy in the 4.0 spec (2010), and the iPhone 4S was the first iPhone to support it. Apple announced iBeacon in 2013, Bluetooth 5 (2016) extended range and speed, and 5.1 (2019) added direction finding.",
+          "useCases": "Proximity marketing, asset tags, health devices, indoor navigation, Find My accessories, and device provisioning.",
+          "inThisApp": "The Bluetooth Lab merges a GATT explorer, iBeacon ranging, and TX simulator under a .bluetooth lease. Distances are indicative only, and heavy scanning shares 2.4 GHz with Wi-Fi."
+        },
+        {
+          "number": 23,
+          "title": "Wi-Fi, Local Network & mDNS (network diagnostics)",
+          "whatItIs": "Not a sensor but a measurement of the network path: DNS, TCP, TLS, and HTTP timing; throughput; Bonjour, Matter and Thread service discovery; a /24 subnet sweep; Wake-on-LAN; and UDP/TCP JSON/OSC telemetry streaming.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Connection waterfall: DNS lookup → TCP 3-way handshake (~1 RTT) → TLS 1.3 handshake (~1 RTT) → request & TTFB (exposed via URLSessionTaskMetrics).",
+            "Throughput: Mbit/s = 8·bytes/(Δt·10⁶). Single TCP flow bounded by BDP (window ≥ BW×RTT) and Mathis rate ≈ 1.22·MSS/(RTT·√p).",
+            "Subnet sweep: /24 has 254 usable hosts. Without raw ICMP on iOS, probes use short concurrency-limited TCP connects.",
+            "Wake-on-LAN magic packet: 6 × 0xFF + 16 × target MAC (102 bytes) over UDP 9/7. Broadcast/multicast requires Apple's multicast entitlement.",
+            "mDNS (RFC 6762): 224.0.0.251 / ff02::fb, UDP 5353. DNS-SD (RFC 6763): PTR → SRV → TXT → A/AAAA. Matter: _matter._tcp, _matterc._udp; Thread: IPv6 mesh on 802.15.4.",
+            "OSC layout: null-padded address, type-tag (,ff), big-endian args, 4-byte padded. Keep UDP < 1,472 bytes to avoid fragmentation.",
+            "Peer clock offset (Δt epoch): same 4-timestamp offset formula as SNTP."
+          ],
+          "history": "Abramson’s ALOHAnet (1971) pioneered shared-medium radio; IEEE 802.11 was ratified in 1997, the Wi-Fi Alliance formed in 1999, and Apple’s AirPort (1999) brought consumer Wi-Fi. Apple’s zero-configuration “Rendezvous” (2002) became Bonjour, mDNS and DNS-SD were standardized in 2013, Open Sound Control was introduced by Wright and Freed in 1997, and Matter 1.0 shipped in 2022.",
+          "useCases": "Diagnosing slow connections, smart-home debugging, instrument data export to a laptop, and device discovery.",
+          "inThisApp": "iOS gives apps no raw Wi-Fi scanning; current network signal strength needs NEHotspotNetwork and special permission. Local-network privacy (iOS 14+) requires Bonjour entries in Info.plist and user approval."
+        },
+        {
+          "number": 24,
+          "title": "Cellular Modem & Internet Radio",
+          "whatItIs": "CoreTelephony reports the current radio access technology (for example LTE, NR, or NRNSA), and the app reads the local IPv4 address. The radio scanner plays location-matched internet radio through AVPlayer. An iPhone has no FM tuner chip, so this is network streaming rather than broadcast reception.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Shannon–Hartley: C = B·log2(1 + SNR).",
+            "OFDM numerology: LTE uses 15 kHz subcarriers; 5G NR scales to 15/30/60/120 kHz. A resource block is 12 subcarriers (180 kHz). A 20 MHz LTE carrier (100 RBs, 256-QAM, 14 symbols/1 ms subframe) = 134,400 bit/ms (~134 Mbit/s raw per layer before ~25% overhead).",
+            "Path loss: FSPL = 20·log10(4π·d·f/c); 2 GHz at 1 km ≈ 98 dB (cities add tens more).",
+            "Signal quality: RSRP −80 dBm (good) to −120 dBm (poor). iOS exposes only the technology label, not RSRP.",
+            "Streaming: HLS (RFC 8216) segments audio; Icecast/Shoutcast embeds ICY metadata every icy-metaint bytes."
+          ],
+          "history": "Hertz demonstrated radio waves in 1887, Marconi sent transatlantic signals in 1901, and Fessenden broadcast voice in 1906. KDKA began scheduled AM broadcasts in 1920, and Armstrong patented FM in 1933. Martin Cooper made the first handheld cellular call in 1973. NTT launched 1G in 1979, GSM arrived in 1991, LTE appeared on iPhone 5 (2012), 5G on iPhone 12 (2020), and Apple began shipping its own modem (C1) in 2025. Internet radio began with RealAudio (1995) and Shoutcast (1998), and Apple published HLS in 2009.",
+          "useCases": "Connectivity diagnostics, network-technology logging, and location-based audio discovery.",
+          "inThisApp": "The radio-technology label can lag actual conditions, and streaming depends on station availability and network quality."
+        }
+      ]
+    },
+    {
+      "id": "silicon",
+      "title": "Silicon, Power & Touch",
+      "part": "Part 6",
+      "symbol": "cpu",
+      "entries": [
+        {
+          "number": 25,
+          "title": "Battery, Power Management & Thermal Sensors",
+          "whatItIs": "A lithium-ion cell with a fuel gauge that measures voltage, current, and temperature, plus thermal sensors across the silicon. The app reads the thermal state (nominal, fair, serious, critical) and a coarse battery level, estimates power draw, and pairs it with ambient weather from Open-Meteo using your GPS position.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Power & energy: P = V·I; E(Wh) = mAh × 3.85 V / 1000 (3,300 mAh ≈ 12.7 Wh).",
+            "State of charge: coulomb counting SoC(t) = SoC0 − (1/Q)·∫I dt, corrected by open-circuit voltage.",
+            "5%-step estimator (when IOKit is blocked): P ≈ (ΔSoC/100 × E_Wh) / Δt_hours (5% of 12.7 Wh = 0.635 Wh; over 20 min ≈ 1.9 W average).",
+            "Dynamic power: P_dyn = α·C·V²·f; temperature rise ΔT = P·R_th. Thermal throttling cuts clocks during benchmarks.",
+            "Dew point (Magnus): γ = ln(RH/100) + a·T/(b + T), Td = b·γ/(a − γ) (a = 17.62, b = 243.12 °C). 20 °C @ 50% RH → Td ≈ 9.3 °C. °F = 1.8·°C + 32.",
+            "IOKit AppleSmartBattery keys are sandboxed away from personal builds."
+          ],
+          "history": "Volta built the first battery in 1800, Planté the rechargeable lead-acid cell in 1859, and lithium-ion arrived through Whittingham (1976), Goodenough (LiCoO₂, 1980), and Yoshino (1985), with Sony commercializing it in 1991 (Nobel Prize 2019). The Smart Battery System standard (1995) added on-board gauges. Apple’s 2017 performance-management controversy brought Battery Health reporting.",
+          "useCases": "Comparing the power cost of each instrument, checking battery health, thermal stress testing, and pairing power data with environmental conditions.",
+          "inThisApp": "The phone’s temperature is not the room’s: ambient temperature comes from weather data, not a thermistor. Battery readings change with temperature and age."
+        },
+        {
+          "number": 26,
+          "title": "Silicon Telemetry & Display Timing (CPU, GPU, Neural Engine, ProMotion)",
+          "whatItIs": "Counters and timers from the processor and display: per-core CPU load, network byte counters, memory and storage figures, uptime, display refresh timing, and GPU and matrix-math benchmarks.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "CPU load: host_processor_info ticks → usage = Δ(user + system + nice) / Δ(total). P-cores and E-cores show uneven bars by design.",
+            "Network throughput: getifaddrs byte counters are 32-bit; handle wraparound Δ = (new − old) mod 2³², Mbit/s = 8Δ/(Δt·10⁶).",
+            "ProMotion: LTPO OLED 1–120 Hz. CADisplayLink refresh = 1/(targetTimestamp − timestamp). At 120 Hz budget = 8.33 ms (requires CADisableMinimumFrameDurationOnPhone).",
+            "Compute benchmarks: N×N GEMM = 2N³ FLOPs (N=1024 → 2.147 GFLOP), GFLOPS = 2N³/(t·10⁹). Roofline: min(P_peak, BW × arithmetic intensity).",
+            "Neural Engine: CoreML compute units (.cpuOnly, .cpuAndGPU, .cpuAndNeuralEngine, .all); e.g., 35 TOPS on A17 Pro.",
+            "Thermal feedback: sustained scores drop as clocks throttle — log thermal state alongside every result."
+          ],
+          "history": "Moore’s 1965 observation drove transistor scaling; Dennard scaling ended around 2005, pushing designers to multiple cores. Acorn’s ARM appeared in 1985, Apple’s A4 in 2010, the A7 (2013) was the first 64-bit phone chip, Metal arrived in 2014, the A11 (2017) added the Neural Engine, and ProMotion reached iPhone with the 13 Pro (2021).",
+          "useCases": "Performance profiling, thermal studies, comparing devices, and diagnosing UI frame pacing.",
+          "inThisApp": "Benchmarks measure bursts, not sustained performance, and acquire a .heavyCompute lease. Run them with other instruments paused."
+        },
+        {
+          "number": 27,
+          "title": "Multitouch Capacitive Panel",
+          "whatItIs": "A projected-capacitive grid under the display that reports each finger as a coordinate and contact radius. UIKit surfaces them as UITouch objects (location, majorRadius, majorRadiusTolerance, timestamp) and coalesced touches for higher temporal resolution.",
+          "theoryIntro": "",
+          "theoryBullets": [
+            "Mutual capacitance: drive/sense grid; a finger diverts field lines to ground, lowering local capacitance by a few percent.",
+            "Centroid interpolation: x = Σ x_i·ΔC_i / Σ ΔC_i gives sub-electrode precision (~0.1 mm). Contact radius comes from ΔC blob width.",
+            "Scan rate: 60 Hz (older) or ≥120 Hz (ProMotion).",
+            "Units: UIKit points (~0.15–0.17 mm/pt on iPhone); typical fingertip contact patch ~8–10 mm across.",
+            "Noise rejection: baseline tracking, frequency hopping, palm rejection. UITouch.force existed only on 3D Touch models (iPhone 6s–XS)."
+          ],
+          "history": "E. A. Johnson described the capacitive touchscreen in 1965, Bent Stumpe and Frank Beck built one at CERN around 1972, and Samuel Hurst’s Elographics (1971) pioneered resistive screens. FingerWorks (Westerman and Elias, late 1990s) developed multi-touch gestures; Apple acquired it in 2005, and the 2007 iPhone launched projected-capacitive multi-touch to the mass market. 3D Touch (2015) gave way to Haptic Touch (2019).",
+          "useCases": "Direct manipulation, gestures, drawing, accessibility, and gesture-based testing.",
+          "inThisApp": "The Multitouch inspector plots live coordinates and radius, and the Face ID test sits next to it (see entry 13). Reported radius is an estimate and varies by model."
+        }
+      ]
+    }
+  ],
+  "samplingTable": [
+    { "signal": "Accelerometer / gyro / mag", "rate": "20–100 Hz", "nyquist": "10–50 Hz", "note": "50/60 Hz mains aliases; haptic buzz (150+ Hz) aliases" },
+    { "signal": "Barometer", "rate": "~1 Hz", "nyquist": "0.5 Hz", "note": "Slow trends only; gusts and doors are noise" },
+    { "signal": "GNSS", "rate": "1 Hz", "nyquist": "0.5 Hz", "note": "Fine for walking; coarse for vehicle dynamics" },
+    { "signal": "Camera (PPG, scopes)", "rate": "30–60 fps", "nyquist": "15–30 Hz", "note": "33 ms timing limits HRV" },
+    { "signal": "Microphone", "rate": "48 kHz", "nyquist": "24 kHz", "note": "Sonar chirps near 20 kHz sit close to the limit" },
+    { "signal": "Touch", "rate": "60–120 Hz", "nyquist": "30–60 Hz", "note": "Use coalesced touches for finer detail" }
+  ],
+  "accuracyTable": [
+    { "measurement": "Tilt", "performance": "±1° (better after Zero)", "errorSource": "Sensor bias" },
+    { "measurement": "Heading", "performance": "±5–20°", "errorSource": "Nearby metal and magnets" },
+    { "measurement": "Relative altitude", "performance": "~±1 m over minutes", "errorSource": "Weather and HVAC" },
+    { "measurement": "GNSS position", "performance": "3–5 m open sky", "errorSource": "Multipath" },
+    { "measurement": "UWB distance", "performance": "~±10 cm", "errorSource": "Body blocking" },
+    { "measurement": "LiDAR depth", "performance": "cm within ~5 m", "errorSource": "Glass, black surfaces, sunlight" },
+    { "measurement": "Lux (camera)", "performance": "±20–30%", "errorSource": "Tone mapping, no diffuser" },
+    { "measurement": "Heart rate (PPG)", "performance": "±2–5 bpm at rest", "errorSource": "Motion, pressure" },
+    { "measurement": "BLE distance", "performance": "factor of ~2", "errorSource": "Shadowing" },
+    { "measurement": "Sound level", "performance": "±3–5 dB calibrated", "errorSource": "No factory calibration" }
+  ],
+  "sharedResourceLessons": [
+    "Motion: a single owner with ref-counted rates is correct. Consider CMBatchedSensorManager for >100 Hz.",
+    "Audio: active acoustics (RT60, Sonar) require simultaneous input and output via .audioPlayAndRecord with processing off.",
+    "Camera: LiDAR depth, AR measure, spatial capture, TrueDepth, and PPG all contend for .camera and .arSession leases.",
+    "Thermal: benchmarks, LiDAR, and the torch all heat the phone, affecting battery, barometer, and CPU readings — log thermal state alongside measurements."
+  ],
+  "furtherReading": [
+    "Kaplan & Hegarty — Understanding GPS/GNSS: Principles and Applications (GNSS)",
+    "Titterton & Weston — Strapdown Inertial Navigation Technology (gyros, accelerometers, fusion)",
+    "Meeus — Astronomical Algorithms (Sun, Moon, time)",
+    "Smith — The Scientist and Engineer’s Guide to Digital Signal Processing (FFT, windows, filters)",
+    "Kuttruff — Room Acoustics (RT60)",
+    "Finkenzeller — RFID Handbook (NFC)",
+    "Apple Developer Documentation — CoreMotion, CoreLocation, ARKit, AVFoundation, CoreHaptics, CoreNFC, NearbyInteraction, CoreBluetooth"
+  ]
+}
