@@ -30,7 +30,7 @@ final class PowerThermalInstrument: InstrumentPlugin {
         self.location = location
     }
 
-    var isRunning: Bool { true }
+    var isRunning: Bool { power.isActive }
     func pause() { power.stop() }
     func resume() { power.start() }
 

@@ -71,7 +71,7 @@ See [AGENTS.md](AGENTS.md) for enforced dependency rules (`App → Dashboard →
 | **Audio & Acoustics** | Acoustic FFT / Waterfall / Lock-In / Tuner, Signal Generator, Room RT60, Ultrasonic Sonar, DTMF/Modem, Spatial Mic Matrix, Audio Intelligence (`SHAZAMKIT_ENABLED` for Shazam tab), Local Broadcast IP Radio |
 | **Wireless & Network** | Cellular/IPv4, NFC & 13.56 MHz RFID (`NFC_ENABLED`), Bluetooth Lab (BLE/GATT/iBeacon RX/TX via `LocationHub`), Network Diagnostics, mDNS Inspector, Multipeer Array |
 | **Silicon & System** | Power/PMU & Thermal, CPU/GPU Bench & ProMotion, IR Proximity Sensor, USB External I/O, Touch & Auth (Face ID), System Integrations |
-| **Data & Tools** | Script Workbench (`ScriptKit`), Anomaly Trigger Logger, Telemetry Streamer, Local Data Viewer, App Icon Exporter |
+| **Data & Tools** | Script Workbench (`ScriptKit`), Anomaly Trigger Logger, Telemetry Streamer, Local Data Viewer |
 
 ## Notes
 

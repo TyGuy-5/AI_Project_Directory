@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - Formatted Sensor Theory Reference Views
+// MARK: - Long-Form Editorial Sensor Theory & Design Reference Views
 
 struct SensorTheoryDetailView: View {
     let entry: SensorTheoryEntry
@@ -14,124 +14,105 @@ struct SensorTheoryDetailView: View {
         accentOverride ?? domain?.accent ?? LabTheme.cobalt
     }
 
+    private var theoryParagraphs: [String] {
+        var result: [String] = []
+        if !entry.theoryIntro.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            result.append(entry.theoryIntro)
+        }
+        if !entry.theoryParagraphs.isEmpty {
+            result.append(contentsOf: entry.theoryParagraphs)
+        } else if !entry.theoryBullets.isEmpty {
+            result.append(entry.theoryBullets.joined(separator: " "))
+        }
+        return result
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                // Header card
-                HStack(alignment: .top, spacing: 12) {
-                    Text(String(format: "%02d", entry.number))
-                        .font(.system(size: 16, weight: .bold, design: .monospaced))
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(accent)
-                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let domain {
-                            Label("\(domain.part) · \(domain.title)", systemImage: domain.symbol)
-                                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                .foregroundStyle(accent)
-                        }
-                        Text(entry.title)
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(LabTheme.primaryText)
+            VStack(alignment: .leading, spacing: 0) {
+                // Editorial header
+                VStack(alignment: .leading, spacing: 8) {
+                    if let domain {
+                        Text("\(domain.part.uppercased()) · \(domain.title.uppercased()) · ENTRY \(String(format: "%02d", entry.number))")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(accent)
+                            .tracking(0.4)
+                    } else {
+                        Text("SENSOR THEORY · ENTRY \(String(format: "%02d", entry.number))")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(accent)
+                            .tracking(0.4)
                     }
+
+                    Text(entry.title)
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(LabTheme.primaryText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(LabTheme.cardSurface)
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(LabTheme.hairline, lineWidth: 1))
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.bottom, 18)
 
-                theorySection(title: "WHAT IT IS", icon: "cpu", text: entry.whatItIs)
+                Divider()
+                    .padding(.bottom, 22)
 
-                // Theory & Math card with structured bullet callouts
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("THEORY & MATH", systemImage: "function")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .foregroundStyle(accent)
+                EditorialProseSection(heading: "What It Is", paragraphs: splitParagraphs(entry.whatItIs))
 
-                    if !entry.theoryIntro.isEmpty {
-                        Text(entry.theoryIntro)
-                            .font(.system(size: 13.5))
-                            .foregroundStyle(LabTheme.primaryText)
-                            .lineSpacing(3.5)
-                            .textSelection(.enabled)
-                    }
-
-                    if !entry.theoryBullets.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(Array(entry.theoryBullets.enumerated()), id: \.offset) { _, bullet in
-                                bulletCard(bullet)
-                            }
-                        }
-                    }
+                if !theoryParagraphs.isEmpty {
+                    Divider().padding(.vertical, 20)
+                    EditorialProseSection(heading: "Physical Theory & Mathematics", paragraphs: theoryParagraphs)
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(LabTheme.cardSurface)
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(LabTheme.hairline, lineWidth: 1))
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-                theorySection(title: "HISTORY", icon: "clock.arrow.circlepath", text: entry.history)
-                theorySection(title: "USE CASES", icon: "list.bullet.rectangle", text: entry.useCases)
-                theorySection(title: "IN THIS APP & LIMITS", icon: "exclamationmark.triangle", text: entry.inThisApp, tint: LabTheme.amber)
+                if !entry.designDecisions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Divider().padding(.vertical, 20)
+                    EditorialProseSection(heading: "Design Decisions in This App", paragraphs: splitParagraphs(entry.designDecisions))
+                }
+
+                Divider().padding(.vertical, 20)
+                EditorialProseSection(heading: "Historical Context", paragraphs: splitParagraphs(entry.history))
+
+                Divider().padding(.vertical, 20)
+                EditorialProseSection(heading: "Real-World Use Cases", paragraphs: splitParagraphs(entry.useCases))
+
+                Divider().padding(.vertical, 20)
+                EditorialProseSection(heading: "In This App & Known Limits", paragraphs: splitParagraphs(entry.inThisApp))
             }
-            .padding(16)
+            .frame(maxWidth: 720, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 22)
         }
-        .background(LabTheme.canvas.ignoresSafeArea())
-        .navigationTitle("#\(entry.number) Theory")
+        .background(LabTheme.cardSurface.ignoresSafeArea())
+        .navigationTitle("Entry \(entry.number)")
         .navigationBarTitleDisplayMode(.inline)
     }
+}
 
-    private func bulletCard(_ text: String) -> some View {
-        let parts = text.split(separator: ":", maxSplits: 1).map(String.init)
-        return VStack(alignment: .leading, spacing: 3) {
-            if parts.count == 2 && parts[0].count <= 42 {
-                Text(parts[0])
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(accent)
-                Text(parts[1].trimmingCharacters(in: .whitespaces))
-                    .font(.system(size: 12.5, design: .monospaced))
-                    .foregroundStyle(LabTheme.primaryText)
-                    .lineSpacing(3)
-                    .textSelection(.enabled)
-            } else {
-                Text(text)
-                    .font(.system(size: 12.5, design: .monospaced))
-                    .foregroundStyle(LabTheme.primaryText)
-                    .lineSpacing(3)
-                    .textSelection(.enabled)
+struct EditorialProseSection: View {
+    let heading: String
+    let paragraphs: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(heading)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(LabTheme.primaryText)
+
+            ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                LaTeXRichTextView(
+                    text: paragraph,
+                    fontSize: 17,
+                    color: LabTheme.primaryText.opacity(0.92),
+                    equationColor: UIColor(red: 0.08, green: 0.11, blue: 0.16, alpha: 1.0)
+                )
             }
         }
-        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LabTheme.wellSurface)
-        .overlay(
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .stroke(accent.opacity(0.18), lineWidth: 0.75)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
+}
 
-    private func theorySection(title: String, icon: String, text: String, tint: Color? = nil) -> some View {
-        let color = tint ?? accent
-        return VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: icon)
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                .foregroundStyle(color)
-            Text(text)
-                .font(.system(size: 13.5))
-                .foregroundStyle(LabTheme.primaryText)
-                .lineSpacing(3.5)
-                .textSelection(.enabled)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LabTheme.cardSurface)
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(LabTheme.hairline, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-    }
+func splitParagraphs(_ text: String) -> [String] {
+    text
+        .components(separatedBy: "\n\n")
+        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty }
 }
 
 struct SensorTheoryLinkSection: View {
@@ -139,49 +120,53 @@ struct SensorTheoryLinkSection: View {
     let accent: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("RELATED SENSOR THEORY", systemImage: "book.closed")
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                .foregroundStyle(accent)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Underlying Sensor Theory")
+                .font(.title3.weight(.bold))
+                .foregroundStyle(LabTheme.primaryText)
 
-            ForEach(entries) { entry in
-                NavigationLink {
-                    SensorTheoryDetailView(entry: entry, accentOverride: accent)
-                } label: {
-                    HStack(spacing: 10) {
-                        Text(String(format: "%02d", entry.number))
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                            .foregroundStyle(.white)
-                            .frame(width: 28, height: 28)
-                            .background(accent)
-                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            Text("Read the full physics, mathematical derivations, historical lineage, and hardware-level design decisions behind this instrument.")
+                .font(.subheadline)
+                .foregroundStyle(LabTheme.secondaryText)
+                .lineSpacing(3.5)
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.title)
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(LabTheme.primaryText)
-                                .multilineTextAlignment(.leading)
-                            Text("Math · History · Limits")
-                                .font(.system(size: 10.5))
+            VStack(spacing: 0) {
+                ForEach(Array(entries.enumerated()), id: \.element.id) { idx, entry in
+                    NavigationLink {
+                        SensorTheoryDetailView(entry: entry, accentOverride: accent)
+                    } label: {
+                        HStack(alignment: .center, spacing: 12) {
+                            Text(String(format: "%02d", entry.number))
+                                .font(.caption.monospaced().weight(.bold))
+                                .foregroundStyle(accent)
+                                .frame(width: 28, alignment: .leading)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(entry.title)
+                                    .font(.body.weight(.semibold))
+                                    .foregroundStyle(LabTheme.primaryText)
+                                    .multilineTextAlignment(.leading)
+                                Text("Long-form physics, math, history & app design rationale")
+                                    .font(.caption)
+                                    .foregroundStyle(LabTheme.secondaryText)
+                            }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(LabTheme.secondaryText)
                         }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(LabTheme.secondaryText)
+                        .padding(.vertical, 12)
+                        .contentShape(Rectangle())
                     }
-                    .padding(10)
-                    .background(LabTheme.wellSurface)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .buttonStyle(.plain)
+
+                    if idx + 1 < entries.count {
+                        Divider()
+                    }
                 }
-                .buttonStyle(.plain)
             }
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LabTheme.cardSurface)
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(LabTheme.hairline, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -189,30 +174,26 @@ struct SensorTheoryOverviewSection: View {
     let document: SensorTheoryDocument
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Text(document.subtitle)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.headline)
                 .foregroundStyle(LabTheme.primaryText)
             Text(document.howToRead)
-                .font(.system(size: 12))
-                .foregroundStyle(LabTheme.secondaryText)
-                .lineSpacing(2.5)
+                .font(.body)
+                .foregroundStyle(LabTheme.primaryText.opacity(0.9))
+                .lineSpacing(5)
             Text(document.vendorNote)
-                .font(.system(size: 11.5))
-                .foregroundStyle(LabTheme.amber)
-                .padding(9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(LabTheme.amber.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            Text(document.conventions)
-                .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-                .foregroundStyle(LabTheme.cobalt)
-                .padding(8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(LabTheme.cobalt.opacity(0.07))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .font(.subheadline)
+                .foregroundStyle(LabTheme.secondaryText)
+                .lineSpacing(4)
+            LaTeXRichTextView(
+                text: document.conventions,
+                fontSize: 14,
+                color: LabTheme.secondaryText,
+                equationColor: UIColor(red: 0.30, green: 0.35, blue: 0.42, alpha: 1.0)
+            )
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
     }
 }
 
@@ -221,60 +202,59 @@ struct SensorTheoryCrossCuttingView: View {
 
     var body: some View {
         Group {
-            Section("Sampling & Aliasing at a Glance") {
+            Section("Sampling & Aliasing Reference") {
                 ForEach(document.samplingTable) { row in
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(row.signal)
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(LabTheme.primaryText)
-                            Spacer()
-                            Text("\(row.rate) · Nyq \(row.nyquist)")
-                                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                .foregroundStyle(LabTheme.cobalt)
-                        }
+                        Text(row.signal)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(LabTheme.primaryText)
+                        Text("Sample rate: \(row.rate) · Nyquist limit: \(row.nyquist)")
+                            .font(.caption.monospaced())
+                            .foregroundStyle(LabTheme.cobalt)
                         Text(row.note)
-                            .font(.system(size: 11.5))
+                            .font(.subheadline)
                             .foregroundStyle(LabTheme.secondaryText)
+                            .lineSpacing(3.5)
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, 4)
                 }
             }
 
-            Section("Typical Accuracy (Indicative)") {
+            Section("Typical Accuracy & Error Sources") {
                 ForEach(document.accuracyTable) { row in
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack {
-                            Text(row.measurement)
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(LabTheme.primaryText)
-                            Spacer()
-                            Text(row.performance)
-                                .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                                .foregroundStyle(LabTheme.emerald)
-                        }
-                        Text("Main error source: \(row.errorSource)")
-                            .font(.system(size: 11))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(row.measurement)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(LabTheme.primaryText)
+                        Text(row.performance)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(LabTheme.emerald)
+                        Text("Primary error source: \(row.errorSource)")
+                            .font(.subheadline)
                             .foregroundStyle(LabTheme.secondaryText)
+                            .lineSpacing(3.5)
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, 4)
                 }
             }
 
-            Section("Shared-Resource Lessons") {
+            Section("Shared-Resource Architecture Lessons") {
                 ForEach(Array(document.sharedResourceLessons.enumerated()), id: \.offset) { _, lesson in
                     Text(lesson)
-                        .font(.system(size: 12.5))
+                        .font(.body)
                         .foregroundStyle(LabTheme.primaryText)
-                        .lineSpacing(2)
+                        .lineSpacing(5)
+                        .padding(.vertical, 4)
                 }
             }
 
             Section("Further Reading") {
                 ForEach(Array(document.furtherReading.enumerated()), id: \.offset) { _, item in
-                    Label(item, systemImage: "book")
-                        .font(.system(size: 12))
+                    Text(item)
+                        .font(.subheadline)
                         .foregroundStyle(LabTheme.primaryText)
+                        .lineSpacing(3)
+                        .padding(.vertical, 2)
                 }
             }
         }

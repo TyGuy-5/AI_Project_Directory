@@ -16,17 +16,18 @@ struct SystemIntegrationsView: View {
 
             if plugin.activeTab == .liveActivity {
                 HStack {
-                    Text(plugin.activityStatusText)
-                        .font(.system(size: 11, design: .monospaced))
+                    Text("Requires a Widget Extension target (not included)")
+                        .font(.caption.monospaced())
                         .foregroundStyle(LabTheme.secondaryText)
                         .lineLimit(2)
                     Spacer()
-                    Button(plugin.isActivityActive ? "End" : "Start") { plugin.toggleActivity() }
-                        .buttonStyle(LabActionButtonStyle(color: plugin.isActivityActive ? LabTheme.crimson : LabTheme.navy, isActive: plugin.isActivityActive))
+                    Button("Unavailable") { }
+                        .buttonStyle(LabActionButtonStyle(color: LabTheme.slate, isActive: false))
+                        .disabled(true)
                 }
                 if !compact {
-                    Text("Note: Add a Widget Extension target with ActivityConfiguration to display live metrics on Dynamic Island / Lock Screen.")
-                        .font(.system(size: 11))
+                    Text("Live Activities require a separate Widget Extension target with ActivityConfiguration to display metrics on the Dynamic Island or Lock Screen.")
+                        .font(.footnote)
                         .foregroundStyle(LabTheme.secondaryText)
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)

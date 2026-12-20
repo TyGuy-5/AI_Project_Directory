@@ -185,18 +185,18 @@ struct AllSensorsGuideSheet: View {
                                 Section(category.rawValue) {
                                     ForEach(items, id: \.id) { plugin in
                                         NavigationLink {
-                                            PluginInfoSheet(plugin: plugin)
+                                            PluginInfoSheet(plugin: plugin, isEmbedded: true)
                                         } label: {
                                             VStack(alignment: .leading, spacing: 4) {
                                                 HStack(spacing: 8) {
                                                     Image(systemName: plugin.icon)
-                                                        .foregroundStyle(plugin.accent)
+                                                        .foregroundStyle(LabTheme.cobalt)
                                                     Text(plugin.title)
-                                                        .font(.system(size: 14, weight: .bold))
+                                                        .font(.subheadline.weight(.semibold))
                                                         .foregroundStyle(LabTheme.primaryText)
                                                     if plugin.descriptor.isPassiveSafe {
                                                         Text("PASSIVE")
-                                                            .font(.system(size: 8.5, weight: .heavy, design: .monospaced))
+                                                            .font(.caption2.monospaced().weight(.bold))
                                                             .padding(.horizontal, 5)
                                                             .padding(.vertical, 1)
                                                             .background(LabTheme.emerald.opacity(0.14))
@@ -205,11 +205,8 @@ struct AllSensorsGuideSheet: View {
                                                     }
                                                 }
                                                 Text(plugin.subtitle)
-                                                    .font(.system(size: 12))
+                                                    .font(.caption)
                                                     .foregroundStyle(LabTheme.secondaryText)
-                                                Text(plugin.hardwareSource)
-                                                    .font(.system(size: 10.5, design: .monospaced))
-                                                    .foregroundStyle(plugin.accent)
                                             }
                                             .padding(.vertical, 2)
                                         }

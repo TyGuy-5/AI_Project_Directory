@@ -319,6 +319,7 @@ final class AudioIntelligencePlugin: NSObject, ObservableObject, SNResultsObserv
             isActive = false
             statusText = "Audio AI Standby"
         }
+        topSounds.removeAll()
         boundContext?.releaseResources(ownerID: id)
         boundContext?.setPluginActive(id, isActive: false)
         SharedAudioSessionHelper.deactivateIfIdle()

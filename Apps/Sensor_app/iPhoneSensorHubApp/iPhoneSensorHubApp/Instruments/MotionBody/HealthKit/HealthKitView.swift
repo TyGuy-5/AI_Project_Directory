@@ -25,8 +25,10 @@ struct HealthKitPluginView: View {
 
             if !compact {
                 if plugin.metrics.isEmpty {
-                    Text("Requires HealthKit capability in Signing & Capabilities on a physical iPhone.")
-                        .font(.system(size: 10.5))
+                    Text(plugin.isAvailable
+                        ? "Tap Authorize & Read to query recent steps, walking steadiness, gait, and headphone audio metrics."
+                        : "HealthKit is unavailable on this device.")
+                        .font(.footnote)
                         .foregroundStyle(LabTheme.secondaryText)
                 } else {
                     VStack(spacing: 5) {

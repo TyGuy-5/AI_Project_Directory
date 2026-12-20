@@ -28,7 +28,7 @@ struct AudioIntelligenceView: View {
                 Button(plugin.isActive ? "Stop" : "Start") {
                     plugin.toggle(context: context)
                 }
-                .buttonStyle(LabActionButtonStyle(color: plugin.isActive ? LabTheme.crimson : LabTheme.crimson, isActive: plugin.isActive))
+                .buttonStyle(LabActionButtonStyle(color: plugin.isActive ? LabTheme.crimson : LabTheme.cobalt, isActive: plugin.isActive))
             }
 
             if !compact {

@@ -8,22 +8,25 @@ struct LocalDataViewerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                MetricCell(label: "LOG FILES", value: "\(logLibrary.files.count)")
-                MetricCell(label: "FORMAT", value: "CSV/JSON/GPX")
+                MetricCell(label: "ALL FILES", value: "\(logLibrary.files.count)")
+                MetricCell(label: "TYPES", value: "CSV · 3D · USDZ · DNG")
             }
             if !compact {
-                Text("Inspect recorded IMU, Audio FFT, Black-Box Telemetry, GPX/KML tracks, or imported CSV/JSON datasets with finger scrubbing.")
-                    .font(.system(size: 11.5))
+                Text("Inspect logs (CSV/JSON/GPX/KML), LiDAR point clouds (.ply/.xyz/.asc/.pts), 3D meshes (.obj/.stl/.usdz with AR Quick Look), ProRAW DNG photos, videos, audio, and scripts.")
+                    .font(.footnote)
                     .foregroundStyle(LabTheme.secondaryText)
             }
             Button {
                 logLibrary.refreshFiles()
                 showSheet = true
             } label: {
-                Label("Open Data Viewer", systemImage: "chart.xyaxis.line")
+                Label("Open File Viewer", systemImage: "folder")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(LabActionButtonStyle(color: LabTheme.emerald, isActive: true))
+            .buttonStyle(LabActionButtonStyle(color: LabTheme.cobalt, isActive: true))
+        }
+        .onAppear {
+            logLibrary.refreshFiles()
         }
         .sheet(isPresented: $showSheet) {
             LocalDataViewerSheet(library: logLibrary)

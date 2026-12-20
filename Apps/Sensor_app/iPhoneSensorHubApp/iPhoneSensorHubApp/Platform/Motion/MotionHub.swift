@@ -248,9 +248,16 @@ final class MotionHub: ObservableObject {
         if motionManager.isDeviceMotionAvailable {
             applyEffectiveRate()
             let available = CMMotionManager.availableAttitudeReferenceFrames()
-            let frame: CMAttitudeReferenceFrame = available.contains(.xTrueNorthZVertical)
-                ? .xTrueNorthZVertical
-                : .xMagneticNorthZVertical
+            // Prefer .xMagneticNorthZVertical by default so attitudeMatrix never stalls waiting for Location Services authorization;
+            // declination to True North can be applied by consumers when LocationHub provides true & magnetic heading.
+            let frame: CMAttitudeReferenceFrame
+            if available.contains(.xMagneticNorthZVertical) {
+                frame = .xMagneticNorthZVertical
+            } else if available.contains(.xArbitraryCorrectedZVertical) {
+                frame = .xArbitraryCorrectedZVertical
+            } else {
+                frame = .xArbitraryZVertical
+            }
             motionManager.startDeviceMotionUpdates(using: frame, to: motionQueue) { [weak self] data, _ in
                 guard let data else { return }
                 let ts = data.timestamp

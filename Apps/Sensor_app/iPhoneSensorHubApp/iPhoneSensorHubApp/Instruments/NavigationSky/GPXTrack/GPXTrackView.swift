@@ -36,6 +36,9 @@ private var gpxTrackSection: some View {
             MetricCell(label: "DISTANCE", value: String(format: "%.0f m", navTrack.totalDistanceM))
             MetricCell(label: "ELEV GAIN", value: String(format: "+%.0f m", navTrack.elevationGainM))
         }
+        Text("Foreground only: locking the screen pauses location updates.")
+            .font(.caption)
+            .foregroundStyle(LabTheme.secondaryText)
         if let wpDist = navTrack.waypointDistanceM, let wpBrg = navTrack.waypointBearingDeg {
             let relAngle = wpBrg - (location.trueHeadingDeg ?? location.magneticHeadingDeg ?? 0)
             HStack(spacing: 12) {

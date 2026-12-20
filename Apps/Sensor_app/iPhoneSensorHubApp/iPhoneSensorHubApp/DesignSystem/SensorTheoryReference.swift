@@ -47,9 +47,29 @@ struct SensorTheoryEntry: Codable, Identifiable, Hashable, Sendable {
     let whatItIs: String
     let theoryIntro: String
     let theoryBullets: [String]
+    let theoryParagraphs: [String]
+    let designDecisions: String
     let history: String
     let useCases: String
     let inThisApp: String
+
+    enum CodingKeys: String, CodingKey {
+        case number, title, whatItIs, theoryIntro, theoryBullets, theoryParagraphs, designDecisions, history, useCases, inThisApp
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        number = try c.decode(Int.self, forKey: .number)
+        title = try c.decode(String.self, forKey: .title)
+        whatItIs = try c.decode(String.self, forKey: .whatItIs)
+        theoryIntro = (try? c.decode(String.self, forKey: .theoryIntro)) ?? ""
+        theoryBullets = (try? c.decode([String].self, forKey: .theoryBullets)) ?? []
+        theoryParagraphs = (try? c.decode([String].self, forKey: .theoryParagraphs)) ?? []
+        designDecisions = (try? c.decode(String.self, forKey: .designDecisions)) ?? ""
+        history = try c.decode(String.self, forKey: .history)
+        useCases = try c.decode(String.self, forKey: .useCases)
+        inThisApp = try c.decode(String.self, forKey: .inThisApp)
+    }
 
     func matches(query: String) -> Bool {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -58,6 +78,8 @@ struct SensorTheoryEntry: Codable, Identifiable, Hashable, Sendable {
             || whatItIs.lowercased().contains(q)
             || theoryIntro.lowercased().contains(q)
             || theoryBullets.contains { $0.lowercased().contains(q) }
+            || theoryParagraphs.contains { $0.lowercased().contains(q) }
+            || designDecisions.lowercased().contains(q)
             || history.lowercased().contains(q)
             || useCases.lowercased().contains(q)
             || inThisApp.lowercased().contains(q)
@@ -77,6 +99,31 @@ struct AccuracyRow: Codable, Identifiable, Sendable {
     let measurement: String
     let performance: String
     let errorSource: String
+}
+
+// MARK: - Per-Instrument Design Guide (Loaded from Resources/instrument_design_guide.json)
+
+struct InstrumentDesignNote: Codable, Identifiable, Sendable {
+    let id: String
+    let overview: [String]
+    let designDecisions: [String]
+    let hardwareAndArchitecture: [String]
+    let calibrationAndLimits: [String]
+}
+
+enum InstrumentDesignStore {
+    private static let notesByID: [String: InstrumentDesignNote] = {
+        guard let url = Bundle.main.url(forResource: "instrument_design_guide", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode([InstrumentDesignNote].self, from: data) else {
+            return [:]
+        }
+        return Dictionary(uniqueKeysWithValues: decoded.map { ($0.id, $0) })
+    }()
+
+    static func note(for instrumentID: String) -> InstrumentDesignNote? {
+        notesByID[instrumentID]
+    }
 }
 
 enum SensorTheoryStore {
@@ -104,8 +151,8 @@ enum SensorTheoryStore {
         switch id {
         // Navigation & Sky
         case "instrument.atomicTime":         return [8]
-        case "instrument.skyMap":             return [8, 2, 3]
-        case "instrument.gnssLocation":       return [7, 3]
+        case "instrument.astronomySky":       return [8, 2, 3]
+        case "instrument.gnssGlobe":          return [7, 3]
         case "instrument.gpxTrack":           return [7, 5]
         case "instrument.indoorPDR":          return [5, 2, 1]
         case "instrument.satelliteRadar":     return [9, 7]
@@ -161,6 +208,8 @@ enum SensorTheoryStore {
         // Data & Tools
         case "plugin.telemetryStreamer":      return [23]
         case "plugin.anomalyLogger":          return [1, 3, 17]
+        case "instrument.localDataViewer":    return [26]
+        case "plugin.scriptWorkbench":        return [26]
         default:                              return []
         }
     }

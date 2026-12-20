@@ -143,8 +143,7 @@ final class AppEnvironment: ObservableObject {
             ScriptWorkbenchPlugin(),
             AnomalyLoggerPlugin(),
             TelemetryStreamerPlugin(),
-            LocalDataViewerInstrument(logLibrary: logLibrary),
-            IconExporterInstrument()
+            LocalDataViewerInstrument(logLibrary: logLibrary)
         ]
 
         #if HEALTHKIT_ENABLED
@@ -160,6 +159,8 @@ final class AppEnvironment: ObservableObject {
             motion: motion,
             location: location,
             audioHub: audioHub,
+            recorder: recorder,
+            logLibrary: logLibrary,
             registry: registry,
             context: sharedContext
         )
@@ -171,8 +172,8 @@ final class AppEnvironment: ObservableObject {
                     timestampISO: LocalLogLibraryManager.isoFormatter.string(from: Date()),
                     offsetMs: 0, batteryPct: 0, netWatts: nil,
                     lat: nil, lon: nil, altM: nil, speedMps: nil, headingDeg: nil,
-                    totalG: 1.0, vibG: 0.0, magUT: 0.0, pressureHPa: nil,
-                    lidarCenterM: nil, mainLux: nil, estSPL: 0,
+                    totalG: nil, vibG: nil, magUT: nil, pressureHPa: nil,
+                    lidarCenterM: nil, mainLux: nil, estSPL: nil,
                     cpuPct: 0, netDownKBps: 0, liveHz: 60
                 )
             }
@@ -203,7 +204,10 @@ final class AppEnvironment: ObservableObject {
     }
 
     func makeCurrentTelemetrySample() -> TelemetrySample {
-        TelemetrySample(
+        let motionActive = motion.isActive
+        let lidarActive = optical.mode == .lidarAR
+        let luxActive = optical.mode == .lightMeter || optical.mode == .photometerSweep
+        return TelemetrySample(
             timestampISO: recorder.isoTimestamp(for: atomicTime.atomicDate),
             offsetMs: atomicTime.offsetMs,
             batteryPct: power.batteryPercent,
@@ -213,13 +217,13 @@ final class AppEnvironment: ObservableObject {
             altM: location.altitudeMeters,
             speedMps: location.speedMps,
             headingDeg: location.trueHeadingDeg,
-            totalG: motion.totalG,
-            vibG: motion.userVibrationG,
-            magUT: motion.magMagnitudeUT,
-            pressureHPa: motion.pressureKPa.map { $0 * 10.0 },
-            lidarCenterM: optical.centerDistanceM,
-            mainLux: optical.lensReadings["back-wide"]?.lux,
-            estSPL: audioFFT.estimatedSPL,
+            totalG: motionActive ? motion.totalG : nil,
+            vibG: motionActive ? motion.userVibrationG : nil,
+            magUT: motionActive ? motion.magMagnitudeUT : nil,
+            pressureHPa: motionActive ? motion.pressureKPa.map { $0 * 10.0 } : nil,
+            lidarCenterM: lidarActive ? optical.centerDistanceM : nil,
+            mainLux: luxActive ? optical.lensReadings["back-wide"]?.lux : nil,
+            estSPL: audioFFT.isActive ? audioFFT.estimatedSPL : nil,
             cpuPct: compute.totalCPUPct,
             netDownKBps: compute.netDownKBps,
             liveHz: compute.liveRefreshHz
@@ -246,8 +250,8 @@ final class AppEnvironment: ObservableObject {
                     timestampISO: LocalLogLibraryManager.isoFormatter.string(from: Date()),
                     offsetMs: 0, batteryPct: 0, netWatts: nil,
                     lat: nil, lon: nil, altM: nil, speedMps: nil, headingDeg: nil,
-                    totalG: 1.0, vibG: 0.0, magUT: 0.0, pressureHPa: nil,
-                    lidarCenterM: nil, mainLux: nil, estSPL: 0,
+                    totalG: nil, vibG: nil, magUT: nil, pressureHPa: nil,
+                    lidarCenterM: nil, mainLux: nil, estSPL: nil,
                     cpuPct: 0, netDownKBps: 0, liveHz: 60
                 )
             }

@@ -5,6 +5,7 @@ import Darwin
 
 @MainActor
 final class PowerTelemetryManager: ObservableObject {
+    @Published var isActive: Bool = false
     @Published var batteryPercent: Int = 0
     @Published var batteryStateText: String = "Unknown"
     @Published var isChargingOrFull: Bool = false
@@ -104,6 +105,7 @@ final class PowerTelemetryManager: ObservableObject {
     }
 
     func start() {
+        isActive = true
         poll()
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
@@ -114,6 +116,7 @@ final class PowerTelemetryManager: ObservableObject {
     }
 
     func stop() {
+        isActive = false
         timer?.invalidate()
         timer = nil
     }

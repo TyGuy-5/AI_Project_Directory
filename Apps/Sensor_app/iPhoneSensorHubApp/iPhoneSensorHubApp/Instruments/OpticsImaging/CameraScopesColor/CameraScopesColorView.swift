@@ -74,14 +74,23 @@ struct CameraScopesColorView: View {
                     } else {
                         VStack(alignment: .leading, spacing: 6) {
                             RoundedRectangle(cornerRadius: 8)
-                                .fill(Color(red: Double(plugin.sampleR) / 255, green: Double(plugin.sampleG) / 255, blue: Double(plugin.sampleB) / 255))
+                                .fill(plugin.isActive ? Color(red: Double(plugin.sampleR) / 255, green: Double(plugin.sampleG) / 255, blue: Double(plugin.sampleB) / 255) : LabTheme.wellSurface)
                                 .frame(height: 36)
+                                .overlay(
+                                    Group {
+                                        if !plugin.isActive {
+                                            Text("NO LIVE SAMPLE")
+                                                .font(.caption2.monospaced().weight(.semibold))
+                                                .foregroundStyle(LabTheme.secondaryText)
+                                        }
+                                    }
+                                )
                                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(LabTheme.hairline, lineWidth: 1))
-                            Text(plugin.hexText)
-                                .font(.system(size: 15, weight: .bold, design: .monospaced))
-                                .foregroundStyle(LabTheme.primaryText)
-                            Text("RGB \(plugin.sampleR), \(plugin.sampleG), \(plugin.sampleB)")
-                                .font(.system(size: 10.5, design: .monospaced))
+                            Text(plugin.isActive ? plugin.hexText : "--")
+                                .font(.headline.monospaced())
+                                .foregroundStyle(plugin.isActive ? LabTheme.primaryText : LabTheme.secondaryText)
+                            Text(plugin.isActive ? "RGB \(plugin.sampleR), \(plugin.sampleG), \(plugin.sampleB)" : "Start camera to sample")
+                                .font(.caption2.monospaced())
                                 .foregroundStyle(LabTheme.secondaryText)
                         }
                     }

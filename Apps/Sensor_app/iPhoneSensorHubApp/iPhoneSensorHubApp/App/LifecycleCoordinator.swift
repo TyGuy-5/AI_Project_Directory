@@ -11,33 +11,48 @@ final class LifecycleCoordinator: ObservableObject {
     private let motion: MotionHub
     private let location: LocationHub
     private let audioHub: AudioEngineHub
+    private let recorder: TelemetryRecorderManager
+    private let logLibrary: LocalLogLibraryManager
     private let registry: InstrumentRegistry
     private let context: SharedSensorContext
+
+    private var hasEnteredBackground: Bool = false
 
     init(
         motion: MotionHub,
         location: LocationHub,
         audioHub: AudioEngineHub,
+        recorder: TelemetryRecorderManager,
+        logLibrary: LocalLogLibraryManager,
         registry: InstrumentRegistry,
         context: SharedSensorContext
     ) {
         self.motion = motion
         self.location = location
         self.audioHub = audioHub
+        self.recorder = recorder
+        self.logLibrary = logLibrary
         self.registry = registry
         self.context = context
+    }
+
+    private func stopRecorderIfNeeded() {
+        if recorder.isRecording {
+            recorder.stopRecording()
+            logLibrary.refreshFiles()
+        }
     }
 
     func toggleMasterPause() {
         isAllPaused.toggle()
         if isAllPaused {
+            stopRecorderIfNeeded()
             registry.pauseAll(rememberPassive: true, context: context)
             audioHub.stopAll()
             location.suspendAll()
             motion.stop()
         } else {
             location.resumeSuspended()
-            motion.start()
             registry.resumeAll(context: context)
         }
     }
@@ -45,14 +60,18 @@ final class LifecycleCoordinator: ObservableObject {
     func handleScenePhaseChange(_ phase: ScenePhase) {
         switch phase {
         case .background:
-            registry.pauseForBackground(context: context)
+            hasEnteredBackground = true
+            stopRecorderIfNeeded()
+            registry.pauseForBackground(rememberPassive: !isAllPaused, context: context)
             audioHub.stopAll()
             location.suspendAll()
             motion.stop()
         case .active:
+            guard hasEnteredBackground else { return }
+            hasEnteredBackground = false
             if !isAllPaused {
                 location.resumeSuspended()
-                if !motion.isActive { motion.start() }
+                registry.resumeAll(context: context)
             }
         default:
             break

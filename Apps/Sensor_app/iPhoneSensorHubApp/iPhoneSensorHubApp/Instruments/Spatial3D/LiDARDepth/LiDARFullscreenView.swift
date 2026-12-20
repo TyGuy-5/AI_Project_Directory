@@ -4,6 +4,7 @@ import UIKit
 struct LiDARFullscreenView: View {
     @ObservedObject var optical: OpticalDepthManager
     @Environment(\.dismiss) private var dismiss
+    @State private var didStartLiDARHere: Bool = false
 
     var body: some View {
         ZStack {
@@ -76,6 +77,18 @@ struct LiDARFullscreenView: View {
                 }
                 .padding(14).background(Color.black.opacity(0.72))
             }
+        }
+        .onAppear {
+            if optical.mode != .lidarAR {
+                didStartLiDARHere = true
+                optical.setMode(.lidarAR)
+            }
+        }
+        .onDisappear {
+            if didStartLiDARHere && optical.mode == .lidarAR {
+                optical.setMode(.off)
+            }
+            didStartLiDARHere = false
         }
     }
 }

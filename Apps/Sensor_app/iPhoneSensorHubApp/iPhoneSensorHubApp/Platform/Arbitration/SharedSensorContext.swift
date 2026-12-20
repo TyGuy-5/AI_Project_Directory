@@ -206,6 +206,8 @@ final class SharedSensorContext: ObservableObject {
         } else {
             let now = Date()
             let iso = LocalLogLibraryManager.isoFormatter.string(from: now)
+            let motionActive = motion?.isActive ?? false
+            let splInfo = audioSPLProvider?()
             sample = TelemetrySample(
                 timestampISO: iso,
                 offsetMs: 0,
@@ -216,13 +218,13 @@ final class SharedSensorContext: ObservableObject {
                 altM: location?.altitudeMeters,
                 speedMps: location?.speedMps,
                 headingDeg: location?.trueHeadingDeg,
-                totalG: motion?.totalG ?? 1.0,
-                vibG: motion?.userVibrationG ?? 0.0,
-                magUT: motion?.magMagnitudeUT ?? 0.0,
-                pressureHPa: motion?.pressureKPa.map { $0 * 10.0 },
+                totalG: motionActive ? motion?.totalG : nil,
+                vibG: motionActive ? motion?.userVibrationG : nil,
+                magUT: motionActive ? motion?.magMagnitudeUT : nil,
+                pressureHPa: motionActive ? motion?.pressureKPa.map { $0 * 10.0 } : nil,
                 lidarCenterM: nil,
                 mainLux: nil,
-                estSPL: audioSPLProvider?().estimatedSPL ?? 0,
+                estSPL: (splInfo?.isActive ?? false) ? splInfo?.estimatedSPL : nil,
                 cpuPct: 0,
                 netDownKBps: 0,
                 liveHz: 60

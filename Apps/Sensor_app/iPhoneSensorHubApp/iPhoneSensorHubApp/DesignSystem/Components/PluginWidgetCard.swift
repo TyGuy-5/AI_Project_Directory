@@ -340,72 +340,113 @@ struct SuiteWidgetCard: View {
 
 struct PluginInfoSheet: View {
     let plugin: any InstrumentPlugin
+    var isEmbedded: Bool = false
     @Environment(\.dismiss) private var dismiss
 
+    private var designNote: InstrumentDesignNote? {
+        InstrumentDesignStore.note(for: plugin.id)
+    }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 12) {
-                        Image(systemName: plugin.icon)
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundStyle(plugin.accent)
-                            .frame(width: 50, height: 50)
-                            .background(plugin.accent.opacity(0.12))
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(plugin.title)
-                                .font(.system(size: 18, weight: .bold))
-                                .foregroundStyle(LabTheme.primaryText)
-                            Text(plugin.subtitle)
-                                .font(.system(size: 13))
-                                .foregroundStyle(LabTheme.secondaryText)
+        if isEmbedded {
+            articleBody
+        } else {
+            NavigationStack {
+                articleBody
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Done") { dismiss() }.fontWeight(.semibold)
                         }
                     }
-
-                    let unsatisfied = PermissionService.unsatisfiedRequirements(for: plugin.descriptor.requirements)
-                    if !unsatisfied.isEmpty {
-                        infoSection(
-                            title: "UNSATISFIED REQUIREMENTS",
-                            text: unsatisfied.map(\.displayName).joined(separator: " · ") + " not available on this device or build configuration."
-                        )
-                    }
-                    infoSection(title: "WHAT IT MEASURES", text: plugin.infoOverview)
-                    infoSection(title: "HARDWARE & FRAMEWORKS", text: plugin.hardwareSource)
-                    infoSection(title: "OPERATING NOTES", text: plugin.usageTips)
-
-                    let related = SensorTheoryStore.relatedEntries(for: plugin.id)
-                    if !related.isEmpty {
-                        SensorTheoryLinkSection(entries: related, accent: plugin.accent)
-                    }
-                }
-                .padding(16)
-            }
-            .background(LabTheme.canvas.ignoresSafeArea())
-            .navigationTitle("Technical Specifications")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }.fontWeight(.semibold)
-                }
             }
         }
     }
 
-    private func infoSection(title: String, text: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                .foregroundStyle(plugin.accent)
-            Text(text)
-                .font(.system(size: 14))
-                .foregroundStyle(LabTheme.primaryText)
-                .lineSpacing(3)
+    private var articleBody: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                // Editorial Header
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(plugin.category.rawValue.uppercased())
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(LabTheme.cobalt)
+                        .tracking(0.4)
+
+                    HStack(alignment: .center, spacing: 12) {
+                        Image(systemName: plugin.icon)
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(LabTheme.cobalt)
+                            .frame(width: 42, height: 42)
+                            .background(LabTheme.cobalt.opacity(0.10))
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(plugin.title)
+                                .font(.title2.weight(.bold))
+                                .foregroundStyle(LabTheme.primaryText)
+                            Text(plugin.subtitle)
+                                .font(.subheadline)
+                                .foregroundStyle(LabTheme.secondaryText)
+                        }
+                    }
+
+                    Text(architectureSummaryLine)
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(LabTheme.secondaryText)
+                        .padding(.top, 4)
+                }
+                .padding(.bottom, 18)
+
+                Divider()
+                    .padding(.bottom, 22)
+
+                let unsatisfied = PermissionService.unsatisfiedRequirements(for: plugin.descriptor.requirements)
+                if !unsatisfied.isEmpty {
+                    EditorialProseSection(
+                        heading: "Availability & Requirements",
+                        paragraphs: [
+                            "This instrument requires \(unsatisfied.map(\.displayName).joined(separator: ", ")), which is not currently available on this device or build configuration. On builds where the underlying capability flag is disabled or on hardware that lacks the dedicated silicon, the dashboard keeps the entry visibly marked as unavailable so saved layout preferences are never silently deleted."
+                        ]
+                    )
+                    Divider().padding(.vertical, 20)
+                }
+
+                if let note = designNote {
+                    EditorialProseSection(heading: "Overview & Purpose", paragraphs: note.overview)
+                    Divider().padding(.vertical, 20)
+                    EditorialProseSection(heading: "Design Decisions & Engineering Rationale", paragraphs: note.designDecisions)
+                    Divider().padding(.vertical, 20)
+                    EditorialProseSection(heading: "Hardware, Frameworks & Lifecycle", paragraphs: note.hardwareAndArchitecture)
+                    Divider().padding(.vertical, 20)
+                    EditorialProseSection(heading: "Calibration, Operating Notes & Limitations", paragraphs: note.calibrationAndLimits)
+                } else {
+                    EditorialProseSection(heading: "Overview & Purpose", paragraphs: splitParagraphs(plugin.infoOverview))
+                    Divider().padding(.vertical, 20)
+                    EditorialProseSection(heading: "Hardware & Frameworks", paragraphs: splitParagraphs(plugin.hardwareSource))
+                    Divider().padding(.vertical, 20)
+                    EditorialProseSection(heading: "Operating Notes", paragraphs: splitParagraphs(plugin.usageTips))
+                }
+
+                let related = SensorTheoryStore.relatedEntries(for: plugin.id)
+                if !related.isEmpty {
+                    Divider().padding(.vertical, 20)
+                    SensorTheoryLinkSection(entries: related, accent: LabTheme.cobalt)
+                }
+            }
+            .frame(maxWidth: 720, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 22)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LabTheme.cardSurface)
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(LabTheme.hairline, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(LabTheme.cardSurface.ignoresSafeArea())
+        .navigationTitle("Technical Notes")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var architectureSummaryLine: String {
+        let leaseText = plugin.descriptor.resources.isEmpty
+            ? "No exclusive hardware lease"
+            : "Leases: \(plugin.descriptor.resources.map(\.rawValue).sorted().joined(separator: ", "))"
+        let lifecycleText = plugin.descriptor.isPassiveSafe ? "Passive-safe auto-resume" : "Manual start/stop"
+        return "\(leaseText) · \(lifecycleText)"
     }
 }

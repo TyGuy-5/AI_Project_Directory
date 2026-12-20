@@ -14,13 +14,13 @@ struct TelemetrySample: Codable {
     let altM: Double?
     let speedMps: Double?
     let headingDeg: Double?
-    let totalG: Double
-    let vibG: Double
-    let magUT: Double
+    let totalG: Double?
+    let vibG: Double?
+    let magUT: Double?
     let pressureHPa: Double?
     let lidarCenterM: Float?
     let mainLux: Double?
-    let estSPL: Float
+    let estSPL: Float?
     let cpuPct: Double
     let netDownKBps: Double
     let liveHz: Int
@@ -97,13 +97,13 @@ final class TelemetryRecorderManager: ObservableObject {
         cols.append(s.altM.map { String(format: "%.2f", $0) } ?? "")
         cols.append(s.speedMps.map { String(format: "%.2f", $0) } ?? "")
         cols.append(s.headingDeg.map { String(format: "%.1f", $0) } ?? "")
-        cols.append(String(format: "%.4f", s.totalG))
-        cols.append(String(format: "%.4f", s.vibG))
-        cols.append(String(format: "%.2f", s.magUT))
+        cols.append(s.totalG.map { String(format: "%.4f", $0) } ?? "")
+        cols.append(s.vibG.map { String(format: "%.4f", $0) } ?? "")
+        cols.append(s.magUT.map { String(format: "%.2f", $0) } ?? "")
         cols.append(s.pressureHPa.map { String(format: "%.2f", $0) } ?? "")
         cols.append(s.lidarCenterM.map { String(format: "%.3f", $0) } ?? "")
         cols.append(s.mainLux.map { String(format: "%.1f", $0) } ?? "")
-        cols.append(String(format: "%.1f", s.estSPL))
+        cols.append(s.estSPL.map { String(format: "%.1f", $0) } ?? "")
         cols.append(String(format: "%.1f", s.cpuPct))
         cols.append(String(format: "%.1f", s.netDownKBps))
         cols.append("\(s.liveHz)")
@@ -117,6 +117,61 @@ final class TelemetryRecorderManager: ObservableObject {
 
 // MARK: - 10C. Persistent Local CSV/JSON Log Library & Universal Parser
 
+enum LocalFileKind: String, CaseIterable, Identifiable, Sendable {
+    case log = "Logs"
+    case pointCloud = "Point Cloud"
+    case mesh3D = "3D Mesh"
+    case image = "Image"
+    case video = "Video"
+    case audio = "Audio"
+    case text = "Text & Code"
+    case other = "Other"
+
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .log:        return "chart.xyaxis.line"
+        case .pointCloud: return "cube.transparent"
+        case .mesh3D:     return "cube"
+        case .image:      return "photo"
+        case .video:      return "video"
+        case .audio:      return "waveform"
+        case .text:       return "doc.text"
+        case .other:      return "doc"
+        }
+    }
+
+    var is3D: Bool {
+        self == .pointCloud || self == .mesh3D
+    }
+
+    var isMedia: Bool {
+        self == .image || self == .video || self == .audio
+    }
+
+    static func classify(extension ext: String) -> LocalFileKind {
+        switch ext.lowercased() {
+        case "csv", "json", "gpx", "kml":
+            return .log
+        case "ply", "xyz", "asc", "pts":
+            return .pointCloud
+        case "obj", "stl", "usdz", "dae", "usda", "usdc":
+            return .mesh3D
+        case "dng", "jpg", "jpeg", "heic", "heif", "png", "tiff", "tif", "webp":
+            return .image
+        case "mov", "mp4", "m4v":
+            return .video
+        case "wav", "m4a", "mp3", "aac", "caf", "aiff":
+            return .audio
+        case "txt", "md", "py", "c", "cpp", "h", "r", "swift", "xml", "log", "yaml", "yml", "toml":
+            return .text
+        default:
+            return .other
+        }
+    }
+}
+
 struct LocalLogFileItem: Identifiable, Hashable {
     let id: URL
     let url: URL
@@ -124,6 +179,10 @@ struct LocalLogFileItem: Identifiable, Hashable {
     let ext: String
     let modifiedAt: Date
     let byteSize: Int64
+
+    var kind: LocalFileKind {
+        LocalFileKind.classify(extension: ext)
+    }
 }
 
 struct ParsedDataset {
@@ -162,7 +221,7 @@ final class LocalLogLibraryManager: ObservableObject {
         let dir = Self.logsDirectoryURL()
         guard let urls = try? FileManager.default.contentsOfDirectory(
             at: dir,
-            includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey],
+            includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey],
             options: [.skipsHiddenFiles]
         ) else {
             files = []
@@ -170,14 +229,16 @@ final class LocalLogLibraryManager: ObservableObject {
         }
 
         let mapped: [LocalLogFileItem] = urls.compactMap { url in
+            let vals = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey])
+            guard vals?.isRegularFile != false else { return nil }
+            let name = url.lastPathComponent
+            if name.hasPrefix("tmp_") { return nil }
             let ext = url.pathExtension.lowercased()
-            guard ext == "csv" || ext == "json" || ext == "gpx" || ext == "kml" else { return nil }
-            let vals = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
             return LocalLogFileItem(
                 id: url,
                 url: url,
-                name: url.lastPathComponent,
-                ext: ext.uppercased(),
+                name: name,
+                ext: ext.isEmpty ? "FILE" : ext.uppercased(),
                 modifiedAt: vals?.contentModificationDate ?? Date(),
                 byteSize: Int64(vals?.fileSize ?? 0)
             )

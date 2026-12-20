@@ -14,19 +14,19 @@ struct ActiveHardwareStrip: View {
                     } label: {
                         HStack(spacing: 6) {
                             Circle()
-                                .fill(lease.primaryResource.accent)
+                                .fill(LabTheme.emerald)
                                 .frame(width: 7, height: 7)
                             Text("\(lease.badgeText) · \(lease.label)")
-                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .font(.caption2.monospaced().weight(.semibold))
                                 .foregroundStyle(LabTheme.primaryText)
                             Image(systemName: "xmark.circle.fill")
-                                .font(.system(size: 13))
+                                .font(.footnote)
                                 .foregroundStyle(LabTheme.crimson)
                         }
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(lease.primaryResource.accent.opacity(0.10))
-                        .overlay(Capsule().stroke(lease.primaryResource.accent.opacity(0.4), lineWidth: 1))
+                        .frame(minHeight: 34)
+                        .background(LabTheme.cardSurface)
+                        .overlay(Capsule().stroke(LabTheme.hairline, lineWidth: 1))
                         .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)

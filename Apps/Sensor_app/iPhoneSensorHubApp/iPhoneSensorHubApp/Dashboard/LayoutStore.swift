@@ -19,6 +19,7 @@ final class DashboardLayoutStore: ObservableObject {
             if !suppressSave { save() }
         }
     }
+    @Published var lastLoadWarning: String? = nil
 
     static let currentStorageKey = "iPhoneSensorHub.WidgetLayout.v6"
     static let legacyStorageKeys = [
@@ -70,7 +71,7 @@ final class DashboardLayoutStore: ObservableObject {
         var present = Set(updated.map(\.id))
 
         for desc in descriptors where !present.contains(desc.id) {
-            updated.append(InstrumentLayoutConfig(id: desc.id, isEnabled: true, isCompact: false))
+            updated.append(InstrumentLayoutConfig(id: desc.id, isEnabled: true, isCompact: true))
             present.insert(desc.id)
         }
 
@@ -146,13 +147,30 @@ final class DashboardLayoutStore: ObservableObject {
 
     func applyPreset(_ preset: DashboardPreset, descriptors: [InstrumentDescriptor]? = nil) {
         let active = descriptors ?? knownDescriptors
-        widgets = active.map { desc in
-            InstrumentLayoutConfig(
+        let descByID = Dictionary(uniqueKeysWithValues: active.map { ($0.id, $0) })
+        var seen = Set<String>()
+        var updated: [InstrumentLayoutConfig] = []
+
+        // Preserve the user's existing custom order for known instruments.
+        for cfg in widgets {
+            guard let desc = descByID[cfg.id], !seen.contains(cfg.id) else { continue }
+            seen.insert(cfg.id)
+            updated.append(InstrumentLayoutConfig(
+                id: cfg.id,
+                isEnabled: preset.matches(desc),
+                isCompact: preset.shouldCompact(desc)
+            ))
+        }
+        // Append any newly added instruments in descriptor order.
+        for desc in active where !seen.contains(desc.id) {
+            seen.insert(desc.id)
+            updated.append(InstrumentLayoutConfig(
                 id: desc.id,
                 isEnabled: preset.matches(desc),
                 isCompact: preset.shouldCompact(desc)
-            )
+            ))
         }
+        widgets = updated
     }
 
     func resetToDefault(descriptors: [InstrumentDescriptor]? = nil) {
@@ -194,13 +212,21 @@ final class DashboardLayoutStore: ObservableObject {
         suppressSave = true
         defer { suppressSave = false }
 
-        if let data = rawData,
-           let decoded = try? JSONDecoder().decode([InstrumentLayoutConfig].self, from: data),
-           !decoded.isEmpty {
-            let hadLegacy = defaults.data(forKey: Self.currentStorageKey) == nil
-            widgets = Self.migrateEntries(decoded, validIDs: nil)
-            if hadLegacy {
-                save()
+        if let data = rawData {
+            do {
+                let decoded = try JSONDecoder().decode([InstrumentLayoutConfig].self, from: data)
+                if !decoded.isEmpty {
+                    let hadLegacy = defaults.data(forKey: Self.currentStorageKey) == nil
+                    widgets = Self.migrateEntries(decoded, validIDs: nil)
+                    if hadLegacy {
+                        save()
+                    }
+                } else {
+                    widgets = []
+                }
+            } catch {
+                widgets = []
+                lastLoadWarning = "Saved layout could not be read and was reset to defaults."
             }
         } else {
             widgets = []

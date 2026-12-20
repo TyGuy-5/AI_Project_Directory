@@ -48,7 +48,7 @@ struct ScriptWorkbenchCardView: View {
 
                 HStack(spacing: 8) {
                     MetricCell(label: "SCRIPTS", value: "\(plugin.scriptFiles.count)", accent: plugin.accent)
-                    MetricCell(label: "DATA FILES", value: "\(plugin.dataFiles.count)", accent: LabTheme.teal)
+                    MetricCell(label: "ALL FILES", value: "\(plugin.dataFiles.count)", accent: LabTheme.teal)
                     MetricCell(label: "BREAKPTS", value: "\(plugin.breakpoints.count)", accent: LabTheme.crimson)
                 }
 
@@ -95,8 +95,8 @@ struct ScriptWorkbenchCardView: View {
                     .background(LabTheme.wellSurface, in: RoundedRectangle(cornerRadius: 8))
             }
 
-            Text("Sandboxed pure-Swift interpreters (no external binaries on iOS). Reads & writes Documents/SensorLogs.")
-                .font(.system(size: 9.5))
+            Text("Runs locally in Documents/SensorLogs. ALL FILES counts every saved file, matching the Universal File Viewer.")
+                .font(.caption2)
                 .foregroundColor(LabTheme.secondaryText)
         }
         .sheet(isPresented: $plugin.showFullWorkbench) {
