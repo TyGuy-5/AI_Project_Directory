@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C9E832A4A33BFE6E5EA28120"
-               BuildableName = ".app"
+               BuildableName = "ApogeeLab.app"
                BlueprintName = "ApogeeLab"
                ReferencedContainer = "container:ApogeeLab.xcodeproj">
             </BuildableReference>
@@ -32,7 +32,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C9E832A4A33BFE6E5EA28120"
-            BuildableName = ".app"
+            BuildableName = "ApogeeLab.app"
             BlueprintName = "ApogeeLab"
             ReferencedContainer = "container:ApogeeLab.xcodeproj">
          </BuildableReference>
@@ -55,7 +55,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C9E832A4A33BFE6E5EA28120"
-            BuildableName = ".app"
+            BuildableName = "ApogeeLab.app"
             BlueprintName = "ApogeeLab"
             ReferencedContainer = "container:ApogeeLab.xcodeproj">
          </BuildableReference>
@@ -72,7 +72,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C9E832A4A33BFE6E5EA28120"
-            BuildableName = ".app"
+            BuildableName = "ApogeeLab.app"
             BlueprintName = "ApogeeLab"
             ReferencedContainer = "container:ApogeeLab.xcodeproj">
          </BuildableReference>
