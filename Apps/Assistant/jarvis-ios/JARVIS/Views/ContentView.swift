@@ -23,10 +23,15 @@ enum HUDTab: String, CaseIterable {
 }
 
 struct ContentView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Bindable var engine: JarvisEngine
     @State private var selectedTab: HUDTab = .terminal
     @State private var inputText: String = ""
     @FocusState private var isInputFocused: Bool
+
+    private var isRegularWidth: Bool {
+        horizontalSizeClass == .regular
+    }
 
     private let quickCommands: [(label: String, cmd: String, autoSubmit: Bool)] = [
         ("/briefing", "/briefing", true),
@@ -64,57 +69,178 @@ struct ContentView: View {
         ZStack {
             HUDTheme.obsidian.ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                headerBar
-                tabSwitcher
-
-                switch selectedTab {
-                case .terminal:
-                    terminalViewport
-                case .projects:
-                    ProjectsChatsView(
-                        engine: engine,
-                        onOpenTerminal: { selectedTab = .terminal },
-                        onOpenFiles: { selectedTab = .files }
-                    )
-                case .files:
-                    FilesWorkspaceView(
-                        engine: engine,
-                        onOpenInTerminal: { payload in
-                            selectedTab = .terminal
-                            if payload.hasPrefix("/") {
-                                // Already dispatched by caller
-                            } else {
-                                inputText = payload
-                                isInputFocused = true
-                            }
-                        }
-                    )
-                case .ops:
-                    OperationsHubView(
-                        engine: engine,
-                        onExecuteInTerminal: { cmd in
-                            selectedTab = .terminal
-                            Task { await engine.submitInput(cmd) }
-                        },
-                        onPrefillInTerminal: { prefix in
-                            selectedTab = .terminal
-                            inputText = prefix
-                            isInputFocused = true
-                        }
-                    )
-                case .sensor:
-                    TacticalSensorView(engine: engine)
-                case .instruments:
-                    SensorHubDashboardView(suite: engine.sensorSuite)
-                case .dossier:
-                    ContextDossierView(engine: engine)
+            if isRegularWidth {
+                HStack(spacing: 0) {
+                    iPadSidebar
+                    Rectangle()
+                        .fill(HUDTheme.cyan.opacity(0.22))
+                        .frame(width: 1)
+                    activeTabContent
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    headerBar
+                    tabSwitcher
+                    activeTabContent
                 }
             }
         }
         .onAppear {
             engine.startup()
         }
+    }
+
+    @ViewBuilder
+    private var activeTabContent: some View {
+        switch selectedTab {
+        case .terminal:
+            terminalViewport
+        case .projects:
+            ProjectsChatsView(
+                engine: engine,
+                onOpenTerminal: { selectedTab = .terminal },
+                onOpenFiles: { selectedTab = .files }
+            )
+        case .files:
+            FilesWorkspaceView(
+                engine: engine,
+                onOpenInTerminal: { payload in
+                    selectedTab = .terminal
+                    if payload.hasPrefix("/") {
+                        // Already dispatched by caller
+                    } else {
+                        inputText = payload
+                        isInputFocused = true
+                    }
+                }
+            )
+        case .ops:
+            OperationsHubView(
+                engine: engine,
+                onExecuteInTerminal: { cmd in
+                    selectedTab = .terminal
+                    Task { await engine.submitInput(cmd) }
+                },
+                onPrefillInTerminal: { prefix in
+                    selectedTab = .terminal
+                    inputText = prefix
+                    isInputFocused = true
+                }
+            )
+        case .sensor:
+            TacticalSensorView(engine: engine)
+        case .instruments:
+            SensorHubDashboardView(suite: engine.sensorSuite)
+        case .dossier:
+            ContextDossierView(engine: engine)
+        }
+    }
+
+    // MARK: - iPad HUD Sidebar
+
+    private var iPadSidebar: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                ArcReactorView(state: engine.reactorState, size: 46)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("J.A.R.V.I.S.")
+                        .font(.system(size: 16, weight: .black, design: .monospaced))
+                        .foregroundStyle(.white)
+                    Text("iPAD // OFFLINE")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundStyle(HUDTheme.emerald)
+                    Text(engine.reactorState.rawValue)
+                        .font(.system(size: 9, design: .monospaced))
+                        .foregroundStyle(HUDTheme.cyan)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.top, 12)
+
+            Rectangle()
+                .fill(HUDTheme.cyan.opacity(0.2))
+                .frame(height: 1)
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 6) {
+                    ForEach(HUDTab.allCases, id: \.self) { tab in
+                        Button {
+                            engine.triggerHaptic(.light)
+                            selectedTab = tab
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: tab.icon)
+                                    .font(.system(size: 13, weight: .bold))
+                                    .frame(width: 22)
+                                Text(tab.rawValue)
+                                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                                Spacer()
+                                if selectedTab == tab {
+                                    Circle()
+                                        .fill(HUDTheme.cyan)
+                                        .frame(width: 6, height: 6)
+                                }
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                            .background(selectedTab == tab ? HUDTheme.cyan.opacity(0.18) : Color.clear)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(selectedTab == tab ? HUDTheme.cyan : HUDTheme.cyan.opacity(0.14), lineWidth: 1)
+                            )
+                            .foregroundStyle(selectedTab == tab ? HUDTheme.cyan : HUDTheme.dimText)
+                        }
+                    }
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .leading, spacing: 10) {
+                llmStatusPill
+
+                Rectangle()
+                    .fill(HUDTheme.cyan.opacity(0.2))
+                    .frame(height: 1)
+
+                HStack(spacing: 14) {
+                    Button {
+                        engine.toggleHandsFree()
+                    } label: {
+                        Image(systemName: engine.handsFreeEnabled ? "waveform.circle.fill" : "waveform.circle")
+                            .font(.title3)
+                            .foregroundStyle(engine.handsFreeEnabled ? HUDTheme.emerald : HUDTheme.dimText)
+                    }
+                    .accessibilityLabel("Toggle Hands-Free")
+
+                    Button {
+                        engine.toggleVoiceOutput()
+                    } label: {
+                        Image(systemName: engine.voiceOutputEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                            .font(.body)
+                            .foregroundStyle(engine.voiceOutputEnabled ? HUDTheme.cyan : HUDTheme.dimText)
+                    }
+                    .accessibilityLabel("Toggle Voice Output")
+
+                    Spacer()
+
+                    Button {
+                        engine.clearConversation()
+                    } label: {
+                        Image(systemName: "bolt.slash.fill")
+                            .font(.body)
+                            .foregroundStyle(HUDTheme.amber)
+                    }
+                    .accessibilityLabel("Clear Conversation")
+                }
+            }
+            .padding(.bottom, 12)
+        }
+        .padding(.horizontal, 14)
+        .frame(width: 244)
+        .frame(maxHeight: .infinity)
+        .background(HUDTheme.panel.opacity(0.96))
     }
 
     @ViewBuilder

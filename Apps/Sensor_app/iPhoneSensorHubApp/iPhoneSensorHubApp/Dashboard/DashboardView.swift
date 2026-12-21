@@ -38,6 +38,7 @@ private enum DashboardCoverRoute: String, Identifiable {
 
 struct DashboardView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     let environment: AppEnvironment
     @ObservedObject private var layout: DashboardLayoutStore
@@ -50,15 +51,24 @@ struct DashboardView: View {
     @State private var activeSheet: DashboardSheetRoute? = nil
     @State private var pendingSheetAfterDismiss: DashboardSheetRoute? = nil
     @State private var activeCover: DashboardCoverRoute? = nil
+    @State private var navigationPath: [DashboardEntry] = []
+
+    private var isRegularWidth: Bool {
+        horizontalSizeClass == .regular
+    }
 
     private static let developerToolIDs: Set<String> = [
         "plugin.scriptWorkbench",
         "plugin.telemetryStreamer"
     ]
 
-    private let gridColumns = [
+    private let compactGridColumns = [
         GridItem(.flexible(), spacing: 10),
         GridItem(.flexible(), spacing: 10)
+    ]
+
+    private let regularGridColumns = [
+        GridItem(.adaptive(minimum: 195, maximum: 280), spacing: 12)
     ]
 
     init(environment: AppEnvironment) {
@@ -120,7 +130,114 @@ struct DashboardView: View {
 
     var body: some View {
         let grouped = computeEntries()
-        NavigationStack {
+        Group {
+            if isRegularWidth {
+                NavigationSplitView {
+                    iPadFilterSidebar
+                } detail: {
+                    dashboardNavigationStack(grouped: grouped, showFilterMenu: false, columns: regularGridColumns)
+                }
+            } else {
+                dashboardNavigationStack(grouped: grouped, showFilterMenu: true, columns: compactGridColumns)
+            }
+        }
+        .tint(LabTheme.cobalt)
+        .sheet(item: $activeSheet, onDismiss: {
+            if let next = pendingSheetAfterDismiss {
+                pendingSheetAfterDismiss = nil
+                activeSheet = next
+            }
+        }) { route in
+            switch route {
+            case .customize:
+                CustomizeWidgetsSheet(layout: layout, registry: registry)
+            case .recorder:
+                TelemetryRecorderSheet(
+                    recorder: environment.recorder,
+                    onToggleRecord: environment.toggleRecording,
+                    onOpenViewer: {
+                        environment.logLibrary.refreshFiles()
+                        pendingSheetAfterDismiss = .dataViewer
+                        activeSheet = nil
+                    }
+                )
+            case .dataViewer:
+                LocalDataViewerSheet(library: environment.logLibrary)
+            case .guide:
+                AllSensorsGuideSheet(registry: registry)
+            }
+        }
+        .fullScreenCover(item: $activeCover) { route in
+            switch route {
+            case .starMap:
+                StarMapView(location: environment.location, motion: environment.motion, atomicTime: environment.atomicTime)
+            case .lidar:
+                LiDARFullscreenView(optical: environment.optical)
+            }
+        }
+        .background(
+            DashboardSlowTicker(
+                environment: environment,
+                lifecycle: lifecycle,
+                isSceneActive: scenePhase == .active
+            )
+        )
+        .onChange(of: scenePhase) { _, phase in
+            lifecycle.handleScenePhaseChange(phase)
+        }
+    }
+
+    private var iPadFilterSidebar: some View {
+        List(selection: Binding(
+            get: { Optional(activeFilter) },
+            set: { newValue in
+                if let newValue {
+                    activeFilter = newValue
+                    navigationPath.removeAll()
+                }
+            }
+        )) {
+            Section("Instruments") {
+                ForEach(DashboardFilter.allCases) { filter in
+                    HStack {
+                        Text(filter.rawValue)
+                            .font(.body.weight(activeFilter == filter ? .semibold : .regular))
+                        Spacer()
+                        Text("\(countForFilter(filter))")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    .tag(filter)
+                }
+            }
+
+            Section("Tools") {
+                Button { activeSheet = .recorder } label: {
+                    Label("Telemetry Recorder", systemImage: "record.circle")
+                }
+                Button {
+                    environment.logLibrary.refreshFiles()
+                    activeSheet = .dataViewer
+                } label: {
+                    Label("Saved Logs", systemImage: "folder")
+                }
+                Button { activeSheet = .customize } label: {
+                    Label("Customize Grid", systemImage: "square.grid.2x2")
+                }
+                Button { activeSheet = .guide } label: {
+                    Label("Sensor Guide", systemImage: "book")
+                }
+            }
+        }
+        .navigationTitle("Sensor Hub")
+    }
+
+    private func dashboardNavigationStack(
+        grouped: (primary: [DashboardEntry], devTools: [DashboardEntry]),
+        showFilterMenu: Bool,
+        columns: [GridItem]
+    ) -> some View {
+        NavigationStack(path: $navigationPath) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     if let warning = layout.lastLoadWarning {
@@ -142,11 +259,13 @@ struct DashboardView: View {
                             totalCount: registry.plugins.count
                         )
                         Spacer(minLength: 4)
-                        DashboardFilterMenu(
-                            activeFilter: $activeFilter,
-                            context: sharedContext,
-                            countForFilter: countForFilter
-                        )
+                        if showFilterMenu {
+                            DashboardFilterMenu(
+                                activeFilter: $activeFilter,
+                                context: sharedContext,
+                                countForFilter: countForFilter
+                            )
+                        }
                     }
 
                     if !sharedContext.activeLeases.isEmpty {
@@ -157,7 +276,7 @@ struct DashboardView: View {
                         emptyFilteredState
                     } else {
                         if !grouped.primary.isEmpty {
-                            LazyVGrid(columns: gridColumns, spacing: 10) {
+                            LazyVGrid(columns: columns, spacing: isRegularWidth ? 12 : 10) {
                                 ForEach(grouped.primary) { entry in
                                     tileLink(for: entry)
                                 }
@@ -169,7 +288,7 @@ struct DashboardView: View {
                                 .font(.caption2.monospaced().weight(.bold))
                                 .foregroundStyle(LabTheme.secondaryText)
                                 .padding(.top, 6)
-                            LazyVGrid(columns: gridColumns, spacing: 10) {
+                            LazyVGrid(columns: columns, spacing: isRegularWidth ? 12 : 10) {
                                 ForEach(grouped.devTools) { entry in
                                     tileLink(for: entry)
                                 }
@@ -177,11 +296,11 @@ struct DashboardView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, isRegularWidth ? 20 : 16)
                 .padding(.vertical, 8)
             }
             .background(LabTheme.canvas.ignoresSafeArea())
-            .navigationTitle("Sensor Hub")
+            .navigationTitle(isRegularWidth ? activeFilter.rawValue : "Sensor Hub")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search instruments")
             .toolbar {
@@ -195,51 +314,7 @@ struct DashboardView: View {
                     context: sharedContext
                 )
             }
-            .sheet(item: $activeSheet, onDismiss: {
-                if let next = pendingSheetAfterDismiss {
-                    pendingSheetAfterDismiss = nil
-                    activeSheet = next
-                }
-            }) { route in
-                switch route {
-                case .customize:
-                    CustomizeWidgetsSheet(layout: layout, registry: registry)
-                case .recorder:
-                    TelemetryRecorderSheet(
-                        recorder: environment.recorder,
-                        onToggleRecord: environment.toggleRecording,
-                        onOpenViewer: {
-                            environment.logLibrary.refreshFiles()
-                            pendingSheetAfterDismiss = .dataViewer
-                            activeSheet = nil
-                        }
-                    )
-                case .dataViewer:
-                    LocalDataViewerSheet(library: environment.logLibrary)
-                case .guide:
-                    AllSensorsGuideSheet(registry: registry)
-                }
-            }
-            .fullScreenCover(item: $activeCover) { route in
-                switch route {
-                case .starMap:
-                    StarMapView(location: environment.location, motion: environment.motion, atomicTime: environment.atomicTime)
-                case .lidar:
-                    LiDARFullscreenView(optical: environment.optical)
-                }
-            }
-            .background(
-                DashboardSlowTicker(
-                    environment: environment,
-                    lifecycle: lifecycle,
-                    isSceneActive: scenePhase == .active
-                )
-            )
-            .onChange(of: scenePhase) { _, phase in
-                lifecycle.handleScenePhaseChange(phase)
-            }
         }
-        .tint(LabTheme.cobalt)
     }
 
     @ViewBuilder
