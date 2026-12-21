@@ -1,279 +1,284 @@
-{\rtf1\ansi\ansicpg1252\cocoartf2822
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
-{\colortbl;\red255\green255\blue255;}
-{\*\expandedcolortbl;;}
-\margl1440\margr1440\vieww11520\viewh8400\viewkind0
-\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+import SwiftUI
+import RocketCore
 
-\f0\fs24 \cf0 import SwiftUI\
-import RocketCore\
-\
-struct BlueprintCanvas: View \{\
-    @Environment(AppState.self) private var appState\
-    @Binding var selectedPartId: UUID?\
-\
-    var body: some View \{\
-        let stats = appState.currentStats\
-\
-        GeometryReader \{ geo in\
-            ZStack \{\
-                BlueprintTheme.background\
-\
-                // Blueprint coordinate grid\
-                Canvas \{ context, size in\
-                    let spacing: CGFloat = 28\
-                    var path = Path()\
-                    stride(from: 0, through: size.width, by: spacing).forEach \{ x in\
-                        path.move(to: CGPoint(x: x, y: 0))\
-                        path.addLine(to: CGPoint(x: x, y: size.height))\
-                    \}\
-                    stride(from: 0, through: size.height, by: spacing).forEach \{ y in\
-                        path.move(to: CGPoint(x: 0, y: y))\
-                        path.addLine(to: CGPoint(x: size.width, y: y))\
-                    \}\
-                    context.stroke(path, with: .color(BlueprintTheme.gridLine), lineWidth: 0.75)\
-\
-                    // Centerline\
-                    var center = Path()\
-                    center.move(to: CGPoint(x: size.width / 2, y: 12))\
-                    center.addLine(to: CGPoint(x: size.width / 2, y: size.height - 12))\
-                    context.stroke(\
-                        center,\
-                        with: .color(BlueprintTheme.accentCyan.opacity(0.25)),\
-                        style: StrokeStyle(lineWidth: 1, dash: [6, 4])\
-                    )\
-                \}\
-\
-                if appState.activeDesign.parts.isEmpty \{\
-                    VStack(spacing: 10) \{\
-                        Image(systemName: "plus.square.dashed")\
-                            .font(.system(size: 40))\
-                            .foregroundStyle(BlueprintTheme.accentCyan)\
-                        Text("Tap a part to assemble your rocket")\
-                            .font(.headline)\
-                            .foregroundStyle(BlueprintTheme.textSecondary)\
-                    \}\
-                \} else \{\
-                    rocketBlueprintDrawing(in: geo.size, stats: stats)\
-                \}\
-\
-                // Floating CoM / CoP Legend\
-                VStack \{\
-                    HStack \{\
-                        HStack(spacing: 12) \{\
-                            Label("CoM", systemImage: "circle.fill")\
-                                .foregroundStyle(BlueprintTheme.comYellow)\
-                            Label("CoP", systemImage: "target")\
-                                .foregroundStyle(BlueprintTheme.cpRed)\
-                            Text(String(format: "Margin: %+.2f cal", stats.stabilityMarginCalibers))\
-                                .foregroundStyle(marginColor(stats.stabilityMarginCalibers))\
-                        \}\
-                        .font(.caption.monospaced().bold())\
-                        .padding(.horizontal, 10)\
-                        .padding(.vertical, 6)\
-                        .background(BlueprintTheme.panel.opacity(0.9))\
-                        .clipShape(Capsule())\
-                        Spacer()\
-                    \}\
-                    Spacer()\
-                \}\
-                .padding(12)\
-            \}\
-        \}\
-    \}\
-\
-    @ViewBuilder\
-    private func rocketBlueprintDrawing(in size: CGSize, stats: RocketStats) -> some View \{\
-        let totalMeters = max(stats.totalHeight, 2.0)\
-        let usableHeight = max(160, size.height - 110)\
-        let pxPerMeter = min(46.0, usableHeight / totalMeters)\
-        let bodyWidth = stats.referenceDiameter * pxPerMeter\
-        let topY = (size.height - totalMeters * pxPerMeter) * 0.5\
-        let centerX = size.width * 0.5\
-\
-        ZStack \{\
-            // Render stacked parts\
-            ForEach(partLayouts(pxPerMeter: pxPerMeter, topY: topY), id: \\.placed.id) \{ layout in\
-                partGraphic(\
-                    placed: layout.placed,\
-                    def: layout.def,\
-                    width: bodyWidth,\
-                    height: layout.heightPx,\
-                    isSelected: selectedPartId == layout.placed.id\
-                )\
-                .position(x: centerX, y: layout.midY)\
-                .onTapGesture \{\
-                    selectedPartId = (selectedPartId == layout.placed.id) ? nil : layout.placed.id\
-                    HapticsManager.partSnap()\
-                \}\
-            \}\
-\
-            // CoM Marker (Yellow)\
-            let comY = topY + stats.centerOfMassWet * pxPerMeter\
-            HStack(spacing: 4) \{\
-                Circle()\
-                    .fill(BlueprintTheme.comYellow)\
-                    .frame(width: 14, height: 14)\
-                    .overlay(Circle().stroke(.black, lineWidth: 2))\
-                Text("CoM")\
-                    .font(.caption2.monospaced().bold())\
-                    .foregroundStyle(BlueprintTheme.comYellow)\
-            \}\
-            .position(x: centerX + bodyWidth * 0.7 + 22, y: comY)\
-\
-            // CoP Marker (Red)\
-            let cpY = topY + stats.centerOfPressure * pxPerMeter\
-            HStack(spacing: 4) \{\
-                Text("CoP")\
-                    .font(.caption2.monospaced().bold())\
-                    .foregroundStyle(BlueprintTheme.cpRed)\
-                Image(systemName: "target")\
-                    .font(.system(size: 15, weight: .bold))\
-                    .foregroundStyle(BlueprintTheme.cpRed)\
-            \}\
-            .position(x: centerX - bodyWidth * 0.7 - 22, y: cpY)\
-        \}\
-    \}\
-\
-    private struct PartLayout \{\
-        let placed: PlacedPart\
-        let def: PartDefinition\
-        let midY: CGFloat\
-        let heightPx: CGFloat\
-    \}\
-\
-    private func partLayouts(pxPerMeter: CGFloat, topY: CGFloat) -> [PartLayout] \{\
-        var cursor = topY\
-        return appState.activeDesign.parts.compactMap \{ placed in\
-            guard let def = appState.catalog.part(id: placed.partId) else \{ return nil \}\
-            let hPx = max(16, def.height * pxPerMeter)\
-            let midY = cursor + hPx * 0.5\
-            cursor += hPx\
-            return PartLayout(placed: placed, def: def, midY: midY, heightPx: hPx)\
-        \}\
-    \}\
-\
-    @ViewBuilder\
-    private func partGraphic(placed: PlacedPart, def: PartDefinition, width: CGFloat, height: CGFloat, isSelected: Bool) -> some View \{\
-        let strokeColor = isSelected ? BlueprintTheme.comYellow : BlueprintTheme.accentCyan\
-\
-        switch def.category \{\
-        case .nose:\
-            NoseShape()\
-                .fill(BlueprintTheme.panel)\
-                .overlay(NoseShape().stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5))\
-                .frame(width: width, height: height)\
-\
-        case .chute:\
-            RoundedRectangle(cornerRadius: 3)\
-                .fill(Color.orange.opacity(0.22))\
-                .overlay(\
-                    RoundedRectangle(cornerRadius: 3)\
-                        .stroke(isSelected ? BlueprintTheme.comYellow : Color.orange, lineWidth: isSelected ? 2.5 : 1.5)\
-                )\
-                .overlay(Image(systemName: "umbrella.fill").font(.caption2).foregroundStyle(.orange))\
-                .frame(width: width, height: height)\
-\
-        case .tank:\
-            RoundedRectangle(cornerRadius: 3)\
-                .fill(BlueprintTheme.panel)\
-                .overlay(\
-                    RoundedRectangle(cornerRadius: 3)\
-                        .stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5)\
-                )\
-                .overlay(\
-                    Text("\\(Int(def.fuelMass))kg")\
-                        .font(.system(size: 9, weight: .bold, design: .monospaced))\
-                        .foregroundStyle(BlueprintTheme.textSecondary)\
-                )\
-                .frame(width: width, height: height)\
-\
-        case .decoupler:\
-            Rectangle()\
-                .fill(BlueprintTheme.comYellow.opacity(0.25))\
-                .overlay(Rectangle().stroke(BlueprintTheme.comYellow, style: StrokeStyle(lineWidth: 1.5, dash: [4, 2])))\
-                .frame(width: width * 1.04, height: height)\
-\
-        case .fin:\
-            ZStack \{\
-                // Body core\
-                Rectangle()\
-                    .fill(BlueprintTheme.panel)\
-                    .overlay(Rectangle().stroke(strokeColor, lineWidth: 1.2))\
-                    .frame(width: width, height: height)\
-\
-                // Left & Right Fins\
-                HStack(spacing: width) \{\
-                    FinShape(isLeft: true)\
-                        .fill(BlueprintTheme.accentCyan.opacity(0.25))\
-                        .overlay(FinShape(isLeft: true).stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5))\
-                        .frame(width: width * 0.85, height: height)\
-                    FinShape(isLeft: false)\
-                        .fill(BlueprintTheme.accentCyan.opacity(0.25))\
-                        .overlay(FinShape(isLeft: false).stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5))\
-                        .frame(width: width * 0.85, height: height)\
-                \}\
-\
-                Text("\\(placed.symmetry)x")\
-                    .font(.system(size: 9, weight: .bold, design: .monospaced))\
-                    .foregroundStyle(BlueprintTheme.accentCyan)\
-            \}\
-\
-        case .engine:\
-            EngineNozzleShape()\
-                .fill(Color.gray.opacity(0.35))\
-                .overlay(EngineNozzleShape().stroke(isSelected ? BlueprintTheme.comYellow : Color.white.opacity(0.8), lineWidth: isSelected ? 2.5 : 1.5))\
-                .frame(width: width * 0.86, height: height)\
-        \}\
-    \}\
-\
-    private func marginColor(_ margin: Double) -> Color \{\
-        if margin < 0.0 \{ return BlueprintTheme.cpRed \}\
-        if margin < 0.5 \{ return BlueprintTheme.warnAmber \}\
-        return BlueprintTheme.okGreen\
-    \}\
-\}\
-\
-private struct NoseShape: Shape \{\
-    func path(in rect: CGRect) -> Path \{\
-        var p = Path()\
-        p.move(to: CGPoint(x: rect.midX, y: rect.minY))\
-        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.midY * 0.7))\
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))\
-        p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.midY * 0.7))\
-        p.closeSubpath()\
-        return p\
-    \}\
-\}\
-\
-private struct FinShape: Shape \{\
-    let isLeft: Bool\
-    func path(in rect: CGRect) -> Path \{\
-        var p = Path()\
-        if isLeft \{\
-            p.move(to: CGPoint(x: rect.maxX, y: rect.minY))\
-            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY * 0.75))\
-            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))\
-            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))\
-        \} else \{\
-            p.move(to: CGPoint(x: rect.minX, y: rect.minY))\
-            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY * 0.75))\
-            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))\
-            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))\
-        \}\
-        p.closeSubpath()\
-        return p\
-    \}\
-\}\
-\
-private struct EngineNozzleShape: Shape \{\
-    func path(in rect: CGRect) -> Path \{\
-        var p = Path()\
-        p.move(to: CGPoint(x: rect.minX + rect.width * 0.25, y: rect.minY))\
-        p.addLine(to: CGPoint(x: rect.maxX - rect.width * 0.25, y: rect.minY))\
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))\
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))\
-        p.closeSubpath()\
-        return p\
-    \}\
-\}}
+struct BlueprintCanvas: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Binding var selectedPartId: UUID?
+
+    var body: some View {
+        let stats = appState.currentStats
+
+        GeometryReader { geo in
+            ZStack {
+                BlueprintTheme.background
+
+                // Blueprint coordinate grid
+                Canvas { context, size in
+                    let spacing: CGFloat = 28
+                    var path = Path()
+                    stride(from: 0, through: size.width, by: spacing).forEach { x in
+                        path.move(to: CGPoint(x: x, y: 0))
+                        path.addLine(to: CGPoint(x: x, y: size.height))
+                    }
+                    stride(from: 0, through: size.height, by: spacing).forEach { y in
+                        path.move(to: CGPoint(x: 0, y: y))
+                        path.addLine(to: CGPoint(x: size.width, y: y))
+                    }
+                    context.stroke(path, with: .color(BlueprintTheme.gridLine), lineWidth: 0.75)
+
+                    // Centerline
+                    var center = Path()
+                    center.move(to: CGPoint(x: size.width / 2, y: 12))
+                    center.addLine(to: CGPoint(x: size.width / 2, y: size.height - 12))
+                    context.stroke(
+                        center,
+                        with: .color(BlueprintTheme.accentCyan.opacity(0.25)),
+                        style: StrokeStyle(lineWidth: 1, dash: [6, 4])
+                    )
+                }
+
+                if appState.activeDesign.parts.isEmpty {
+                    VStack(spacing: 10) {
+                        Image(systemName: "plus.square.dashed")
+                            .font(.system(size: 40))
+                            .foregroundStyle(BlueprintTheme.accentCyan)
+                        Text("Tap a part to assemble your rocket")
+                            .font(.headline)
+                            .foregroundStyle(BlueprintTheme.textSecondary)
+                    }
+                } else {
+                    rocketBlueprintDrawing(in: geo.size, stats: stats)
+                }
+
+                // Floating CoM / CoP Legend + Mission 1 Onboarding
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        HStack(spacing: 12) {
+                            Label("CoM", systemImage: "circle.fill")
+                                .foregroundStyle(BlueprintTheme.comYellow)
+                            Label("CoP", systemImage: "target")
+                                .foregroundStyle(BlueprintTheme.cpRed)
+                            Text(String(format: "Margin: %+.2f cal", stats.stabilityMarginCalibers))
+                                .foregroundStyle(marginColor(stats.stabilityMarginCalibers))
+                        }
+                        .font(.caption.monospaced().bold())
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(BlueprintTheme.panel.opacity(0.9))
+                        .clipShape(Capsule())
+                        Spacer()
+                    }
+                    OnboardingCoachBar()
+                    Spacer()
+                }
+                .padding(12)
+
+                // Bottom Touch-First Inspector Bar
+                VStack {
+                    Spacer()
+                    SelectedPartInspectorBar(selectedPartId: $selectedPartId)
+                        .padding(.bottom, sizeClass == .compact ? 110 : 14)
+                }
+            }
+        }
+        .rocketAccessibilitySummary(design: appState.activeDesign, stats: stats)
+    }
+
+    @ViewBuilder
+    private func rocketBlueprintDrawing(in size: CGSize, stats: RocketStats) -> some View {
+        let totalMeters = max(stats.totalHeight, 2.0)
+        let usableHeight = max(160, size.height - 110)
+        let pxPerMeter = min(46.0, usableHeight / totalMeters)
+        let bodyWidth = stats.referenceDiameter * pxPerMeter
+        let topY = (size.height - totalMeters * pxPerMeter) * 0.5
+        let centerX = size.width * 0.5
+
+        ZStack {
+            // Render stacked parts
+            ForEach(Array(partLayouts(pxPerMeter: pxPerMeter, topY: topY).enumerated()), id: \.element.placed.id) { index, layout in
+                partGraphic(
+                    placed: layout.placed,
+                    def: layout.def,
+                    width: bodyWidth,
+                    height: layout.heightPx,
+                    isSelected: selectedPartId == layout.placed.id
+                )
+                .position(x: centerX, y: layout.midY)
+                .onTapGesture {
+                    selectedPartId = (selectedPartId == layout.placed.id) ? nil : layout.placed.id
+                    HapticsManager.partSnap()
+                }
+                .accessibilityLabel("\(layout.def.name), slot \(index + 1)")
+                .accessibilityHint("Double tap to select, reorder, or remove")
+            }
+
+            // CoM Marker (Yellow)
+            let comY = topY + stats.centerOfMassWet * pxPerMeter
+            HStack(spacing: 4) {
+                Circle()
+                    .fill(BlueprintTheme.comYellow)
+                    .frame(width: 14, height: 14)
+                    .overlay(Circle().stroke(.black, lineWidth: 2))
+                Text("CoM")
+                    .font(.caption2.monospaced().bold())
+                    .foregroundStyle(BlueprintTheme.comYellow)
+            }
+            .position(x: centerX + bodyWidth * 0.7 + 22, y: comY)
+
+            // CoP Marker (Red)
+            let cpY = topY + stats.centerOfPressure * pxPerMeter
+            HStack(spacing: 4) {
+                Text("CoP")
+                    .font(.caption2.monospaced().bold())
+                    .foregroundStyle(BlueprintTheme.cpRed)
+                Image(systemName: "target")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(BlueprintTheme.cpRed)
+            }
+            .position(x: centerX - bodyWidth * 0.7 - 22, y: cpY)
+        }
+    }
+
+    private struct PartLayout {
+        let placed: PlacedPart
+        let def: PartDefinition
+        let midY: CGFloat
+        let heightPx: CGFloat
+    }
+
+    private func partLayouts(pxPerMeter: CGFloat, topY: CGFloat) -> [PartLayout] {
+        var cursor = topY
+        return appState.activeDesign.parts.compactMap { placed in
+            guard let def = appState.catalog.part(id: placed.partId) else { return nil }
+            let hPx = max(16, def.height * pxPerMeter)
+            let midY = cursor + hPx * 0.5
+            cursor += hPx
+            return PartLayout(placed: placed, def: def, midY: midY, heightPx: hPx)
+        }
+    }
+
+    @ViewBuilder
+    private func partGraphic(placed: PlacedPart, def: PartDefinition, width: CGFloat, height: CGFloat, isSelected: Bool) -> some View {
+        let strokeColor = isSelected ? BlueprintTheme.comYellow : BlueprintTheme.accentCyan
+
+        switch def.category {
+        case .nose:
+            NoseShape()
+                .fill(BlueprintTheme.panel)
+                .overlay(NoseShape().stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5))
+                .frame(width: width, height: height)
+
+        case .chute:
+            RoundedRectangle(cornerRadius: 3)
+                .fill(Color.orange.opacity(0.22))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 3)
+                        .stroke(isSelected ? BlueprintTheme.comYellow : Color.orange, lineWidth: isSelected ? 2.5 : 1.5)
+                )
+                .overlay(Image(systemName: "umbrella.fill").font(.caption2).foregroundStyle(.orange))
+                .frame(width: width, height: height)
+
+        case .tank:
+            RoundedRectangle(cornerRadius: 3)
+                .fill(BlueprintTheme.panel)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 3)
+                        .stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5)
+                )
+                .overlay(
+                    Text("\(Int(def.fuelMass))kg")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundStyle(BlueprintTheme.textSecondary)
+                )
+                .frame(width: width, height: height)
+
+        case .decoupler:
+            Rectangle()
+                .fill(BlueprintTheme.comYellow.opacity(0.25))
+                .overlay(Rectangle().stroke(BlueprintTheme.comYellow, style: StrokeStyle(lineWidth: 1.5, dash: [4, 2])))
+                .frame(width: width * 1.04, height: height)
+
+        case .fin:
+            ZStack {
+                // Body core
+                Rectangle()
+                    .fill(BlueprintTheme.panel)
+                    .overlay(Rectangle().stroke(strokeColor, lineWidth: 1.2))
+                    .frame(width: width, height: height)
+
+                // Left & Right Fins
+                HStack(spacing: width) {
+                    FinShape(isLeft: true)
+                        .fill(BlueprintTheme.accentCyan.opacity(0.25))
+                        .overlay(FinShape(isLeft: true).stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5))
+                        .frame(width: width * 0.85, height: height)
+                    FinShape(isLeft: false)
+                        .fill(BlueprintTheme.accentCyan.opacity(0.25))
+                        .overlay(FinShape(isLeft: false).stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5))
+                        .frame(width: width * 0.85, height: height)
+                }
+
+                Text("\(placed.symmetry)x")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .foregroundStyle(BlueprintTheme.accentCyan)
+            }
+
+        case .engine:
+            EngineNozzleShape()
+                .fill(Color.gray.opacity(0.35))
+                .overlay(EngineNozzleShape().stroke(isSelected ? BlueprintTheme.comYellow : Color.white.opacity(0.8), lineWidth: isSelected ? 2.5 : 1.5))
+                .frame(width: width * 0.86, height: height)
+        }
+    }
+
+    private func marginColor(_ margin: Double) -> Color {
+        if margin < 0.0 { return BlueprintTheme.cpRed }
+        if margin < 0.5 { return BlueprintTheme.warnAmber }
+        return BlueprintTheme.okGreen
+    }
+}
+
+private struct NoseShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.midY * 0.7))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.midY * 0.7))
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct FinShape: Shape {
+    let isLeft: Bool
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        if isLeft {
+            p.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY * 0.75))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        } else {
+            p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY * 0.75))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        }
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct EngineNozzleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + rect.width * 0.25, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX - rect.width * 0.25, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}

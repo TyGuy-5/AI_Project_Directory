@@ -1,0 +1,44 @@
+name: ApogeeLab
+options:
+  bundleIdPrefix: com.apogeelab
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "15.4"
+
+packages:
+  RocketCore:
+    path: Packages/RocketCore
+
+targets:
+  ApogeeLab:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: App
+      - path: Data
+      - path: Features
+      - path: Resources
+        excludes:
+          - "AppIconGenerator.swift"
+    dependencies:
+      - package: RocketCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.apogeelab.app
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Apogee Lab"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        SWIFT_VERSION: "5.9"
+
+schemes:
+  ApogeeLab:
+    build:
+      targets:
+        ApogeeLab: all
