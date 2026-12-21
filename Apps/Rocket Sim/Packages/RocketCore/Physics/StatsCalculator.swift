@@ -1,0 +1,382 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import Foundation\
+\
+public enum StatsCalculator \{\
+    public static let g0: Double = 9.80665\
+\
+    /// Splits the top-to-bottom parts array into stages, ordered from Stage 1 (bottom) to top stage.\
+    /// Every decoupler begins a lower stage beneath it (and the decoupler drops with that lower stage).\
+    public static func stageGroups(for design: RocketDesign, catalog: PartCatalog) -> [[Int]] \{\
+        guard !design.parts.isEmpty else \{ return [] \}\
+        var topDownGroups: [[Int]] = [[]]\
+\
+        for (index, placed) in design.parts.enumerated() \{\
+            let def = catalog.part(id: placed.partId)\
+            if def?.category == .decoupler \{\
+                if !topDownGroups[topDownGroups.count - 1].isEmpty \{\
+                    topDownGroups.append([index])\
+                \} else \{\
+                    topDownGroups[topDownGroups.count - 1].append(index)\
+                \}\
+            \} else \{\
+                topDownGroups[topDownGroups.count - 1].append(index)\
+            \}\
+        \}\
+\
+        // Reverse so index 0 is Stage 1 (bottom launch stage)\
+        return topDownGroups.reversed()\
+    \}\
+\
+    public static func calculate(\
+        design: RocketDesign,\
+        environment: SimulationEnvironment,\
+        catalog: PartCatalog\
+    ) -> RocketStats \{\
+        let resolved: [(index: Int, placed: PlacedPart, def: PartDefinition)] = design.parts.enumerated().compactMap \{ idx, placed in\
+            guard let def = catalog.part(id: placed.partId) else \{ return nil \}\
+            return (idx, placed, def)\
+        \}\
+\
+        guard !resolved.isEmpty else \{\
+            return RocketStats(\
+                wetMass: 0, dryMass: 0, fuelMass: 0, totalCost: 0,\
+                totalHeight: 0, referenceDiameter: 1.0, launchThrust: 0,\
+                launchTWR: 0, totalDeltaV: 0, centerOfMassWet: 0,\
+                centerOfMassDry: 0, centerOfPressure: 0,\
+                stabilityMarginCalibers: 0, stabilityMarginDryCalibers: 0,\
+                estimatedLandingSpeed: nil, stages: [],\
+                warnings: [\
+                    PreflightWarning(\
+                        id: "empty", severity: .critical,\
+                        title: "No Parts",\
+                        detail: "Add a nose cone, fuel tank, fins, and an engine to begin."\
+                    )\
+                ]\
+            )\
+        \}\
+\
+        let aero = computeMassAndBarrowman(resolved: resolved)\
+        let groups = stageGroups(for: design, catalog: catalog)\
+\
+        // Compute per-stage summaries from bottom (index 0) up to top\
+        var stageSummaries: [StageSummary] = []\
+        var totalDeltaV = 0.0\
+\
+        for stageIdx in 0..<groups.count \{\
+            let currentIndices = groups[stageIdx]\
+            let currentItems = currentIndices.compactMap \{ idx in resolved.first \{ $0.index == idx \} \}\
+\
+            let stageDry = currentItems.reduce(0.0) \{ $0 + partDryMass($1.placed, $1.def) \}\
+            let stageFuel = currentItems.reduce(0.0) \{ $0 + $1.def.fuelMass \}\
+            let stageThrust = currentItems.reduce(0.0) \{ $0 + $1.def.thrust \}\
+            let massFlow = currentItems.reduce(0.0) \{ sum, item in\
+                guard item.def.thrust > 0, item.def.isp > 0 else \{ return sum \}\
+                return sum + item.def.thrust / (item.def.isp * g0)\
+            \}\
+            let effectiveIsp = massFlow > 0 ? stageThrust / (massFlow * g0) : 0\
+            let burnTime = massFlow > 0 ? stageFuel / massFlow : 0\
+\
+            // Upper stack mass carried by this stage (all stages with index >= stageIdx)\
+            let carriedIndices = groups[stageIdx...].flatMap \{ $0 \}\
+            let carriedItems = carriedIndices.compactMap \{ idx in resolved.first \{ $0.index == idx \} \}\
+            let startMass = carriedItems.reduce(0.0) \{ $0 + partDryMass($1.placed, $1.def) + $1.def.fuelMass \}\
+            let endMass = max(1.0, startMass - stageFuel)\
+\
+            let dv: Double\
+            if stageThrust > 0 && effectiveIsp > 0 && stageFuel > 0 && startMass > endMass \{\
+                dv = effectiveIsp * g0 * log(startMass / endMass)\
+            \} else \{\
+                dv = 0\
+            \}\
+            totalDeltaV += dv\
+\
+            let stageWeight = startMass * environment.body.gravity\
+            let twr = stageWeight > 0 ? stageThrust / stageWeight : 0\
+\
+            stageSummaries.append(StageSummary(\
+                stageNumber: stageIdx + 1,\
+                partIndices: currentIndices,\
+                dryMass: stageDry,\
+                fuelMass: stageFuel,\
+                thrust: stageThrust,\
+                effectiveIsp: effectiveIsp,\
+                burnTime: burnTime,\
+                deltaV: dv,\
+                initialTWR: twr\
+            ))\
+        \}\
+\
+        let launchThrust = stageSummaries.first?.thrust ?? 0\
+        let launchTWR = stageSummaries.first?.initialTWR ?? 0\
+        let totalCost = resolved.reduce(0) \{ $0 + $1.def.cost \}\
+\
+        // Estimate terminal speed of top stage (recovery stage) under its largest chute on current body\
+        let topStageIndices = Set(groups.last ?? [])\
+        let topStageItems = resolved.filter \{ topStageIndices.contains($0.index) \}\
+        let recoveryDryMass = topStageItems.reduce(0.0) \{ $0 + partDryMass($1.placed, $1.def) \}\
+        let largestChuteArea = topStageItems.map(\\.def.chuteDragArea).max() ?? 0\
+        let rho0 = environment.airDensity(atAltitude: 0)\
+        let estimatedLandingSpeed: Double?\
+        if largestChuteArea > 0 && rho0 > 0 && recoveryDryMass > 0 \{\
+            estimatedLandingSpeed = sqrt((2.0 * recoveryDryMass * environment.body.gravity) / (rho0 * largestChuteArea))\
+        \} else \{\
+            estimatedLandingSpeed = nil\
+        \}\
+\
+        let warnings = buildWarnings(\
+            resolved: resolved,\
+            stages: stageSummaries,\
+            aero: aero,\
+            launchTWR: launchTWR,\
+            estimatedLandingSpeed: estimatedLandingSpeed,\
+            environment: environment\
+        )\
+\
+        return RocketStats(\
+            wetMass: aero.wetMass,\
+            dryMass: aero.dryMass,\
+            fuelMass: aero.fuelMass,\
+            totalCost: totalCost,\
+            totalHeight: aero.totalHeight,\
+            referenceDiameter: aero.referenceDiameter,\
+            launchThrust: launchThrust,\
+            launchTWR: launchTWR,\
+            totalDeltaV: totalDeltaV,\
+            centerOfMassWet: aero.cgWet,\
+            centerOfMassDry: aero.cgDry,\
+            centerOfPressure: aero.cp,\
+            stabilityMarginCalibers: aero.marginWetCalibers,\
+            stabilityMarginDryCalibers: aero.marginDryCalibers,\
+            estimatedLandingSpeed: estimatedLandingSpeed,\
+            stages: stageSummaries,\
+            warnings: warnings\
+        )\
+    \}\
+\
+    public struct AeroProperties: Sendable \{\
+        public let wetMass: Double\
+        public let dryMass: Double\
+        public let fuelMass: Double\
+        public let totalHeight: Double\
+        public let referenceDiameter: Double\
+        public let cgWet: Double\
+        public let cgDry: Double\
+        public let cp: Double\
+        public let totalCnAlpha: Double\
+        public let axialCd: Double\
+        public let momentOfInertia: Double\
+\
+        public var marginWetCalibers: Double \{\
+            guard referenceDiameter > 0 else \{ return 0 \}\
+            return (cp - cgWet) / referenceDiameter\
+        \}\
+\
+        public var marginDryCalibers: Double \{\
+            guard referenceDiameter > 0 else \{ return 0 \}\
+            return (cp - cgDry) / referenceDiameter\
+        \}\
+    \}\
+\
+    public static func partDryMass(_ placed: PlacedPart, _ def: PartDefinition) -> Double \{\
+        if def.category == .fin \{\
+            return def.dryMass * Double(max(2, placed.symmetry))\
+        \}\
+        return def.dryMass\
+    \}\
+\
+    /// Computes mass properties and simplified Barrowman Center of Pressure (in meters from nose tip).\
+    public static func computeMassAndBarrowman(\
+        resolved: [(index: Int, placed: PlacedPart, def: PartDefinition)],\
+        fuelScaleByIndex: [Int: Double]? = nil\
+    ) -> AeroProperties \{\
+        let refDiameter = resolved.map(\\.def.diameter).max() ?? 1.0\
+        let radius = refDiameter * 0.5\
+\
+        var cursorY = 0.0\
+        var wetMass = 0.0\
+        var dryMass = 0.0\
+        var fuelMass = 0.0\
+        var wetMoment = 0.0\
+        var dryMoment = 0.0\
+\
+        var sumCnAlpha = 0.0\
+        var sumCnX = 0.0\
+        var axialCd = 0.0\
+\
+        // Track item centers for moment of inertia\
+        var partCentroids: [(mass: Double, x: Double, h: Double)] = []\
+\
+        for item in resolved \{\
+            let def = item.def\
+            let h = def.height\
+            let leadingEdge = cursorY\
+            let center = leadingEdge + h * 0.5\
+\
+            let dMass = partDryMass(item.placed, def)\
+            let fuelFactor = fuelScaleByIndex?[item.index] ?? 1.0\
+            let fMass = def.fuelMass * max(0, min(1, fuelFactor))\
+            let totalPartMass = dMass + fMass\
+\
+            dryMass += dMass\
+            fuelMass += fMass\
+            wetMass += totalPartMass\
+            dryMoment += dMass * center\
+            wetMoment += totalPartMass * center\
+            partCentroids.append((totalPartMass, center, h))\
+\
+            axialCd += def.dragCoeff\
+\
+            // Barrowman aerodynamic lifting surfaces\
+            if def.category == .nose \{\
+                let cn = max(def.cnAlpha, 2.0)\
+                let xcp = leadingEdge + def.cpRatio * h\
+                sumCnAlpha += cn\
+                sumCnX += cn * xcp\
+            \} else if def.category == .fin \{\
+                let nFins = Double(max(2, item.placed.symmetry))\
+                let s = def.finSpan\
+                let cr = def.finRootChord\
+                let ct = def.finTipChord\
+                let sweepMid = (cr - ct) * 0.5\
+                let lf = sqrt(s * s + sweepMid * sweepMid)\
+                let kfb = 1.0 + radius / max(0.01, s + radius)\
+                let denom = 1.0 + sqrt(1.0 + pow((2.0 * lf) / max(0.01, cr + ct), 2.0))\
+                let cnFins = kfb * (4.0 * nFins * pow(s / refDiameter, 2.0)) / denom\
+\
+                // Barrowman fin CP location relative to fin leading edge\
+                let xRootToMid = (cr - ct) * 0.5\
+                let term1 = (xRootToMid / 3.0) * ((cr + 2.0 * ct) / max(0.01, cr + ct))\
+                let term2 = (1.0 / 6.0) * (cr + ct - (cr * ct) / max(0.01, cr + ct))\
+                let xcp = leadingEdge + term1 + term2\
+\
+                sumCnAlpha += cnFins\
+                sumCnX += cnFins * xcp\
+            \}\
+\
+            cursorY += h\
+        \}\
+\
+        // If rocket has no nose cone, give the blunt top face a baseline aerodynamic CP near front\
+        if sumCnAlpha < 0.01 \{\
+            sumCnAlpha = 2.0\
+            sumCnX = 2.0 * min(0.5, cursorY * 0.25)\
+            axialCd += 0.55\
+        \}\
+\
+        let cgWet = wetMass > 0 ? wetMoment / wetMass : cursorY * 0.5\
+        let cgDry = dryMass > 0 ? dryMoment / dryMass : cursorY * 0.5\
+        let cp = sumCnX / sumCnAlpha\
+\
+        // Moment of inertia about pitch axis through CG: sum(m * (d^2 + h^2/12 + R^2/4))\
+        let inertia = max(50.0, partCentroids.reduce(0.0) \{ acc, p in\
+            let dist = p.x - cgWet\
+            return acc + p.mass * (dist * dist + (p.h * p.h) / 12.0 + (radius * radius) / 4.0)\
+        \})\
+\
+        return AeroProperties(\
+            wetMass: wetMass,\
+            dryMass: dryMass,\
+            fuelMass: fuelMass,\
+            totalHeight: cursorY,\
+            referenceDiameter: refDiameter,\
+            cgWet: cgWet,\
+            cgDry: cgDry,\
+            cp: cp,\
+            totalCnAlpha: sumCnAlpha,\
+            axialCd: max(0.20, axialCd),\
+            momentOfInertia: inertia\
+        )\
+    \}\
+\
+    private static func buildWarnings(\
+        resolved: [(index: Int, placed: PlacedPart, def: PartDefinition)],\
+        stages: [StageSummary],\
+        aero: AeroProperties,\
+        launchTWR: Double,\
+        estimatedLandingSpeed: Double?,\
+        environment: SimulationEnvironment\
+    ) -> [PreflightWarning] \{\
+        var warnings: [PreflightWarning] = []\
+\
+        if (stages.first?.thrust ?? 0) <= 0 \{\
+            warnings.append(PreflightWarning(\
+                id: "no_engine", severity: .critical,\
+                title: "No Launch Engine",\
+                detail: "Stage 1 needs an engine at the bottom of the stack."\
+            ))\
+        \} else if launchTWR < 1.0 \{\
+            warnings.append(PreflightWarning(\
+                id: "low_twr", severity: .critical,\
+                title: "Too Heavy to Lift Off",\
+                detail: String(format: "TWR is %.2f on %@. Needs > 1.0 to leave the pad.", launchTWR, environment.body.displayName)\
+            ))\
+        \} else if launchTWR < 1.25 \{\
+            warnings.append(PreflightWarning(\
+                id: "sluggish_twr", severity: .caution,\
+                title: "Sluggish Liftoff",\
+                detail: String(format: "TWR %.2f will accelerate slowly and drift in wind.", launchTWR)\
+            ))\
+        \}\
+\
+        if (stages.first?.fuelMass ?? 0) <= 0 \{\
+            warnings.append(PreflightWarning(\
+                id: "no_fuel", severity: .critical,\
+                title: "No Propellant in Stage 1",\
+                detail: "Add a fuel tank to the launch stage."\
+            ))\
+        \}\
+\
+        if environment.airDensity(atAltitude: 0) > 0.05 \{\
+            if aero.marginWetCalibers < 0.0 \{\
+                warnings.append(PreflightWarning(\
+                    id: "unstable", severity: .critical,\
+                    title: "Aerodynamically Unstable",\
+                    detail: String(format: "Stability margin is %.2f cal (CP ahead of CoM). Rocket will tumble.", aero.marginWetCalibers)\
+                ))\
+            \} else if aero.marginWetCalibers < 0.5 \{\
+                warnings.append(PreflightWarning(\
+                    id: "marginal_stability", severity: .caution,\
+                    title: "Marginal Stability",\
+                    detail: String(format: "Stability margin is %.2f cal. Add larger fins for wind safety.", aero.marginWetCalibers)\
+                ))\
+            \} else if aero.marginWetCalibers > 3.5 \{\
+                warnings.append(PreflightWarning(\
+                    id: "overstable", severity: .info,\
+                    title: "Overstable",\
+                    detail: String(format: "Margin %.2f cal will weathercock aggressively into crosswinds.", aero.marginWetCalibers)\
+                ))\
+            \}\
+        \}\
+\
+        let hasChute = resolved.contains \{ $0.def.category == .chute \}\
+        if !hasChute && environment.body == .earth \{\
+            warnings.append(PreflightWarning(\
+                id: "no_chute", severity: .caution,\
+                title: "No Parachute",\
+                detail: "Without a parachute, the rocket will impact at high speed."\
+            ))\
+        \} else if let vLand = estimatedLandingSpeed, vLand > 12.0 \{\
+            warnings.append(PreflightWarning(\
+                id: "fast_landing", severity: .caution,\
+                title: "Hard Landing Expected",\
+                detail: String(format: "Est. descent %.1f m/s exceeds safe 12 m/s touchdown.", vLand)\
+            ))\
+        \}\
+\
+        if resolved.first?.def.category != .nose \{\
+            warnings.append(PreflightWarning(\
+                id: "no_nose", severity: .info,\
+                title: "Missing Nose Cone",\
+                detail: "Adding a nose cone lowers drag and helps stabilize flight."\
+            ))\
+        \}\
+\
+        return warnings\
+    \}\
+\}}

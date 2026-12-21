@@ -1,0 +1,203 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import Foundation\
+import Observation\
+import SwiftData\
+import RocketCore\
+\
+enum AppTab: String, CaseIterable, Identifiable \{\
+    case build = "Build"\
+    case launch = "Launch"\
+    case report = "Report"\
+    case missions = "Missions"\
+\
+    var id: String \{ rawValue \}\
+\
+    var systemImage: String \{\
+        switch self \{\
+        case .build: return "wrench.and.screwdriver"\
+        case .launch: return "flame"\
+        case .report: return "chart.xyaxis.line"\
+        case .missions: return "flag.checkered"\
+        \}\
+    \}\
+\}\
+\
+@MainActor\
+@Observable\
+final class AppState \{\
+    let catalog: PartCatalog\
+    let missions: [Mission]\
+\
+    var selectedTab: AppTab = .build\
+    var activeDesign: RocketDesign\
+    var environment: SimulationEnvironment = .earthDefault\
+    var activeMission: Mission? = nil\
+    var isSandboxMode: Bool = false\
+\
+    // Undo / Redo history (captures part edits, reordering, and symmetry changes)\
+    private var undoStack: [RocketDesign] = []\
+    private var redoStack: [RocketDesign] = []\
+\
+    // Current & Ghost flight reports (persisted in SwiftData, kept across pad visits)\
+    var latestFlight: FlightRecord?\
+    var ghostFlight: FlightRecord?\
+\
+    var canUndo: Bool \{ !undoStack.isEmpty \}\
+    var canRedo: Bool \{ !redoStack.isEmpty \}\
+\
+    var currentStats: RocketStats \{\
+        StatsCalculator.calculate(design: activeDesign, environment: environment, catalog: catalog)\
+    \}\
+\
+    init() \{\
+        self.catalog = ResourceLoader.loadPartCatalog()\
+        self.missions = ResourceLoader.loadMissions()\
+        self.activeDesign = .starterHopper\
+        self.activeMission = self.missions.first\
+        if let first = self.missions.first \{\
+            self.environment = first.environment\
+        \}\
+    \}\
+\
+    // MARK: - Build Mutations with Undo\
+\
+    func mutateDesign(_ mutation: (inout RocketDesign) -> Void) \{\
+        undoStack.append(activeDesign)\
+        if undoStack.count > 40 \{ undoStack.removeFirst() \}\
+        redoStack.removeAll()\
+        mutation(&activeDesign)\
+        HapticsManager.partSnap()\
+    \}\
+\
+    func undo() \{\
+        guard let previous = undoStack.popLast() else \{ return \}\
+        redoStack.append(activeDesign)\
+        activeDesign = previous\
+        HapticsManager.partSnap()\
+    \}\
+\
+    func redo() \{\
+        guard let next = redoStack.popLast() else \{ return \}\
+        undoStack.append(activeDesign)\
+        activeDesign = next\
+        HapticsManager.partSnap()\
+    \}\
+\
+    func addPart(_ part: PartDefinition, at index: Int? = nil, symmetry: Int = 4) \{\
+        mutateDesign \{ design in\
+            let placed = PlacedPart(partId: part.id, symmetry: part.category == .fin ? symmetry : 1)\
+            if let index, index >= 0 && index <= design.parts.count \{\
+                design.parts.insert(placed, at: index)\
+            \} else \{\
+                // Smart default placement: noses at top, chutes under nose, engines at bottom\
+                switch part.category \{\
+                case .nose:\
+                    design.parts.insert(placed, at: 0)\
+                case .chute:\
+                    let pos = design.parts.first.flatMap \{ catalog.part(id: $0.partId)?.category == .nose ? 1 : 0 \} ?? 0\
+                    design.parts.insert(placed, at: min(pos, design.parts.count))\
+                case .engine:\
+                    design.parts.append(placed)\
+                default:\
+                    let insertPos = max(0, design.parts.count - (design.parts.last.flatMap \{ catalog.part(id: $0.partId)?.category == .engine ? 1 : 0 \} ?? 0))\
+                    design.parts.insert(placed, at: insertPos)\
+                \}\
+            \}\
+        \}\
+    \}\
+\
+    func removePart(id: UUID) \{\
+        mutateDesign \{ design in\
+            design.parts.removeAll \{ $0.id == id \}\
+        \}\
+    \}\
+\
+    func moveParts(from source: IndexSet, to destination: Int) \{\
+        mutateDesign \{ design in\
+            design.parts.move(fromOffsets: source, toOffset: destination)\
+        \}\
+    \}\
+\
+    func setSymmetry(for placedId: UUID, symmetry: Int) \{\
+        mutateDesign \{ design in\
+            guard let idx = design.parts.firstIndex(where: \{ $0.id == placedId \}) else \{ return \}\
+            design.parts[idx].symmetry = max(2, min(4, symmetry))\
+        \}\
+    \}\
+\
+    func applySuggestedFix(_ fix: SuggestedFix) \{\
+        mutateDesign \{ design in\
+            design = DiagnosticEngine.applyFix(fix.action, to: design, catalog: catalog)\
+        \}\
+        selectedTab = .build\
+    \}\
+\
+    func selectMission(_ mission: Mission?) \{\
+        activeMission = mission\
+        isSandboxMode = (mission == nil)\
+        if let mission \{\
+            environment = mission.environment\
+        \}\
+    \}\
+\
+    // MARK: - Persistence Helpers\
+\
+    func seedInitialDesignsIfNeeded(context: ModelContext) \{\
+        let descriptor = FetchDescriptor<SavedDesignRecord>()\
+        let existingCount = (try? context.fetchCount(descriptor)) ?? 0\
+        guard existingCount == 0 else \{ return \}\
+\
+        context.insert(SavedDesignRecord(design: .starterHopper))\
+        context.insert(SavedDesignRecord(design: .unstableDemo))\
+        context.insert(SavedDesignRecord(design: .twoStageExplorer))\
+        try? context.save()\
+    \}\
+\
+    func saveActiveDesign(context: ModelContext, asNewCopy: Bool = false) \{\
+        var toSave = activeDesign\
+        if asNewCopy \{\
+            toSave.id = UUID()\
+            toSave.name = "\\(activeDesign.name) Copy"\
+            activeDesign = toSave\
+        \}\
+\
+        let targetId = toSave.id\
+        let descriptor = FetchDescriptor<SavedDesignRecord>(predicate: #Predicate \{ $0.id == targetId \})\
+        if let existing = try? context.fetch(descriptor).first \{\
+            existing.update(with: toSave)\
+        \} else \{\
+            context.insert(SavedDesignRecord(design: toSave))\
+        \}\
+        try? context.save()\
+        HapticsManager.success()\
+    \}\
+\
+    func recordCompletedFlight(_ record: FlightRecord, context: ModelContext) \{\
+        // Shift previous flight into Ghost Replay slot automatically\
+        if let previous = latestFlight \{\
+            ghostFlight = previous\
+        \}\
+        latestFlight = record\
+\
+        context.insert(FlightHistoryRecord(record: record))\
+\
+        if let eval = record.missionEvaluation, eval.passed \{\
+            let missionId = eval.missionId\
+            let descriptor = FetchDescriptor<MissionProgressRecord>(predicate: #Predicate \{ $0.missionId == missionId \})\
+            if let existing = try? context.fetch(descriptor).first \{\
+                existing.bestAltitude = max(existing.bestAltitude, record.maxAltitude)\
+            \} else \{\
+                context.insert(MissionProgressRecord(missionId: missionId, bestAltitude: record.maxAltitude))\
+            \}\
+            HapticsManager.success()\
+        \}\
+        try? context.save()\
+        selectedTab = .report\
+    \}\
+\}}
