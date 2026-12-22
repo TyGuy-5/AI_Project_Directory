@@ -28,6 +28,7 @@ Use this file alongside the 4 Repomix XML bundles in `Apps/Repomix/`. All four b
 4. **Platform & Concurrency**:
    - `SensorHubModule` and `AppLibraryHost` set to **iOS 18.0** to satisfy `ScriptKit`.
    - `SensorHubModule/Package.swift` and `GameSimModule/Package.swift` use `swift-tools-version: 6.2` with `.swiftLanguageMode(.v5)` and `.defaultIsolation(MainActor.self)` to match their original Xcode projects.
+   - `Platform/Audio/AudioTapRegistry.swift`: marked `nonisolated final class AudioTapRegistry<Payload>: @unchecked Sendable` to fix a Swift 6.2.4 Release optimizer (`EarlyPerfInliner`) crash on its `deinit` under `.defaultIsolation(MainActor.self)`.
 5. **Legacy Monoliths Excluded**: `SensorHubCore.swift` and `SensorHubUI.swift` (not referenced in `iPhoneSensorHubApp.xcodeproj`) are excluded in `SensorHubModule/Package.swift` and `.repomixignore`.
 6. **Optional MLX LLM**: `JarvisModule/.../Core/LocalLLMService.swift` wraps `MLXLLM` / `MLXLMCommon` in `#if canImport(...)`, so `JarvisModule` builds offline without remote SwiftPM downloads.
 
@@ -57,7 +58,7 @@ Registered in `AppEnvironment.swift`, `InstrumentRegistry.swift`, and `SensorThe
 | `MyOfflineMapApp.ipa` | 2026-12-22 00:11 | 9.7 MB | Up to date (newest source: `2026-12-22 00:09:33`) |
 | `iPhoneSensorHubApp.ipa` | 2026-12-20 16:16 | 4.4 MB | Up to date vs. standalone `Apps/Sensor_app/` (does NOT contain the 5 new fixes/5 new sensors in `AppLibraryWorkspace`) |
 | `sss.ipa` | 2026-12-20 16:09 | 4.4 MB | Older duplicate of `iPhoneSensorHubApp.ipa` |
-| `AppLibraryHost.ipa` | Building / see reply | — | Combined 4-app unsigned Release device build from `AppLibraryWorkspace` |
+| `AppLibraryHost.ipa` | 2026-12-22 11:28 | 8.0 MB | **Up to date** — combined 4-app unsigned Release device build from `AppLibraryWorkspace` |
 
 ## 7. Remaining Audit Items Not Yet Applied
 - `AudioIntelligenceEngine.swift`: remove manual `SharedAudioSessionHelper.deactivateIfIdle()` from `pause()`.
