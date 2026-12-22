@@ -240,10 +240,10 @@ struct Rocket3DCanvas: View {
 
                 Spacer()
 
-                if def.category == .fin {
+                if def.category == .fin || def.id == "rcs_block" {
                     Menu {
                         ForEach([2, 3, 4], id: \.self) { count in
-                            Button("\(count)x Fins") {
+                            Button("\(count)x \(def.category == .fin ? "Fins" : "RCS")") {
                                 appState.setSymmetry(for: part.id, symmetry: count)
                             }
                         }
@@ -777,6 +777,87 @@ private struct Rocket3DSceneView: UIViewRepresentable {
                 ringNode.position = SCNVector3(0, Float(-h * 0.49), 0)
                 ringNode.name = partIdTag
                 group.addChildNode(ringNode)
+
+            case .command:
+                if def.id == "pod_capsule" {
+                    let cone = SCNCone(topRadius: r * 0.42, bottomRadius: r, height: h)
+                    cone.materials = [styledMaterial(UIColor(red: 0.88, green: 0.92, blue: 0.96, alpha: 1), metalness: 0.35, roughness: 0.35)]
+                    let child = SCNNode(geometry: cone)
+                    child.name = partIdTag
+                    group.addChildNode(child)
+                    let window = SCNSphere(radius: r * 0.16)
+                    window.materials = [styledMaterial(UIColor(red: 0.12, green: 0.72, blue: 0.98, alpha: 1), metalness: 0.8, roughness: 0.1)]
+                    let winNode = SCNNode(geometry: window)
+                    winNode.position = SCNVector3(0, Float(h * 0.05), Float(r * 0.62))
+                    winNode.name = partIdTag
+                    group.addChildNode(winNode)
+                } else if def.id == "rcs_block" {
+                    let core = SCNCylinder(radius: r, height: h)
+                    core.materials = [styledMaterial(UIColor(red: 0.22, green: 0.28, blue: 0.36, alpha: 1), metalness: 0.55)]
+                    let coreNode = SCNNode(geometry: core)
+                    coreNode.name = partIdTag
+                    group.addChildNode(coreNode)
+                    let n = max(2, min(4, placed.symmetry))
+                    for i in 0..<n {
+                        let a = Float(i) * (2.0 * Float.pi / Float(n))
+                        let pod = SCNBox(width: 0.18, height: h * 0.55, length: 0.14, chamferRadius: 0.03)
+                        pod.materials = [styledMaterial(UIColor.white, metalness: 0.35, roughness: 0.3)]
+                        let podNode = SCNNode(geometry: pod)
+                        podNode.position = SCNVector3(cos(a) * Float(r * 1.02), 0, sin(a) * Float(r * 1.02))
+                        podNode.eulerAngles = SCNVector3(0, -a, 0)
+                        podNode.name = partIdTag
+                        group.addChildNode(podNode)
+                    }
+                } else {
+                    let ring = SCNCylinder(radius: r, height: h)
+                    ring.materials = [styledMaterial(UIColor(red: 0.18, green: 0.45, blue: 0.62, alpha: 1), metalness: 0.65, roughness: 0.25)]
+                    let ringNode = SCNNode(geometry: ring)
+                    ringNode.name = partIdTag
+                    group.addChildNode(ringNode)
+                }
+
+            case .landing:
+                let core = SCNCylinder(radius: r, height: h)
+                core.materials = [styledMaterial(UIColor(red: 0.22, green: 0.28, blue: 0.36, alpha: 1), metalness: 0.55)]
+                let coreNode = SCNNode(geometry: core)
+                coreNode.name = partIdTag
+                group.addChildNode(coreNode)
+                for i in 0..<4 {
+                    let a = Float(i) * (.pi * 0.5) + (.pi * 0.25)
+                    let leg = SCNBox(width: 0.09, height: h * 1.35, length: 0.09, chamferRadius: 0.02)
+                    leg.materials = [styledMaterial(UIColor.systemOrange, metalness: 0.45, roughness: 0.35)]
+                    let holder = SCNNode()
+                    holder.eulerAngles = SCNVector3(0, a, 0)
+                    let legNode = SCNNode(geometry: leg)
+                    legNode.position = SCNVector3(Float(r * 1.05), Float(-h * 0.2), 0)
+                    legNode.eulerAngles = SCNVector3(0, 0, -0.32)
+                    legNode.name = partIdTag
+                    holder.addChildNode(legNode)
+                    group.addChildNode(holder)
+                }
+
+            case .utility:
+                if def.id == "heat_shield" {
+                    let shield = SCNCylinder(radius: r * 1.05, height: h)
+                    shield.materials = [styledMaterial(UIColor(red: 0.62, green: 0.24, blue: 0.14, alpha: 1), metalness: 0.25, roughness: 0.72)]
+                    let sNode = SCNNode(geometry: shield)
+                    sNode.name = partIdTag
+                    group.addChildNode(sNode)
+                } else {
+                    let core = SCNCylinder(radius: r, height: h)
+                    core.materials = [styledMaterial(UIColor(white: 0.28, alpha: 1), metalness: 0.55)]
+                    let coreNode = SCNNode(geometry: core)
+                    coreNode.name = partIdTag
+                    group.addChildNode(coreNode)
+                    for side: Float in [-1, 1] {
+                        let wing = SCNBox(width: r * 1.6, height: 0.04, length: h * 0.85, chamferRadius: 0.01)
+                        wing.materials = [styledMaterial(UIColor(red: 0.08, green: 0.32, blue: 0.72, alpha: 1), metalness: 0.6, roughness: 0.2)]
+                        let wNode = SCNNode(geometry: wing)
+                        wNode.position = SCNVector3(side * Float(r * 1.75), 0, 0)
+                        wNode.name = partIdTag
+                        group.addChildNode(wNode)
+                    }
+                }
 
             case .chute:
                 let cyl = SCNCylinder(radius: r, height: h)

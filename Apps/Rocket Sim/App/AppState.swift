@@ -84,16 +84,23 @@ final class AppState {
 
     func addPart(_ part: PartDefinition, at index: Int? = nil, symmetry: Int = 4) {
         mutateDesign { design in
-            let placed = PlacedPart(partId: part.id, symmetry: part.category == .fin ? symmetry : 1)
+            let usesSymmetry = part.category == .fin || part.id == "rcs_block"
+            let placed = PlacedPart(partId: part.id, symmetry: usesSymmetry ? symmetry : 1)
             if let index, index >= 0 && index <= design.parts.count {
                 design.parts.insert(placed, at: index)
             } else {
-                // Smart default placement: noses at top, chutes under nose, engines at bottom
+                // Smart default placement: noses/capsules at top, chutes under nose, legs/engines at bottom
                 switch part.category {
                 case .nose:
                     design.parts.insert(placed, at: 0)
+                case .command where part.id == "pod_capsule":
+                    design.parts.insert(placed, at: 0)
                 case .chute:
-                    let pos = design.parts.first.flatMap { catalog.part(id: $0.partId)?.category == .nose ? 1 : 0 } ?? 0
+                    let topIsNoseOrPod = design.parts.first.flatMap {
+                        let cat = catalog.part(id: $0.partId)?.category
+                        return cat == .nose || $0.partId == "pod_capsule"
+                    } ?? false
+                    let pos = topIsNoseOrPod ? 1 : 0
                     design.parts.insert(placed, at: min(pos, design.parts.count))
                 case .engine:
                     design.parts.append(placed)
@@ -177,6 +184,8 @@ final class AppState {
         context.insert(SavedDesignRecord(design: .starterHopper))
         context.insert(SavedDesignRecord(design: .unstableDemo))
         context.insert(SavedDesignRecord(design: .twoStageExplorer))
+        context.insert(SavedDesignRecord(design: .orbitalFalcon))
+        context.insert(SavedDesignRecord(design: .lunarLander))
         try? context.save()
     }
 

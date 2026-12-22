@@ -214,6 +214,76 @@ struct BlueprintCanvas: View {
                 .overlay(NoseShape().stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5))
                 .frame(width: width, height: height)
 
+        case .command:
+            if def.id == "pod_capsule" {
+                CapsulePodShape()
+                    .fill(BlueprintTheme.panel)
+                    .overlay(CapsulePodShape().stroke(isSelected ? BlueprintTheme.comYellow : BlueprintTheme.textPrimary, lineWidth: isSelected ? 2.5 : 1.6))
+                    .overlay(Image(systemName: "person.fill").font(.system(size: 8)).foregroundStyle(BlueprintTheme.accentCyan).offset(y: 2))
+                    .frame(width: width * 1.1, height: height)
+            } else if def.id == "rcs_block" {
+                ZStack {
+                    Rectangle()
+                        .fill(BlueprintTheme.panel)
+                        .overlay(Rectangle().stroke(strokeColor, lineWidth: 1.2))
+                        .frame(width: width, height: height)
+                    HStack(spacing: width + 4) {
+                        Rectangle().fill(BlueprintTheme.textPrimary).frame(width: 6, height: height * 0.55)
+                        Rectangle().fill(BlueprintTheme.textPrimary).frame(width: 6, height: height * 0.55)
+                    }
+                    Text("RCS \(placed.symmetry)x")
+                        .font(.system(size: 7, weight: .bold, design: .monospaced))
+                        .foregroundStyle(BlueprintTheme.accentCyan)
+                }
+            } else {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(BlueprintTheme.accentCyan.opacity(0.18))
+                    .overlay(RoundedRectangle(cornerRadius: 2).stroke(strokeColor, lineWidth: isSelected ? 2.5 : 1.5))
+                    .overlay(Image(systemName: "gyroscope").font(.system(size: 9)).foregroundStyle(BlueprintTheme.accentCyan))
+                    .frame(width: width, height: height)
+            }
+
+        case .landing:
+            ZStack {
+                Rectangle()
+                    .fill(BlueprintTheme.panel)
+                    .overlay(Rectangle().stroke(strokeColor, lineWidth: 1.2))
+                    .frame(width: width, height: height)
+                HStack(spacing: width * 0.8) {
+                    Path { p in
+                        p.move(to: CGPoint(x: 10, y: 0))
+                        p.addLine(to: CGPoint(x: 0, y: height))
+                    }
+                    .stroke(BlueprintTheme.warnAmber, lineWidth: 2.5)
+                    .frame(width: 10, height: height)
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: 0))
+                        p.addLine(to: CGPoint(x: 10, y: height))
+                    }
+                    .stroke(BlueprintTheme.warnAmber, lineWidth: 2.5)
+                    .frame(width: 10, height: height)
+                }
+            }
+
+        case .utility:
+            if def.id == "heat_shield" {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color.orange.opacity(0.45))
+                    .overlay(RoundedRectangle(cornerRadius: 4).stroke(isSelected ? BlueprintTheme.comYellow : BlueprintTheme.cpRed, lineWidth: isSelected ? 2.5 : 1.5))
+                    .frame(width: width * 1.12, height: height)
+            } else {
+                ZStack {
+                    Rectangle()
+                        .fill(BlueprintTheme.panel)
+                        .overlay(Rectangle().stroke(strokeColor, lineWidth: 1.2))
+                        .frame(width: width, height: height)
+                    HStack(spacing: width + 2) {
+                        Rectangle().fill(Color.blue.opacity(0.75)).overlay(Rectangle().stroke(BlueprintTheme.accentCyan, lineWidth: 0.8)).frame(width: width * 0.55, height: height * 0.65)
+                        Rectangle().fill(Color.blue.opacity(0.75)).overlay(Rectangle().stroke(BlueprintTheme.accentCyan, lineWidth: 0.8)).frame(width: width * 0.55, height: height * 0.65)
+                    }
+                }
+            }
+
         case .chute:
             RoundedRectangle(cornerRadius: 3)
                 .fill(Color.orange.opacity(0.22))
@@ -291,6 +361,18 @@ private struct NoseShape: Shape {
         p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.midY * 0.7))
         p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.midY * 0.7))
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct CapsulePodShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + rect.width * 0.25, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX - rect.width * 0.25, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         p.closeSubpath()
         return p
     }

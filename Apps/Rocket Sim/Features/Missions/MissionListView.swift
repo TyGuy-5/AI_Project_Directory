@@ -68,10 +68,18 @@ struct MissionListView: View {
 
                                 HStack(spacing: 10) {
                                     Label(mission.body.displayName, systemImage: "globe")
-                                    if let maxApogee = mission.maxApogee {
+                                    if mission.requireOrbit {
+                                        Text("ORBIT")
+                                            .font(.caption2.monospaced().bold())
+                                            .foregroundStyle(BlueprintTheme.comYellow)
+                                    } else if let maxApogee = mission.maxApogee {
                                         Text("Apogee \(Int(mission.minApogee / 1000))–\(Int(maxApogee / 1000)) km")
                                     } else {
                                         Text("Apogee ≥ \(Int(mission.minApogee)) m")
+                                    }
+                                    if mission.forbidParachute {
+                                        Text("NO CHUTE")
+                                            .foregroundStyle(BlueprintTheme.warnAmber)
                                     }
                                     if let budget = mission.maxBudget {
                                         Text("≤ $\(budget)")

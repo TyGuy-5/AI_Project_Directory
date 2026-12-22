@@ -65,6 +65,8 @@ struct StatsPanel: View {
                     color: stats.stabilityMarginCalibers >= 0.5 ? BlueprintTheme.okGreen : BlueprintTheme.cpRed
                 )
                 statRow("Build Cost", "$\(stats.totalCost)")
+                statRow("Control Torque", "\(Int(stats.totalControlTorque)) N·m" + (stats.totalRCSTorque > 0 ? " + \(Int(stats.totalRCSTorque)) RCS" : ""))
+                statRow("Safe Touchdown", "≤ \(Int(stats.safeLandingSpeedLimit)) m/s • Heat \(Int(stats.maxHeatTolerance)) K")
                 if let landSpeed = stats.estimatedLandingSpeed {
                     statRow(
                         "Est. Chute Landing",
@@ -130,14 +132,14 @@ struct StatsPanel: View {
                                         .font(.caption2.monospaced())
                                         .foregroundStyle(BlueprintTheme.textSecondary)
                                 }
-                                if def.category == .fin {
+                                if def.category == .fin || def.id == "rcs_block" {
                                     Picker("Symmetry", selection: Binding(
                                         get: { placed.symmetry },
                                         set: { appState.setSymmetry(for: placed.id, symmetry: $0) }
                                     )) {
-                                        Text("2x Fins").tag(2)
-                                        Text("3x Fins").tag(3)
-                                        Text("4x Fins").tag(4)
+                                        Text("2x").tag(2)
+                                        Text("3x").tag(3)
+                                        Text("4x").tag(4)
                                     }
                                     .pickerStyle(.segmented)
                                 }

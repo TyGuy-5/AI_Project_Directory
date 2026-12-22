@@ -28,10 +28,10 @@ struct SelectedPartInspectorBar: View {
 
                 Spacer()
 
-                if def.category == .fin {
+                if def.category == .fin || def.id == "rcs_block" {
                     Menu {
                         ForEach([2, 3, 4], id: \.self) { count in
-                            Button("\(count)x Fins") {
+                            Button("\(count)x \(def.category == .fin ? "Fins" : "RCS")") {
                                 appState.setSymmetry(for: placed.id, symmetry: count)
                             }
                         }
@@ -44,7 +44,7 @@ struct SelectedPartInspectorBar: View {
                             .foregroundStyle(BlueprintTheme.accentCyan)
                             .clipShape(RoundedRectangle(cornerRadius: 6))
                     }
-                    .accessibilityLabel("Fin symmetry \(placed.symmetry)x")
+                    .accessibilityLabel("\(def.name) symmetry \(placed.symmetry)x")
                 }
 
                 Button {

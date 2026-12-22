@@ -13,11 +13,16 @@ public final class RocketSimulator {
 
     // Mutable simulation state
     public private(set) var time: Double = 0
+    /// In flat mode: horizontal downrange (m). In orbital mode: planet-centered X offset from launch zenith (m).
     public private(set) var x: Double = 0
+    /// In flat mode: altitude above ground (m). In orbital mode: radial altitude above planet surface (m).
     public private(set) var y: Double = 0
+    /// World coordinates relative to planet center (0, -R) when in orbital mode.
+    public private(set) var worldX: Double = 0
+    public private(set) var worldY: Double = 0
     public private(set) var vx: Double = 0
     public private(set) var vy: Double = 0
-    public private(set) var angle: Double = 0            // radians from vertical (+ clockwise/right)
+    public private(set) var angle: Double = 0            // radians from global +Y (+ clockwise/right)
     public private(set) var angularVelocity: Double = 0
     public private(set) var chuteState: ChuteState = .stowed
     public private(set) var outcome: FlightOutcome = .inProgress
@@ -26,6 +31,23 @@ public final class RocketSimulator {
     public private(set) var activeStageIndex: Int = 0
     public private(set) var events: [FlightEvent] = []
     public private(set) var telemetry: [TelemetryFrame] = []
+
+    // Steering, SAS, RCS & SFS deployable systems
+    public private(set) var steeringInput: Double = 0      // -1 left (CCW) ... +1 right (CW)
+    public private(set) var effectiveSteering: Double = 0  // actual actuator command (manual or SAS)
+    public private(set) var currentGimbalAngle: Double = 0 // radians, for nozzle/flame animation
+    public private(set) var rcsEnabled: Bool = false
+    public private(set) var rcsFiringDirection: Int = 0    // -1 CCW jets, 0 off, +1 CW jets
+    public private(set) var sasMode: SASMode = .off
+    public private(set) var sasTargetAngle: Double = 0
+    public private(set) var legsDeployed: Bool = false
+    public private(set) var solarDeployed: Bool = false
+    private var hasEverSteered: Bool = false
+
+    // Heating & orbital telemetry
+    public private(set) var heatTemperature: Double = 300.0 // Kelvin
+    public private(set) var orbitInfo: OrbitInfo = .zero
+    public private(set) var hasAchievedOrbit: Bool = false
 
     public private(set) var maxAltitude: Double = 0
     public private(set) var maxSpeed: Double = 0
@@ -48,7 +70,9 @@ public final class RocketSimulator {
     private var lastFrameSampleTime: Double = -1.0
     private var maxQSeen: Double = 0
     private var maxQLogged: Bool = false
+    private var reentryWarningLogged: Bool = false
     private var padWaitTime: Double = 0
+    private var lastRadialVy: Double = 0
 
     // Seeded random failure schedule
     private var rng: SeededRNG
@@ -79,12 +103,17 @@ public final class RocketSimulator {
             }
         }
 
+        self.worldX = 0
+        self.worldY = environment.body.planetRadius
+
         // Tiny deterministic pad-release imperfection (0.004 rad) so unstable rockets visibly diverge
         let jitter = (rng.nextUnitDouble() - 0.5) * 0.008
         self.angle = jitter == 0 ? 0.003 : jitter
+        self.sasTargetAngle = self.angle
 
         scheduleSeededFailures()
         recordEvent(.ignition, message: "Main engine ignition sequence started.")
+        updateOrbitInfo()
         captureTelemetryFrame(thrust: 0, accelerationG: 1.0, dynamicPressure: 0, aero: currentAero())
     }
 
@@ -102,6 +131,41 @@ public final class RocketSimulator {
 
     public var canDeployChute: Bool {
         !isFinished && chuteState != .jammed && !remainingChutes().isEmpty
+    }
+
+    public var hasLandingLegs: Bool {
+        activePartIndices.contains { idx in
+            guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { return false }
+            return def.safeLandingBonus > 0
+        }
+    }
+
+    public var hasSolarPanels: Bool {
+        activePartIndices.contains { idx in
+            guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { return false }
+            return def.id == "solar_panel"
+        }
+    }
+
+    public var currentSafeLandingSpeed: Double {
+        guard legsDeployed else { return Self.safeLandingSpeed }
+        let bonus = activePartIndices.compactMap { idx -> Double? in
+            guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { return nil }
+            return def.safeLandingBonus
+        }.max() ?? 0
+        return Self.safeLandingSpeed + bonus
+    }
+
+    public var currentHeatTolerance: Double {
+        let maxTol = activePartIndices.compactMap { idx -> Double? in
+            guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { return nil }
+            return def.heatTolerance
+        }.max() ?? 0
+        return max(1600.0, maxTol)
+    }
+
+    public var reentryHeatRatio: Double {
+        max(0.0, min(1.0, (heatTemperature - 350.0) / max(1.0, currentHeatTolerance - 350.0)))
     }
 
     public var nextChuteLabel: String {
@@ -127,17 +191,97 @@ public final class RocketSimulator {
         activeChuteDragArea >= 60.0
     }
 
-    /// Ballistic predicted apogee (meters) from current altitude & vertical velocity.
+    public var activeStageFuelCapacity: Double {
+        guard activeStageIndex < stageGroups.count else { return 0 }
+        return stageGroups[activeStageIndex].reduce(0.0) { sum, idx in
+            guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { return sum }
+            return sum + def.fuelMass
+        }
+    }
+
+    /// Ballistic or orbital predicted apogee (meters above surface).
     public var predictedApogee: Double {
+        if environment.orbitalMode {
+            return max(y, orbitInfo.apoapsis)
+        }
         guard vy > 0 else { return max(y, maxAltitude) }
         let g = environment.body.gravity
         return y + (vy * vy) / (2.0 * g)
+    }
+
+    /// Current surface-relative pitch angle in degrees (0° = straight up, +90° = east/right, -90° = west/left).
+    public var pitchDegreesFromUp: Double {
+        let deg: Double
+        if environment.orbitalMode {
+            deg = orbitInfo.surfacePitchDeg
+        } else {
+            deg = angle * 180.0 / .pi
+        }
+        return deg
     }
 
     // MARK: - Flight Controls
 
     public func setThrottle(_ value: Double) {
         throttle = min(1.0, max(0.0, value))
+    }
+
+    public func setSteering(_ value: Double) {
+        let clamped = min(1.0, max(-1.0, value))
+        if abs(clamped) > 0.04 {
+            hasEverSteered = true
+        }
+        // When user releases manual steering while in Hold mode, lock onto the new attitude
+        if abs(steeringInput) > 0.05 && abs(clamped) <= 0.05 && sasMode == .hold {
+            sasTargetAngle = angle
+        }
+        steeringInput = clamped
+    }
+
+    public func setRCS(_ enabled: Bool) {
+        rcsEnabled = enabled
+    }
+
+    public func toggleRCS() {
+        rcsEnabled.toggle()
+    }
+
+    public func setSASMode(_ mode: SASMode) {
+        sasMode = mode
+        if mode == .hold {
+            sasTargetAngle = angle
+        }
+    }
+
+    public func cycleSASMode() {
+        let all = SASMode.allCases
+        if let idx = all.firstIndex(of: sasMode) {
+            setSASMode(all[(idx + 1) % all.count])
+        }
+    }
+
+    @discardableResult
+    public func toggleLandingLegs() -> Bool {
+        guard hasLandingLegs, !isFinished else { return false }
+        legsDeployed.toggle()
+        recordEvent(.legsDeployed, message: legsDeployed ? "Landing legs deployed." : "Landing legs retracted.")
+        return legsDeployed
+    }
+
+    @discardableResult
+    public func deployLandingLegs() -> Bool {
+        guard hasLandingLegs, !legsDeployed, !isFinished else { return false }
+        legsDeployed = true
+        recordEvent(.legsDeployed, message: "Landing legs deployed.")
+        return true
+    }
+
+    @discardableResult
+    public func toggleSolarPanels() -> Bool {
+        guard hasSolarPanels, !isFinished else { return false }
+        solarDeployed.toggle()
+        recordEvent(.solarToggled, message: solarDeployed ? "Solar arrays deployed." : "Solar arrays retracted.")
+        return solarDeployed
     }
 
     public func manualEngineCutoff() {
@@ -181,8 +325,7 @@ public final class RocketSimulator {
         deployedChutePartIds.insert(chosen.id)
 
         let rho = environment.airDensity(atAltitude: y)
-        let relVx = vx - windSpeed(atAltitude: y)
-        let relSpeed = hypot(relVx, vy)
+        let relSpeed = currentAirspeed()
         let q = 0.5 * rho * relSpeed * relSpeed
 
         if relSpeed > chosen.chuteMaxDeploySpeed && q > 80.0 {
@@ -198,7 +341,6 @@ public final class RocketSimulator {
         } else {
             activeChutePartId = chosen.id
             activeChuteDragArea = max(activeChuteDragArea, chosen.chuteDragArea)
-            // Keep the lowest tear-speed limit among all open canopies so a later drogue never masks a main chute's limit.
             if activeChuteMaxSpeed > 0 {
                 activeChuteMaxSpeed = min(activeChuteMaxSpeed, chosen.chuteMaxDeploySpeed)
             } else {
@@ -228,9 +370,28 @@ public final class RocketSimulator {
         }
 
         let rho = environment.airDensity(atAltitude: y)
-        // Normalize ambient pressure against Earth sea-level (1.225 kg/m³) so Mars thin air & space get realistic Isp/thrust gains.
         let ambientPressureRatio = min(1.0, rho / CelestialBody.earth.baseAirDensity)
         let vacuumBonus = 1.0 + 0.14 * (1.0 - ambientPressureRatio)
+
+        // Local surface basis vectors (flat: up=(0,1), right=(1,0); orbital: radial from planet center)
+        let upX: Double
+        let upY: Double
+        let tangentX: Double
+        let tangentY: Double
+        let radiusNow: Double
+        if environment.orbitalMode {
+            radiusNow = max(1.0, hypot(worldX, worldY))
+            upX = worldX / radiusNow
+            upY = worldY / radiusNow
+            tangentX = upY
+            tangentY = -upX
+        } else {
+            radiusNow = environment.body.planetRadius
+            upX = 0
+            upY = 1
+            tangentX = 1
+            tangentY = 0
+        }
 
         // Compute active stage thrust & propellant burn
         let stageInfo = activeStageEngineProperties()
@@ -238,7 +399,6 @@ public final class RocketSimulator {
         var engineBurning = false
 
         if !engineCutoffRequested && !flameoutOccurred && stageInfo.thrust > 0 && stageInfo.fuelAvailable > 0 && throttle > 0.01 {
-            // Smooth 0.35s ignition thrust ramp-up per stage
             let stageElapsed = max(0, time - stageIgnitionTime)
             let ramp = min(1.0, max(0.15, stageElapsed / 0.35))
             currentThrust = stageInfo.thrust * ramp * vacuumBonus * throttle
@@ -254,6 +414,13 @@ public final class RocketSimulator {
             }
         }
 
+        // Steering command (manual overrides SAS; SAS acts when steeringInput ≈ 0)
+        let steerCmd = computeEffectiveSteering(upX: upX, upY: upY, tangentX: tangentX, tangentY: tangentY)
+        effectiveSteering = steerCmd
+        let maxGimbalRad = stageInfo.maxGimbalDegrees * .pi / 180.0
+        let gimbalAngle = engineBurning ? (steerCmd * maxGimbalRad) : 0.0
+        currentGimbalAngle = gimbalAngle
+
         // Rocket orientation vectors (+angle = clockwise toward +X)
         let sinA = sin(angle)
         let cosA = cos(angle)
@@ -262,10 +429,16 @@ public final class RocketSimulator {
         let rightX = cosA
         let rightY = -sinA
 
-        // Relative velocity of rocket through air: v_rel = v_rocket - v_wind
-        let windX = windSpeed(atAltitude: y)
-        let relVx = vx - windX
-        let relVy = vy
+        // Thrust direction tilted by gimbal deflection
+        let sinThrust = sin(angle - gimbalAngle * 0.4)
+        let cosThrust = cos(angle - gimbalAngle * 0.4)
+        let thrustX = sinThrust * currentThrust
+        let thrustY = cosThrust * currentThrust
+
+        // Relative velocity of rocket through air: wind blows along local tangent
+        let windMag = windSpeed(atAltitude: y)
+        let relVx = vx - tangentX * windMag
+        let relVy = vy - tangentY * windMag
         let relSpeed = hypot(relVx, relVy)
 
         let q = 0.5 * rho * relSpeed * relSpeed
@@ -277,15 +450,20 @@ public final class RocketSimulator {
         }
 
         if q > maxQSeen { maxQSeen = q }
-        if !maxQLogged && maxQSeen > 1500 && q < maxQSeen * 0.92 && vy > 0 {
+        if !maxQLogged && maxQSeen > 1500 && q < maxQSeen * 0.92 && (vx * upX + vy * upY) > 0 {
             maxQLogged = true
             recordEvent(.maxQ, message: String(format: "Passed Max-Q (%.1f kPa).", maxQSeen / 1000.0))
         }
 
-        // Forces
-        let thrustX = fwdX * currentThrust
-        let thrustY = fwdY * currentThrust
-        let gravityY = -mass * environment.body.gravity
+        // Gravity force (constant down in flat mode, inverse-square radial in orbital mode)
+        let gMag: Double
+        if environment.orbitalMode {
+            gMag = environment.body.mu / (radiusNow * radiusNow)
+        } else {
+            gMag = environment.body.gravity
+        }
+        let gravityX = -mass * gMag * upX
+        let gravityY = -mass * gMag * upY
 
         // Aerodynamic drag & normal force
         let refArea = Double.pi * pow(aero.referenceDiameter * 0.5, 2.0)
@@ -296,10 +474,9 @@ public final class RocketSimulator {
         if relSpeed > 0.05 && rho > 0 {
             let vAxial = relVx * fwdX + relVy * fwdY
             let vLat = relVx * rightX + relVy * rightY
-            let alpha = atan2(vLat, vAxial) // angle of attack
+            let alpha = atan2(vLat, vAxial)
             let sinAlpha = sin(alpha)
 
-            // Axial + crossflow body drag + transonic Mach wave-drag rise
             let machWaveDrag: Double
             if let speedOfSound = speedOfSound(for: environment.body), speedOfSound > 0 {
                 let mach = relSpeed / speedOfSound
@@ -308,30 +485,47 @@ public final class RocketSimulator {
             } else {
                 machWaveDrag = 0
             }
-            let cd = aero.axialCd + machWaveDrag + 1.4 * sinAlpha * sinAlpha
+            let solarDrag = solarDeployed ? 0.35 : 0.0
+            let legsDrag = legsDeployed ? 0.14 : 0.0
+            let cd = aero.axialCd + machWaveDrag + solarDrag + legsDrag + 1.4 * sinAlpha * sinAlpha
             let bodyDrag = q * refArea * cd
             aeroForceX -= bodyDrag * (relVx / relSpeed)
             aeroForceY -= bodyDrag * (relVy / relSpeed)
 
-            // Normal aerodynamic force
             let normalForceMag = q * refArea * aero.totalCnAlpha * sinAlpha * cos(alpha)
             aeroForceX -= normalForceMag * rightX
             aeroForceY -= normalForceMag * rightY
 
-            // Aerodynamic pitching torque:
-            // Stable (CP > CG) + wind from left (v_rel left -> alpha < 0) => negative torque => nose turns LEFT (into wind!)
-            // Unstable (CP < CG) => positive feedback torque => rocket tumbles!
             let leverArm = aero.cp - aero.cgWet
             let restoringTorque = q * refArea * aero.totalCnAlpha * sinAlpha * leverArm
 
-            // Aerodynamic pitch damping proportional to omega
             let dampingCoeff = 0.45 * aero.totalCnAlpha * max(1.0, aero.totalHeight * aero.totalHeight)
             let pitchDamping = -dampingCoeff * rho * relSpeed * refArea * angularVelocity * 0.15
 
             aeroTorque = restoringTorque + pitchDamping
         }
 
-        // Tear check if chute encounters unexpected overspeed
+        // Reentry convective heating model (only noticeable at high speed in atmosphere)
+        if rho > 0.0001 && relSpeed > 320.0 {
+            let heatFlux = 2.6e-5 * sqrt(rho) * pow(relSpeed, 2.55)
+            let cooling = 0.28 * max(0.0, heatTemperature - 300.0)
+            heatTemperature = max(300.0, heatTemperature + (heatFlux - cooling) * dt)
+            if !reentryWarningLogged && reentryHeatRatio > 0.55 {
+                reentryWarningLogged = true
+                recordEvent(.reentryHeating, message: "Reentry plasma heating detected!")
+            }
+            if heatTemperature >= currentHeatTolerance && !isFinished {
+                outcome = .overheated
+                recordEvent(.overheated, message: String(format: "Thermal breakup at %.0f K!", heatTemperature), isAnomaly: true)
+                captureTelemetryFrame(thrust: 0, accelerationG: hypot(aeroForceX, aeroForceY) / (mass * StatsCalculator.g0), dynamicPressure: q, aero: aero, force: true)
+                return
+            }
+        } else {
+            let cooling = 0.18 * max(0.0, heatTemperature - 300.0)
+            heatTemperature = max(300.0, heatTemperature - cooling * dt)
+        }
+
+        // Parachute drag & overspeed tear check
         if chuteState == .deployed && activeChuteDragArea > 0 && rho > 0 && relSpeed > 0.05 {
             if relSpeed > activeChuteMaxSpeed * 1.15 && q > 120.0 {
                 chuteState = .torn
@@ -342,20 +536,22 @@ public final class RocketSimulator {
                 let chuteDrag = q * activeChuteDragArea
                 aeroForceX -= chuteDrag * (relVx / relSpeed)
                 aeroForceY -= chuteDrag * (relVy / relSpeed)
-                // Pendulum righting torque keeps capsule upright under canopy
-                aeroTorque += (-angle * 1800.0 - angularVelocity * 650.0)
+                let upAngle = atan2(upX, upY)
+                let deltaUp = Self.wrapAngle(angle - upAngle)
+                aeroTorque += (-deltaUp * 1800.0 - angularVelocity * 650.0)
             }
         }
 
-        let netForceX = thrustX + aeroForceX
+        let netForceX = thrustX + gravityX + aeroForceX
         let netForceY = thrustY + gravityY + aeroForceY
+        let netRadialForce = netForceX * upX + netForceY * upY
 
         // Pad hold logic before liftoff
         if !hasLiftedOff {
-            if netForceY <= 0.1 {
+            if netRadialForce <= 0.1 {
                 padWaitTime += dt
-                // Keep rocket sitting on launch pad
                 vx = 0; vy = 0; x = 0; y = 0; angularVelocity = 0
+                worldX = 0; worldY = environment.body.planetRadius
                 let shouldFailPad = (!engineBurning && padWaitTime > 1.5) || padWaitTime > 4.0
                 if shouldFailPad {
                     outcome = .failedToLiftOff
@@ -371,35 +567,88 @@ public final class RocketSimulator {
             }
         }
 
-        // Semi-implicit Euler integration
+        // Semi-implicit Euler translational integration
         let ax = netForceX / mass
         let ay = netForceY / mass
-
         vx += ax * dt
         vy += ay * dt
-        x += vx * dt
-        y += vy * dt
+
+        if environment.orbitalMode {
+            worldX += vx * dt
+            worldY += vy * dt
+            let newR = hypot(worldX, worldY)
+            x = worldX
+            y = newR - environment.body.planetRadius
+        } else {
+            x += vx * dt
+            y += vy * dt
+        }
 
         // Off-axis engine thrust torque from lateral X offset in the 3D builder
-        let thrustTorque = currentThrust * (stageInfo.thrustLineX - aero.cgLateralX)
-        let netTorque = aeroTorque + thrustTorque
+        let offAxisTorque = currentThrust * (stageInfo.thrustLineX - aero.cgLateralX)
+
+        // Steering torques: TVC gimbal + command reaction wheel + RCS thrusters (tuned for SFS-like crisp, non-twitchy control)
+        let gimbalLever = min(2.4, max(0.8, (aero.totalHeight - aero.cgWet) * 0.35))
+        let gimbalTorque = engineBurning ? (currentThrust * sin(gimbalAngle) * gimbalLever) : 0.0
+        let controlAuthority = activeControlTorque()
+        let reactionWheelTorque = steerCmd * controlAuthority * 0.65
+
+        var rcsTorqueApplied = 0.0
+        rcsFiringDirection = 0
+        if rcsEnabled && abs(steerCmd) > 0.04 {
+            let rcsAuthority = activeRCSTorque()
+            if rcsAuthority > 0 {
+                let fuelAvail = activeStageFuelRemaining
+                if fuelAvail > 0.001 {
+                    consumeFuelFromActiveStage(amount: min(fuelAvail, 0.12 * abs(steerCmd) * dt))
+                }
+                rcsTorqueApplied = steerCmd * rcsAuthority * 0.45
+                rcsFiringDirection = steerCmd > 0 ? 1 : -1
+            }
+        }
+
+        // Smooth rate damping when steering input is released (never interferes with untouched unstable demos)
+        var activeDampingTorque = 0.0
+        if abs(steeringInput) <= 0.04 && (sasMode != .off || rcsEnabled || hasEverSteered) {
+            let dampScale = max(400.0, aero.momentOfInertia * (rcsEnabled ? 2.8 : 1.8))
+            activeDampingTorque = -angularVelocity * dampScale
+        }
+
+        let netTorque = aeroTorque + offAxisTorque + gimbalTorque + reactionWheelTorque + rcsTorqueApplied + activeDampingTorque
 
         // Rotational integration (launch rail guides rocket for first 4 meters)
         if y > 4.0 {
             let angularAccel = netTorque / aero.momentOfInertia
             angularVelocity += angularAccel * dt
+            let maxOmega = (hasEverSteered || sasMode != .off || rcsEnabled) ? 2.6 : 6.0
+            angularVelocity = max(-maxOmega, min(maxOmega, angularVelocity))
             angularVelocity *= 0.9995
             angle += angularVelocity * dt
         } else {
             angularVelocity = 0
         }
 
-        // Normalize angle to [-pi, pi]
-        if angle > .pi { angle -= 2 * .pi }
-        if angle < -.pi { angle += 2 * .pi }
+        angle = Self.wrapAngle(angle)
 
-        // Detect aerodynamic tumble during ascent/powered flight
-        if !hasTumbled && !hasPassedApogee && activeChuteDragArea <= 0 && abs(angle) > 1.35 {
+        // Update orbital elements
+        updateOrbitInfo()
+
+        // Detect orbit achievement (orbital mode only)
+        if environment.orbitalMode && !hasAchievedOrbit && orbitInfo.isOrbiting {
+            hasAchievedOrbit = true
+            let minPe = mission?.minPeriapsis ?? environment.body.atmosphereTop
+            if orbitInfo.periapsis >= minPe || minPe <= 0 {
+                recordEvent(
+                    .orbitAchieved,
+                    message: String(format: "Orbit achieved! Ap %.1f km / Pe %.1f km", orbitInfo.apoapsis / 1000.0, orbitInfo.periapsis / 1000.0)
+                )
+            }
+        }
+
+        // Detect aerodynamic tumble during ascent/powered flight (only in meaningful atmosphere)
+        let localUpAngle = atan2(upX, upY)
+        let angleFromLocalUp = abs(Self.wrapAngle(angle - localUpAngle))
+        if !hasTumbled && !hasPassedApogee && activeChuteDragArea <= 0 && abs(steeringInput) < 0.05 && sasMode == .off && rho > 0.005 && angleFromLocalUp > 1.35 {
             hasTumbled = true
             recordEvent(
                 .tumbleDetected,
@@ -413,28 +662,39 @@ public final class RocketSimulator {
         if y > maxAltitude { maxAltitude = y }
         if speed > maxSpeed { maxSpeed = speed }
 
-        // Felt G-load (non-gravitational acceleration magnitude / g0)
         let nonGravAx = (thrustX + aeroForceX) / mass
         let nonGravAy = (thrustY + aeroForceY) / mass
         let accelG = hypot(nonGravAx, nonGravAy) / StatsCalculator.g0
         if accelG > maxAccelerationG { maxAccelerationG = accelG }
 
-        // Detect apogee
-        if hasLiftedOff && !hasPassedApogee && vy <= 0 && y > 10.0 {
+        // Detect apogee (radial vertical speed crossing zero downward)
+        let radialVy = environment.orbitalMode ? (vx * upX + vy * upY) : vy
+        if hasLiftedOff && !hasPassedApogee && lastRadialVy > 0 && radialVy <= 0 && y > 10.0 {
             hasPassedApogee = true
             recordEvent(.apogee, message: String(format: "Apogee reached at %.0f m.", maxAltitude))
         }
+        lastRadialVy = radialVy
 
         // Ground contact check
         if y <= 0 && hasLiftedOff {
             y = 0
+            if environment.orbitalMode {
+                let rNow = max(1.0, hypot(worldX, worldY))
+                let s = environment.body.planetRadius / rNow
+                worldX *= s
+                worldY *= s
+                x = worldX
+            }
             landingSpeed = speed
-            if landingSpeed <= Self.safeLandingSpeed && !hasTumbled {
+            let safeLimit = currentSafeLandingSpeed
+            let landedSafely = landingSpeed <= safeLimit && (!hasTumbled || legsDeployed)
+            if landedSafely {
                 outcome = .landedSafely
-                recordEvent(.touchdown, message: String(format: "Safe touchdown at %.1f m/s.", landingSpeed))
+                let legNote = legsDeployed ? " on landing legs" : ""
+                recordEvent(.touchdown, message: String(format: "Safe touchdown%@ at %.1f m/s.", legNote, landingSpeed))
             } else {
                 outcome = hasTumbled ? .tumbled : .crashed
-                recordEvent(.crash, message: String(format: "Hard impact at %.1f m/s.", landingSpeed), isAnomaly: true)
+                recordEvent(.crash, message: String(format: "Hard impact at %.1f m/s (limit %.0f m/s).", landingSpeed, safeLimit), isAnomaly: true)
             }
             captureTelemetryFrame(thrust: 0, accelerationG: accelG, dynamicPressure: q, aero: aero, force: true)
             return
@@ -453,7 +713,7 @@ public final class RocketSimulator {
         }
     }
 
-    /// Runs identical 1/120s physics steps until ground contact or safety cap.
+    /// Runs identical 1/120s physics steps until ground contact, stable orbit, or safety cap.
     public func skipToLanding(maxSimulatedSeconds: Double = 1800.0) {
         let maxSteps = Int(maxSimulatedSeconds / Self.fixedDeltaTime)
         var steps = 0
@@ -461,6 +721,44 @@ public final class RocketSimulator {
             step()
             steps += 1
         }
+    }
+
+    /// Predicts future trajectory positions (world coords relative to planet center) for Map View.
+    public func predictTrajectoryPoints(steps: Int = 90) -> [(x: Double, y: Double)] {
+        guard environment.orbitalMode else { return [] }
+        let mu = environment.body.mu
+        let rPlanet = environment.body.planetRadius
+        var px = worldX
+        var py = worldY
+        var pvx = vx
+        var pvy = vy
+        var points: [(Double, Double)] = [(px, py)]
+
+        let r0 = max(1.0, hypot(px, py))
+        let v0 = hypot(pvx, pvy)
+        let energy = 0.5 * v0 * v0 - mu / r0
+        let period: Double
+        if energy < 0 {
+            let a = -mu / (2.0 * energy)
+            period = min(3600.0, 2.0 * .pi * sqrt(max(1.0, a * a * a) / mu))
+        } else {
+            period = 900.0
+        }
+
+        let dt = max(0.5, period / Double(steps))
+        for _ in 0..<steps {
+            let r = max(1.0, hypot(px, py))
+            let aMag = mu / (r * r)
+            pvx += (-aMag * (px / r)) * dt
+            pvy += (-aMag * (py / r)) * dt
+            px += pvx * dt
+            py += pvy * dt
+            points.append((px, py))
+            if hypot(px, py) < rPlanet {
+                break
+            }
+        }
+        return points
     }
 
     /// Runs a 4-second bolted-down static fire test with realistic startup/tail-off thrust curve.
@@ -544,9 +842,144 @@ public final class RocketSimulator {
 
     // MARK: - Internal Helpers
 
+    private func computeEffectiveSteering(upX: Double, upY: Double, tangentX: Double, tangentY: Double) -> Double {
+        if abs(steeringInput) > 0.04 {
+            return steeringInput
+        }
+        guard sasMode != .off, hasLiftedOff else { return 0 }
+
+        let target: Double
+        switch sasMode {
+        case .off:
+            return 0
+        case .hold:
+            target = sasTargetAngle
+        case .prograde:
+            let spd = hypot(vx, vy)
+            guard spd > 1.5 else { return 0 }
+            target = atan2(vx, vy)
+        case .retrograde:
+            let spd = hypot(vx, vy)
+            guard spd > 1.5 else { return 0 }
+            target = atan2(-vx, -vy)
+        }
+
+        let err = Self.wrapAngle(target - angle)
+        // Smooth PD attitude controller producing [-1, 1] actuator command
+        let command = err * 3.0 - angularVelocity * 1.4
+        return max(-1.0, min(1.0, command))
+    }
+
+    private func updateOrbitInfo() {
+        let mu = environment.body.mu
+        let rPlanet = environment.body.planetRadius
+
+        if !environment.orbitalMode {
+            let ap = vy > 0 ? y + (vy * vy) / (2.0 * environment.body.gravity) : max(y, maxAltitude)
+            orbitInfo = OrbitInfo(
+                apoapsis: ap,
+                periapsis: 0,
+                eccentricity: 0,
+                semiMajorAxis: 0,
+                isOrbiting: false,
+                localVerticalSpeed: vy,
+                localHorizontalSpeed: vx,
+                surfacePitchDeg: angle * 180.0 / .pi
+            )
+            return
+        }
+
+        let r = max(1.0, hypot(worldX, worldY))
+        let upX = worldX / r
+        let upY = worldY / r
+        let tangentX = upY
+        let tangentY = -upX
+        let localVert = vx * upX + vy * upY
+        let localHoriz = vx * tangentX + vy * tangentY
+        let upAngle = atan2(upX, upY)
+        let pitchDeg = Self.wrapAngle(angle - upAngle) * 180.0 / .pi
+
+        let v2 = vx * vx + vy * vy
+        let energy = 0.5 * v2 - mu / r
+        let h = worldX * vy - worldY * vx
+        let eSq = max(0.0, 1.0 + (2.0 * energy * h * h) / (mu * mu))
+        let e = sqrt(eSq)
+
+        let a: Double
+        let apoapsis: Double
+        let periapsis: Double
+        if abs(energy) > 1e-6 {
+            a = -mu / (2.0 * energy)
+            if energy < 0 {
+                apoapsis = a * (1.0 + e) - rPlanet
+                periapsis = a * (1.0 - e) - rPlanet
+            } else {
+                apoapsis = .infinity
+                periapsis = a * (1.0 - e) - rPlanet
+            }
+        } else {
+            a = .infinity
+            apoapsis = .infinity
+            periapsis = (h * h) / (2.0 * mu) - rPlanet
+        }
+
+        let isClosed = energy < 0 && e < 1.0
+        let atmoCutoff = max(500.0, environment.body.atmosphereTop)
+        let inOrbit = isClosed && periapsis > atmoCutoff
+
+        orbitInfo = OrbitInfo(
+            apoapsis: apoapsis.isFinite ? max(y, apoapsis) : 999_999_000,
+            periapsis: periapsis,
+            eccentricity: e,
+            semiMajorAxis: a.isFinite ? a : 0,
+            isOrbiting: inOrbit,
+            localVerticalSpeed: localVert,
+            localHorizontalSpeed: localHoriz,
+            surfacePitchDeg: pitchDeg
+        )
+    }
+
+    private func activeControlTorque() -> Double {
+        let sum = activePartIndices.reduce(0.0) { total, idx in
+            guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { return total }
+            return total + def.controlTorque
+        }
+        // Always retain minimal probe torque (350 N·m) so rockets remain controllable even without nose cones
+        return max(350.0, sum)
+    }
+
+    private func activeRCSTorque() -> Double {
+        let explicit = activePartIndices.reduce(0.0) { total, idx in
+            guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { return total }
+            if def.rcsTorque > 0 {
+                let count = def.id == "rcs_block" ? Double(max(2, design.parts[idx].symmetry)) : 1.0
+                return total + def.rcsTorque * count
+            }
+            return total
+        }
+        // Built-in miniature cold-gas RCS reserve on every craft when player toggles RCS ON
+        return max(2600.0, explicit)
+    }
+
+    private func currentAirspeed() -> Double {
+        let upX: Double
+        let upY: Double
+        if environment.orbitalMode {
+            let r = max(1.0, hypot(worldX, worldY))
+            upX = worldX / r
+            upY = worldY / r
+        } else {
+            upX = 0
+            upY = 1
+        }
+        let tangentX = upY
+        let tangentY = -upX
+        let windMag = windSpeed(atAltitude: y)
+        return hypot(vx - tangentX * windMag, vy - tangentY * windMag)
+    }
+
     private func scheduleSeededFailures() {
         guard environment.randomFailuresEnabled else { return }
-        // Engine flameout check
         let engineRate = design.parts.compactMap { catalog.part(id: $0.partId) }
             .filter { $0.category == .engine }
             .map(\.failureRate)
@@ -580,7 +1013,10 @@ public final class RocketSimulator {
     }
 
     private func windSpeed(atAltitude altitude: Double) -> Double {
-        environment.windSpeed * min(1.0, max(0.2, altitude / 30.0))
+        if environment.orbitalMode && altitude > environment.body.atmosphereTop {
+            return 0
+        }
+        return environment.windSpeed * min(1.0, max(0.2, altitude / 30.0))
     }
 
     private func speedOfSound(for body: CelestialBody) -> Double? {
@@ -591,13 +1027,14 @@ public final class RocketSimulator {
         }
     }
 
-    private func activeStageEngineProperties() -> (thrust: Double, effectiveIsp: Double, fuelAvailable: Double, thrustLineX: Double) {
-        guard activeStageIndex < stageGroups.count else { return (0, 0, 0, 0) }
+    private func activeStageEngineProperties() -> (thrust: Double, effectiveIsp: Double, fuelAvailable: Double, thrustLineX: Double, maxGimbalDegrees: Double) {
+        guard activeStageIndex < stageGroups.count else { return (0, 0, 0, 0, 0) }
         let stageIndices = stageGroups[activeStageIndex]
         var totalThrust = 0.0
         var totalFlow = 0.0
         var fuelAvail = 0.0
         var thrustWeightedX = 0.0
+        var weightedGimbal = 0.0
 
         for idx in stageIndices {
             guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { continue }
@@ -605,12 +1042,14 @@ public final class RocketSimulator {
                 totalThrust += def.thrust
                 totalFlow += def.thrust / (def.isp * StatsCalculator.g0)
                 thrustWeightedX += def.thrust * design.parts[idx].offsetX
+                weightedGimbal += def.thrust * def.gimbalDegrees
             }
             fuelAvail += fuelRemainingByPartIndex[idx] ?? 0
         }
         let isp = totalFlow > 0 ? totalThrust / (totalFlow * StatsCalculator.g0) : 0
         let lineX = totalThrust > 0 ? thrustWeightedX / totalThrust : 0
-        return (totalThrust, isp, fuelAvail, lineX)
+        let gimbal = totalThrust > 0 ? weightedGimbal / totalThrust : 0
+        return (totalThrust, isp, fuelAvail, lineX, gimbal)
     }
 
     private func consumeFuelFromActiveStage(amount: Double) {
@@ -640,12 +1079,11 @@ public final class RocketSimulator {
 
     private func selectBestChute(from chutes: [PartDefinition]) -> PartDefinition? {
         guard !chutes.isEmpty else { return nil }
-        let relSpeed = hypot(vx - windSpeed(atAltitude: y), vy)
+        let relSpeed = currentAirspeed()
         let safeChutes = chutes.filter { relSpeed <= $0.chuteMaxDeploySpeed }
         if let bestSafe = safeChutes.max(by: { $0.chuteDragArea < $1.chuteDragArea }) {
             return bestSafe
         }
-        // If all remaining chutes are above limit, deploy the highest-tolerance canopy first
         return chutes.max(by: { $0.chuteMaxDeploySpeed < $1.chuteMaxDeploySpeed })
     }
 
@@ -660,7 +1098,6 @@ public final class RocketSimulator {
         aero: StatsCalculator.AeroProperties,
         force: Bool = false
     ) {
-        // Sample at 20 Hz for charts/replay to keep memory compact while physics stays at 120 Hz
         guard force || (time - lastFrameSampleTime >= 0.05) else { return }
         lastFrameSampleTime = time
         telemetry.append(TelemetryFrame(
@@ -680,7 +1117,17 @@ public final class RocketSimulator {
             dynamicPressure: dynamicPressure,
             chuteState: chuteState,
             engineBurning: thrust > 1.0,
-            stabilityMarginCalibers: aero.marginWetCalibers
+            stabilityMarginCalibers: aero.marginWetCalibers,
+            steeringInput: steeringInput,
+            heatTemperature: heatTemperature,
+            inOrbit: orbitInfo.isOrbiting
         ))
+    }
+
+    private static func wrapAngle(_ a: Double) -> Double {
+        var r = a.truncatingRemainder(dividingBy: 2.0 * .pi)
+        if r > .pi { r -= 2.0 * .pi }
+        if r < -.pi { r += 2.0 * .pi }
+        return r
     }
 }

@@ -27,9 +27,9 @@ struct PartPalette: View {
                 .padding(.horizontal, 12)
             }
 
-            if selectedCategory == .fin {
+            if selectedCategory == .fin || selectedCategory == .command {
                 HStack {
-                    Text("Fin Symmetry")
+                    Text(selectedCategory == .fin ? "Fin Symmetry" : "RCS Symmetry")
                         .font(.caption.bold())
                         .foregroundStyle(BlueprintTheme.textSecondary)
                     Spacer()
@@ -68,6 +68,11 @@ struct PartPalette: View {
                                     Text("Mass: \(Int(part.dryMass))kg")
                                     if part.fuelMass > 0 { Text("Fuel: \(Int(part.fuelMass))kg") }
                                     if part.thrust > 0 { Text("Thrust: \(Int(part.thrust / 1000))kN") }
+                                    if part.gimbalDegrees > 0 { Text(String(format: "Gimbal ±%.0f°", part.gimbalDegrees)) }
+                                    if part.controlTorque > 0 { Text("Torque: \(Int(part.controlTorque))N·m") }
+                                    if part.rcsTorque > 0 { Text("RCS: \(Int(part.rcsTorque))N·m") }
+                                    if part.safeLandingBonus > 0 { Text("+\(Int(part.safeLandingBonus))m/s land") }
+                                    if part.heatTolerance > 0 { Text("\(Int(part.heatTolerance))K") }
                                     if part.chuteDragArea > 0 { Text("Drag: \(Int(part.chuteDragArea))m²") }
                                 }
                                 .font(.caption2.monospaced())

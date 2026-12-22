@@ -63,6 +63,20 @@ public enum DiagnosticEngine {
         }
 
         // 3. Chute Torn
+        if outcome == .overheated {
+            return Diagnosis(
+                severity: .failure,
+                headline: "Reentry Overheat",
+                explanation: String(
+                    format: "Atmospheric entry heating exceeded the vehicle's %.0f K thermal limit. Add an Ablative Heat Shield, use a Crew Capsule, or slow down retrograde before descending.",
+                    stats.maxHeatTolerance
+                ),
+                keyMetricSummary: String(format: "Max Alt %.0f m • Limit %.0f K", maxAltitude, stats.maxHeatTolerance),
+                anomalyTime: anomaly?.time,
+                suggestedFixes: []
+            )
+        }
+
         if let torn = events.first(where: { $0.kind == .chuteTorn }) {
             let fixes = [
                 SuggestedFix(
@@ -192,12 +206,18 @@ public enum DiagnosticEngine {
             if let idx = updated.parts.firstIndex(where: { catalog.part(id: $0.partId)?.category == .chute }) {
                 updated.parts[idx].partId = partId
             } else {
-                let insertIdx = updated.parts.first.flatMap { catalog.part(id: $0.partId)?.category == .nose ? 1 : 0 } ?? 0
+                let insertIdx = updated.parts.first.flatMap {
+                    let cat = catalog.part(id: $0.partId)?.category
+                    return (cat == .nose || cat == .command) ? 1 : 0
+                } ?? 0
                 updated.parts.insert(PlacedPart(partId: partId), at: min(insertIdx, updated.parts.count))
             }
 
         case .addDrogueChute:
-            let insertIdx = updated.parts.first.flatMap { catalog.part(id: $0.partId)?.category == .nose ? 1 : 0 } ?? 0
+            let insertIdx = updated.parts.first.flatMap {
+                let cat = catalog.part(id: $0.partId)?.category
+                return (cat == .nose || cat == .command) ? 1 : 0
+            } ?? 0
             updated.parts.insert(PlacedPart(partId: "chute_drogue"), at: min(insertIdx, updated.parts.count))
 
         case .reduceFuelMass:

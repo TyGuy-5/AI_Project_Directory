@@ -18,8 +18,11 @@ struct PadView: View {
     @State private var simulator: RocketSimulator?
     @State private var isLaunched = false
     @State private var isPaused = false
+    @State private var isMapView = false
+    @State private var mapZoom: CGFloat = 1.0
     @State private var timeWarp: Double = 1.0
     @State private var throttle: Double = 1.0
+    @State private var steering: Double = 0.0
     @State private var flightSeed: UInt64 = UInt64.random(in: 1...999_999)
     @State private var showConditionsSheet = false
     @State private var staticFireSamples: [StaticFireSample] = []
@@ -40,8 +43,10 @@ struct PadView: View {
                 simulator: simulator,
                 isLaunched: isLaunched,
                 isPaused: isPaused,
+                isMapView: isMapView,
                 timeWarp: timeWarp,
                 throttle: throttle,
+                steering: steering,
                 criticalWarningCount: appState.currentStats.warnings.filter { $0.severity == .critical }.count,
                 environment: appState.environment,
                 onLaunch: startLaunch,
@@ -49,12 +54,22 @@ struct PadView: View {
                 onMECO: triggerMECO,
                 onStage: triggerStaging,
                 onDeployChute: triggerChute,
+                onToggleLegs: toggleLegs,
+                onToggleSolar: toggleSolar,
                 onTogglePause: { isPaused.toggle() },
+                onToggleMapView: toggleMapView,
+                onZoomMap: zoomMap,
                 onChangeTimeWarp: { timeWarp = $0 },
                 onChangeThrottle: { newVal in
                     throttle = newVal
                     simulator?.setThrottle(newVal)
                 },
+                onChangeSteering: { newVal in
+                    steering = newVal
+                    simulator?.setSteering(newVal)
+                },
+                onToggleRCS: toggleRCS,
+                onCycleSAS: setSASMode,
                 onSkipToApogee: skipToApogee,
                 onSkipToLanding: skipToLanding,
                 onRestart: resetPad,
@@ -67,7 +82,6 @@ struct PadView: View {
             }
         }
         .onChange(of: appState.activeDesign) { _, _ in
-            // Flights use a snapshot; only refresh pad preview if rocket hasn't launched yet
             if !isLaunched {
                 preparePadSnapshot()
             }
@@ -105,6 +119,7 @@ struct PadView: View {
             catalog: appState.catalog,
             ghostRecord: appState.latestFlight
         )
+        scene.setMapView(isMapView, zoom: mapZoom)
         scene.render(simulator: sim)
     }
 
@@ -112,7 +127,9 @@ struct PadView: View {
         flightSeed = UInt64.random(in: 1...999_999)
         preparePadSnapshot()
         throttle = 1.0
+        steering = 0.0
         simulator?.setThrottle(1.0)
+        simulator?.setSteering(0.0)
         isLaunched = true
         isPaused = false
         timeWarp = 1.0
@@ -129,8 +146,10 @@ struct PadView: View {
     private func resetPad() {
         isLaunched = false
         isPaused = false
+        isMapView = false
         timeWarp = 1.0
         throttle = 1.0
+        steering = 0.0
         preparePadSnapshot()
     }
 
@@ -142,11 +161,16 @@ struct PadView: View {
 
         let dtFrame = min(0.05, now.timeIntervalSince(lastTick))
         lastTick = now
-        accumulator += dtFrame * timeWarp
+
+        // SFS-style automatic warp safety cap when under thrust or significant dynamic pressure
+        let engineBurning = sim.telemetry.last?.engineBurning ?? false
+        let effectiveWarp = (engineBurning || sim.currentDynamicPressure > 50.0) ? min(10.0, timeWarp) : timeWarp
+        accumulator += dtFrame * effectiveWarp
 
         let fixedDt = RocketSimulator.fixedDeltaTime
         var steps = 0
-        while accumulator >= fixedDt && steps < 48 && !sim.isFinished {
+        let maxStepsPerFrame = effectiveWarp > 10.0 ? 240 : 48
+        while accumulator >= fixedDt && steps < maxStepsPerFrame && !sim.isFinished {
             sim.step()
             accumulator -= fixedDt
             steps += 1
@@ -166,6 +190,47 @@ struct PadView: View {
         AccessibilityNotification.Announcement(
             AccessibilityFormatter.flightStatusAnnouncement(event: lastEvent)
         ).post()
+    }
+
+    private func toggleMapView() {
+        isMapView.toggle()
+        scene.setMapView(isMapView, zoom: mapZoom)
+        if let sim = simulator {
+            scene.render(simulator: sim)
+        }
+        HapticsManager.partSnap()
+    }
+
+    private func zoomMap(_ factor: CGFloat) {
+        mapZoom = max(0.35, min(6.0, mapZoom * factor))
+        scene.setMapView(isMapView, zoom: mapZoom)
+        if let sim = simulator {
+            scene.render(simulator: sim)
+        }
+    }
+
+    private func toggleRCS() {
+        simulator?.toggleRCS()
+        HapticsManager.partSnap()
+    }
+
+    private func setSASMode(_ mode: SASMode) {
+        simulator?.setSASMode(mode)
+        HapticsManager.partSnap()
+    }
+
+    private func toggleLegs() {
+        guard let sim = simulator else { return }
+        sim.toggleLandingLegs()
+        announceLatestFlightEventIfNeeded(for: sim)
+        HapticsManager.partSnap()
+    }
+
+    private func toggleSolar() {
+        guard let sim = simulator else { return }
+        sim.toggleSolarPanels()
+        announceLatestFlightEventIfNeeded(for: sim)
+        HapticsManager.partSnap()
     }
 
     private func triggerMECO() {
@@ -213,6 +278,7 @@ struct PadView: View {
 
     private func finalizeFlight(_ sim: RocketSimulator) {
         isLaunched = false
+        steering = 0.0
         if sim.outcome == .landedSafely {
             HapticsManager.success()
         } else {
@@ -234,6 +300,14 @@ struct PadView: View {
 
         return NavigationStack {
             Form {
+                Section("Flight Physics") {
+                    Toggle("Orbital Mode (Curved Planet)", isOn: $state.environment.orbitalMode)
+                    Text("Scales planets to SFS proportions (Earth R=315 km, Moon R=100 km, Mars R=200 km) so you can steer into orbit.")
+                        .font(.caption2)
+                        .foregroundStyle(BlueprintTheme.textSecondary)
+                }
+                .disabled(isMissionLocked)
+
                 Section("Celestial Body") {
                     Picker("Gravity", selection: $state.environment.body) {
                         ForEach(CelestialBody.allCases) { body in
@@ -272,7 +346,7 @@ struct PadView: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 
     private var staticFireSheet: some View {

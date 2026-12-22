@@ -66,6 +66,37 @@ struct SavedDesignsSheet: View {
                     .listRowBackground(BlueprintTheme.panel)
                 }
 
+                Section("Preset Rockets") {
+                    ForEach([RocketDesign.orbitalFalcon, .lunarLander, .twoStageExplorer, .starterHopper], id: \.name) { preset in
+                        let stats = StatsCalculator.calculate(
+                            design: preset,
+                            environment: appState.environment,
+                            catalog: appState.catalog
+                        )
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(preset.name).font(.subheadline.bold())
+                                Text(String(
+                                    format: "%d parts • %.0f kg • TWR %.2f • %d m/s",
+                                    preset.parts.count, stats.wetMass, stats.launchTWR, Int(stats.totalDeltaV)
+                                ))
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(BlueprintTheme.textSecondary)
+                            }
+                            Spacer()
+                            Button("Load") {
+                                appState.mutateDesign { $0 = preset }
+                                dismiss()
+                            }
+                            .font(.caption.bold())
+                            .buttonStyle(.borderedProminent)
+                            .tint(BlueprintTheme.okGreen)
+                            .foregroundStyle(.black)
+                        }
+                    }
+                }
+                .listRowBackground(BlueprintTheme.panel)
+
                 Section("Saved Hangar (\(savedRecords.count))") {
                     ForEach(savedRecords) { record in
                         if let design = record.design {

@@ -98,10 +98,11 @@ public enum BlueprintCodec {
                     explicitSymmetry = o.symmetry
                 }
                 guard let resolvedId = mapLegacyPartId(rawKey, catalog: catalog) else { return nil }
-                let isFin = catalog.part(id: resolvedId)?.category == .fin
+                let resolvedPart = catalog.part(id: resolvedId)
+                let usesSymmetry = resolvedPart?.category == .fin || resolvedId == "rcs_block"
                 return PlacedPart(
                     partId: resolvedId,
-                    symmetry: isFin ? (explicitSymmetry ?? defaultSymmetry) : 1
+                    symmetry: usesSymmetry ? (explicitSymmetry ?? defaultSymmetry) : 1
                 )
             }
             guard !mappedParts.isEmpty else { throw BlueprintCodecError.emptyBlueprint }
@@ -149,7 +150,18 @@ public enum BlueprintCodec {
             "engine_lg": "engine_titan",
             "spark": "engine_spark",
             "kestrel": "engine_kestrel",
-            "titan": "engine_titan"
+            "titan": "engine_titan",
+            "pod": "pod_capsule",
+            "capsule": "pod_capsule",
+            "crew_capsule": "pod_capsule",
+            "rcs": "rcs_block",
+            "gyro": "reaction_wheel",
+            "reaction_wheel": "reaction_wheel",
+            "legs": "landing_legs",
+            "heatshield": "heat_shield",
+            "solar": "solar_panel",
+            "valiant": "engine_valiant",
+            "srb": "engine_booster_srb"
         ]
         return legacyMap[normalized]
     }

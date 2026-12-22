@@ -122,6 +122,16 @@ public enum StatsCalculator {
             estimatedLandingSpeed = nil
         }
 
+        let totalControlTorque = resolved.reduce(0.0) { $0 + $1.def.controlTorque }
+        let totalRCSTorque = resolved.reduce(0.0) { sum, item in
+            guard item.def.rcsTorque > 0 else { return sum }
+            let count = item.def.id == "rcs_block" ? Double(max(2, item.placed.symmetry)) : 1.0
+            return sum + item.def.rcsTorque * count
+        }
+        let landingBonus = resolved.map(\.def.safeLandingBonus).max() ?? 0
+        let safeLandingLimit = 12.0 + landingBonus
+        let maxHeatTolerance = max(1600.0, resolved.map(\.def.heatTolerance).max() ?? 0)
+
         let warnings = buildWarnings(
             resolved: resolved,
             stages: stageSummaries,
@@ -148,7 +158,11 @@ public enum StatsCalculator {
             stabilityMarginDryCalibers: aero.marginDryCalibers,
             estimatedLandingSpeed: estimatedLandingSpeed,
             stages: stageSummaries,
-            warnings: warnings
+            warnings: warnings,
+            totalControlTorque: totalControlTorque,
+            totalRCSTorque: totalRCSTorque,
+            safeLandingSpeedLimit: safeLandingLimit,
+            maxHeatTolerance: maxHeatTolerance
         )
     }
 
@@ -178,7 +192,7 @@ public enum StatsCalculator {
     }
 
     public static func partDryMass(_ placed: PlacedPart, _ def: PartDefinition) -> Double {
-        if def.category == .fin {
+        if def.category == .fin || def.id == "rcs_block" {
             return def.dryMass * Double(max(2, placed.symmetry))
         }
         return def.dryMass
@@ -258,8 +272,8 @@ public enum StatsCalculator {
             let protrusionDrag = latDist > refDiameter * 0.15 ? min(0.65, (latDist / refDiameter) * 0.32) : 0
             axialCd += def.dragCoeff + protrusionDrag
 
-            // Barrowman aerodynamic lifting surfaces
-            if def.category == .nose {
+            // Barrowman aerodynamic lifting surfaces (nose cones and capsules)
+            if def.category == .nose || (def.category == .command && def.cnAlpha > 0) {
                 let cn = max(def.cnAlpha, 2.0)
                 let xcp = leadingEdge + def.cpRatio * h
                 sumCnAlpha += cn
@@ -398,18 +412,19 @@ public enum StatsCalculator {
             ))
         }
 
-        if resolved.first?.def.category != .nose {
+        let firstCat = resolved.first?.def.category
+        if firstCat != .nose && firstCat != .command {
             warnings.append(PreflightWarning(
                 id: "no_nose", severity: .info,
-                title: "Missing Nose Cone",
-                detail: "Adding a nose cone lowers drag and helps stabilize flight."
+                title: "Missing Nose Cone / Pod",
+                detail: "Adding a nose cone or crew capsule lowers drag and helps stabilize flight."
             ))
         }
 
         // --- Structural & Design Logic Checks ---
 
         // 1. Multiple nose cones
-        let noseCount = resolved.filter { $0.def.category == .nose }.count
+        let noseCount = resolved.filter { $0.def.category == .nose || $0.def.id == "pod_capsule" }.count
         if noseCount > 1 {
             warnings.append(PreflightWarning(
                 id: "duplicate_nose", severity: .caution,

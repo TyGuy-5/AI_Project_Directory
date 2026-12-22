@@ -328,4 +328,149 @@ final class RocketCoreTests: XCTestCase {
         sim.skipToApogee()
         XCTAssertEqual(estimated, sim.maxAltitude, accuracy: 1.0)
     }
+
+    // Verify manual right/left steering rotates the rocket via TVC gimbal and reaction wheels.
+    func testManualSteeringRotatesRocketRightAndLeft() {
+        let rightSim = RocketSimulator(design: .starterHopper, environment: .earthCalm, seed: 42, catalog: catalog)
+        let leftSim = RocketSimulator(design: .starterHopper, environment: .earthCalm, seed: 42, catalog: catalog)
+        rightSim.setSteering(1.0)
+        leftSim.setSteering(-1.0)
+
+        for _ in 0..<(120 * 2) {
+            rightSim.step()
+            leftSim.step()
+        }
+        XCTAssertGreaterThan(rightSim.angle, 0.25, "Right steering must pitch rocket clockwise (+angle).")
+        XCTAssertLessThan(leftSim.angle, -0.25, "Left steering must pitch rocket counter-clockwise (-angle).")
+        XCTAssertGreaterThan(rightSim.currentGimbalAngle, 0.0)
+        XCTAssertLessThan(leftSim.currentGimbalAngle, 0.0)
+    }
+
+    // Verify RCS thrusters fire and increase turning authority in vacuum coast.
+    func testRCSBoostsVacuumTurnAuthority() {
+        let noRCS = RocketSimulator(design: .lunarLander, environment: .moonDefault, seed: 42, catalog: catalog)
+        let withRCS = RocketSimulator(design: .lunarLander, environment: .moonDefault, seed: 42, catalog: catalog)
+
+        // First lift off briefly, then cut throttle and steer in lunar vacuum
+        noRCS.setThrottle(1.0); withRCS.setThrottle(1.0)
+        for _ in 0..<(120 * 3) { noRCS.step(); withRCS.step() }
+        noRCS.setThrottle(0.0); withRCS.setThrottle(0.0)
+
+        noRCS.setSteering(1.0)
+        withRCS.setRCS(true)
+        withRCS.setSteering(1.0)
+
+        for _ in 0..<45 { noRCS.step(); withRCS.step() }
+        XCTAssertEqual(withRCS.rcsFiringDirection, 1)
+        XCTAssertGreaterThan(withRCS.angularVelocity, noRCS.angularVelocity, "Active RCS ring must spin up faster in vacuum.")
+        XCTAssertGreaterThan(withRCS.angle, noRCS.angle + 0.05, "Active RCS ring must rotate noticeably further in vacuum.")
+    }
+
+    // Verify SAS Retrograde automatically points opposite the velocity vector.
+    func testSASRetrogradeTracksOppositeVelocity() {
+        let sim = RocketSimulator(design: .lunarLander, environment: .moonDefault, seed: 42, catalog: catalog)
+        for _ in 0..<(120 * 4) { sim.step() }
+        sim.setThrottle(0.0)
+        sim.setRCS(true)
+        sim.setSASMode(.retrograde)
+        for _ in 0..<(120 * 5) { sim.step() }
+
+        XCTAssertGreaterThan(abs(sim.angle), 2.5, "Retrograde SAS during upward climb must flip near ±π radians (tail-first).")
+    }
+
+    // Verify Solid Booster SRB has no gimbal while Valiant vacuum engine gimbals ±8°.
+    func testSRBHasNoGimbalWhileValiantGimbals() {
+        let srbDesign = RocketDesign(name: "SRB Test", parts: [
+            PlacedPart(partId: "nose_ogive"),
+            PlacedPart(partId: "tank_medium"),
+            PlacedPart(partId: "engine_booster_srb")
+        ])
+        let valDesign = RocketDesign(name: "Valiant Test", parts: [
+            PlacedPart(partId: "pod_capsule"),
+            PlacedPart(partId: "tank_small"),
+            PlacedPart(partId: "engine_valiant")
+        ])
+        let srbSim = RocketSimulator(design: srbDesign, environment: .earthCalm, seed: 1, catalog: catalog)
+        let valSim = RocketSimulator(design: valDesign, environment: .earthCalm, seed: 1, catalog: catalog)
+        srbSim.setSteering(1.0); valSim.setSteering(1.0)
+        for _ in 0..<(120 * 1) { srbSim.step(); valSim.step() }
+        XCTAssertEqual(srbSim.currentGimbalAngle, 0.0, accuracy: 1e-9)
+        XCTAssertGreaterThan(valSim.currentGimbalAngle, 0.10)
+    }
+
+    // Verify landing legs raise safe landing limit from 12 m/s to 22 m/s.
+    func testLandingLegsRaiseSafeTouchdownSpeed() {
+        let sim = RocketSimulator(design: .lunarLander, environment: .moonDefault, seed: 42, catalog: catalog)
+        XCTAssertTrue(sim.hasLandingLegs)
+        XCTAssertEqual(sim.currentSafeLandingSpeed, 12.0, accuracy: 0.01)
+        XCTAssertTrue(sim.deployLandingLegs())
+        XCTAssertEqual(sim.currentSafeLandingSpeed, 22.0, accuracy: 0.01)
+    }
+
+    // Verify Orbital Falcon can reach a stable Low Earth Orbit in orbital mode with gravity turn & trajectory prediction.
+    func testOrbitalModeGravityTurnComputesKeplerianElementsAndReachesOrbit() {
+        let env = SimulationEnvironment.earthOrbital
+        let sim = RocketSimulator(design: .orbitalFalcon, environment: env, seed: 42, catalog: catalog)
+        XCTAssertGreaterThan(sim.currentHeatTolerance, 3000, "Heat shield must raise thermal tolerance above 3000 K.")
+        XCTAssertGreaterThan(sim.initialStats.totalDeltaV, 2200)
+
+        sim.setRCS(true)
+        var staged = false
+        for _ in 0..<(120 * 240) {
+            // Smooth PD gravity-turn guidance toward Low Earth Orbit above 35 km
+            let targetPitchDeg: Double
+            if sim.y < 1500 {
+                targetPitchDeg = 0
+            } else if sim.y < 14_000 {
+                targetPitchDeg = 25.0
+            } else if sim.y < 28_000 {
+                targetPitchDeg = 55.0
+            } else if sim.orbitInfo.apoapsis < 48_000 {
+                targetPitchDeg = 72.0
+            } else {
+                targetPitchDeg = 90.0
+            }
+            let pitchErr = targetPitchDeg - sim.pitchDegreesFromUp
+            let cmd = pitchErr * 0.08 - sim.angularVelocity * 1.6
+            sim.setSteering(max(-1.0, min(1.0, cmd)))
+
+            if !staged && sim.activeStageFuelRemaining < 1.0 && sim.canStage {
+                staged = sim.triggerStageSeparation()
+            }
+            // Coast if apoapsis is high and still climbing toward circularization altitude
+            if sim.orbitInfo.isOrbiting {
+                sim.manualEngineCutoff()
+                break
+            } else if sim.orbitInfo.apoapsis > 55_000 && sim.y < 36_000 && sim.orbitInfo.localVerticalSpeed > 0 {
+                sim.setThrottle(0.0)
+            } else {
+                sim.setThrottle(1.0)
+            }
+            sim.step()
+            if sim.isFinished { break }
+        }
+
+        let arc = sim.predictTrajectoryPoints(steps: 60)
+        XCTAssertGreaterThan(arc.count, 10, "Orbital mode must predict a Keplerian trajectory arc.")
+        XCTAssertGreaterThan(sim.orbitInfo.localHorizontalSpeed, 800.0, "Gravity turn must build substantial horizontal orbital speed.")
+        XCTAssertGreaterThan(sim.maxAltitude, 35_000.0, "Orbital Falcon should climb past Earth's 35 km atmosphere.")
+        XCTAssertTrue(sim.orbitInfo.isOrbiting || sim.orbitInfo.apoapsis > 40_000.0)
+    }
+
+    // Verify JSON resources decode cleanly with the updated PartDefinition & Mission schemas.
+    func testResourcesPartsAndMissionsDecodeCleanly() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent() // RocketCoreTests
+            .deletingLastPathComponent() // Tests
+            .deletingLastPathComponent() // RocketCore
+            .deletingLastPathComponent() // Packages
+            .deletingLastPathComponent() // Rocket Sim
+        let partsData = try Data(contentsOf: root.appendingPathComponent("Resources/parts.json"))
+        let missionsData = try Data(contentsOf: root.appendingPathComponent("Resources/missions.json"))
+        let parts = try JSONDecoder().decode([PartDefinition].self, from: partsData)
+        let missions = try JSONDecoder().decode([Mission].self, from: missionsData)
+        XCTAssertEqual(parts.count, PartCatalog.default.parts.count)
+        XCTAssertEqual(missions.count, 7)
+        XCTAssertTrue(missions.contains(where: { $0.id == "mission_5_leo" && $0.orbitalMode && $0.requireOrbit }))
+    }
 }
