@@ -5,11 +5,40 @@ public struct PlacedPart: Codable, Identifiable, Hashable, Sendable {
     public var partId: String
     /// Used for fins (2, 3, or 4). Ignored (1) for inline stack parts.
     public var symmetry: Int
+    /// Optional 3D builder offset in meters relative to the stacked centerline position.
+    public var offsetX: Double
+    public var offsetY: Double
+    public var offsetZ: Double
 
-    public init(id: UUID = UUID(), partId: String, symmetry: Int = 1) {
+    public var hasCustomOffset: Bool {
+        abs(offsetX) > 0.0001 || abs(offsetY) > 0.0001 || abs(offsetZ) > 0.0001
+    }
+
+    public init(
+        id: UUID = UUID(),
+        partId: String,
+        symmetry: Int = 1,
+        offsetX: Double = 0,
+        offsetY: Double = 0,
+        offsetZ: Double = 0
+    ) {
         self.id = id
         self.partId = partId
         self.symmetry = max(1, min(4, symmetry))
+        self.offsetX = offsetX
+        self.offsetY = offsetY
+        self.offsetZ = offsetZ
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(UUID.self, forKey: .id)
+        self.partId = try container.decode(String.self, forKey: .partId)
+        let rawSym = try container.decodeIfPresent(Int.self, forKey: .symmetry) ?? 1
+        self.symmetry = max(1, min(4, rawSym))
+        self.offsetX = try container.decodeIfPresent(Double.self, forKey: .offsetX) ?? 0
+        self.offsetY = try container.decodeIfPresent(Double.self, forKey: .offsetY) ?? 0
+        self.offsetZ = try container.decodeIfPresent(Double.self, forKey: .offsetZ) ?? 0
     }
 }
 

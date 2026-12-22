@@ -5,6 +5,7 @@ struct BlueprintCanvas: View {
     @Environment(AppState.self) private var appState
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Binding var selectedPartId: UUID?
+    @State private var isDropTargeted = false
 
     var body: some View {
         let stats = appState.currentStats
@@ -80,6 +81,28 @@ struct BlueprintCanvas: View {
                     SelectedPartInspectorBar(selectedPartId: $selectedPartId)
                         .padding(.bottom, sizeClass == .compact ? 110 : 14)
                 }
+
+                if isDropTargeted {
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(BlueprintTheme.accentCyan, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
+                        .padding(6)
+                        .allowsHitTesting(false)
+                }
+            }
+            .dropDestination(for: String.self) { items, location in
+                guard let partId = items.first,
+                      let def = appState.catalog.part(id: partId) else { return false }
+                let totalMeters = max(stats.totalHeight, 2.0)
+                let usableHeight = max(160, geo.size.height - 110)
+                let pxPerMeter = min(46.0, usableHeight / totalMeters)
+                let topY = (geo.size.height - totalMeters * pxPerMeter) * 0.5
+                let layouts = partLayouts(pxPerMeter: pxPerMeter, topY: topY)
+                let insertIdx = layouts.firstIndex(where: { location.y < $0.midY }) ?? appState.activeDesign.parts.count
+                appState.addPart(def, at: insertIdx)
+                selectedPartId = appState.activeDesign.parts[min(insertIdx, max(0, appState.activeDesign.parts.count - 1))].id
+                return true
+            } isTargeted: { targeted in
+                isDropTargeted = targeted
             }
         }
         .rocketAccessibilitySummary(design: appState.activeDesign, stats: stats)

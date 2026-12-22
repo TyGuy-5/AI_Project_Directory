@@ -21,6 +21,7 @@
 		5F10829D40F94F45ED4731B3 /* BlueprintCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5516C4B8B4FD5D8FA37D430 /* BlueprintCanvas.swift */; };
 		61CEB68652904CB3329FA72A /* FlightScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6967569B11406C1A9F70A2CC /* FlightScene.swift */; };
 		621D282A6DD7DD0074435315 /* StatsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D435DD700152979CA13B98 /* StatsPanel.swift */; };
+		622E393B7EE8EE1185546426 /* Rocket3DCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E546EE81126308ADB24C09 /* Rocket3DCanvas.swift */; };
 		63E1EDECB29B8EA4BE5667E5 /* SelectedPartInspectorBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D048BD5141597E91CDD0E6 /* SelectedPartInspectorBar.swift */; };
 		6A9465CA8B7DE2E72128D8C5 /* ApogeeLabApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018D22536FE6D1110320A225 /* ApogeeLabApp.swift */; };
 		728C7BB17D08BAAD66D2CD01 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A530D90B5EFA1ED966DAEE6B /* RootView.swift */; };
@@ -64,6 +65,7 @@
 		B78CDA3D8A8BD6D5ACACCC90 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C6F4C3A8089C2F166FAFFBE7 /* AccessibilityHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityHelpers.swift; sourceTree = "<group>"; };
 		D3D435DD700152979CA13B98 /* StatsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsPanel.swift; sourceTree = "<group>"; };
+		D4E546EE81126308ADB24C09 /* Rocket3DCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rocket3DCanvas.swift; sourceTree = "<group>"; };
 		D5D048BD5141597E91CDD0E6 /* SelectedPartInspectorBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectedPartInspectorBar.swift; sourceTree = "<group>"; };
 		EBB271DFDEBF1D509C54FDD9 /* DiagnosisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosisView.swift; sourceTree = "<group>"; };
 		FC654C4567E58162CC6D9852 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
@@ -101,6 +103,7 @@
 				16A9EEDCDCFCA7B4AAE8D13B /* BuildView.swift */,
 				B37603A9D104C83E0933A802 /* OnboardingCoachBar.swift */,
 				8D264244529EA8911B6722AD /* PartPalette.swift */,
+				D4E546EE81126308ADB24C09 /* Rocket3DCanvas.swift */,
 				A70C2EF999B3D1D172E51015 /* SavedDesignsSheet.swift */,
 				D5D048BD5141597E91CDD0E6 /* SelectedPartInspectorBar.swift */,
 				D3D435DD700152979CA13B98 /* StatsPanel.swift */,
@@ -286,6 +289,7 @@
 				42AF2E475A53CAFA573F03C9 /* PartPalette.swift in Sources */,
 				478F65340E6F93B2489A0708 /* ReplayView.swift in Sources */,
 				819C47EE6FF9245E0B1B3630 /* ReportView.swift in Sources */,
+				622E393B7EE8EE1185546426 /* Rocket3DCanvas.swift in Sources */,
 				A4A7EE0806A57DE08976BA64 /* ResourceLoader.swift in Sources */,
 				728C7BB17D08BAAD66D2CD01 /* RootView.swift in Sources */,
 				8409FA675B4EB6A0576207A3 /* SavedDesignsSheet.swift in Sources */,

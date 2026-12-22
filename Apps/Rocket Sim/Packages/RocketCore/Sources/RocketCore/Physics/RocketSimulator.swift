@@ -163,7 +163,7 @@ public final class RocketSimulator {
         deployedChutePartIds.insert(chosen.id)
 
         let rho = environment.airDensity(atAltitude: y)
-        let relVx = vx - environment.windSpeed
+        let relVx = vx - windSpeed(atAltitude: y)
         let relSpeed = hypot(relVx, vy)
         let q = 0.5 * rho * relSpeed * relSpeed
 
@@ -182,7 +182,8 @@ public final class RocketSimulator {
             activeChuteDragArea = max(activeChuteDragArea, chosen.chuteDragArea)
             activeChuteMaxSpeed = chosen.chuteMaxDeploySpeed
             chuteState = .deployed
-            recordEvent(.chuteDeployed, message: "\(chosen.name) deployed cleanly.")
+            let note = rho < 0.005 ? " (vacuum — no drag!)" : ""
+            recordEvent(.chuteDeployed, message: "\(chosen.name) deployed cleanly\(note).")
             return true
         }
     }
@@ -203,6 +204,13 @@ public final class RocketSimulator {
             recordEvent(.flameout, message: "Unexpected engine flameout!", isAnomaly: true)
         }
 
+        let rho = environment.airDensity(atAltitude: y)
+        let seaLevelRho = max(0.0001, environment.airDensity(atAltitude: 0))
+        // Altitude pressure factor: 1.0 at sea level, 0.0 in vacuum
+        let ambientPressureRatio = environment.body == .moon ? 0.0 : min(1.0, rho / seaLevelRho)
+        // Engines gain up to +14% thrust/Isp as ambient backpressure drops toward vacuum
+        let vacuumBonus = 1.0 + 0.14 * (1.0 - ambientPressureRatio)
+
         // Compute active stage thrust & propellant burn
         let stageInfo = activeStageEngineProperties()
         var currentThrust = 0.0
@@ -212,10 +220,11 @@ public final class RocketSimulator {
             // Smooth 0.35s ignition thrust ramp-up per stage
             let stageElapsed = max(0, time - stageIgnitionTime)
             let ramp = min(1.0, max(0.15, stageElapsed / 0.35))
-            currentThrust = stageInfo.thrust * ramp
+            currentThrust = stageInfo.thrust * ramp * vacuumBonus
             engineBurning = true
 
-            let burnRate = currentThrust / (stageInfo.effectiveIsp * StatsCalculator.g0)
+            let effectiveIspAtAlt = stageInfo.effectiveIsp * vacuumBonus
+            let burnRate = currentThrust / (effectiveIspAtAlt * StatsCalculator.g0)
             let fuelBurned = min(stageInfo.fuelAvailable, burnRate * dt)
             consumeFuelFromActiveStage(amount: fuelBurned)
 
@@ -233,12 +242,11 @@ public final class RocketSimulator {
         let rightY = -sinA
 
         // Relative velocity of rocket through air: v_rel = v_rocket - v_wind
-        let windX = environment.windSpeed * min(1.0, max(0.2, y / 30.0))
+        let windX = windSpeed(atAltitude: y)
         let relVx = vx - windX
         let relVy = vy
         let relSpeed = hypot(relVx, relVy)
 
-        let rho = environment.airDensity(atAltitude: y)
         let q = 0.5 * rho * relSpeed * relSpeed
 
         if q > maxQSeen { maxQSeen = q }
@@ -264,8 +272,16 @@ public final class RocketSimulator {
             let alpha = atan2(vLat, vAxial) // angle of attack
             let sinAlpha = sin(alpha)
 
-            // Axial + crossflow body drag opposite v_rel
-            let cd = aero.axialCd + 1.4 * sinAlpha * sinAlpha
+            // Axial + crossflow body drag + transonic Mach wave-drag rise
+            let machWaveDrag: Double
+            if let speedOfSound = speedOfSound(for: environment.body), speedOfSound > 0 {
+                let mach = relSpeed / speedOfSound
+                let diff = (mach - 1.0) / 0.22
+                machWaveDrag = 0.35 * exp(-diff * diff)
+            } else {
+                machWaveDrag = 0
+            }
+            let cd = aero.axialCd + machWaveDrag + 1.4 * sinAlpha * sinAlpha
             let bodyDrag = q * refArea * cd
             aeroForceX -= bodyDrag * (relVx / relSpeed)
             aeroForceY -= bodyDrag * (relVy / relSpeed)
@@ -337,9 +353,13 @@ public final class RocketSimulator {
         x += vx * dt
         y += vy * dt
 
+        // Off-axis engine thrust torque from lateral X offset in the 3D builder
+        let thrustTorque = currentThrust * (stageInfo.thrustLineX - aero.cgLateralX)
+        let netTorque = aeroTorque + thrustTorque
+
         // Rotational integration (launch rail guides rocket for first 4 meters)
         if y > 4.0 {
-            let angularAccel = aeroTorque / aero.momentOfInertia
+            let angularAccel = netTorque / aero.momentOfInertia
             angularVelocity += angularAccel * dt
             angularVelocity *= 0.9995
             angle += angularVelocity * dt
@@ -352,7 +372,7 @@ public final class RocketSimulator {
         if angle < -.pi { angle += 2 * .pi }
 
         // Detect aerodynamic tumble during ascent/powered flight
-        if !hasTumbled && !hasPassedApogee && chuteState == .stowed && abs(angle) > 1.35 {
+        if !hasTumbled && !hasPassedApogee && activeChuteDragArea <= 0 && abs(angle) > 1.35 {
             hasTumbled = true
             recordEvent(
                 .tumbleDetected,
@@ -532,23 +552,38 @@ public final class RocketSimulator {
         return StatsCalculator.computeMassAndBarrowman(resolved: resolved, fuelScaleByIndex: fuelScales)
     }
 
-    private func activeStageEngineProperties() -> (thrust: Double, effectiveIsp: Double, fuelAvailable: Double) {
-        guard activeStageIndex < stageGroups.count else { return (0, 0, 0) }
+    private func windSpeed(atAltitude altitude: Double) -> Double {
+        environment.windSpeed * min(1.0, max(0.2, altitude / 30.0))
+    }
+
+    private func speedOfSound(for body: CelestialBody) -> Double? {
+        switch body {
+        case .earth: return 343.0
+        case .mars: return 240.0
+        case .moon: return nil
+        }
+    }
+
+    private func activeStageEngineProperties() -> (thrust: Double, effectiveIsp: Double, fuelAvailable: Double, thrustLineX: Double) {
+        guard activeStageIndex < stageGroups.count else { return (0, 0, 0, 0) }
         let stageIndices = stageGroups[activeStageIndex]
         var totalThrust = 0.0
         var totalFlow = 0.0
         var fuelAvail = 0.0
+        var thrustWeightedX = 0.0
 
         for idx in stageIndices {
             guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { continue }
             if def.thrust > 0 && def.isp > 0 {
                 totalThrust += def.thrust
                 totalFlow += def.thrust / (def.isp * StatsCalculator.g0)
+                thrustWeightedX += def.thrust * design.parts[idx].offsetX
             }
             fuelAvail += fuelRemainingByPartIndex[idx] ?? 0
         }
         let isp = totalFlow > 0 ? totalThrust / (totalFlow * StatsCalculator.g0) : 0
-        return (totalThrust, isp, fuelAvail)
+        let lineX = totalThrust > 0 ? thrustWeightedX / totalThrust : 0
+        return (totalThrust, isp, fuelAvail, lineX)
     }
 
     private func consumeFuelFromActiveStage(amount: Double) {
@@ -578,7 +613,7 @@ public final class RocketSimulator {
 
     private func selectBestChute(from chutes: [PartDefinition]) -> PartDefinition? {
         guard !chutes.isEmpty else { return nil }
-        let relSpeed = hypot(vx - environment.windSpeed, vy)
+        let relSpeed = hypot(vx - windSpeed(atAltitude: y), vy)
         let safeChutes = chutes.filter { relSpeed <= $0.chuteMaxDeploySpeed }
         if let bestSafe = safeChutes.max(by: { $0.chuteDragArea < $1.chuteDragArea }) {
             return bestSafe

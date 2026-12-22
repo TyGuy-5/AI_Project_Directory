@@ -124,6 +124,34 @@ final class AppState {
         }
     }
 
+    func setPartOffset(for placedId: UUID, x: Double, y: Double, z: Double, recordUndo: Bool = true) {
+        let update: (inout RocketDesign) -> Void = { design in
+            guard let idx = design.parts.firstIndex(where: { $0.id == placedId }) else { return }
+            design.parts[idx].offsetX = min(max(x, -4.0), 4.0)
+            design.parts[idx].offsetY = min(max(y, -4.0), 4.0)
+            design.parts[idx].offsetZ = min(max(z, -4.0), 4.0)
+        }
+        if recordUndo {
+            mutateDesign(update)
+        } else {
+            update(&activeDesign)
+        }
+    }
+
+    func resetPartOffset(for placedId: UUID) {
+        setPartOffset(for: placedId, x: 0, y: 0, z: 0, recordUndo: true)
+    }
+
+    func resetAllPartOffsets() {
+        mutateDesign { design in
+            for idx in design.parts.indices {
+                design.parts[idx].offsetX = 0
+                design.parts[idx].offsetY = 0
+                design.parts[idx].offsetZ = 0
+            }
+        }
+    }
+
     func applySuggestedFix(_ fix: SuggestedFix) {
         mutateDesign { design in
             design = DiagnosticEngine.applyFix(fix.action, to: design, catalog: catalog)

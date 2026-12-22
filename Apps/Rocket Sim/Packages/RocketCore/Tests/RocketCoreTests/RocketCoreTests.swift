@@ -229,4 +229,45 @@ final class RocketCoreTests: XCTestCase {
         let record = sim.buildFlightRecord()
         XCTAssertEqual(record.missionEvaluation?.passed, true, "Controlled MECO should pass Mission 4 window.")
     }
+
+    // Verify new structural and design logic checks flag invalid stacks and 3D offsets.
+    func testDesignLogicChecksCatchBadDesigns() {
+        let badDesign = RocketDesign(
+            name: "Logic Check Test",
+            parts: [
+                PlacedPart(partId: "decoupler_mk1"),
+                PlacedPart(partId: "nose_ogive"),
+                PlacedPart(partId: "nose_ogive"),
+                PlacedPart(partId: "tank_small", offsetX: 1.8),
+                PlacedPart(partId: "decoupler_mk1"),
+                PlacedPart(partId: "chute_mk1"),
+                PlacedPart(partId: "tank_small"),
+                PlacedPart(partId: "engine_spark", offsetX: 0.4)
+            ]
+        )
+        let stats = StatsCalculator.calculate(design: badDesign, environment: .earthDefault, catalog: catalog)
+        let warningIds = Set(stats.warnings.map(\.id))
+
+        XCTAssertTrue(warningIds.contains("duplicate_nose"))
+        XCTAssertTrue(warningIds.contains("orphan_decoupler"))
+        XCTAssertTrue(warningIds.contains("buried_chute"))
+        XCTAssertTrue(warningIds.contains("detached_part"))
+        XCTAssertTrue(warningIds.contains("off_axis_engine"))
+    }
+
+    // Verify off-axis engine X offset introduces rotational torque during powered ascent.
+    func testOffAxisEngineAppliesTorque() {
+        let offAxis = RocketDesign(
+            name: "Off Axis",
+            parts: [
+                PlacedPart(partId: "nose_ogive"),
+                PlacedPart(partId: "tank_small"),
+                PlacedPart(partId: "fin_small", symmetry: 4),
+                PlacedPart(partId: "engine_spark", offsetX: 0.5)
+            ]
+        )
+        let sim = RocketSimulator(design: offAxis, environment: .earthCalm, seed: 42, catalog: catalog)
+        for _ in 0..<(120 * 3) { sim.step() }
+        XCTAssertGreaterThan(abs(sim.angle), 0.1, "Off-axis engine thrust must rotate the rocket.")
+    }
 }

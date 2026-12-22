@@ -160,6 +160,7 @@ public enum StatsCalculator {
         public let referenceDiameter: Double
         public let cgWet: Double
         public let cgDry: Double
+        public let cgLateralX: Double
         public let cp: Double
         public let totalCnAlpha: Double
         public let axialCd: Double
@@ -197,19 +198,23 @@ public enum StatsCalculator {
         var fuelMass = 0.0
         var wetMoment = 0.0
         var dryMoment = 0.0
+        var lateralMomentX = 0.0
 
         var sumCnAlpha = 0.0
         var sumCnX = 0.0
         var axialCd = 0.0
 
         // Track item centers for moment of inertia
-        var partCentroids: [(mass: Double, x: Double, h: Double)] = []
+        var partCentroids: [(mass: Double, y: Double, x: Double, h: Double)] = []
 
         for item in resolved {
             let def = item.def
             let h = def.height
-            let leadingEdge = cursorY
+            // In the 3D builder +offsetY moves a part UP toward the nose (-cursorY)
+            let leadingEdge = cursorY - item.placed.offsetY
             let center = leadingEdge + h * 0.5
+            let latX = item.placed.offsetX
+            let latDist = hypot(item.placed.offsetX, item.placed.offsetZ)
 
             let dMass = partDryMass(item.placed, def)
             let fuelFactor = fuelScaleByIndex?[item.index] ?? 1.0
@@ -221,9 +226,12 @@ public enum StatsCalculator {
             wetMass += totalPartMass
             dryMoment += dMass * center
             wetMoment += totalPartMass * center
-            partCentroids.append((totalPartMass, center, h))
+            lateralMomentX += totalPartMass * latX
+            partCentroids.append((totalPartMass, center, latX, h))
 
-            axialCd += def.dragCoeff
+            // Base drag + parasitic drag penalty if part protrudes laterally off the stack
+            let protrusionDrag = latDist > refDiameter * 0.15 ? min(0.65, (latDist / refDiameter) * 0.32) : 0
+            axialCd += def.dragCoeff + protrusionDrag
 
             // Barrowman aerodynamic lifting surfaces
             if def.category == .nose {
@@ -264,12 +272,14 @@ public enum StatsCalculator {
 
         let cgWet = wetMass > 0 ? wetMoment / wetMass : cursorY * 0.5
         let cgDry = dryMass > 0 ? dryMoment / dryMass : cursorY * 0.5
+        let cgLateralX = wetMass > 0 ? lateralMomentX / wetMass : 0
         let cp = sumCnX / sumCnAlpha
 
-        // Moment of inertia about pitch axis through CG: sum(m * (d^2 + h^2/12 + R^2/4))
+        // Moment of inertia about pitch axis through CG (includes lateral X offset via parallel axis theorem)
         let inertia = max(50.0, partCentroids.reduce(0.0) { acc, p in
-            let dist = p.x - cgWet
-            return acc + p.mass * (dist * dist + (p.h * p.h) / 12.0 + (radius * radius) / 4.0)
+            let distY = p.y - cgWet
+            let distX = p.x - cgLateralX
+            return acc + p.mass * (distY * distY + distX * distX + (p.h * p.h) / 12.0 + (radius * radius) / 4.0)
         })
 
         return AeroProperties(
@@ -280,6 +290,7 @@ public enum StatsCalculator {
             referenceDiameter: refDiameter,
             cgWet: cgWet,
             cgDry: cgDry,
+            cgLateralX: cgLateralX,
             cp: cp,
             totalCnAlpha: sumCnAlpha,
             axialCd: max(0.20, axialCd),
@@ -367,6 +378,94 @@ public enum StatsCalculator {
                 id: "no_nose", severity: .info,
                 title: "Missing Nose Cone",
                 detail: "Adding a nose cone lowers drag and helps stabilize flight."
+            ))
+        }
+
+        // --- Structural & Design Logic Checks ---
+
+        // 1. Multiple nose cones
+        let noseCount = resolved.filter { $0.def.category == .nose }.count
+        if noseCount > 1 {
+            warnings.append(PreflightWarning(
+                id: "duplicate_nose", severity: .caution,
+                title: "Multiple Nose Cones",
+                detail: "Found \(noseCount) nose cones. Extra noses add dead mass and drag."
+            ))
+        }
+
+        // 2. Orphan decoupler at top or bottom of stack
+        if resolved.first?.def.category == .decoupler || resolved.last?.def.category == .decoupler {
+            warnings.append(PreflightWarning(
+                id: "orphan_decoupler", severity: .caution,
+                title: "Orphan Decoupler",
+                detail: "A decoupler should sit between two stages, not at the tip or tail."
+            ))
+        }
+
+        // 3. Parachute buried in a lower stage (dropped before recovery)
+        if hasChute && stages.count > 1 {
+            let topStageIndices = Set(stages.last?.partIndices ?? [])
+            let topHasChute = resolved.contains { topStageIndices.contains($0.index) && $0.def.category == .chute }
+            if !topHasChute {
+                warnings.append(PreflightWarning(
+                    id: "buried_chute", severity: .critical,
+                    title: "Chute in Dropped Stage",
+                    detail: "Move your parachute above the decoupler so it stays with the recovery stage."
+                ))
+            }
+        }
+
+        // 4. Per-stage fuel/engine pairing & inverted engine order
+        for stage in stages {
+            let stageItems = stage.partIndices.compactMap { idx in resolved.first { $0.index == idx } }
+            let hasEngine = stageItems.contains { $0.def.category == .engine }
+            let hasFuel = stageItems.contains { $0.def.fuelMass > 0 }
+            if hasEngine && !hasFuel && stage.stageNumber > 1 {
+                warnings.append(PreflightWarning(
+                    id: "upper_no_fuel_\(stage.stageNumber)", severity: .caution,
+                    title: "Stage \(stage.stageNumber) Missing Fuel",
+                    detail: "Stage \(stage.stageNumber) has an engine but no fuel tank."
+                ))
+            }
+            if hasFuel && !hasEngine && stage.stageNumber > 1 {
+                warnings.append(PreflightWarning(
+                    id: "upper_no_engine_\(stage.stageNumber)", severity: .info,
+                    title: "Stage \(stage.stageNumber) Fuel Unused",
+                    detail: "Stage \(stage.stageNumber) carries a tank with no engine."
+                ))
+            }
+            if let firstEnginePos = stageItems.firstIndex(where: { $0.def.category == .engine }),
+               let lastTankPos = stageItems.lastIndex(where: { $0.def.category == .tank }),
+               firstEnginePos < lastTankPos {
+                warnings.append(PreflightWarning(
+                    id: "engine_above_tank_\(stage.stageNumber)", severity: .caution,
+                    title: "Engine Above Tank (Stage \(stage.stageNumber))",
+                    detail: "Place fuel tanks above the engine for proper inline stacking."
+                ))
+            }
+        }
+
+        // 5. 3D XYZ structural checks (floating parts & off-axis engine torque)
+        let detachedParts = resolved.filter { item in
+            hypot(item.placed.offsetX, item.placed.offsetZ) > aero.referenceDiameter * 0.75
+                || abs(item.placed.offsetY) > 0.45
+        }
+        if !detachedParts.isEmpty {
+            warnings.append(PreflightWarning(
+                id: "detached_part", severity: .caution,
+                title: "Detached Part (\(detachedParts.count))",
+                detail: "One or more parts are offset far from the rocket stack. Use Snap Stack if unintended."
+            ))
+        }
+
+        let offAxisEngines = resolved.filter { item in
+            item.def.category == .engine && hypot(item.placed.offsetX, item.placed.offsetZ) > 0.08
+        }
+        if !offAxisEngines.isEmpty {
+            warnings.append(PreflightWarning(
+                id: "off_axis_engine", severity: .critical,
+                title: "Off-Axis Engine Torque",
+                detail: "Engine is shifted off-centerline (X/Z), which induces spin/flip torque during thrust."
             ))
         }
 

@@ -77,6 +77,20 @@ struct PartPalette: View {
                             .blueprintCard()
                         }
                         .buttonStyle(.plain)
+                        .draggable(part.id) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "plus.circle.fill")
+                                    .foregroundStyle(BlueprintTheme.accentCyan)
+                                Text(part.name)
+                                    .font(.caption.bold())
+                                    .foregroundStyle(BlueprintTheme.textPrimary)
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(BlueprintTheme.panel)
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(BlueprintTheme.accentCyan, lineWidth: 1.5))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
                     }
                 }
                 .padding(.horizontal, 12)

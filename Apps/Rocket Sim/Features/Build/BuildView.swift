@@ -6,6 +6,7 @@ struct BuildView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var selectedPartId: UUID?
+    @State private var is3DMode = true
     @State private var showPartsSheet = false
     @State private var showStatsSheet = false
     @State private var showHangarSheet = false
@@ -14,21 +15,21 @@ struct BuildView: View {
         NavigationStack {
             Group {
                 if sizeClass == .regular {
-                    // iPad 3-column layout: Palette | Blueprint | Stats
+                    // iPad 3-column layout: Palette | Blueprint / 3D XYZ | Stats
                     HStack(spacing: 0) {
                         PartPalette()
                             .frame(width: 280)
                         Divider().background(BlueprintTheme.panelBorder)
-                        BlueprintCanvas(selectedPartId: $selectedPartId)
+                        canvasView
                             .frame(maxWidth: .infinity)
                         Divider().background(BlueprintTheme.panelBorder)
                         StatsPanel(selectedPartId: $selectedPartId)
                             .frame(width: 300)
                     }
                 } else {
-                    // iPhone layout: full-screen blueprint + quick bottom bar to sheets
+                    // iPhone layout: full-screen canvas + quick bottom bar to sheets
                     ZStack(alignment: .bottom) {
-                        BlueprintCanvas(selectedPartId: $selectedPartId)
+                        canvasView
 
                         compactBottomControls
                     }
@@ -53,6 +54,14 @@ struct BuildView: View {
                 }
 
                 ToolbarItemGroup(placement: .topBarTrailing) {
+                    Picker("View Mode", selection: $is3DMode) {
+                        Text("2D").tag(false)
+                        Text("3D").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 82)
+                    .accessibilityLabel("Switch between 2D blueprint and 3D XYZ builder")
+
                     Button {
                         showHangarSheet = true
                     } label: {
@@ -99,6 +108,15 @@ struct BuildView: View {
             .sheet(isPresented: $showHangarSheet) {
                 SavedDesignsSheet()
             }
+        }
+    }
+
+    @ViewBuilder
+    private var canvasView: some View {
+        if is3DMode {
+            Rocket3DCanvas(selectedPartId: $selectedPartId)
+        } else {
+            BlueprintCanvas(selectedPartId: $selectedPartId)
         }
     }
 

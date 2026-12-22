@@ -219,6 +219,24 @@ public enum DiagnosticEngine {
         var fixes: [SuggestedFix] = []
         let hasFins = design.parts.contains { catalog.part(id: $0.partId)?.category == .fin }
 
+        // If the design already has fins, first check if moving them to the tail improves stability
+        if hasFins {
+            let movedDesign = applyFix(.moveFinsToTail, to: design, catalog: catalog)
+            let movedStats = StatsCalculator.calculate(design: movedDesign, environment: environment, catalog: catalog)
+            if movedStats.stabilityMarginCalibers > stats.stabilityMarginCalibers + 0.1 {
+                fixes.append(SuggestedFix(
+                    id: "fix_move_fins_tail",
+                    buttonTitle: "Move Fins to Tail",
+                    previewDetail: String(
+                        format: "Margin: %.2f cal → %.2f cal",
+                        stats.stabilityMarginCalibers,
+                        movedStats.stabilityMarginCalibers
+                    ),
+                    action: .moveFinsToTail
+                ))
+            }
+        }
+
         let finId = hasFins ? "fin_large" : "fin_small"
         let action: SuggestedFixAction = .addFins(partId: finId, symmetry: 4)
         let previewDesign = applyFix(action, to: design, catalog: catalog)
