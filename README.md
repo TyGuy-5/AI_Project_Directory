@@ -40,3 +40,22 @@ AI_Project_Directory/
 | **`Personal website/`** | HTML, CSS, JavaScript | Personal web page | `Personal website/index.html` |
 | **`Recipies/`** | HTML, JS, JSON | Recipe collection, editor, and kitchen conversions | `Recipies/index.html` |
 | **`TyGuy-5.github.io/`** | Quarto (`.qmd`, SCSS) | GitHub Pages site (`docs/` build output) | `TyGuy-5.github.io/_quarto.yml` |
+
+## Packing apps with Repomix
+
+Each independently buildable app has its config in `repomix/configs/`. From the
+repository root, use the central helper to pack one app or all apps; Repomix runs
+through `npx` and needs Node.js/npm:
+
+```bash
+./repomix/pack-apps.sh --list
+./repomix/pack-apps.sh jarvis
+./repomix/pack-apps.sh --all
+```
+
+The generated `repomix-output.xml` is written inside each app directory and
+ignored by Git. App identifiers are `app-library`, `jarvis`, `jarvis-ios`,
+`gamesim`, `offline-maps`, `omnisuite`, `rocket-sim`, `sensor-hub`,
+`cookbook`, `local-media-viewer`, `personal-website`, `recipies`, and
+`portfolio`. Configurations keep Repomix's security checks enabled and exclude
+build products and app-specific private or bulky data where appropriate.

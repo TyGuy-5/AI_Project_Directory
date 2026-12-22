@@ -1,0 +1,39 @@
+{
+  "$schema": "https://repomix.com/schemas/latest/schema.json",
+  "input": {
+    "maxFileSize": 50000000
+  },
+  "output": {
+    "filePath": "repomix-output.xml",
+    "style": "xml",
+    "headerText": "J.A.R.V.I.S. local assistant: a Python CLI and Flask web interface. Private settings, local memories, captured media, logs, and Python bytecode are excluded.",
+    "fileSummary": true,
+    "directoryStructure": true,
+    "files": true,
+    "truncateBase64": true,
+    "tokenCountTree": true,
+    "git": {
+      "includeDiffs": false,
+      "includeLogs": false
+    }
+  },
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "repomix-output.*",
+      "**/.env",
+      "**/.env.*",
+      "config/settings.yaml",
+      "memory/**",
+      "voice/audio/**",
+      "vision/faces/**",
+      "**/__pycache__/**",
+      "**/*.py[cod]",
+      "**/*.log"
+    ]
+  },
+  "security": {
+    "enableSecurityCheck": true
+  }
+}
