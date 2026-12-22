@@ -5,11 +5,16 @@ import RocketCore
 /// Pure visual renderer of RocketSimulator state. SpriteKit's built-in physics stay disabled.
 final class FlightScene: SKScene {
     private let worldNode = SKNode()
+    private let starsNode = SKNode()
     private let rocketNode = SKNode()
     private let rocketBodyNode = SKNode()
     private let flameNode = SKShapeNode()
+    private let flameCoreNode = SKShapeNode()
+    private let machConeNode = SKShapeNode()
     private let chuteNode = SKNode()
+    private let apogeeMarkerNode = SKNode()
     private let groundNode = SKShapeNode()
+    private let horizonGlowNode = SKShapeNode()
     private let padTowerNode = SKShapeNode()
     private let trailNode = SKShapeNode()
     private let ghostTrailNode = SKShapeNode()
@@ -18,9 +23,13 @@ final class FlightScene: SKScene {
 
     private var catalog: PartCatalog = .default
     private var lastRenderedPartIndices: [Int] = []
+    private var lastChuteIsMain: Bool?
     private var trailPoints: [CGPoint] = []
     private let pixelsPerMeter: CGFloat = 14.0
     private var currentBody: CelestialBody = .earth
+    private var rocketHeightPx: CGFloat = 90
+    private var smokeCounter = 0
+    private var apogeeMarkerPlaced = false
 
     override func didMove(to view: SKView) {
         physicsWorld.gravity = .zero
@@ -37,35 +46,48 @@ final class FlightScene: SKScene {
         camera = cameraNode
         addChild(cameraNode)
 
+        // Camera-attached starfield that fades in with altitude (always visible on Moon)
+        setupStarfield()
+        cameraNode.addChild(starsNode)
+
+        // Subtle atmospheric horizon glow
+        horizonGlowNode.path = CGPath(rect: CGRect(x: -40000, y: 0, width: 80000, height: 1800), transform: nil)
+        horizonGlowNode.fillColor = UIColor.cyan.withAlphaComponent(0.06)
+        horizonGlowNode.strokeColor = .clear
+        horizonGlowNode.zPosition = -2
+        worldNode.addChild(horizonGlowNode)
+
         // Ground plane
         groundNode.path = CGPath(rect: CGRect(x: -40000, y: -400, width: 80000, height: 400), transform: nil)
         groundNode.fillColor = groundColor(for: currentBody)
-        groundNode.strokeColor = .cyan.withAlphaComponent(0.35)
-        groundNode.lineWidth = 2
+        groundNode.strokeColor = .cyan.withAlphaComponent(0.45)
+        groundNode.lineWidth = 2.5
         worldNode.addChild(groundNode)
 
-        // Launch pad & rail
+        // Launch pad & gantry tower
         let towerPath = CGMutablePath()
-        towerPath.addRect(CGRect(x: -42, y: 0, width: 84, height: 10))
-        towerPath.addRect(CGRect(x: -24, y: 10, width: 6, height: 120))
+        towerPath.addRect(CGRect(x: -48, y: 0, width: 96, height: 10))
+        towerPath.addRect(CGRect(x: -26, y: 10, width: 7, height: 135))
+        towerPath.addRect(CGRect(x: -19, y: 55, width: 16, height: 4))
+        towerPath.addRect(CGRect(x: -19, y: 110, width: 16, height: 4))
         padTowerNode.path = towerPath
-        padTowerNode.fillColor = UIColor(white: 0.35, alpha: 1)
-        padTowerNode.strokeColor = UIColor.cyan.withAlphaComponent(0.5)
+        padTowerNode.fillColor = UIColor(white: 0.36, alpha: 1)
+        padTowerNode.strokeColor = UIColor.cyan.withAlphaComponent(0.55)
         padTowerNode.lineWidth = 1.5
         worldNode.addChild(padTowerNode)
 
-        // Altitude markers every 500 m up to 25 km
-        for meters in stride(from: 500, through: 25000, by: 500) {
+        // Altitude markers every 500 m up to 30 km
+        for meters in stride(from: 500, through: 30000, by: 500) {
             let yPx = CGFloat(meters) * pixelsPerMeter
-            let line = SKShapeNode(rectOf: CGSize(width: 24000, height: 1))
-            line.fillColor = UIColor.cyan.withAlphaComponent(0.08)
+            let line = SKShapeNode(rectOf: CGSize(width: 28000, height: 1))
+            line.fillColor = UIColor.cyan.withAlphaComponent(meters % 2000 == 0 ? 0.14 : 0.07)
             line.strokeColor = .clear
             line.position = CGPoint(x: 0, y: yPx)
             altitudeMarkersNode.addChild(line)
 
             let label = SKLabelNode(fontNamed: "Menlo-Bold")
             label.fontSize = 18
-            label.fontColor = UIColor.cyan.withAlphaComponent(0.35)
+            label.fontColor = UIColor.cyan.withAlphaComponent(0.40)
             label.text = meters >= 1000 ? String(format: "%.1f km", Double(meters) / 1000.0) : "\(meters) m"
             label.horizontalAlignmentMode = .left
             label.position = CGPoint(x: 90, y: yPx + 6)
@@ -79,10 +101,27 @@ final class FlightScene: SKScene {
         ghostTrailNode.zPosition = 2
         worldNode.addChild(ghostTrailNode)
 
-        trailNode.strokeColor = UIColor.cyan.withAlphaComponent(0.75)
-        trailNode.lineWidth = 3.0
+        trailNode.strokeColor = UIColor.cyan.withAlphaComponent(0.82)
+        trailNode.lineWidth = 3.2
         trailNode.zPosition = 3
         worldNode.addChild(trailNode)
+
+        // Apogee marker pin (hidden until apogee reached)
+        let pinDot = SKShapeNode(circleOfRadius: 10)
+        pinDot.fillColor = UIColor.systemYellow
+        pinDot.strokeColor = .black
+        pinDot.lineWidth = 2
+        apogeeMarkerNode.addChild(pinDot)
+        let pinLabel = SKLabelNode(fontNamed: "Menlo-Bold")
+        pinLabel.name = "apogeeLabel"
+        pinLabel.fontSize = 18
+        pinLabel.fontColor = UIColor.systemYellow
+        pinLabel.horizontalAlignmentMode = .left
+        pinLabel.position = CGPoint(x: 16, y: -6)
+        apogeeMarkerNode.addChild(pinLabel)
+        apogeeMarkerNode.isHidden = true
+        apogeeMarkerNode.zPosition = 8
+        worldNode.addChild(apogeeMarkerNode)
 
         // Rocket assembly node
         rocketNode.zPosition = 10
@@ -90,10 +129,32 @@ final class FlightScene: SKScene {
         rocketNode.addChild(chuteNode)
         rocketNode.addChild(flameNode)
         rocketNode.addChild(rocketBodyNode)
+        rocketNode.addChild(machConeNode)
 
-        buildChuteGraphic()
         buildFlameGraphic()
+        buildMachConeGraphic()
         cameraNode.position = CGPoint(x: 0, y: 120)
+    }
+
+    private func setupStarfield() {
+        starsNode.removeAllChildren()
+        starsNode.zPosition = -10
+        var seed: UInt64 = 0x5EED_1234
+        func nextRand() -> CGFloat {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return CGFloat((seed >> 33) & 0xFFFF) / CGFloat(0xFFFF)
+        }
+        for _ in 0..<90 {
+            let star = SKShapeNode(circleOfRadius: nextRand() * 1.6 + 0.6)
+            star.fillColor = UIColor.white.withAlphaComponent(nextRand() * 0.65 + 0.35)
+            star.strokeColor = .clear
+            star.position = CGPoint(
+                x: (nextRand() - 0.5) * 1400,
+                y: (nextRand() - 0.5) * 1800
+            )
+            starsNode.addChild(star)
+        }
+        starsNode.alpha = 0
     }
 
     func configure(
@@ -107,9 +168,17 @@ final class FlightScene: SKScene {
         self.trailPoints.removeAll()
         self.trailNode.path = nil
         self.lastRenderedPartIndices.removeAll()
+        self.lastChuteIsMain = nil
+        self.apogeeMarkerPlaced = false
+        self.apogeeMarkerNode.isHidden = true
 
         groundNode.fillColor = groundColor(for: environment.body)
+        horizonGlowNode.isHidden = (environment.body == .moon)
+        horizonGlowNode.fillColor = environment.body == .mars
+            ? UIColor(red: 0.72, green: 0.32, blue: 0.20, alpha: 0.08)
+            : UIColor.cyan.withAlphaComponent(0.06)
         backgroundColor = skyColor(for: environment.body, altitude: 0)
+        starsNode.alpha = environment.body == .moon ? 0.9 : 0.0
 
         // Draw Ghost trajectory if available
         if let ghost = ghostRecord, !ghost.telemetry.isEmpty {
@@ -127,6 +196,7 @@ final class FlightScene: SKScene {
         rocketNode.position = CGPoint(x: 0, y: 10)
         rocketNode.zRotation = 0
         flameNode.isHidden = true
+        machConeNode.isHidden = true
         chuteNode.isHidden = true
         cameraNode.position = CGPoint(x: 0, y: 120)
         cameraNode.setScale(1.0)
@@ -147,18 +217,47 @@ final class FlightScene: SKScene {
         // SpriteKit +zRotation is counter-clockwise; simulator +angle is clockwise
         rocketNode.zRotation = -CGFloat(simulator.angle)
 
-        // Flame state (respect Reduce Motion by disabling flicker jitter)
+        let reduceMotion = UIAccessibility.isReduceMotionEnabled
+
+        // Flame state scaled by throttle + flicker jitter (respecting Reduce Motion)
         let burning = isStaticFiring || (simulator.telemetry.last?.engineBurning ?? false)
         flameNode.isHidden = !burning
         if burning {
-            flameNode.yScale = UIAccessibility.isReduceMotionEnabled
-                ? 1.0
-                : CGFloat.random(in: 0.85...1.25)
+            let throttleScale = CGFloat(max(0.25, isStaticFiring ? 1.0 : simulator.throttle))
+            let flicker = reduceMotion ? 1.0 : CGFloat.random(in: 0.85...1.22)
+            flameNode.yScale = throttleScale * flicker
+            flameNode.xScale = 0.7 + 0.3 * throttleScale
+
+            // Spawn smoke puffs while climbing low in atmosphere
+            if !reduceMotion && simulator.environment.body != .moon && simulator.y < 1400 {
+                smokeCounter += 1
+                if smokeCounter % 3 == 0 {
+                    spawnSmokePuff(at: pos, angle: rocketNode.zRotation)
+                }
+            }
         }
 
-        // Parachute canopy state
-        chuteNode.isHidden = (simulator.chuteState != .deployed)
-        if simulator.chuteState == .deployed {
+        // Transonic Mach vapor cone around Mach 0.88 ... 1.12
+        let showMach = simulator.environment.body != .moon
+            && simulator.currentDynamicPressure > 500
+            && simulator.currentMach >= 0.88
+            && simulator.currentMach <= 1.14
+        machConeNode.isHidden = !showMach
+        if showMach {
+            let intensity = max(0.0, 1.0 - abs(simulator.currentMach - 1.0) / 0.14)
+            machConeNode.alpha = CGFloat(intensity * 0.65)
+            machConeNode.position = CGPoint(x: 0, y: rocketHeightPx * 0.62)
+        }
+
+        // Parachute canopy state (distinct visual for Drogue vs Main)
+        let chuteDeployed = (simulator.chuteState == .deployed)
+        chuteNode.isHidden = !chuteDeployed
+        if chuteDeployed {
+            let isMain = simulator.isMainChuteActive
+            if lastChuteIsMain != isMain {
+                lastChuteIsMain = isMain
+                buildChuteGraphic(isMain: isMain)
+            }
             chuteNode.zRotation = -rocketNode.zRotation * 0.6
         }
 
@@ -178,10 +277,24 @@ final class FlightScene: SKScene {
             }
         }
 
-        // Dynamic sky color & smooth zoom-out at altitude
+        // Drop apogee marker pin once apogee is passed
+        if simulator.hasPassedApogee && !apogeeMarkerPlaced && simulator.maxAltitude > 20 {
+            apogeeMarkerPlaced = true
+            apogeeMarkerNode.position = pos
+            if let label = apogeeMarkerNode.childNode(withName: "apogeeLabel") as? SKLabelNode {
+                label.text = simulator.maxAltitude >= 1000
+                    ? String(format: "APOGEE %.2f km", simulator.maxAltitude / 1000.0)
+                    : "APOGEE \(Int(simulator.maxAltitude)) m"
+            }
+            apogeeMarkerNode.isHidden = false
+        }
+
+        // Dynamic sky color, starfield fade-in, & smooth zoom-out at altitude
         backgroundColor = skyColor(for: simulator.environment.body, altitude: simulator.y)
-        let targetScale = CGFloat(min(4.2, max(1.0, 1.0 + simulator.y / 2500.0)))
+        starsNode.alpha = starOpacity(for: simulator.environment.body, altitude: simulator.y)
+        let targetScale = CGFloat(min(4.8, max(1.0, 1.0 + simulator.y / 2500.0)))
         cameraNode.setScale(cameraNode.xScale + (targetScale - cameraNode.xScale) * 0.08)
+        starsNode.setScale(cameraNode.xScale)
         let targetCam = CGPoint(x: pos.x, y: max(120 * targetScale, pos.y + 40 * targetScale))
         cameraNode.position = CGPoint(
             x: cameraNode.position.x + (targetCam.x - cameraNode.position.x) * 0.25,
@@ -200,105 +313,174 @@ final class FlightScene: SKScene {
         }
 
         let totalHeightPx = items.reduce(CGFloat(0)) { $0 + CGFloat($1.1.height) * pixelsPerMeter }
+        rocketHeightPx = max(40, totalHeightPx)
         var cursorY = totalHeightPx
 
-        for (_, def) in items {
+        for (placed, def) in items {
             let h = CGFloat(def.height) * pixelsPerMeter
             let w = CGFloat(def.diameter) * pixelsPerMeter
-            let bottomY = cursorY - h
+            let offsetX = CGFloat(placed.offsetX) * pixelsPerMeter
+            let offsetY = CGFloat(placed.offsetY) * pixelsPerMeter
+            let bottomY = cursorY - h + offsetY
+            let topY = cursorY + offsetY
+
+            let partGroup = SKNode()
+            partGroup.position = CGPoint(x: offsetX, y: 0)
             let partShape = SKShapeNode()
 
             switch def.category {
             case .nose:
                 let p = CGMutablePath()
-                p.move(to: CGPoint(x: 0, y: cursorY))
-                p.addLine(to: CGPoint(x: w / 2, y: bottomY))
+                p.move(to: CGPoint(x: 0, y: topY))
+                p.addQuadCurve(to: CGPoint(x: w / 2, y: bottomY), control: CGPoint(x: w / 2, y: topY - h * 0.35))
                 p.addLine(to: CGPoint(x: -w / 2, y: bottomY))
+                p.addQuadCurve(to: CGPoint(x: 0, y: topY), control: CGPoint(x: -w / 2, y: topY - h * 0.35))
                 p.closeSubpath()
                 partShape.path = p
-                partShape.fillColor = UIColor(red: 0.85, green: 0.92, blue: 0.98, alpha: 1)
+                partShape.fillColor = UIColor(red: 0.88, green: 0.94, blue: 1.0, alpha: 1)
 
             case .chute:
                 partShape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
                 partShape.fillColor = UIColor.systemOrange
+                let stripe = SKShapeNode(rect: CGRect(x: -w / 2, y: bottomY + h * 0.38, width: w, height: h * 0.24))
+                stripe.fillColor = .white
+                stripe.strokeColor = .clear
+                partGroup.addChild(stripe)
 
             case .tank:
                 partShape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
-                partShape.fillColor = UIColor(red: 0.72, green: 0.82, blue: 0.92, alpha: 1)
+                partShape.fillColor = UIColor(red: 0.74, green: 0.84, blue: 0.94, alpha: 1)
+                let bandTop = SKShapeNode(rect: CGRect(x: -w / 2, y: topY - 3, width: w, height: 3))
+                bandTop.fillColor = UIColor(red: 0.16, green: 0.26, blue: 0.38, alpha: 1)
+                bandTop.strokeColor = .clear
+                partGroup.addChild(bandTop)
+                let bandBot = SKShapeNode(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: 3))
+                bandBot.fillColor = UIColor(red: 0.16, green: 0.26, blue: 0.38, alpha: 1)
+                bandBot.strokeColor = .clear
+                partGroup.addChild(bandBot)
 
             case .decoupler:
                 partShape.path = CGPath(rect: CGRect(x: -w * 0.54, y: bottomY, width: w * 1.08, height: h), transform: nil)
-                partShape.fillColor = UIColor.systemYellow
+                partShape.fillColor = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1)
 
             case .fin:
+                let spanPx = max(w * 0.5, CGFloat(def.finSpan) * pixelsPerMeter)
+                let rootPx = min(h, max(h * 0.4, CGFloat(def.finRootChord) * pixelsPerMeter))
+                let tipPx = min(rootPx, max(h * 0.2, CGFloat(def.finTipChord) * pixelsPerMeter))
                 let p = CGMutablePath()
                 p.addRect(CGRect(x: -w / 2, y: bottomY, width: w, height: h))
                 // Left fin
-                p.move(to: CGPoint(x: -w / 2, y: cursorY))
-                p.addLine(to: CGPoint(x: -w * 1.35, y: bottomY))
+                p.move(to: CGPoint(x: -w / 2, y: bottomY + rootPx))
+                p.addLine(to: CGPoint(x: -w / 2 - spanPx, y: bottomY + tipPx))
+                p.addLine(to: CGPoint(x: -w / 2 - spanPx, y: bottomY))
                 p.addLine(to: CGPoint(x: -w / 2, y: bottomY))
                 p.closeSubpath()
                 // Right fin
-                p.move(to: CGPoint(x: w / 2, y: cursorY))
-                p.addLine(to: CGPoint(x: w * 1.35, y: bottomY))
+                p.move(to: CGPoint(x: w / 2, y: bottomY + rootPx))
+                p.addLine(to: CGPoint(x: w / 2 + spanPx, y: bottomY + tipPx))
+                p.addLine(to: CGPoint(x: w / 2 + spanPx, y: bottomY))
                 p.addLine(to: CGPoint(x: w / 2, y: bottomY))
                 p.closeSubpath()
                 partShape.path = p
-                partShape.fillColor = UIColor(red: 0.18, green: 0.65, blue: 0.90, alpha: 1)
+                partShape.fillColor = UIColor(red: 0.20, green: 0.72, blue: 0.95, alpha: 1)
 
             case .engine:
                 let p = CGMutablePath()
-                p.move(to: CGPoint(x: -w * 0.25, y: cursorY))
-                p.addLine(to: CGPoint(x: w * 0.25, y: cursorY))
-                p.addLine(to: CGPoint(x: w * 0.45, y: bottomY))
-                p.addLine(to: CGPoint(x: -w * 0.45, y: bottomY))
+                p.move(to: CGPoint(x: -w * 0.24, y: topY))
+                p.addLine(to: CGPoint(x: w * 0.24, y: topY))
+                p.addLine(to: CGPoint(x: w * 0.46, y: bottomY))
+                p.addLine(to: CGPoint(x: -w * 0.46, y: bottomY))
                 p.closeSubpath()
                 partShape.path = p
-                partShape.fillColor = UIColor.darkGray
+                partShape.fillColor = UIColor(white: 0.30, alpha: 1)
             }
 
             partShape.strokeColor = UIColor(red: 0.06, green: 0.12, blue: 0.20, alpha: 1)
             partShape.lineWidth = 1.2
-            rocketBodyNode.addChild(partShape)
-            cursorY = bottomY
+            partGroup.addChild(partShape)
+            rocketBodyNode.addChild(partGroup)
+            cursorY -= h
         }
 
         chuteNode.position = CGPoint(x: 0, y: totalHeightPx)
         flameNode.position = CGPoint(x: 0, y: 0)
     }
 
-    private func buildChuteGraphic() {
+    private func buildChuteGraphic(isMain: Bool) {
         chuteNode.removeAllChildren()
+        let radius: CGFloat = isMain ? 44 : 24
+        let height: CGFloat = isMain ? 68 : 44
+
         let lines = CGMutablePath()
         lines.move(to: .zero)
-        lines.addLine(to: CGPoint(x: -34, y: 58))
+        lines.addLine(to: CGPoint(x: -radius * 0.92, y: height))
         lines.move(to: .zero)
-        lines.addLine(to: CGPoint(x: 34, y: 58))
+        lines.addLine(to: CGPoint(x: 0, y: height + radius * 0.15))
+        lines.move(to: .zero)
+        lines.addLine(to: CGPoint(x: radius * 0.92, y: height))
         let cords = SKShapeNode(path: lines)
         cords.strokeColor = .white.withAlphaComponent(0.75)
         cords.lineWidth = 1.2
         chuteNode.addChild(cords)
 
         let dome = CGMutablePath()
-        dome.addArc(center: CGPoint(x: 0, y: 58), radius: 36, startAngle: 0, endAngle: .pi, clockwise: false)
+        dome.addArc(center: CGPoint(x: 0, y: height), radius: radius, startAngle: 0, endAngle: .pi, clockwise: false)
         dome.closeSubpath()
         let canopy = SKShapeNode(path: dome)
-        canopy.fillColor = UIColor.systemOrange
+        canopy.fillColor = isMain ? UIColor.systemOrange : UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1)
         canopy.strokeColor = .white
-        canopy.lineWidth = 1.5
+        canopy.lineWidth = 1.6
         chuteNode.addChild(canopy)
     }
 
     private func buildFlameGraphic() {
         let p = CGMutablePath()
-        p.move(to: CGPoint(x: -7, y: 0))
-        p.addLine(to: CGPoint(x: 7, y: 0))
-        p.addLine(to: CGPoint(x: 0, y: -42))
+        p.move(to: CGPoint(x: -8, y: 0))
+        p.addLine(to: CGPoint(x: 8, y: 0))
+        p.addLine(to: CGPoint(x: 0, y: -48))
         p.closeSubpath()
         flameNode.path = p
         flameNode.fillColor = UIColor.systemOrange
         flameNode.strokeColor = UIColor.systemYellow
         flameNode.lineWidth = 2
+
+        let core = CGMutablePath()
+        core.move(to: CGPoint(x: -4, y: 0))
+        core.addLine(to: CGPoint(x: 4, y: 0))
+        core.addLine(to: CGPoint(x: 0, y: -26))
+        core.closeSubpath()
+        flameCoreNode.path = core
+        flameCoreNode.fillColor = UIColor.white
+        flameCoreNode.strokeColor = .clear
+        flameNode.addChild(flameCoreNode)
+    }
+
+    private func buildMachConeGraphic() {
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: -36, y: -24))
+        p.addLine(to: CGPoint(x: 0, y: 20))
+        p.addLine(to: CGPoint(x: 36, y: -24))
+        p.closeSubpath()
+        machConeNode.path = p
+        machConeNode.fillColor = UIColor.white.withAlphaComponent(0.28)
+        machConeNode.strokeColor = UIColor.cyan.withAlphaComponent(0.55)
+        machConeNode.lineWidth = 1.5
+        machConeNode.isHidden = true
+    }
+
+    private func spawnSmokePuff(at position: CGPoint, angle: CGFloat) {
+        let puff = SKShapeNode(circleOfRadius: CGFloat.random(in: 5...9))
+        puff.fillColor = UIColor(white: 0.9, alpha: 0.25)
+        puff.strokeColor = .clear
+        puff.position = CGPoint(x: position.x - sin(angle) * 10, y: position.y - cos(angle) * 10)
+        puff.zPosition = 4
+        worldNode.addChild(puff)
+        let action = SKAction.group([
+            SKAction.scale(to: 2.8, duration: 1.0),
+            SKAction.fadeOut(withDuration: 1.0),
+            SKAction.moveBy(x: CGFloat.random(in: -14...14), y: -18, duration: 1.0)
+        ])
+        puff.run(SKAction.sequence([action, .removeFromParent()]))
     }
 
     private func spawnSeparatedDebris(at position: CGPoint, angle: CGFloat) {
@@ -320,6 +502,14 @@ final class FlightScene: SKScene {
         }
         let drift = SKAction.group(actions)
         debris.run(SKAction.sequence([drift, .removeFromParent()]))
+    }
+
+    private func starOpacity(for body: CelestialBody, altitude: Double) -> CGFloat {
+        switch body {
+        case .moon: return 0.92
+        case .mars: return CGFloat(min(0.88, max(0.0, (altitude - 3000.0) / 10000.0)))
+        case .earth: return CGFloat(min(0.92, max(0.0, (altitude - 5000.0) / 12000.0)))
+        }
     }
 
     private func skyColor(for body: CelestialBody, altitude: Double) -> UIColor {

@@ -22,6 +22,7 @@ public final class RocketSimulator {
     public private(set) var chuteState: ChuteState = .stowed
     public private(set) var outcome: FlightOutcome = .inProgress
     public private(set) var engineCutoffRequested: Bool = false
+    public private(set) var throttle: Double = 1.0
     public private(set) var activeStageIndex: Int = 0
     public private(set) var events: [FlightEvent] = []
     public private(set) var telemetry: [TelemetryFrame] = []
@@ -30,6 +31,8 @@ public final class RocketSimulator {
     public private(set) var maxSpeed: Double = 0
     public private(set) var maxAccelerationG: Double = 0
     public private(set) var landingSpeed: Double = 0
+    public private(set) var currentMach: Double = 0
+    public private(set) var currentDynamicPressure: Double = 0
     public private(set) var hasLiftedOff: Bool = false
     public private(set) var hasPassedApogee: Bool = false
     public private(set) var hasTumbled: Bool = false
@@ -120,7 +123,22 @@ public final class RocketSimulator {
         return stageGroups[activeStageIndex].reduce(0.0) { $0 + (fuelRemainingByPartIndex[$1] ?? 0) }
     }
 
+    public var isMainChuteActive: Bool {
+        activeChuteDragArea >= 60.0
+    }
+
+    /// Ballistic predicted apogee (meters) from current altitude & vertical velocity.
+    public var predictedApogee: Double {
+        guard vy > 0 else { return max(y, maxAltitude) }
+        let g = environment.body.gravity
+        return y + (vy * vy) / (2.0 * g)
+    }
+
     // MARK: - Flight Controls
+
+    public func setThrottle(_ value: Double) {
+        throttle = min(1.0, max(0.0, value))
+    }
 
     public func manualEngineCutoff() {
         guard !isFinished, !engineCutoffRequested else { return }
@@ -180,7 +198,12 @@ public final class RocketSimulator {
         } else {
             activeChutePartId = chosen.id
             activeChuteDragArea = max(activeChuteDragArea, chosen.chuteDragArea)
-            activeChuteMaxSpeed = chosen.chuteMaxDeploySpeed
+            // Keep the lowest tear-speed limit among all open canopies so a later drogue never masks a main chute's limit.
+            if activeChuteMaxSpeed > 0 {
+                activeChuteMaxSpeed = min(activeChuteMaxSpeed, chosen.chuteMaxDeploySpeed)
+            } else {
+                activeChuteMaxSpeed = chosen.chuteMaxDeploySpeed
+            }
             chuteState = .deployed
             let note = rho < 0.005 ? " (vacuum — no drag!)" : ""
             recordEvent(.chuteDeployed, message: "\(chosen.name) deployed cleanly\(note).")
@@ -205,10 +228,8 @@ public final class RocketSimulator {
         }
 
         let rho = environment.airDensity(atAltitude: y)
-        let seaLevelRho = max(0.0001, environment.airDensity(atAltitude: 0))
-        // Altitude pressure factor: 1.0 at sea level, 0.0 in vacuum
-        let ambientPressureRatio = environment.body == .moon ? 0.0 : min(1.0, rho / seaLevelRho)
-        // Engines gain up to +14% thrust/Isp as ambient backpressure drops toward vacuum
+        // Normalize ambient pressure against Earth sea-level (1.225 kg/m³) so Mars thin air & space get realistic Isp/thrust gains.
+        let ambientPressureRatio = min(1.0, rho / CelestialBody.earth.baseAirDensity)
         let vacuumBonus = 1.0 + 0.14 * (1.0 - ambientPressureRatio)
 
         // Compute active stage thrust & propellant burn
@@ -216,11 +237,11 @@ public final class RocketSimulator {
         var currentThrust = 0.0
         var engineBurning = false
 
-        if !engineCutoffRequested && !flameoutOccurred && stageInfo.thrust > 0 && stageInfo.fuelAvailable > 0 {
+        if !engineCutoffRequested && !flameoutOccurred && stageInfo.thrust > 0 && stageInfo.fuelAvailable > 0 && throttle > 0.01 {
             // Smooth 0.35s ignition thrust ramp-up per stage
             let stageElapsed = max(0, time - stageIgnitionTime)
             let ramp = min(1.0, max(0.15, stageElapsed / 0.35))
-            currentThrust = stageInfo.thrust * ramp * vacuumBonus
+            currentThrust = stageInfo.thrust * ramp * vacuumBonus * throttle
             engineBurning = true
 
             let effectiveIspAtAlt = stageInfo.effectiveIsp * vacuumBonus
@@ -248,6 +269,12 @@ public final class RocketSimulator {
         let relSpeed = hypot(relVx, relVy)
 
         let q = 0.5 * rho * relSpeed * relSpeed
+        currentDynamicPressure = q
+        if let a = speedOfSound(for: environment.body), a > 0 {
+            currentMach = relSpeed / a
+        } else {
+            currentMach = 0
+        }
 
         if q > maxQSeen { maxQSeen = q }
         if !maxQLogged && maxQSeen > 1500 && q < maxQSeen * 0.92 && vy > 0 {
@@ -304,12 +331,12 @@ public final class RocketSimulator {
             aeroTorque = restoringTorque + pitchDamping
         }
 
-        // Parachute force & canopy righting torque
+        // Tear check if chute encounters unexpected overspeed
         if chuteState == .deployed && activeChuteDragArea > 0 && rho > 0 && relSpeed > 0.05 {
-            // Tear check if chute encounters unexpected overspeed
             if relSpeed > activeChuteMaxSpeed * 1.15 && q > 120.0 {
                 chuteState = .torn
                 activeChuteDragArea = 0
+                activeChuteMaxSpeed = 0
                 recordEvent(.chuteTorn, message: "Canopy shredded under aerodynamic load!", isAnomaly: true)
             } else {
                 let chuteDrag = q * activeChuteDragArea

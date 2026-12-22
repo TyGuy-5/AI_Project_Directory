@@ -118,16 +118,22 @@ struct BlueprintCanvas: View {
         let centerX = size.width * 0.5
 
         ZStack {
-            // Render stacked parts
+            // Render stacked parts (reflecting 3D X/Y offset & warning tint)
             ForEach(Array(partLayouts(pxPerMeter: pxPerMeter, topY: topY).enumerated()), id: \.element.placed.id) { index, layout in
+                let isOffAxisEngine = layout.def.category == .engine && hypot(layout.placed.offsetX, layout.placed.offsetZ) > 0.08
+                let isDetached = hypot(layout.placed.offsetX, layout.placed.offsetZ) > stats.referenceDiameter * 0.75 || abs(layout.placed.offsetY) > 0.45
                 partGraphic(
                     placed: layout.placed,
                     def: layout.def,
                     width: bodyWidth,
                     height: layout.heightPx,
-                    isSelected: selectedPartId == layout.placed.id
+                    isSelected: selectedPartId == layout.placed.id,
+                    hasWarning: isOffAxisEngine || isDetached
                 )
-                .position(x: centerX, y: layout.midY)
+                .position(
+                    x: centerX + CGFloat(layout.placed.offsetX) * pxPerMeter,
+                    y: layout.midY - CGFloat(layout.placed.offsetY) * pxPerMeter
+                )
                 .onTapGesture {
                     selectedPartId = (selectedPartId == layout.placed.id) ? nil : layout.placed.id
                     HapticsManager.partSnap()
@@ -135,6 +141,22 @@ struct BlueprintCanvas: View {
                 .accessibilityLabel("\(layout.def.name), slot \(index + 1)")
                 .accessibilityHint("Double tap to select, reorder, or remove")
             }
+
+            // Height dimension ruler on the left edge of the rocket
+            let rulerX = max(28, centerX - bodyWidth * 1.9 - 22)
+            Path { p in
+                p.move(to: CGPoint(x: rulerX, y: topY))
+                p.addLine(to: CGPoint(x: rulerX, y: topY + totalMeters * pxPerMeter))
+                p.move(to: CGPoint(x: rulerX - 5, y: topY))
+                p.addLine(to: CGPoint(x: rulerX + 5, y: topY))
+                p.move(to: CGPoint(x: rulerX - 5, y: topY + totalMeters * pxPerMeter))
+                p.addLine(to: CGPoint(x: rulerX + 5, y: topY + totalMeters * pxPerMeter))
+            }
+            .stroke(BlueprintTheme.textSecondary.opacity(0.55), lineWidth: 1)
+            Text(String(format: "%.1fm", stats.totalHeight))
+                .font(.caption2.monospaced().bold())
+                .foregroundStyle(BlueprintTheme.textSecondary)
+                .position(x: rulerX, y: topY - 12)
 
             // CoM Marker (Yellow)
             let comY = topY + stats.centerOfMassWet * pxPerMeter
@@ -182,8 +204,8 @@ struct BlueprintCanvas: View {
     }
 
     @ViewBuilder
-    private func partGraphic(placed: PlacedPart, def: PartDefinition, width: CGFloat, height: CGFloat, isSelected: Bool) -> some View {
-        let strokeColor = isSelected ? BlueprintTheme.comYellow : BlueprintTheme.accentCyan
+    private func partGraphic(placed: PlacedPart, def: PartDefinition, width: CGFloat, height: CGFloat, isSelected: Bool, hasWarning: Bool = false) -> some View {
+        let strokeColor = hasWarning ? BlueprintTheme.cpRed : (isSelected ? BlueprintTheme.comYellow : BlueprintTheme.accentCyan)
 
         switch def.category {
         case .nose:

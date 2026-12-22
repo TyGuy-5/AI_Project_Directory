@@ -28,6 +28,15 @@ enum TransformAxis: String, CaseIterable, Identifiable {
         case .z: return UIColor(red: 0.30, green: 0.62, blue: 1.0, alpha: 1)
         }
     }
+
+    var unitVector: SIMD3<Float> {
+        switch self {
+        case .x: return SIMD3(1, 0, 0)
+        case .y: return SIMD3(0, 1, 0)
+        case .z: return SIMD3(0, 0, 1)
+        case .orbit: return .zero
+        }
+    }
 }
 
 struct Rocket3DCanvas: View {
@@ -38,6 +47,8 @@ struct Rocket3DCanvas: View {
     @State private var activeAxis: TransformAxis = .orbit
     @State private var dragStartOffset: SIMD3<Double> = .zero
     @State private var isDropTargeted = false
+    @State private var resetCameraToken = 0
+    @State private var sliderUndoRecorded = false
 
     private var selectedIndex: Int? {
         guard let id = selectedPartId else { return nil }
@@ -59,9 +70,12 @@ struct Rocket3DCanvas: View {
                 catalog: appState.catalog,
                 selectedPartId: $selectedPartId,
                 activeAxis: activeAxis,
+                resetCameraToken: resetCameraToken,
                 onDragAxisBegan: { partId in
                     if let part = appState.activeDesign.parts.first(where: { $0.id == partId }) {
                         dragStartOffset = SIMD3(part.offsetX, part.offsetY, part.offsetZ)
+                        // Push a single undo snapshot at the start of the drag
+                        appState.setPartOffset(for: partId, x: part.offsetX, y: part.offsetY, z: part.offsetZ, recordUndo: true)
                     }
                 },
                 onDragAxisChanged: { partId, axis, deltaMeters in
@@ -79,7 +93,7 @@ struct Rocket3DCanvas: View {
 
             // Top floating HUD legend
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     HStack(spacing: 10) {
                         Label("CoM", systemImage: "circle.fill")
                             .foregroundStyle(BlueprintTheme.comYellow)
@@ -87,6 +101,8 @@ struct Rocket3DCanvas: View {
                             .foregroundStyle(BlueprintTheme.cpRed)
                         Text(String(format: "%+.2f cal", stats.stabilityMarginCalibers))
                             .foregroundStyle(marginColor(stats.stabilityMarginCalibers))
+                        Text(String(format: "• %.1fm", stats.totalHeight))
+                            .foregroundStyle(BlueprintTheme.textSecondary)
                     }
                     .font(.caption.monospaced().bold())
                     .padding(.horizontal, 10)
@@ -100,26 +116,40 @@ struct Rocket3DCanvas: View {
                         Button {
                             appState.resetAllPartOffsets()
                         } label: {
-                            Label("Snap Stack", systemImage: "align.vertical.center")
+                            Label("Snap", systemImage: "align.vertical.center")
                                 .font(.caption2.bold())
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(BlueprintTheme.panel)
                         .foregroundStyle(BlueprintTheme.accentCyan)
+                        .accessibilityLabel("Snap all parts back to inline stack")
                     }
+
+                    Button {
+                        resetCameraToken += 1
+                        HapticsManager.partSnap()
+                    } label: {
+                        Image(systemName: "viewfinder")
+                            .font(.caption.bold())
+                            .padding(7)
+                            .background(BlueprintTheme.panel.opacity(0.92))
+                            .foregroundStyle(BlueprintTheme.accentCyan)
+                            .clipShape(Circle())
+                    }
+                    .accessibilityLabel("Reset 3D camera view")
                 }
 
                 HStack(spacing: 8) {
                     axisLegendPill("X", color: TransformAxis.x.color)
                     axisLegendPill("Y", color: TransformAxis.y.color)
                     axisLegendPill("Z", color: TransformAxis.z.color)
-                    Text(activeAxis == .orbit ? "Drag to orbit • Tap part to move" : "Drag canvas to move along \(activeAxis.rawValue)")
+                    Text(activeAxis == .orbit ? "Orbit • Pinch • Tap part" : "Drag to move along \(activeAxis.rawValue)")
                         .font(.caption2)
                         .foregroundStyle(BlueprintTheme.textSecondary)
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(BlueprintTheme.panel.opacity(0.75))
+                .background(BlueprintTheme.panel.opacity(0.78))
                 .clipShape(Capsule())
 
                 OnboardingCoachBar()
@@ -133,7 +163,7 @@ struct Rocket3DCanvas: View {
                 if let part = selectedPart,
                    let idx = selectedIndex,
                    let def = appState.catalog.part(id: part.partId) {
-                    xyzInspectorBar(part: part, index: idx, def: def)
+                    xyzInspectorBar(part: part, index: idx, def: def, stats: stats)
                         .padding(.bottom, sizeClass == .compact ? 110 : 14)
                 }
             }
@@ -173,14 +203,36 @@ struct Rocket3DCanvas: View {
     }
 
     @ViewBuilder
-    private func xyzInspectorBar(part: PlacedPart, index: Int, def: PartDefinition) -> some View {
+    private func xyzInspectorBar(part: PlacedPart, index: Int, def: PartDefinition, stats: RocketStats) -> some View {
+        let isDetached = hypot(part.offsetX, part.offsetZ) > stats.referenceDiameter * 0.75 || abs(part.offsetY) > 0.45
+        let isOffAxisEngine = def.category == .engine && hypot(part.offsetX, part.offsetZ) > 0.08
+
         VStack(spacing: 8) {
-            // Header row: Name + Symmetry + Reset + Delete
+            // Header row: Name + warning badge + Symmetry + Reset + Delete
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(def.name)
-                        .font(.caption.bold())
-                        .foregroundStyle(BlueprintTheme.comYellow)
+                    HStack(spacing: 6) {
+                        Text(def.name)
+                            .font(.caption.bold())
+                            .foregroundStyle(isOffAxisEngine || isDetached ? BlueprintTheme.cpRed : BlueprintTheme.comYellow)
+                        if isOffAxisEngine {
+                            Text("TORQUE!")
+                                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(BlueprintTheme.cpRed.opacity(0.25))
+                                .foregroundStyle(BlueprintTheme.cpRed)
+                                .clipShape(Capsule())
+                        } else if isDetached {
+                            Text("DETACHED")
+                                .font(.system(size: 8, weight: .bold, design: .monospaced))
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(BlueprintTheme.warnAmber.opacity(0.25))
+                                .foregroundStyle(BlueprintTheme.warnAmber)
+                                .clipShape(Capsule())
+                        }
+                    }
                     Text(String(format: "Slot %d • X:%+.2f Y:%+.2f Z:%+.2fm", index + 1, part.offsetX, part.offsetY, part.offsetZ))
                         .font(.system(size: 10, weight: .medium, design: .monospaced))
                         .foregroundStyle(BlueprintTheme.textSecondary)
@@ -279,7 +331,15 @@ struct Rocket3DCanvas: View {
                             set: { applyAxisValue(part: part, axis: activeAxis, value: $0, recordUndo: false) }
                         ),
                         in: -3.0...3.0,
-                        step: 0.05
+                        step: 0.05,
+                        onEditingChanged: { editing in
+                            if editing && !sliderUndoRecorded {
+                                sliderUndoRecorded = true
+                                appState.setPartOffset(for: part.id, x: part.offsetX, y: part.offsetY, z: part.offsetZ, recordUndo: true)
+                            } else if !editing {
+                                sliderUndoRecorded = false
+                            }
+                        }
                     )
                     .tint(activeAxis.color)
 
@@ -295,7 +355,10 @@ struct Rocket3DCanvas: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(BlueprintTheme.panel.opacity(0.96))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(BlueprintTheme.comYellow.opacity(0.65), lineWidth: 1))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke((isOffAxisEngine || isDetached ? BlueprintTheme.cpRed : BlueprintTheme.comYellow).opacity(0.7), lineWidth: 1.2)
+        )
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .padding(.horizontal, 12)
         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -348,6 +411,7 @@ private struct Rocket3DSceneView: UIViewRepresentable {
     let catalog: PartCatalog
     @Binding var selectedPartId: UUID?
     let activeAxis: TransformAxis
+    let resetCameraToken: Int
     let onDragAxisBegan: (UUID) -> Void
     let onDragAxisChanged: (UUID, TransformAxis, Double) -> Void
 
@@ -359,6 +423,7 @@ private struct Rocket3DSceneView: UIViewRepresentable {
         let scnView = SCNView()
         scnView.scene = context.coordinator.scene
         scnView.allowsCameraControl = true
+        scnView.defaultCameraController.inertiaEnabled = true
         scnView.autoenablesDefaultLighting = false
         scnView.antialiasingMode = .multisampling4X
         scnView.backgroundColor = UIColor(red: 0.04, green: 0.08, blue: 0.14, alpha: 1)
@@ -371,7 +436,13 @@ private struct Rocket3DSceneView: UIViewRepresentable {
         scnView.addGestureRecognizer(pan)
         context.coordinator.axisPanGesture = pan
 
-        context.coordinator.rebuildRocket(design: design, stats: stats, catalog: catalog, selectedId: selectedPartId, activeAxis: activeAxis)
+        context.coordinator.syncScene(
+            design: design,
+            stats: stats,
+            catalog: catalog,
+            selectedId: selectedPartId,
+            activeAxis: activeAxis
+        )
         return scnView
     }
 
@@ -380,16 +451,37 @@ private struct Rocket3DSceneView: UIViewRepresentable {
         let isOrbiting = (activeAxis == .orbit || selectedPartId == nil)
         scnView.allowsCameraControl = isOrbiting
         context.coordinator.axisPanGesture?.isEnabled = !isOrbiting
-        context.coordinator.rebuildRocket(design: design, stats: stats, catalog: catalog, selectedId: selectedPartId, activeAxis: activeAxis)
+
+        if context.coordinator.lastResetCameraToken != resetCameraToken {
+            context.coordinator.lastResetCameraToken = resetCameraToken
+            context.coordinator.resetCamera(in: scnView, rocketHeight: stats.totalHeight)
+        }
+
+        context.coordinator.syncScene(
+            design: design,
+            stats: stats,
+            catalog: catalog,
+            selectedId: selectedPartId,
+            activeAxis: activeAxis
+        )
     }
 
     final class Coordinator: NSObject {
         var parent: Rocket3DSceneView
         let scene = SCNScene()
+        var lastResetCameraToken = 0
+
         private let rocketRoot = SCNNode()
         private let markerRoot = SCNNode()
         private let gizmoRoot = SCNNode()
+        private let tetherRoot = SCNNode()
         private let cameraNode = SCNNode()
+        private let comNode = SCNNode()
+        private let cpNode = SCNNode()
+
+        // Cached geometry nodes keyed by PlacedPart.id so 60fps dragging only updates transforms!
+        private var partNodesById: [UUID: SCNNode] = [:]
+        private var lastGeometrySignature: String = ""
         weak var axisPanGesture: UIPanGestureRecognizer?
 
         init(parent: Rocket3DSceneView) {
@@ -402,25 +494,25 @@ private struct Rocket3DSceneView: UIViewRepresentable {
             // Camera positioned at 3/4 view
             let camera = SCNCamera()
             camera.zNear = 0.1
-            camera.zFar = 200
+            camera.zFar = 220
             camera.fieldOfView = 42
             cameraNode.camera = camera
-            cameraNode.position = SCNVector3(4.2, 3.2, 6.2)
-            cameraNode.look(at: SCNVector3(0, 1.8, 0))
+            cameraNode.position = SCNVector3(4.8, 3.8, 7.2)
+            cameraNode.look(at: SCNVector3(0, 2.2, 0))
             scene.rootNode.addChildNode(cameraNode)
 
             // Studio lighting
             let ambient = SCNNode()
             ambient.light = SCNLight()
             ambient.light?.type = .ambient
-            ambient.light?.intensity = 450
+            ambient.light?.intensity = 420
             ambient.light?.color = UIColor(red: 0.65, green: 0.80, blue: 1.0, alpha: 1)
             scene.rootNode.addChildNode(ambient)
 
             let key = SCNNode()
             key.light = SCNLight()
             key.light?.type = .directional
-            key.light?.intensity = 1000
+            key.light?.intensity = 1050
             key.light?.color = UIColor.white
             key.eulerAngles = SCNVector3(-Float.pi / 4, Float.pi / 4, 0)
             scene.rootNode.addChildNode(key)
@@ -428,39 +520,78 @@ private struct Rocket3DSceneView: UIViewRepresentable {
             let rim = SCNNode()
             rim.light = SCNLight()
             rim.light?.type = .directional
-            rim.light?.intensity = 550
+            rim.light?.intensity = 580
             rim.light?.color = UIColor(red: 0.22, green: 0.78, blue: 0.98, alpha: 1)
             rim.eulerAngles = SCNVector3(0, -Float.pi * 0.75, 0)
             scene.rootNode.addChildNode(rim)
 
-            // Blueprint grid floor at Y = 0
+            // Blueprint hangar floor & grid at Y = 0
             scene.rootNode.addChildNode(makeFloorGrid())
+
             // World origin XYZ triad
-            scene.rootNode.addChildNode(makeAxisArrow(axis: .x, length: 1.4, radius: 0.018))
-            scene.rootNode.addChildNode(makeAxisArrow(axis: .y, length: 1.4, radius: 0.018))
-            scene.rootNode.addChildNode(makeAxisArrow(axis: .z, length: 1.4, radius: 0.018))
+            scene.rootNode.addChildNode(makeAxisArrow(axis: .x, length: 1.5, radius: 0.016))
+            scene.rootNode.addChildNode(makeAxisArrow(axis: .y, length: 1.5, radius: 0.016))
+            scene.rootNode.addChildNode(makeAxisArrow(axis: .z, length: 1.5, radius: 0.016))
+
+            // Persistent CoM & CoP marker spheres
+            let comSphere = SCNSphere(radius: 0.095)
+            let comMat = SCNMaterial()
+            comMat.diffuse.contents = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1)
+            comMat.emission.contents = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 0.55)
+            comSphere.materials = [comMat]
+            comNode.geometry = comSphere
+            markerRoot.addChildNode(comNode)
+
+            let cpSphere = SCNSphere(radius: 0.095)
+            let cpMat = SCNMaterial()
+            cpMat.diffuse.contents = UIColor(red: 0.98, green: 0.34, blue: 0.34, alpha: 1)
+            cpMat.emission.contents = UIColor(red: 0.98, green: 0.34, blue: 0.34, alpha: 0.55)
+            cpSphere.materials = [cpMat]
+            cpNode.geometry = cpSphere
+            markerRoot.addChildNode(cpNode)
 
             scene.rootNode.addChildNode(rocketRoot)
+            scene.rootNode.addChildNode(tetherRoot)
             scene.rootNode.addChildNode(markerRoot)
             scene.rootNode.addChildNode(gizmoRoot)
         }
 
+        func resetCamera(in scnView: SCNView, rocketHeight: Double) {
+            let h = Float(max(3.0, rocketHeight))
+            let targetY = h * 0.48
+            SCNTransaction.begin()
+            SCNTransaction.animationDuration = 0.4
+            let pov = scnView.pointOfView ?? cameraNode
+            pov.position = SCNVector3(h * 0.65, h * 0.58, h * 1.05)
+            pov.look(at: SCNVector3(0, targetY, 0))
+            SCNTransaction.commit()
+        }
+
         private func makeFloorGrid() -> SCNNode {
             let container = SCNNode()
-            let size = 10
+            // Subtle dark hangar pad disc
+            let disc = SCNCylinder(radius: 2.2, height: 0.02)
+            let discMat = SCNMaterial()
+            discMat.diffuse.contents = UIColor(red: 0.07, green: 0.13, blue: 0.22, alpha: 0.85)
+            disc.materials = [discMat]
+            let discNode = SCNNode(geometry: disc)
+            discNode.position = SCNVector3(0, -0.015, 0)
+            container.addChildNode(discNode)
+
+            let size = 12
             let lineMat = SCNMaterial()
-            lineMat.diffuse.contents = UIColor(red: 0.14, green: 0.34, blue: 0.56, alpha: 0.55)
+            lineMat.diffuse.contents = UIColor(red: 0.14, green: 0.34, blue: 0.56, alpha: 0.45)
             lineMat.lightingModel = .constant
 
             for i in -size...size {
                 let pos = Float(i) * 0.5
-                let xLine = SCNBox(width: CGFloat(size), height: 0.004, length: 0.008, chamferRadius: 0)
+                let xLine = SCNBox(width: CGFloat(size), height: 0.004, length: 0.007, chamferRadius: 0)
                 xLine.materials = [lineMat]
                 let xNode = SCNNode(geometry: xLine)
                 xNode.position = SCNVector3(0, 0, pos)
                 container.addChildNode(xNode)
 
-                let zLine = SCNBox(width: 0.008, height: 0.004, length: CGFloat(size), chamferRadius: 0)
+                let zLine = SCNBox(width: 0.007, height: 0.004, length: CGFloat(size), chamferRadius: 0)
                 zLine.materials = [lineMat]
                 let zNode = SCNNode(geometry: zLine)
                 zNode.position = SCNVector3(pos, 0, 0)
@@ -501,79 +632,116 @@ private struct Rocket3DSceneView: UIViewRepresentable {
             return group
         }
 
-        func rebuildRocket(
+        private func makeConnectorLine(from a: SCNVector3, to b: SCNVector3, color: UIColor) -> SCNNode {
+            let vector = SCNVector3(b.x - a.x, b.y - a.y, b.z - a.z)
+            let dist = sqrt(vector.x * vector.x + vector.y * vector.y + vector.z * vector.z)
+            guard dist > 0.02 else { return SCNNode() }
+            let cyl = SCNCylinder(radius: 0.012, height: CGFloat(dist))
+            let mat = SCNMaterial()
+            mat.diffuse.contents = color
+            mat.emission.contents = color
+            mat.lightingModel = .constant
+            cyl.materials = [mat]
+            let node = SCNNode(geometry: cyl)
+            node.position = SCNVector3((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, (a.z + b.z) * 0.5)
+            node.look(at: b, up: SCNVector3(0, 1, 0), localFront: SCNVector3(0, 1, 0))
+            return node
+        }
+
+        private func geometrySignature(design: RocketDesign, selectedId: UUID?, activeAxis: TransformAxis) -> String {
+            let partsSig = design.parts.map { "\($0.id.uuidString):\($0.partId):\($0.symmetry)" }.joined(separator: "|")
+            return "\(partsSig)#\(selectedId?.uuidString ?? "none")#\(activeAxis.rawValue)"
+        }
+
+        func syncScene(
             design: RocketDesign,
             stats: RocketStats,
             catalog: PartCatalog,
             selectedId: UUID?,
             activeAxis: TransformAxis
         ) {
-            rocketRoot.childNodes.forEach { $0.removeFromParentNode() }
-            markerRoot.childNodes.forEach { $0.removeFromParentNode() }
-            gizmoRoot.childNodes.forEach { $0.removeFromParentNode() }
+            let sig = geometrySignature(design: design, selectedId: selectedId, activeAxis: activeAxis)
+            let needsRebuild = (sig != lastGeometrySignature)
 
+            if needsRebuild {
+                lastGeometrySignature = sig
+                rocketRoot.childNodes.forEach { $0.removeFromParentNode() }
+                partNodesById.removeAll()
+
+                for placed in design.parts {
+                    guard let def = catalog.part(id: placed.partId) else { continue }
+                    let isSelected = (placed.id == selectedId)
+                    let node = makePartNode(placed: placed, def: def, isSelected: isSelected)
+                    node.name = placed.id.uuidString
+                    rocketRoot.addChildNode(node)
+                    partNodesById[placed.id] = node
+                }
+            }
+
+            // Always update lightweight transforms, tethers, CoM/CoP markers, and gizmo!
             let totalHeight = max(stats.totalHeight, 1.0)
             var cursorTop = totalHeight
             var selectedWorldPos: SCNVector3?
+            tetherRoot.childNodes.forEach { $0.removeFromParentNode() }
 
             for placed in design.parts {
-                guard let def = catalog.part(id: placed.partId) else { continue }
+                guard let def = catalog.part(id: placed.partId),
+                      let node = partNodesById[placed.id] else { continue }
                 let h = def.height
                 let midY = cursorTop - h * 0.5
                 cursorTop -= h
 
-                let isSelected = (placed.id == selectedId)
-                let node = makePartNode(placed: placed, def: def, isSelected: isSelected)
-                node.name = placed.id.uuidString
-                node.position = SCNVector3(
+                let targetPos = SCNVector3(
                     Float(placed.offsetX),
                     Float(midY + placed.offsetY),
                     Float(placed.offsetZ)
                 )
-                rocketRoot.addChildNode(node)
+                node.position = targetPos
 
-                if isSelected {
-                    selectedWorldPos = node.position
+                if placed.id == selectedId {
+                    selectedWorldPos = targetPos
+                }
+
+                // Draw warning tether line if detached or off-axis engine
+                let isOffAxisEngine = def.category == .engine && hypot(placed.offsetX, placed.offsetZ) > 0.08
+                let isDetached = hypot(placed.offsetX, placed.offsetZ) > stats.referenceDiameter * 0.75 || abs(placed.offsetY) > 0.45
+                if isOffAxisEngine || isDetached {
+                    let stackAnchor = SCNVector3(0, Float(midY), 0)
+                    let tetherColor = isOffAxisEngine
+                        ? UIColor(red: 1.0, green: 0.25, blue: 0.25, alpha: 0.9)
+                        : UIColor(red: 0.98, green: 0.64, blue: 0.18, alpha: 0.85)
+                    tetherRoot.addChildNode(makeConnectorLine(from: stackAnchor, to: targetPos, color: tetherColor))
                 }
             }
 
-            // 3D CoM Marker (Yellow Sphere)
+            // Update 3D CoM & CoP marker positions
             let comY = Float(max(0.0, totalHeight - stats.centerOfMassWet))
-            let comSphere = SCNSphere(radius: 0.085)
-            let comMat = SCNMaterial()
-            comMat.diffuse.contents = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1)
-            comMat.emission.contents = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 0.45)
-            comSphere.materials = [comMat]
-            let comNode = SCNNode(geometry: comSphere)
-            comNode.position = SCNVector3(Float(stats.referenceDiameter * 0.85), comY, 0)
-            markerRoot.addChildNode(comNode)
+            comNode.position = SCNVector3(Float(stats.referenceDiameter * 0.88), comY, 0)
 
-            // 3D CoP Marker (Red Sphere)
             let cpY = Float(max(0.0, totalHeight - stats.centerOfPressure))
-            let cpSphere = SCNSphere(radius: 0.085)
-            let cpMat = SCNMaterial()
-            cpMat.diffuse.contents = UIColor(red: 0.98, green: 0.34, blue: 0.34, alpha: 1)
-            cpMat.emission.contents = UIColor(red: 0.98, green: 0.34, blue: 0.34, alpha: 0.45)
-            cpSphere.materials = [cpMat]
-            let cpNode = SCNNode(geometry: cpSphere)
-            cpNode.position = SCNVector3(Float(-stats.referenceDiameter * 0.85), cpY, 0)
-            markerRoot.addChildNode(cpNode)
+            cpNode.position = SCNVector3(Float(-stats.referenceDiameter * 0.88), cpY, 0)
 
-            // Selected part XYZ gizmo
-            if let pos = selectedWorldPos {
-                let gizmo = SCNNode()
-                gizmo.position = pos
-                for axis in [TransformAxis.x, .y, .z] {
-                    let isHighlighted = (axis == activeAxis)
-                    let arrow = makeAxisArrow(
-                        axis: axis,
-                        length: isHighlighted ? 1.15 : 0.75,
-                        radius: isHighlighted ? 0.028 : 0.018,
-                        highlight: isHighlighted
-                    )
-                    gizmo.addChildNode(arrow)
+            // Update XYZ gizmo (rebuilt only on geometry/selection change, otherwise repositioned!)
+            if needsRebuild {
+                gizmoRoot.childNodes.forEach { $0.removeFromParentNode() }
+                if selectedWorldPos != nil {
+                    let gizmo = SCNNode()
+                    gizmo.name = "activeGizmo"
+                    for axis in [TransformAxis.x, .y, .z] {
+                        let isHighlighted = (axis == activeAxis)
+                        let arrow = makeAxisArrow(
+                            axis: axis,
+                            length: isHighlighted ? 1.25 : 0.78,
+                            radius: isHighlighted ? 0.028 : 0.017,
+                            highlight: isHighlighted
+                        )
+                        gizmo.addChildNode(arrow)
+                    }
+                    gizmoRoot.addChildNode(gizmo)
                 }
-                gizmoRoot.addChildNode(gizmo)
+            }
+            if let pos = selectedWorldPos, let gizmo = gizmoRoot.childNode(withName: "activeGizmo", recursively: false) {
+                gizmo.position = pos
             }
         }
 
@@ -582,13 +750,13 @@ private struct Rocket3DSceneView: UIViewRepresentable {
             let r = CGFloat(def.diameter * 0.5)
             let h = CGFloat(def.height)
 
-            func styledMaterial(_ base: UIColor) -> SCNMaterial {
+            func styledMaterial(_ base: UIColor, metalness: Double = 0.3, roughness: Double = 0.4) -> SCNMaterial {
                 let mat = SCNMaterial()
                 mat.diffuse.contents = base
-                mat.metalness.contents = 0.25
-                mat.roughness.contents = 0.45
+                mat.metalness.contents = metalness
+                mat.roughness.contents = roughness
                 if isSelected {
-                    mat.emission.contents = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 0.5)
+                    mat.emission.contents = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 0.48)
                 }
                 return mat
             }
@@ -597,52 +765,86 @@ private struct Rocket3DSceneView: UIViewRepresentable {
 
             switch def.category {
             case .nose:
-                let cone = SCNCone(topRadius: 0.004, bottomRadius: r, height: h)
-                cone.materials = [styledMaterial(UIColor(red: 0.85, green: 0.93, blue: 1.0, alpha: 1))]
+                let cone = SCNCone(topRadius: 0.008, bottomRadius: r, height: h)
+                cone.materials = [styledMaterial(UIColor(red: 0.88, green: 0.95, blue: 1.0, alpha: 1), metalness: 0.35, roughness: 0.25)]
                 let child = SCNNode(geometry: cone)
                 child.name = partIdTag
                 group.addChildNode(child)
 
+                let baseRing = SCNTorus(ringRadius: r * 0.98, pipeRadius: 0.022)
+                baseRing.materials = [styledMaterial(UIColor(red: 0.22, green: 0.78, blue: 0.98, alpha: 1), metalness: 0.5)]
+                let ringNode = SCNNode(geometry: baseRing)
+                ringNode.position = SCNVector3(0, Float(-h * 0.49), 0)
+                ringNode.name = partIdTag
+                group.addChildNode(ringNode)
+
             case .chute:
                 let cyl = SCNCylinder(radius: r, height: h)
-                cyl.materials = [styledMaterial(UIColor.systemOrange)]
+                cyl.materials = [styledMaterial(UIColor.systemOrange, metalness: 0.15, roughness: 0.55)]
                 let child = SCNNode(geometry: cyl)
                 child.name = partIdTag
                 group.addChildNode(child)
+
+                let stripe = SCNCylinder(radius: r * 1.015, height: h * 0.24)
+                stripe.materials = [styledMaterial(UIColor.white, metalness: 0.1, roughness: 0.4)]
+                let stripeNode = SCNNode(geometry: stripe)
+                stripeNode.name = partIdTag
+                group.addChildNode(stripeNode)
 
             case .tank:
                 let cyl = SCNCylinder(radius: r, height: h)
-                cyl.materials = [styledMaterial(UIColor(red: 0.72, green: 0.82, blue: 0.93, alpha: 1))]
+                cyl.materials = [styledMaterial(UIColor(red: 0.76, green: 0.85, blue: 0.94, alpha: 1), metalness: 0.45, roughness: 0.32)]
                 let child = SCNNode(geometry: cyl)
                 child.name = partIdTag
                 group.addChildNode(child)
+
+                // Dark metallic endcap rings
+                let bandMat = styledMaterial(UIColor(red: 0.18, green: 0.28, blue: 0.40, alpha: 1), metalness: 0.65, roughness: 0.3)
+                for yFrac: Float in [-0.46, 0.46] {
+                    let ring = SCNCylinder(radius: r * 1.012, height: 0.08)
+                    ring.materials = [bandMat]
+                    let ringNode = SCNNode(geometry: ring)
+                    ringNode.position = SCNVector3(0, Float(h) * yFrac, 0)
+                    ringNode.name = partIdTag
+                    group.addChildNode(ringNode)
+                }
 
             case .decoupler:
                 let cyl = SCNCylinder(radius: r * 1.05, height: h)
-                cyl.materials = [styledMaterial(UIColor.systemYellow)]
+                cyl.materials = [styledMaterial(UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1), metalness: 0.5, roughness: 0.35)]
                 let child = SCNNode(geometry: cyl)
                 child.name = partIdTag
                 group.addChildNode(child)
 
+                let seam = SCNCylinder(radius: r * 1.07, height: h * 0.18)
+                seam.materials = [styledMaterial(UIColor(white: 0.12, alpha: 1), metalness: 0.6)]
+                let seamNode = SCNNode(geometry: seam)
+                seamNode.name = partIdTag
+                group.addChildNode(seamNode)
+
             case .fin:
                 let core = SCNCylinder(radius: r, height: h)
-                core.materials = [styledMaterial(UIColor(red: 0.16, green: 0.24, blue: 0.36, alpha: 1))]
+                core.materials = [styledMaterial(UIColor(red: 0.16, green: 0.24, blue: 0.36, alpha: 1), metalness: 0.45)]
                 let coreNode = SCNNode(geometry: core)
                 coreNode.name = partIdTag
                 group.addChildNode(coreNode)
 
                 let finCount = max(2, min(4, placed.symmetry))
-                let finSpan = r * 1.65
-                let finMat = styledMaterial(UIColor(red: 0.22, green: 0.78, blue: 0.98, alpha: 1))
+                let finSpan = CGFloat(max(0.35, def.finSpan))
+                let rootH = CGFloat(max(0.3, min(def.height, def.finRootChord)))
+                let tipH = CGFloat(max(0.15, min(rootH, def.finTipChord)))
+                let finMat = styledMaterial(UIColor(red: 0.22, green: 0.78, blue: 0.98, alpha: 1), metalness: 0.35, roughness: 0.3)
 
                 let path = UIBezierPath()
-                path.move(to: CGPoint(x: 0, y: h * 0.45))
-                path.addLine(to: CGPoint(x: finSpan, y: -h * 0.25))
-                path.addLine(to: CGPoint(x: finSpan, y: -h * 0.5))
-                path.addLine(to: CGPoint(x: 0, y: -h * 0.5))
+                let yBottom = -h * 0.5
+                path.move(to: CGPoint(x: 0, y: yBottom + rootH))
+                path.addLine(to: CGPoint(x: finSpan, y: yBottom + tipH))
+                path.addLine(to: CGPoint(x: finSpan, y: yBottom))
+                path.addLine(to: CGPoint(x: 0, y: yBottom))
                 path.close()
 
-                let finGeo = SCNShape(path: path, extrusionDepth: 0.028)
+                let finGeo = SCNShape(path: path, extrusionDepth: 0.032)
+                finGeo.chamferRadius = 0.008
                 finGeo.materials = [finMat]
 
                 for i in 0..<finCount {
@@ -651,17 +853,35 @@ private struct Rocket3DSceneView: UIViewRepresentable {
                     holder.eulerAngles = SCNVector3(0, angle, 0)
                     let finNode = SCNNode(geometry: finGeo)
                     finNode.name = partIdTag
-                    finNode.position = SCNVector3(Float(r * 0.92), 0, -0.014)
+                    finNode.position = SCNVector3(Float(r * 0.92), 0, -0.016)
                     holder.addChildNode(finNode)
                     group.addChildNode(holder)
                 }
 
             case .engine:
-                let bell = SCNCone(topRadius: r * 0.42, bottomRadius: r * 0.78, height: h)
-                bell.materials = [styledMaterial(UIColor(white: 0.32, alpha: 1))]
+                let gimbal = SCNCylinder(radius: r * 0.45, height: h * 0.26)
+                gimbal.materials = [styledMaterial(UIColor(white: 0.18, alpha: 1), metalness: 0.7, roughness: 0.3)]
+                let gimbalNode = SCNNode(geometry: gimbal)
+                gimbalNode.position = SCNVector3(0, Float(h * 0.37), 0)
+                gimbalNode.name = partIdTag
+                group.addChildNode(gimbalNode)
+
+                let bell = SCNCone(topRadius: r * 0.38, bottomRadius: r * 0.80, height: h * 0.82)
+                bell.materials = [styledMaterial(UIColor(white: 0.34, alpha: 1), metalness: 0.82, roughness: 0.28)]
                 let child = SCNNode(geometry: bell)
+                child.position = SCNVector3(0, Float(-h * 0.09), 0)
                 child.name = partIdTag
                 group.addChildNode(child)
+
+                let glowRing = SCNTorus(ringRadius: r * 0.72, pipeRadius: 0.024)
+                let glowMat = SCNMaterial()
+                glowMat.diffuse.contents = UIColor.systemOrange
+                glowMat.emission.contents = UIColor.systemOrange.withAlphaComponent(0.65)
+                glowRing.materials = [glowMat]
+                let glowNode = SCNNode(geometry: glowRing)
+                glowNode.position = SCNVector3(0, Float(-h * 0.48), 0)
+                glowNode.name = partIdTag
+                group.addChildNode(glowNode)
             }
 
             return group
@@ -692,20 +912,22 @@ private struct Rocket3DSceneView: UIViewRepresentable {
                   parent.activeAxis != .orbit else { return }
 
             let translation = gesture.translation(in: scnView)
-            let scale = 0.012
+            // Project camera-space right & up vectors onto the active world axis for camera-relative dragging!
+            let povTransform = (scnView.pointOfView ?? cameraNode).presentation.simdWorldTransform
+            let camRight = simd_normalize(SIMD3<Float>(povTransform.columns.0.x, povTransform.columns.0.y, povTransform.columns.0.z))
+            let camUp = simd_normalize(SIMD3<Float>(povTransform.columns.1.x, povTransform.columns.1.y, povTransform.columns.1.z))
+            let axisDir = parent.activeAxis.unitVector
+
+            let scale: Float = 0.014
+            let dx = Float(translation.x) * scale
+            let dy = -Float(translation.y) * scale
+            let projectedDelta = Double(simd_dot(camRight * dx + camUp * dy, axisDir))
 
             switch gesture.state {
             case .began:
                 parent.onDragAxisBegan(selectedId)
             case .changed:
-                let delta: Double
-                switch parent.activeAxis {
-                case .x: delta = Double(translation.x) * scale
-                case .y: delta = -Double(translation.y) * scale
-                case .z: delta = Double(translation.y) * scale
-                case .orbit: delta = 0
-                }
-                parent.onDragAxisChanged(selectedId, parent.activeAxis, delta)
+                parent.onDragAxisChanged(selectedId, parent.activeAxis, projectedDelta)
             default:
                 break
             }

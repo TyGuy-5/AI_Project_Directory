@@ -19,6 +19,7 @@ struct PadView: View {
     @State private var isLaunched = false
     @State private var isPaused = false
     @State private var timeWarp: Double = 1.0
+    @State private var throttle: Double = 1.0
     @State private var flightSeed: UInt64 = UInt64.random(in: 1...999_999)
     @State private var showConditionsSheet = false
     @State private var staticFireSamples: [StaticFireSample] = []
@@ -40,6 +41,8 @@ struct PadView: View {
                 isLaunched: isLaunched,
                 isPaused: isPaused,
                 timeWarp: timeWarp,
+                throttle: throttle,
+                criticalWarningCount: appState.currentStats.warnings.filter { $0.severity == .critical }.count,
                 environment: appState.environment,
                 onLaunch: startLaunch,
                 onStaticFire: runStaticFire,
@@ -48,6 +51,10 @@ struct PadView: View {
                 onDeployChute: triggerChute,
                 onTogglePause: { isPaused.toggle() },
                 onChangeTimeWarp: { timeWarp = $0 },
+                onChangeThrottle: { newVal in
+                    throttle = newVal
+                    simulator?.setThrottle(newVal)
+                },
                 onSkipToApogee: skipToApogee,
                 onSkipToLanding: skipToLanding,
                 onRestart: resetPad,
@@ -104,6 +111,8 @@ struct PadView: View {
     private func startLaunch() {
         flightSeed = UInt64.random(in: 1...999_999)
         preparePadSnapshot()
+        throttle = 1.0
+        simulator?.setThrottle(1.0)
         isLaunched = true
         isPaused = false
         timeWarp = 1.0
@@ -121,6 +130,7 @@ struct PadView: View {
         isLaunched = false
         isPaused = false
         timeWarp = 1.0
+        throttle = 1.0
         preparePadSnapshot()
     }
 

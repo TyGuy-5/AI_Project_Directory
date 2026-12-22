@@ -4,11 +4,50 @@ import RocketCore
 struct StatsPanel: View {
     @Environment(AppState.self) private var appState
     @Binding var selectedPartId: UUID?
+    @State private var estimatedApogee: Double?
+
+    private var estimateKey: String {
+        let partsKey = appState.activeDesign.parts.map { "\($0.partId):\($0.symmetry):\(String(format: "%.2f,%.2f", $0.offsetX, $0.offsetY))" }.joined(separator: ",")
+        return "\(partsKey)|\(appState.environment.body.rawValue)|\(appState.environment.airDensityMultiplier)"
+    }
 
     var body: some View {
         let stats = appState.currentStats
 
         List {
+            if let mission = appState.activeMission {
+                Section("Mission Check: \(mission.title)") {
+                    if let est = estimatedApogee {
+                        let targetOk: Bool = {
+                            if let maxA = mission.maxApogee {
+                                return est >= mission.minApogee && est <= maxA
+                            }
+                            return est >= mission.minApogee
+                        }()
+                        statRow(
+                            "Est. Apogee",
+                            formatAlt(est),
+                            color: targetOk ? BlueprintTheme.okGreen : BlueprintTheme.warnAmber
+                        )
+                    }
+                    if let budget = mission.maxBudget {
+                        statRow(
+                            "Budget",
+                            "$\(stats.totalCost) / $\(budget)",
+                            color: stats.totalCost <= budget ? BlueprintTheme.okGreen : BlueprintTheme.cpRed
+                        )
+                    }
+                    if let maxMass = mission.maxWetMass {
+                        statRow(
+                            "Launch Mass",
+                            "\(Int(stats.wetMass)) / \(Int(maxMass)) kg",
+                            color: stats.wetMass <= maxMass ? BlueprintTheme.okGreen : BlueprintTheme.cpRed
+                        )
+                    }
+                }
+                .listRowBackground(BlueprintTheme.panel)
+            }
+
             Section("Live Telemetry") {
                 statRow("Launch Mass", "\(Int(stats.wetMass)) kg (Dry \(Int(stats.dryMass)) kg)")
                 statRow(
@@ -17,6 +56,9 @@ struct StatsPanel: View {
                     color: stats.launchTWR >= 1.2 ? BlueprintTheme.okGreen : BlueprintTheme.cpRed
                 )
                 statRow("Total Delta-V", "\(Int(stats.totalDeltaV)) m/s")
+                if let est = estimatedApogee {
+                    statRow("Est. Peak Apogee", formatAlt(est), color: BlueprintTheme.accentCyan)
+                }
                 statRow(
                     "Stability",
                     String(format: "%+.2f cal", stats.stabilityMarginCalibers),
@@ -124,6 +166,23 @@ struct StatsPanel: View {
         .scrollContentBackground(.hidden)
         .background(BlueprintTheme.background)
         .environment(\.editMode, .constant(.active))
+        .task(id: estimateKey) {
+            let design = appState.activeDesign
+            let env = appState.environment
+            let catalog = appState.catalog
+            if design.parts.isEmpty {
+                estimatedApogee = nil
+                return
+            }
+            let alt = await Task.detached(priority: .utility) {
+                StatsCalculator.estimateApogee(design: design, environment: env, catalog: catalog)
+            }.value
+            estimatedApogee = alt
+        }
+    }
+
+    private func formatAlt(_ meters: Double) -> String {
+        meters >= 1000 ? String(format: "%.2f km", meters / 1000.0) : "\(Int(meters)) m"
     }
 
     private func statRow(_ label: String, _ value: String, color: Color = BlueprintTheme.textPrimary) -> some View {

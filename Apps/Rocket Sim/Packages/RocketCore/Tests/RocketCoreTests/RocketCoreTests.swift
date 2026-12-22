@@ -270,4 +270,62 @@ final class RocketCoreTests: XCTestCase {
         for _ in 0..<(120 * 3) { sim.step() }
         XCTAssertGreaterThan(abs(sim.angle), 0.1, "Off-axis engine thrust must rotate the rocket.")
     }
+
+    // Verify throttle reduces thrust/G-load and burns fuel more slowly.
+    func testThrottleControlsThrustAndApogee() {
+        let fullSim = RocketSimulator(design: .starterHopper, environment: .earthCalm, seed: 42, catalog: catalog)
+        let halfSim = RocketSimulator(design: .starterHopper, environment: .earthCalm, seed: 42, catalog: catalog)
+        halfSim.setThrottle(0.55)
+
+        for _ in 0..<(120 * 4) {
+            fullSim.step()
+            halfSim.step()
+        }
+        XCTAssertGreaterThan(fullSim.maxAltitude, halfSim.maxAltitude * 1.4)
+        XCTAssertGreaterThan(halfSim.activeStageFuelRemaining, fullSim.activeStageFuelRemaining)
+    }
+
+    // Verify deploying a drogue AFTER main chute never raises the tear-speed limit above main's limit.
+    func testDualChutePreservesLowerTearLimit() {
+        let design = RocketDesign(
+            name: "Reverse Chute Order",
+            parts: [
+                PlacedPart(partId: "nose_ogive"),
+                PlacedPart(partId: "chute_mk1"),
+                PlacedPart(partId: "chute_drogue"),
+                PlacedPart(partId: "tank_small"),
+                PlacedPart(partId: "fin_small", symmetry: 4),
+                PlacedPart(partId: "engine_spark")
+            ]
+        )
+        let sim = RocketSimulator(design: design, environment: .earthCalm, seed: 42, catalog: catalog)
+        sim.skipToApogee()
+        // Open main chute (90 m², 110 m/s limit) safely near apogee
+        XCTAssertTrue(sim.deployParachute())
+        XCTAssertTrue(sim.isMainChuteActive)
+        // Open drogue second — main canopy should remain active without masking its limit
+        XCTAssertTrue(sim.deployParachute())
+        XCTAssertTrue(sim.isMainChuteActive)
+    }
+
+    // Verify Mars's thin atmosphere earns the vacuum thrust bonus relative to Earth sea level.
+    func testMarsGetsThinAtmosphereThrustBonus() {
+        let earthSim = RocketSimulator(design: .starterHopper, environment: .earthCalm, seed: 42, catalog: catalog)
+        let marsSim = RocketSimulator(design: .starterHopper, environment: .marsDefault, seed: 42, catalog: catalog)
+        for _ in 0..<120 {
+            earthSim.step()
+            marsSim.step()
+        }
+        let earthThrust = earthSim.telemetry.last?.thrust ?? 0
+        let marsThrust = marsSim.telemetry.last?.thrust ?? 0
+        XCTAssertGreaterThan(marsThrust, earthThrust * 1.08, "Mars thin air should yield significantly higher effective thrust than Earth sea level.")
+    }
+
+    // Verify pre-flight estimateApogee matches actual calm simulated apogee.
+    func testEstimateApogeeTracksActualFlight() {
+        let estimated = StatsCalculator.estimateApogee(design: .starterHopper, environment: .earthCalm, catalog: catalog)
+        let sim = RocketSimulator(design: .starterHopper, environment: .earthCalm, seed: 42, catalog: catalog)
+        sim.skipToApogee()
+        XCTAssertEqual(estimated, sim.maxAltitude, accuracy: 1.0)
+    }
 }

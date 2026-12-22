@@ -6,7 +6,7 @@ struct BuildView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var selectedPartId: UUID?
-    @State private var is3DMode = true
+    @AppStorage("apogee_builder_3d_mode") private var is3DMode = true
     @State private var showPartsSheet = false
     @State private var showStatsSheet = false
     @State private var showHangarSheet = false
@@ -72,11 +72,12 @@ struct BuildView: View {
                     Button {
                         appState.selectedTab = .launch
                     } label: {
-                        Label("Pad", systemImage: "flame.fill")
+                        let critCount = appState.currentStats.warnings.filter { $0.severity == .critical }.count
+                        Label(critCount > 0 ? "Pad (\(critCount)!)" : "Pad", systemImage: critCount > 0 ? "exclamationmark.triangle.fill" : "flame.fill")
                             .font(.caption.bold())
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(BlueprintTheme.okGreen)
+                    .tint(appState.currentStats.warnings.contains(where: { $0.severity == .critical }) ? BlueprintTheme.warnAmber : BlueprintTheme.okGreen)
                 }
             }
             .sheet(isPresented: $showPartsSheet) {

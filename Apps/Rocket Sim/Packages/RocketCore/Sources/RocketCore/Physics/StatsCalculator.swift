@@ -184,6 +184,31 @@ public enum StatsCalculator {
         return def.dryMass
     }
 
+    /// Fast vertical-flight estimate (m) for pre-flight mission planning (auto-stages cleanly at burnout).
+    public static func estimateApogee(
+        design: RocketDesign,
+        environment: SimulationEnvironment,
+        catalog: PartCatalog
+    ) -> Double {
+        let calmEnv = SimulationEnvironment(
+            body: environment.body,
+            windSpeed: 0,
+            airDensityMultiplier: environment.airDensityMultiplier,
+            randomFailuresEnabled: false
+        )
+        let sim = RocketSimulator(design: design, environment: calmEnv, seed: 42, catalog: catalog)
+        let maxSteps = Int(180.0 / RocketSimulator.fixedDeltaTime)
+        var steps = 0
+        while !sim.isFinished && !sim.hasPassedApogee && steps < maxSteps {
+            if sim.activeStageFuelRemaining <= 0.001 && sim.canStage {
+                sim.triggerStageSeparation()
+            }
+            sim.step()
+            steps += 1
+        }
+        return sim.maxAltitude
+    }
+
     /// Computes mass properties and simplified Barrowman Center of Pressure (in meters from nose tip).
     public static func computeMassAndBarrowman(
         resolved: [(index: Int, placed: PlacedPart, def: PartDefinition)],

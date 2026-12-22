@@ -6,6 +6,8 @@ struct HUDView: View {
     let isLaunched: Bool
     let isPaused: Bool
     let timeWarp: Double
+    let throttle: Double
+    let criticalWarningCount: Int
     let environment: SimulationEnvironment
     let onLaunch: () -> Void
     let onStaticFire: () -> Void
@@ -14,6 +16,7 @@ struct HUDView: View {
     let onDeployChute: () -> Void
     let onTogglePause: () -> Void
     let onChangeTimeWarp: (Double) -> Void
+    let onChangeThrottle: (Double) -> Void
     let onSkipToApogee: () -> Void
     let onSkipToLanding: () -> Void
     let onRestart: () -> Void
@@ -42,12 +45,22 @@ struct HUDView: View {
             .padding(.horizontal, 12)
             .padding(.top, 8)
 
-            // Active Stage & Latest Event Strip
+            // Active Stage, Pred. Apogee, Mach & Latest Event Strip
             if let sim = simulator {
-                HStack {
-                    Text("Stage \(sim.activeStageIndex + 1)/\(max(1, sim.initialStats.stages.count)) • Fuel \(Int(sim.activeStageFuelRemaining)) kg")
+                HStack(spacing: 8) {
+                    Text("S\(sim.activeStageIndex + 1)/\(max(1, sim.initialStats.stages.count)) • \(Int(sim.activeStageFuelRemaining))kg")
                         .font(.caption2.monospaced().bold())
                         .foregroundStyle(BlueprintTheme.accentCyan)
+                    if isLaunched {
+                        Text("AP \(formatAltitude(sim.predictedApogee))")
+                            .font(.caption2.monospaced().bold())
+                            .foregroundStyle(BlueprintTheme.comYellow)
+                        if sim.environment.body != .moon && sim.currentMach > 0.15 {
+                            Text(String(format: "M%.2f", sim.currentMach))
+                                .font(.caption2.monospaced().bold())
+                                .foregroundStyle(sim.currentMach >= 0.9 && sim.currentMach <= 1.1 ? BlueprintTheme.warnAmber : BlueprintTheme.textPrimary)
+                        }
+                    }
                     Spacer()
                     if let lastEvent = sim.events.last {
                         Text(lastEvent.message)
@@ -58,7 +71,24 @@ struct HUDView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(BlueprintTheme.panel.opacity(0.8))
+                .background(BlueprintTheme.panel.opacity(0.84))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .padding(.horizontal, 12)
+            }
+
+            if !isLaunched && criticalWarningCount > 0 {
+                HStack(spacing: 6) {
+                    Image(systemName: "exclamationmark.octagon.fill")
+                        .foregroundStyle(BlueprintTheme.cpRed)
+                    Text("\(criticalWarningCount) critical pre-flight issue\(criticalWarningCount == 1 ? "" : "s") — check Build tab")
+                        .font(.caption2.bold())
+                        .foregroundStyle(BlueprintTheme.textPrimary)
+                    Spacer()
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(BlueprintTheme.cpRed.opacity(0.20))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(BlueprintTheme.cpRed.opacity(0.5), lineWidth: 1))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .padding(.horizontal, 12)
             }
@@ -100,6 +130,27 @@ struct HUDView: View {
                                 .font(.caption2.bold())
                                 .buttonStyle(.bordered)
                         }
+                    }
+
+                    // Live Throttle Slider
+                    HStack(spacing: 8) {
+                        Text("THR")
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundStyle(BlueprintTheme.comYellow)
+                        Slider(
+                            value: Binding(
+                                get: { throttle },
+                                set: { onChangeThrottle($0) }
+                            ),
+                            in: 0...1.0,
+                            step: 0.05
+                        )
+                        .tint(BlueprintTheme.comYellow)
+                        .accessibilityLabel("Engine Throttle")
+                        Text("\(Int(throttle * 100))%")
+                            .font(.caption2.monospaced().bold())
+                            .frame(width: 36, alignment: .trailing)
+                            .foregroundStyle(BlueprintTheme.textPrimary)
                     }
 
                     // Action Buttons (MECO, Stage, Parachute, Restart)
