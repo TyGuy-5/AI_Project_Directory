@@ -1,0 +1,895 @@
+[
+  {
+    "id": "instrument.acousticFFT",
+    "overview": [
+      "The Acoustic FFT, Waterfall & Tuner instrument turns the iPhone's MEMS microphone array into a real-time spectral analyzer, spectrogram recorder, and chromatic pitch tuner. It bridges the gap between a rough decibel meter and a desktop audio workstation, giving you live frequency content from sub-bass room modes near 20 Hz up through the upper harmonics at 20 kHz, a scrolling time-frequency waterfall, and cent-accurate pitch tracking for musical instruments or mechanical tones.",
+      "Because acoustic spectra are often used alongside other passive monitors — such as the Anomaly Trigger Logger watching for threshold spikes — this instrument was deliberately built as a consumer of the shared audio capture pipeline rather than owning its own isolated microphone session."
+    ],
+    "designDecisions": [
+      "The analyzer uses a 4096-point real FFT powered by Apple's Accelerate vDSP library at the hardware sample rate (typically 48 kHz). Choosing N = 4096 balances two competing constraints: it yields a frequency bin spacing of roughly 11.72 Hz (48000 / 4096) with an 85 ms frame window, which is sharp enough to separate musical harmonics and vocal formants while staying responsive enough for a smooth waterfall plot. A smaller 1024-point FFT would double temporal speed but smear low-mid pitches together into 47 Hz buckets; a 16384-point FFT would improve bass resolution but lag by a third of a second on every transient.",
+      "A Hann window is multiplied against each buffer before transforming so non-periodic tones do not leak artificial energy across neighboring bins. Parabolic interpolation across the three bins straddling each spectral peak (α, β, γ) refines the estimated frequency far below the raw 11.72 Hz grid spacing, which is what allows the tuner readout to report fractional cents using MIDI pitch conversion $(69 + 12\\log_2(f/440))$ without jumping in coarse steps.",
+      "For display, the linear FFT bins are compressed into 48 logarithmically spaced bands so octaves occupy uniform visual width, matching human pitch perception. The microphone session runs in a measurement-oriented mode to minimize automatic gain control and voice-processing coloration, ensuring that relative level changes reflect the room rather than aggressive speech leveling."
+    ],
+    "hardwareAndArchitecture": [
+      "This instrument routes through AudioEngineHub rather than instantiating its own AVAudioEngine. It declares a shared .audioRecord lease so multiple passive microphone taps — such as the FFT and the Anomaly Trigger Logger — can fan out from a single hardware capture graph without fighting for AVAudioSession ownership. When exclusive playback or duplex instruments like Room RT60 or Ultrasonic Sonar start, the hub cleanly pauses this tap to prevent conflicting session categories.",
+      "It is marked manual start/stop (isPassiveSafe = false) because keeping the microphone active in the background or silently resuming recording after an app switch would both surprise the user with an orange privacy indicator and drain battery unnecessarily. Recorded spectral logs write directly into Documents/SensorLogs via SensorLogStore so they appear immediately in the Local Data Viewer and Script Workbench."
+    ],
+    "calibrationAndLimits": [
+      "Absolute sound pressure level (SPL) is uncalibrated because Apple does not publish per-unit microphone sensitivity curves. The app estimates SPL using a typical digital MEMS offset (approximately −26 dBFS at 94 dB SPL), which puts uncalibrated readings within roughly ±3–5 dB of a reference Class-2 meter across the midrange.",
+      "At low frequencies below roughly 50 Hz, each logarithmic display band spans fewer than four raw FFT bins, so bass peaks appear stepped compared to the upper octaves. High-volume environments above roughly 120–130 dB SPL clip the MEMS diaphragm, introducing harmonic distortion that appears as false upper-frequency energy in the waterfall."
+    ]
+  },
+  {
+    "id": "plugin.audioIntel",
+    "overview": [
+      "Audio AI brings three on-device Apple machine-learning audio pipelines into a single instrument: environmental sound classification covering more than 300 categories through SoundAnalysis, live speech-to-text transcription through the Speech framework, and optional music fingerprint identification through ShazamKit when compiled with the SHAZAMKIT_ENABLED capability flag.",
+      "Grouping these three capabilities together avoids forcing users to grant separate microphone workflows across three different cards while letting you compare how distinct inference models interpret the same live acoustic scene."
+    ],
+    "designDecisions": [
+      "SoundAnalysis is pinned to its version 1 classifier (.version1) so class labels and confidence distributions stay consistent across runs and iOS minor updates. Rather than leaving stale classification bars under a 'Standby' header when paused, the engine explicitly clears topSounds on pause while keeping the last speech transcript intact so you can still copy or review recognized text after stopping the microphone.",
+      "The Start button uses the neutral cobalt primary accent while Stop uses crimson, reserving red strictly for active capture/recording or destructive stops. Switching tabs between Sound AI, Speech, and Shazam cleanly stops and tears down the previous engine pipeline using a generation counter (sessionGeneration) so delayed callbacks from a stopped analyzer can never overwrite fresh UI state.",
+      "ShazamKit is gated behind a compile-time SHAZAMKIT_ENABLED flag so developers building with a free Personal Team signing profile can compile and run the entire rest of the app without provisioning errors."
+    ],
+    "hardwareAndArchitecture": [
+      "This plugin requests an exclusive .audioPlayAndRecord lease because Speech and ShazamKit configure the audio graph in modes that conflict with lightweight shared FFT taps. It also requests both microphone and speech recognition permissions lazily — only when you explicitly start the corresponding mode — and is marked manual start/stop (isPassiveSafe = false).",
+      "All SoundAnalysis inference runs locally on-device. Depending on the selected locale and device download status, Speech recognition may prefer on-device models or fall back to Apple's servers if offline dictation packs are not installed."
+    ],
+    "calibrationAndLimits": [
+      "Sound classification confidences represent relative model softmax probabilities rather than calibrated acoustic detection probabilities; steady fans, wind across the microphone port, or overlapping speech can push unrelated labels to high confidence briefly. Because all three modes share one capture session, you cannot run SoundAnalysis and Speech transcription simultaneously inside this card."
+    ]
+  },
+  {
+    "id": "plugin.dtmfModem",
+    "overview": [
+      "The DTMF, Morse & FSK Audio Modem turns the phone's speaker and microphone into a physical-layer acoustic communications transceiver. It supports classic Bell Labs dual-tone multi-frequency (DTMF) keypad tones, ITU Morse code audio synthesis, and Bell-style audio frequency-shift keying (AFSK) at 1200 Hz and 2200 Hz for sending short framed text payloads through the air.",
+      "It serves both as a practical diagnostic tool for tone-based equipment and as a hands-on demonstration of classic DSP modulation and demodulation running in real time on mobile hardware."
+    ],
+    "designDecisions": [
+      "For DTMF decoding, the engine uses a normalized Goertzel filter bank instead of a full FFT. Because DTMF only cares about eight exact frequencies (rows 697, 770, 852, 941 Hz and columns 1209, 1336, 1477, 1633 Hz), running eight second-order Goertzel recursions computes exact tone power at a fraction of the CPU cost of a large FFT while decoupling frequency resolution from power-of-two buffer sizes. Normalizing against total frame energy prevents broadband noise or loud speech from triggering false digit decodes.",
+      "For FSK modulation, the modem pairs 1200 Hz and 2200 Hz — a classic 1000 Hz separation borrowed from Bell 202 / APRS packet radio practice — because it sits cleanly inside the peak efficiency band of both iPhone speakers and microphones while avoiding room rumble and speaker roll-off. Raised-cosine envelope shaping at tone boundaries suppresses broadband switching clicks.",
+      "Because decoding requires listening cleanly without interfering with playback, the transceiver uses a .audioPlayAndRecord lease so it can synthesize transmit bursts and immediately return to listening inside a single configured AVAudioSession."
+    ],
+    "hardwareAndArchitecture": [
+      "The engine declares an exclusive .audioPlayAndRecord hardware lease and microphone permission, pausing any conflicting passive audio taps or music playback for the duration of a session. It is strictly manual start/stop (isPassiveSafe = false) so the phone never unexpectedly emits loud tones or holds the microphone open after returning from the background."
+    ],
+    "calibrationAndLimits": [
+      "Acoustic multipath (echoes in reverberant rooms), background chatter, and aggressive speaker limiting reduce FSK symbol SNR rapidly beyond a meter or two. Voice-processing echo cancellation must stay disabled when loopback-testing across two devices, or the OS will cancel out the exact tones you are trying to decode."
+    ]
+  },
+  {
+    "id": "instrument.internetRadio",
+    "overview": [
+      "Local Broadcast IP Radio queries the public Radio Browser directory using your current region and streams live internet radio broadcasts directly through AVPlayer. It began life bundled inside the Cellular card and was promoted into the Audio & Acoustics domain during the architecture refactor so audio playback instruments live together with clear hardware leases.",
+      "It doubles as an informal test of live streaming throughput, cell-to-Wi-Fi handoff stability, and audio route behavior (speakers, wired USB-C adapters, AirPods)."
+    ],
+    "designDecisions": [
+      "Splitting stopPlayback() from stopAll() ensures the user can mute or switch streams without losing the discovered nearby station list, while backgrounding or Master Pause still tears down the AVPlayer cleanly and releases the audio playback lease.",
+      "Location lookup goes through the shared LocationHub rather than spawning a dedicated CLLocationManager, reusing any existing GPS fix already held by the GNSS or Atomic Time instruments to avoid redundant radio wakeups. Station queries are performed strictly on demand rather than polling continuously."
+    ],
+    "hardwareAndArchitecture": [
+      "It declares an .audioPlayback lease so it cleanly arbitrates against other playback sources like the Signal Generator or duplex tools like Room RT60 and Ultrasonic Sonar. Because it streams network audio, it is marked manual start/stop (isPassiveSafe = false) so music or talk radio never unexpectedly resumes after a background pause."
+    ],
+    "calibrationAndLimits": [
+      "Stream reliability, bitrate, and uptime depend entirely on third-party public broadcasters indexed by Radio Browser. Some legacy HTTP (non-HTTPS) stations may be blocked by App Transport Security, and geographic matching is only as accurate as the station's self-reported country/coordinates in the directory."
+    ]
+  },
+  {
+    "id": "plugin.roomRT60",
+    "overview": [
+      "The Room Acoustics & RT60 Meter measures how quickly sound decays inside a space — the standard architectural reverberation metric representing the time required for sound energy to drop by 60 dB after excitation stops. It transmits a controlled sweep through the built-in speaker, captures the room's response with the microphone, deconvolves the impulse response, and fits the decay curve.",
+      "It is useful for checking untreated bedrooms, rehearsal spaces, listening rooms, offices, and small studios where flutter echo or excessive decay hurts speech intelligibility or recording clarity."
+    ],
+    "designDecisions": [
+      "Instead of using a balloon pop or handclap — which suffers from poor bass energy and unrepeatable directivity — the instrument generates a phase-integrated logarithmic sine sweep (Farina method). A log sweep puts equal energy per octave across the spectrum, concentrates high total energy into a short burst for superior signal-to-noise ratio, and separates harmonic speaker distortion cleanly away from the linear impulse response during deconvolution.",
+      "Rather than attempting to measure a full 60 dB drop directly (which requires dangerously loud playback to clear a typical 35–45 dB room noise floor), the analyzer uses Schroeder backward integration followed by least-squares linear regression over the −5 dB to −25 dB decay region (T20), multiplied by 3 to extrapolate RT60. Noise-floor subtraction trims the tail before integration so ambient HVAC hum does not artificially flatten the curve and inflate RT60.",
+      "The engine uses a .audioPlayAndRecord lease specifically because RT60 must play the sweep and record its echo simultaneously — a case where a coarse audioInput-versus-audioOutput lock would have incorrectly blocked the measurement."
+    ],
+    "hardwareAndArchitecture": [
+      "Built on AVAudioEngine duplex I/O with exclusive .audioPlayAndRecord ownership and microphone permission. Echo cancellation and automatic gain control are kept disabled in measurement mode so the OS does not distort the decay envelope. Marked manual start/stop (isPassiveSafe = false) because every measurement emits a loud calibrated sweep."
+    ],
+    "calibrationAndLimits": [
+      "A reliable T20 fit needs at least ~35 dB of peak-to-noise dynamic range; noisy outdoor spaces, running air conditioners, or speaking during capture will skew results upward. Because iPhone speakers roll off steeply below roughly 150–200 Hz, broadband RT60 is dominated by mid- and high-frequency decay rather than deep sub-bass room modes."
+    ]
+  },
+  {
+    "id": "plugin.signalGenerator",
+    "overview": [
+      "The Stereo Signal Generator synthesizes clean, sample-accurate test waveforms — sine, square, triangle, sawtooth, and noise profiles (white, pink, brown) — with independent left/right stereo control and frequency/gain adjustment. It turns the phone into a pocket bench audio source for testing speakers, headphones, amplifiers, cables, and hearing sensitivity.",
+      "Because it renders continuously in real time inside Core Audio's render thread rather than looping precomputed WAV files, frequency sweeps and gain changes happen smoothly without buffer-loop seams."
+    ],
+    "designDecisions": [
+      "Synthesis uses AVAudioSourceNode with phase-accumulator oscillators so changing frequency never resets phase to zero (which would cause an audible pop). Envelope ramping on start, stop, and mute applies smooth gain transitions to avoid broadband clicks that can startle listeners or damage sensitive tweeters.",
+      "Noise generators use distinct spectral shaping filters: white noise keeps flat power per Hz, pink noise rolls off at −3 dB/octave for equal energy per octave (ideal for room EQ and listening tests), and brown noise integrates white noise for a −6 dB/octave low-end tilt."
+    ],
+    "hardwareAndArchitecture": [
+      "The generator acquires an exclusive .audioPlayback lease and coordinates through SharedAudioSessionHelper so it stops cleanly whenever a duplex measurement tool or microphone analyzer needs the audio hardware. Because it requires no microphone access, no recording permission is requested, and it is marked manual start/stop (isPassiveSafe = false) so tones never resume unexpectedly."
+    ],
+    "calibrationAndLimits": [
+      "Actual output voltage and acoustic frequency response depend heavily on the iPhone's internal volume step, speaker EQ/protection limiter, or any attached USB-C DAC/headphone dongle. High-amplitude square and sawtooth waves above roughly 10 kHz can introduce mild aliasing because naive digital edges contain harmonics exceeding the 24 kHz Nyquist limit."
+    ]
+  },
+  {
+    "id": "plugin.spatialMicMatrix",
+    "overview": [
+      "The Spatial Mic Capsule Matrix inspects which physical microphone arrays and polar patterns the active AVAudioSession exposes — such as bottom, front/receiver, and rear capsules with omnidirectional, cardioid, or subcardioid beamforming modes — and displays live stereo left/right level balance and phase correlation.",
+      "It reveals how iOS hardware routing changes when you switch between portrait recording, video capture, or external USB-C microphones, and helps diagnose phase cancellation or inverted stereo channels."
+    ],
+    "designDecisions": [
+      "Exposing AVAudioSession input data sources and polar patterns directly lets you observe hardware beamforming rather than guessing which microphone is live. Computing real-time L/R correlation distinguishes a true mono feed (+1.0), a healthy wide stereo image (0.0 to +0.8), and an out-of-phase or comb-filtered signal (negative values down to −1.0).",
+      "The matrix uses .audioPlayAndRecord ownership so switching hardware polar patterns and data sources inside AVAudioSession does not collide with lightweight shared microphone taps configured at fixed mono formats."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses AVAudioSession data-source selection paired with an AVAudioEngine stereo tap. Requires microphone permission and an exclusive .audioPlayAndRecord lease; marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Available polar patterns and multi-capsule stereo capture depend on the specific iPhone model and whether an external accessory is plugged in. In simulator environments or when Bluetooth HFP headsets are active, iOS exposes only a single mono voice-band channel."
+    ]
+  },
+  {
+    "id": "plugin.ultrasonicSonar",
+    "overview": [
+      "Ultrasonic Acoustic Sonar repurposes the iPhone's speaker and microphone as a short-range active acoustic rangefinder and motion detector. It emits a near-ultrasonic frequency-modulated chirp between 18.5 kHz and 20.5 kHz — largely inaudible to most adults — and cross-correlates the returning echo against the reference waveform to measure time of flight.",
+      "While it cannot rival LiDAR in precision or range, it is a genuine physical active sonar demonstration running pure pulse-compression DSP on consumer audio hardware."
+    ],
+    "designDecisions": [
+      "The chirp band of 18.5–20.5 kHz was chosen as a compromise between audibility and hardware roll-off: below 18 kHz the chirp becomes noticeably annoying, while above 21 kHz iPhone speakers and microphones attenuate sharply even though 48 kHz sampling theoretically supports up to 24 kHz.",
+      "Rather than looking for raw amplitude spikes (which drown in ambient noise), the engine uses a matched filter via Accelerate vDSP cross-correlation between the transmitted reference chirp and the recorded signal. Pulse compression boosts effective SNR by roughly $10\\log_{10}(B T)$, and the 2 kHz bandwidth gives a theoretical range resolution of $c/(2B) \\approx 8.6\\,\\text{cm}$ (speed of sound ≈ 343.2 m/s at 20 °C). Tracking the direct speaker-to-microphone leakage peak anchors zero distance without relying on variable Core Audio round-trip buffer latency."
+    ],
+    "hardwareAndArchitecture": [
+      "Requires exclusive .audioPlayAndRecord duplex I/O and microphone permission. Echo cancellation and gain control must stay off so the OS does not suppress the direct path or echo reflections. Marked manual start/stop (isPassiveSafe = false) for safety and battery reasons."
+    ],
+    "calibrationAndLimits": [
+      "Speed of sound shifts with air temperature (roughly +0.606 m/s per °C), introducing small scale errors indoors versus outdoors. Soft surfaces like fabric, curtains, and foam absorb high-frequency energy poorly, and some young listeners, children, and pets can hear 18.5 kHz tones clearly — keep speaker volume moderate."
+    ]
+  },
+  {
+    "id": "plugin.anomalyLogger",
+    "overview": [
+      "The Anomaly Trigger Logger is a passive multi-sensor watchdog that monitors vibration spikes, magnetic field excursions, and acoustic SPL peaks against configurable thresholds, automatically writing timestamped JSON event records whenever a reading crosses the trigger line.",
+      "It turns the phone into an unattended diagnostic sentry for desks, vehicles, machinery enclosures, or quiet rooms without requiring you to keep a massive continuous CSV recording open."
+    ],
+    "designDecisions": [
+      "Instead of managing its own duplicate sensor managers, the watchdog reads directly through SharedSensorContext and attaches a shared tap to AudioEngineHub. That keeps overhead minimal and allows the anomaly logger to watch audio, motion, and magnetic channels simultaneously alongside the Acoustic FFT or 9-Axis Scope.",
+      "It is flagged isPassiveSafe = true so it seamlessly restores after a background trip or Master Pause when active. Note that iOS still suspends apps in the background, so monitoring is strictly foreground-active rather than claiming unattended overnight background operation. Threshold-based event logging prevents unbounded disk growth by capturing concise JSON summaries with sensor values and timestamps instead of raw 48 kHz audio."
+    ],
+    "hardwareAndArchitecture": [
+      "Declares no exclusive hardware leases (resources: []) because it piggybacks on already-active shared hubs and read-only telemetry values. It requests microphone permission only when the audio trigger channel is enabled. JSON logs are written to Documents/SensorLogs so they appear immediately in the Local Data Viewer and Script Workbench."
+    ],
+    "calibrationAndLimits": [
+      "Because it relies on the active motion and audio streams, an inactive sensor channel produces no false triggers (zeroed/nil readings are ignored). Remember that magnetometer baselines shift near steel or MagSafe accessories, and vibration spikes are limited by the 100 Hz motion ceiling."
+    ]
+  },
+  {
+    "id": "instrument.localDataViewer",
+    "overview": [
+      "The Local Data Viewer is the app's built-in file browser, parser, and interactive chart inspector for everything recorded into Documents/SensorLogs. It recognizes CSV, JSON, GPX, and KML files, plots numeric series with touch scrubbing, and lets you share or delete files without leaving the app.",
+      "Having an on-device viewer makes field validation immediate: you can verify right away whether a recording actually captured clean signal instead of discovering zeros or clipped columns hours later on a computer."
+    ],
+    "designDecisions": [
+      "The library strictly filters to structured log formats (.csv, .json, .gpx, .kml) so script source files (.py, .c, .r) and temporary artifacts stored in the same Documents/SensorLogs sandbox folder do not clutter the charting list. Because Script Workbench shows every file in that folder under ALL FILES, both views now label their counts clearly so the two numbers are never mistaken for a bug.",
+      "The view calls refreshFiles() automatically on .onAppear as well as whenever any recorder stops, fixing stale file counts. It is marked isPassiveSafe = true with zero hardware leases and zero permissions required because it is pure local storage inspection."
+    ],
+    "hardwareAndArchitecture": [
+      "Powered solely by LocalLogLibraryManager in Platform/Storage/SensorLogStore.swift, which uses FileManager against Documents/SensorLogs and a universal parser that infers numeric columns dynamically for CSV/JSON and track points for GPX/KML."
+    ],
+    "calibrationAndLimits": [
+      "Very large multi-megabyte CSV files with tens of thousands of rows take longer to parse and render on the main thread; for heavy statistical analysis, open the same file inside Script Workbench or AirDrop it to a desktop tool."
+    ]
+  },
+  {
+    "id": "plugin.scriptWorkbench",
+    "overview": [
+      "Script Workbench is an embedded on-device coding and debugging environment for Python, C, and R scripts, backed by the local ScriptKit Swift package. It lets you write, save, edit, step-debug with breakpoints, and run analysis scripts directly against the CSV, JSON, GPX, and KML logs stored in Documents/SensorLogs.",
+      "Because iOS prohibits spawning external compilers or arbitrary native binaries inside sandboxed App Store apps, Script Workbench lets you inspect datasets, compute summary statistics, filter outliers, and test algorithms directly on the phone right where the sensors collected the data."
+    ],
+    "designDecisions": [
+      "All three languages run inside pure-Swift AST interpreters isolated in the local Packages/ScriptKit package, which has zero UI dependencies and its own unit test suite (7/7 tests). Moving the interpreters into a local package enforces strict separation between execution engines and SwiftUI views and speeds up incremental app builds.",
+      "Scripts run on a dedicated background thread with breakpoint pausing and path-traversal guards inside ScriptFileStore so a buggy script can neither freeze the main UI thread nor read files outside Documents/SensorLogs. The card labels its folder counter ALL FILES to make clear why it includes script sources alongside the filtered log formats shown in Local Data Viewer."
+    ],
+    "hardwareAndArchitecture": [
+      "Requires zero hardware leases and zero OS permissions. Marked manual start/stop (isPassiveSafe = false) so running scripts do not auto-execute on app resume. File storage points at LocalLogLibraryManager.logsDirectoryURL() via an injected closure so ScriptKit stays decoupled from Platform/Storage."
+    ],
+    "calibrationAndLimits": [
+      "Pure-Swift AST interpreters cover core numeric, string, control-flow, function, I/O, and vector/statistics subsets — they are intentionally not full CPython, Clang, or GNU R runtimes and do not support external packages like NumPy or libc headers. Heavy tight loops execute far slower than native compiled code."
+    ]
+  },
+  {
+    "id": "plugin.telemetryStreamer",
+    "overview": [
+      "The Live UDP / TCP / OSC Streamer broadcasts live multi-sensor telemetry frames over your local Wi-Fi or USB/Ethernet network in JSON (over UDP or TCP) or binary Open Sound Control (OSC 1.0) format. It turns the iPhone into a wireless sensor node for TouchDesigner, Max/MSP, Pure Data, Python notebooks, ROS bridges, or custom lab dashboards.",
+      "Moving it into the Developer & Tools section of the launcher grid keeps everyday hardware instruments uncluttered while keeping live network streaming one tap away."
+    ],
+    "designDecisions": [
+      "Built on Apple's modern Network.framework (NWConnection) rather than legacy POSIX sockets so routing across Wi-Fi, Personal Hotspot, and USB Ethernet works seamlessly with proper local-network permission prompts and state updates.",
+      "Supporting UDP, TCP, and OSC 1.0 lets you pick the exact reliability/latency tradeoff you need: UDP minimizes latency for real-time audio/visual control where dropping an old frame is better than stalling; TCP guarantees ordered delivery for logging; OSC 1.0 speaks natively to creative-coding and synthesizer software without writing a custom parser."
+    ],
+    "hardwareAndArchitecture": [
+      "Requires local network permission and pulls live snapshots from SharedSensorContext via an injected closure so the streamer never owns duplicate hardware managers. It is marked manual start/stop (isPassiveSafe = false) so it never broadcasts device telemetry silently across a new network after resuming from the background."
+    ],
+    "calibrationAndLimits": [
+      "Packet timing depends on Wi-Fi congestion, router multicast/client-isolation rules, and the active sensor update rates. On public or corporate Wi-Fi networks with AP isolation, peer-to-peer UDP/TCP traffic to a laptop will be blocked; use a local router or Personal Hotspot."
+    ]
+  },
+  {
+    "id": "instrument.airpodsIMU",
+    "overview": [
+      "The AirPods Spatial IMU instrument reads the internal accelerometer and gyroscope inside compatible AirPods Pro, AirPods Max, and newer AirPods earbuds through CoreMotion's CMHeadphoneMotionManager. It reports head pitch, roll, yaw, rotation rate, user acceleration, and relative delta-yaw against the iPhone's own orientation.",
+      "It enables posture tracking, neck range-of-motion checks, nodding/head-shake prototyping, and side-by-side comparison between earbud and handset inertial sensors."
+    ],
+    "designDecisions": [
+      "Computing relative orientation via quaternion difference ($q_{\\text{rel}} = q_{\\text{phone}}^{-1} \\otimes q_{\\text{head}}$) and wrapping delta-yaw into $[-\\pi, \\pi)$ avoids Euler gimbal lock and sudden ±180° jumps when turning past north or rear center.",
+      "The instrument explicitly declares the .headphoneMotion device requirement so on unsupported hardware or when no compatible AirPods are connected, the UI clearly communicates availability rather than displaying frozen zeros."
+    ],
+    "hardwareAndArchitecture": [
+      "Reads from CMHeadphoneMotionManager alongside MotionHub for the phone's reference attitude, requiring Motion & Fitness permission. It declares no exclusive hardware lease because headphone motion runs independently of the phone's internal IMU, and is marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Earbud IMUs lack a calibrated magnetometer yaw reference, so yaw gradually drifts and periodically re-centers. Readings also vary with ear-tip fit and jaw movement while speaking or chewing."
+    ]
+  },
+  {
+    "id": "instrument.emfAnomaly",
+    "overview": [
+      "The EMF Anomaly Scope turns the phone's 3-axis magnetometer into a rolling magnetic-field deviation detector. Instead of forcing you to stare at raw x/y/z microtesla numbers while trying to spot a subtle change near a cable, speaker, motor, or magnet, it locks onto a rolling ambient baseline and flags excursions with optional haptic ticks.",
+      "It is useful for checking magnetic interference before calibrating a compass, locating studs/fasteners or hidden magnets in cases and walls, and demonstrating inverse-cube magnetic dipole falloff."
+    ],
+    "designDecisions": [
+      "Subtracting a rolling magnitude baseline ($\\Delta = |\\vec{B}| - B_{\\text{base}}$) makes the scope orientation-independent — rotating the phone inside Earth's uniform ~25–65 µT field keeps |B| nearly constant, whereas moving toward a local magnet or ferrous mass produces a crisp spike regardless of how you hold the handset.",
+      "This instrument subscribes directly to MotionHub's device-motion stream instead of spawning a second CMMotionManager, avoiding unnecessary sensor contention and letting it coexist cleanly with the Spirit Level, Vibration FFT, and GPS heading."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses MotionHub (CoreMotion calibrated magnetometer) plus UIKit haptic feedback, requiring Motion & Fitness permission and zero exclusive leases. Marked manual start/stop (isPassiveSafe = false) because keeping baseline alerts and haptics active passively would be distracting."
+    ],
+    "calibrationAndLimits": [
+      "Not a calibrated EMF safety or RF meter. At 100 Hz max sampling, a 60 Hz US mains field aliases to 40 Hz and a 50 Hz mains field lands right on Nyquist, so AC wiring shows up unpredictably if visible at all. The phone's own MagSafe ring, speakers, and steel desk frames introduce strong static bias."
+    ]
+  },
+  {
+    "id": "plugin.healthKit",
+    "overview": [
+      "The HealthKit Telemetry plugin provides a strictly read-only window into Apple's on-device HealthKit store for iPhone-derived and paired-device metrics such as steps, walking steadiness, gait asymmetry, double-support time, and headphone audio exposure levels. It reads existing historical summaries on demand rather than writing back or running background workouts.",
+      "It was kept intentionally narrow and read-only so users inspecting motion and acoustic wellness metrics can correlate them against Apple's fused long-term records without altering their Health database."
+    ],
+    "designDecisions": [
+      "Gated behind a compile-time HEALTHKIT_ENABLED flag so free Personal Team builds (which lack the HealthKit entitlement) compile cleanly without failing code signing, while keeping any saved layout preferences intact. Inside HEALTHKIT_ENABLED builds, the card displays honest ready/availability status rather than a stale 'Requires capability' warning.",
+      "HealthKit is queried on demand via HKHealthStore only when the user taps Authorize & Read, following Apple's lazy permission philosophy so launching the dashboard never bombards first-time users with health prompts."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses HealthKit HKHealthStore strictly in read-only mode with .healthKit permission and requirement metadata. Requires no exclusive sensor hardware lease and is marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "HealthKit is a data store, not a raw sensor: heart rate, blood oxygen, ECG, and sleep stages only appear if an Apple Watch or third-party wearable wrote them. On the iOS Simulator or devices without historical data, valid rows display '--'."
+    ]
+  },
+  {
+    "id": "instrument.imuScope",
+    "overview": [
+      "The 9-Axis IMU, Activity & Barometer instrument is the primary inertial cockpit of the app. It presents live 3-axis acceleration (total g and user vibration), angular velocity, magnetic flux density, Euler orientation, barometric pressure and relative altitude, pedometer steps/cadence, Apple's CMMotionActivityManager motion-class prediction (still, walking, running, cycling, driving), UIDevice orientation, and shake event counts in one unified view.",
+      "It exists as the single transparent window onto MotionHub — showing both raw physical readings and M-series co-processor inferences side by side."
+    ],
+    "designDecisions": [
+      "SwiftUI @Published updates from MotionHub are throttled to ~20 Hz (roughly every 48 ms) even when high-rate subscribers request 100 Hz from CMMotionManager. That preserves full 100 Hz fidelity for DSP engines like Vibration FFT and Physics Lab while keeping dashboard rendering smooth, cool, and energy-efficient.",
+      "CSV IMU logging writes structured rows directly into Documents/SensorLogs via SensorLogStore. Marked isPassiveSafe = true so if it was active before backgrounding or Master Pause, it resumes automatically when returning to the foreground — while staying completely stopped if the user manually paused it."
+    ],
+    "hardwareAndArchitecture": [
+      "Consumes MotionHub (single-owner CMMotionManager, CMAltimeter, CMPedometer, and CMMotionActivityManager) plus UIKit orientation/shake notifications. Declares Motion & Fitness permission and zero exclusive leases so every other motion instrument can share the same underlying streams simultaneously."
+    ],
+    "calibrationAndLimits": [
+      "CoreMotion reports raw acceleration opposite to physical specific force (lying face up reads z ≈ −1 g). Magnetometer readings indoors near steel or MagSafe magnets distort heading, and barometric altitude drifts with weather fronts and HVAC pressure changes."
+    ]
+  },
+  {
+    "id": "plugin.ppgHeartRate",
+    "overview": [
+      "Camera PPG Heart Rate & HRV measures optical photoplethysmography by illuminating a fingertip placed gently over the rear camera lens and LED torch. As each heartbeat pulses arterial blood through the fingertip capillaries, green/red light absorption oscillates by roughly 1–5%, allowing the engine to extract beats per minute (BPM) and short-term heart-rate variability (SDNN and RMSSD).",
+      "It demonstrates real-world Beer–Lambert optical biosensing using standard smartphone imaging hardware."
+    ],
+    "designDecisions": [
+      "The detector averages the red channel across each frame (where oxygenated blood and LED penetration yield a strong DC/AC ratio on the fingertip), detrends slow baseline drift caused by finger pressure shifts, and bandpass-filters between 0.7 Hz and 4.0 Hz (42–240 BPM) before peak picking.",
+      "SDNN uses the unbiased sample standard deviation formula (dividing by $N - 1$) so short capture windows do not systematically underestimate beat-to-beat variance. The torch runs at a low power level to maximize LED-to-skin coupling without overheating or blanching capillaries."
+    ],
+    "hardwareAndArchitecture": [
+      "Acquires BOTH .camera and .torch exclusive leases simultaneously so neither Manual Camera, LiDAR, nor the Strobe/Torch Lab can hijack half of the optical loop mid-measurement. Requires camera permission and .torch hardware; marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Wellness and educational tool only — not a medical device. At 30 fps (33 ms frame spacing), timing quantization adds roughly 9.6 ms RMS jitter $(\\Delta t / \\sqrt{12})$, so HRV metrics below ~10 ms are unreliable. Pressing too hard stops capillary pulsing, cold fingers weaken perfusion, and a single RGB camera cannot compute true $\\text{SpO}_2$ because it lacks an isolated infrared LED channel."
+    ]
+  },
+  {
+    "id": "plugin.physicsLab",
+    "overview": [
+      "Physics Lab turns the phone's 100 Hz accelerometer and gyroscope into two classic mechanics experiments: a free-fall drop timer that computes fall time and height $(h = \\frac{1}{2}gt^2)$ and a pendulum period analyzer that derives local gravitational acceleration $(g = \\frac{4\\pi^2 L}{T^2})$.",
+      "It demonstrates how careful timestamping and sensor fusion affect real experimental error bars in classical kinematics."
+    ],
+    "designDecisions": [
+      "The engine explicitly requests a 100 Hz device-motion rate from MotionHub and uses CoreMotion's hardware sample timestamps rather than wall-clock Date() arrival times. Main-thread dispatch jitter can smear wall-clock arrival by several milliseconds, which would severely corrupt short 0.45 s drop measurements; hardware timestamps reflect when the MEMS ASIC actually latched each sample.",
+      "Free-fall detection gates on low total acceleration magnitude near 0 g with hysteresis so brief vibrations do not trigger false drops. For the pendulum experiment, period extraction measures successive zero-crossings over multiple swings to average down quantization error."
+    ],
+    "hardwareAndArchitecture": [
+      "Subscribes directly to MotionHub at 100 Hz without creating a second CMMotionManager, automatically releasing its rate request when stopped so MotionHub drops back down to 20 Hz for battery savings. Requires Motion & Fitness permission, zero exclusive leases, and manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "At 100 Hz sampling (10 ms interval), a 1 m free fall (~0.452 s) carries roughly ±2% timing uncertainty before air drag or initial push bias. Only drop the phone onto a thick pillow or mattress, and remember that measuring pendulum length accurately from pivot to center of mass (not the edge of the phone) dominates g accuracy."
+    ]
+  },
+  {
+    "id": "instrument.spiritLevel",
+    "overview": [
+      "The Dual-Axis Spirit Level renders a crisp carpenter-style bubble and pitch/roll inclinometer powered by CoreMotion's fused gravity vector, complete with 180° surface zero-calibration and subtle Taptic lock feedback as you cross 0.0°.",
+      "It is designed as a fast, zero-setup everyday precision tool that responds smoothly without waiting for network, camera, or location permissions."
+    ],
+    "designDecisions": [
+      "Tilt angles are derived from the fused gravity vector rather than raw accelerometer axes so small hand tremors and surface taps do not bounce the bubble erratically. Including a zero-offset calibration routine lets users cancel both factory accelerometer bias (a 1° error equals 17.5 mg) and any camera-bump tilt by resting the phone, calibrating, rotating 180°, and averaging.",
+      "Taptic feedback uses UIImpactFeedbackGenerator triggered on hysteresis transitions into the level band so the phone gives tactile confirmation when you cannot see the screen squarely. Marked isPassiveSafe = true so it resumes seamlessly across app switches."
+    ],
+    "hardwareAndArchitecture": [
+      "Reads fused pitchDeg and rollDeg from MotionHub, requiring Motion & Fitness permission and zero exclusive hardware leases. Because it is lightweight and passive-safe, it shares the single 20 Hz dashboard stream with zero added sensor wakeups."
+    ],
+    "calibrationAndLimits": [
+      "iPhone Pro camera islands prevent the back of the device from sitting flat on a table unless you use the side rails or rest it on a flat shim and zero-calibrate first. Residual MEMS bias drifts slightly with temperature."
+    ]
+  },
+  {
+    "id": "instrument.tapticLab",
+    "overview": [
+      "The Taptic Resonance Lab drives Apple's Linear Resonant Actuator (LRA) directly through CoreHaptics, letting you test transient taps, continuous sharpness/intensity textures, an accurate haptic metronome, and a swept mechanical resonance probe that monitors chassis vibration with the accelerometer.",
+      "It exposes the physical mass-spring behavior of the Taptic Engine rather than treating haptics as opaque UI buzzes."
+    ],
+    "designDecisions": [
+      "Metronome ticks are scheduled inside a CoreHaptics pattern using absolute relative times on the haptic engine's own audio-synchronized clock rather than Foundation Timers, eliminating the multi-millisecond jitter that ruins tempo feel at higher BPMs.",
+      "The resonance sweep pairs CHHapticEngine output with MotionHub's accelerometer vibration callback (onVibrationSample) to compare relative chassis energy across frequency/sharpness settings. The engine handles CHHapticEngine reset and stopped callbacks gracefully so audio interruptions or app backgrounding do not leave it dead."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses CoreHaptics CHHapticEngine plus read-only vibration samples forwarded by MotionHub. Declares no exclusive hardware lease and is marked manual start/stop (isPassiveSafe = false) so continuous sweeps never restart unexpectedly after unlocking the phone."
+    ],
+    "calibrationAndLimits": [
+      "A phone LRA typically resonates near 150–200 Hz. At 100 Hz accelerometer sampling, a 170 Hz vibration aliases down to 30 Hz and passes through CoreMotion's anti-alias filtering, so measured peak-G values are strictly valid for relative comparisons between sweep steps rather than true calibrated acceleration amplitude."
+    ]
+  },
+  {
+    "id": "instrument.variometer",
+    "overview": [
+      "The Barometric Variometer & QNH instrument turns the iPhone's MEMS barometer into a climbing/sinking vertical-speed indicator modeled on paragliding and sailplane varios. It displays live pressure in hPa, barometric altitude, sea-level QNH calibration, and an optional audio tone whose pitch and cadence respond to climb and sink rates.",
+      "It bridges raw atmospheric pressure readings into practical elevation tracking for hiking, stair climbing, flights, and weather-trend checks."
+    ],
+    "designDecisions": [
+      "Altitude uses the standard International Barometric Formula $(h = 44330 [1 - (P/P_0)^{1/5.255}])$, and QNH calibration solves back for local sea-level pressure P0 using the ISA troposphere lapse rate (0.0065 K/m). Because raw 1 Hz pressure samples are quantized and noisy, vertical speed ($dh/dt$) passes through a low-pass smoothing filter before driving the audio oscillator so minor door slams or wrist movements do not produce frantic chirping.",
+      "The audio tone uses AVAudioSourceNode with phase continuity and declares an .audioPlayback lease so it cleanly arbitrates against other playback instruments like Signal Generator and Internet Radio."
+    ],
+    "hardwareAndArchitecture": [
+      "Subscribes to MotionHub's shared CMAltimeter stream (no duplicate altimeter instance) and drives optional climb/sink audio via AVAudioSourceNode. Requires Motion & Fitness permission and .audioPlayback lease when audio cues are enabled. Marked manual start/stop (isPassiveSafe = false) so audio beeps never resume unexpectedly."
+    ],
+    "calibrationAndLimits": [
+      "Near sea level, 1 hPa corresponds to ~8.3 m of altitude change, so a typical passing weather front (±10 hPa over days) shifts uncorrected altitude by tens of meters. Wind blowing directly into the barometer port, pressurized HVAC buildings, and slamming car doors cause sharp transient spikes."
+    ]
+  },
+  {
+    "id": "plugin.vehicleGG",
+    "overview": [
+      "The G-G Friction Circle & Acceleration Timer combines the 50 Hz inertial sensor stream with GPS ground speed to plot live longitudinal/lateral acceleration (the motorsport 'friction circle') and time classic performance runs such as 0–60 mph and quarter-mile splits.",
+      "It provides a clean, honest visualization of tire grip envelope and vehicle acceleration dynamics without external OBD-II hardware."
+    ],
+    "designDecisions": [
+      "The engine requests a 50 Hz device-motion rate from MotionHub — fast enough to capture braking dives, shifts, and cornering transients cleanly while using half the CPU/battery overhead of 100 Hz. One-tap tare/zero calibration lets you align the phone inside a dashboard or windshield mount so tilted mounting angles do not bleed gravity into lateral/longitudinal G readings.",
+      "Run timers gate on both accelerometer launch detection and shared CoreLocation GPS speed so hand vibrations cannot start or complete a 0–60 run without genuine forward motion. Distance integrates GPS velocity cleanly across fixes."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses MotionHub (50 Hz rate request) and LocationHub (shared GPS stream) with zero exclusive hardware leases. Requests Motion & Fitness and When-In-Use Location permissions. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Consumer GPS updates at roughly 1 Hz, so 0–60 mph split times carry several tenths of a second of uncertainty unless interpolated, and tunnels/trees degrade fixes. Never interact with the screen while driving — mount securely and use strictly on closed courses or with a passenger operating the app."
+    ]
+  },
+  {
+    "id": "instrument.vibFFT",
+    "overview": [
+      "The 100 Hz Vibration FFT is a dedicated structural and mechanical vibration analyzer powered by raw triaxial accelerometer sampling and Accelerate vDSP transforms. It lets you inspect resonant peaks in machinery housings, vehicles, floors, bridges, fans, and HVAC enclosures between 0 Hz and 50 Hz.",
+      "Separating it from the general 9-Axis IMU card allows it to request maximum 100 Hz raw accelerometer bandwidth only while actively running, keeping normal dashboard idle power low."
+    ],
+    "designDecisions": [
+      "Raw acceleration undergoes DC/gravity removal and Hann windowing before the FFT so steady 1 g static orientation does not dump massive leakage energy into the lowest frequency bins and drown out subtle sub-10 Hz structural sway. Parseval's theorem governs RMS amplitude calibration so reported overall G matches the time-domain variance.",
+      "The FFT explicitly subscribes to MotionHub's raw accelerometer callback at 100 Hz and releases that rate request immediately on pause, returning MotionHub to its idle 20 Hz rate."
+    ],
+    "hardwareAndArchitecture": [
+      "Subscribes via MotionHub.subscribeRawAccel and MotionHub.requestRate(100.0) using Accelerate vDSP on a background processing flow. Requires Motion & Fitness permission, zero exclusive hardware leases, and manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "The hard Nyquist limit of CMMotionManager (100 Hz max) restricts unambiguous analysis strictly to 0–50 Hz — great for footfalls, building sway, ride comfort, tremor, and low-RPM fans (up to 3000 RPM), but blind to high-frequency bearing faults. Any vibration above 50 Hz (such as a 60 Hz motor hum) aliases back downward (appearing at 40 Hz)."
+    ]
+  },
+  {
+    "id": "instrument.astronomySky",
+    "overview": [
+      "The Celestial Sky Map turns the iPhone into a real-time handheld planetarium window displaying 54 bright stars across 8 major constellations along with the Sun and Moon in horizontal altitude/azimuth coordinates, tracking your pointing direction as you pan across the sky.",
+      "It fuses three independent subsystems — network-disciplined atomic time, GPS position, and fused 9-axis attitude — into one intuitive geometric visualization."
+    ],
+    "designDecisions": [
+      "The compact 54-star, 8-constellation catalog lives in bundled star_catalog.json rather than hardcoded Swift arrays, keeping code clean and allowing automated unit tests (Tests/SensorHubTests.swift) to verify every constellation pair references a valid star ID.",
+      "Horizontal coordinates are computed using GMST, local sidereal time $(\\text{LST} = \\text{GMST} + \\lambda/15)$, and hour angle before rotating catalog unit vectors by the inverse device attitude quaternion. Using quaternion math prevents gimbal lock when aiming directly overhead near the zenith."
+    ],
+    "hardwareAndArchitecture": [
+      "Consumes AtomicTimeManager, LocationHub, and MotionHub simultaneously with zero exclusive hardware leases. Requires When-In-Use Location and Motion & Fitness permissions. Marked manual start/stop (isPassiveSafe = false) so orientation updates and compass rendering stay paused when you are not actively stargazing."
+    ],
+    "calibrationAndLimits": [
+      "Pointing accuracy is limited by magnetometer calibration — magnetic steel structures, car roofs, and MagSafe rings can shift azimuth by 10–30° indoors. The low-precision solar/lunar ephemeris is accurate to tenths of a degree, plenty for visual sighting but not eclipse contact timing."
+    ]
+  },
+  {
+    "id": "instrument.atomicTime",
+    "overview": [
+      "Atomic Time, Sun & Moon synchronizes a monotonic-anchored clock against Stratum-1/2 NTP servers (time.apple.com with time.nist.gov fallback) over UDP port 123, reporting measured offset, round-trip delay, and stratum alongside live solar/lunar position, phase, and sunrise/sunset ephemeris.",
+      "It anchors timestamps across the rest of the app (including TelemetryRecorderManager) so multi-device field logs share a consistent reference rather than relying on an uncorrected crystal clock."
+    ],
+    "designDecisions": [
+      "Rather than trusting wall-clock Date() — which can jump forward or backward when iOS adjusts system time — the engine records CACurrentMediaTime() at the instant each SNTP reply arrives and propagates UTC monotonically as $t_{\\text{server}} + (\\text{mono}_{\\text{now}} - \\text{mono}_0) + \\theta$. That eliminates sudden jitter in 20 Hz displays and logged timestamps.",
+      "A sync generation counter (syncGeneration) cancels superseded UDP requests and timeouts cleanly when you tap Sync repeatedly or pause on background entry, preventing stale replies from corrupting the offset estimate. Sunrise and sunset use the standard −0.833° geometric horizon crossing to account for both atmospheric refraction (~34′) and the solar disk radius."
+    ],
+    "hardwareAndArchitecture": [
+      "Built on Network.framework NWConnection (UDP/123), QuartzCore monotonic time, and Meeus low-precision ephemeris formulas, reading coordinates from LocationHub. Zero exclusive hardware leases; marked isPassiveSafe = true so it automatically re-syncs and resumes displaying live time whenever the app returns from the background."
+    ],
+    "calibrationAndLimits": [
+      "SNTP offset uncertainty is bounded by $\\pm\\text{RTT}/2$; high-jitter cellular connections produce wider bounds than quiet Ethernet/Wi-Fi. Without network access it transparently falls back to the local system clock (whose quartz crystal drifts roughly ±20 ppm, or ~1.7 s/day)."
+    ]
+  },
+  {
+    "id": "instrument.gnssGlobe",
+    "overview": [
+      "GNSS & 3D Globe displays the phone's dual-frequency (L1 + L5 on supported Pro models) fused position fix, speed, course, altitude, horizontal/vertical accuracy, magnetic and true heading, and an interactive orthographic 3D Earth globe rendered in SwiftUI Canvas.",
+      "It acts as the primary spatial readout backed by the shared LocationHub."
+    ],
+    "designDecisions": [
+      "The globe uses a true orthographic projection $(x = R\\cos\\phi\\sin(\\lambda - \\lambda_0),\\ y = R[\\cos\\phi_0\\sin\\phi - \\sin\\phi_0\\cos\\phi\\cos(\\lambda - \\lambda_0)])$ in SwiftUI Canvas instead of loading heavy third-party map tiles or MapKit views, so it works completely offline in remote terrain and renders at native ProMotion frame rates with zero memory bloat.",
+      "Centralizing CoreLocation inside LocationHub fixes the earlier duplication where seven instruments each created competing CLLocationManager instances with inconsistent accuracy flags. Heading and location use separate reference counts so instruments that only need coordinates do not spin up heading hardware."
+    ],
+    "hardwareAndArchitecture": [
+      "Consumes LocationHub (CoreLocation) and MotionHub's magnetometer with zero exclusive hardware leases. Requests When-In-Use Location permission and is marked isPassiveSafe = true so coordinates refresh cleanly after returning from background."
+    ],
+    "calibrationAndLimits": [
+      "Open-sky fixes typically achieve ~3–5 m horizontal accuracy; indoors, underground, or in dense urban canyons accuracy degrades rapidly as multipath signals dominate. Apple does not expose raw satellite pseudoranges or individual SNR bars to third-party iOS apps."
+    ]
+  },
+  {
+    "id": "instrument.gpxTrack",
+    "overview": [
+      "The GPX / KML Track Recorder logs timestamped GPS breadcrumbs, cumulative haversine distance, elevation gain, and named waypoints, exporting standards-compliant GPX and KML files directly into Documents/SensorLogs for sharing with GIS tools, mapping apps, or Local Data Viewer.",
+      "It turns the phone into a self-contained field logger with zero cloud account or subscription dependencies."
+    ],
+    "designDecisions": [
+      "Track distance accumulates using the spherical haversine formula (R = 6,371 km) rather than planar approximation so long drives and high-latitude tracks stay accurate. Waypoints persist independently from tracks and compute live relative bearing arrow rotation using your true/magnetic heading.",
+      "Because this app does not declare the 'location' background mode (UIBackgroundModes is intentionally empty), the view honestly displays 'Foreground only: locking the screen pauses location updates.' rather than letting hikers assume a locked-screen recording is still logging."
+    ],
+    "hardwareAndArchitecture": [
+      "Reads from the shared LocationHub and persists exported GPX/KML files via SensorLogStore into Documents/SensorLogs, triggering logLibrary.refreshFiles() automatically after export. Zero exclusive leases; manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Elevation gain computed from raw GPS altitude fluctuates several meters vertically due to poorer vertical DOP; combining small noisy hops can overstate total climb slightly on flat terrain. Keep the screen awake in the foreground when recording a route."
+    ]
+  },
+  {
+    "id": "instrument.indoorPDR",
+    "overview": [
+      "Indoor PDR (Pedestrian Dead-Reckoning) estimates relative walking position indoors where satellite signals cannot reach. It pairs M-series pedometer step events with tilt-compensated heading to plot a live 2D walking path from your starting origin.",
+      "It is an honest educational and short-range demonstration of inertial navigation and error accumulation."
+    ],
+    "designDecisions": [
+      "Rather than re-implementing fragile peak-picking on the main thread from scratch, the engine subscribes to Apple's hardware-backed CMPedometer via MotionHub.subscribePedometer, leveraging the M-series motion co-processor's calibrated step length and cadence filtering at near-zero CPU cost.",
+      "Each step advances position by $(\\Delta x = L\\sin\\psi,\\ \\Delta y = L\\cos\\psi)$ using the latest heading so you can visibly watch how indoor magnetic anomalies bend dead-reckoned corridors."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses MotionHub's single shared CMPedometer and magnetometer streams with Motion & Fitness permission and zero exclusive leases. Marked manual start/stop (isPassiveSafe = false) so tracks never silently accumulate steps when you leave the instrument."
+    ],
+    "calibrationAndLimits": [
+      "Dead-reckoning errors grow unboundedly with distance: a constant 5° heading error yields roughly 8.7% cross-track position drift (nearly 9 m off after walking 100 m). Steel framing, elevators, and concrete rebar inside buildings frequently distort heading far beyond 5°."
+    ]
+  },
+  {
+    "id": "instrument.satelliteRadar",
+    "overview": [
+      "The Satellite Link & Orbital Radar displays network path eligibility alongside a polar sky radar illustrating representative Globalstar LEO emergency relay passes and GPS/Galileo MEO navigation satellites relative to your location and pointing angle.",
+      "Because iOS locks third-party apps out of transmitting over Apple's Emergency SOS satellite modem, this instrument focuses honestly on orbital geometry, elevation/azimuth visualization, and link physics."
+    ],
+    "designDecisions": [
+      "Satellites below the horizon (elevation < 0°) are deliberately hidden rather than clamped to the outer ring at 0°, preserving accurate geometry on the polar projection $(r = \\frac{90^\\circ - \\text{el}}{90^\\circ})$. The radar recomputes geometry on a relaxed 1 Hz tick rather than at display frame rate because orbital motion across 1–2 seconds is imperceptible.",
+      "Orbit propagation uses clean Keplerian ECEF-to-ENU transformations computed locally from your GPS coordinates and atomic UTC time — zero network API dependency."
+    ],
+    "hardwareAndArchitecture": [
+      "Reads NWPathMonitor, CoreTelephony eligibility info, LocationHub, MotionHub attitude, and AtomicTimeManager. Zero exclusive leases; manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Displayed tracks are modeled representative orbits, not live NORAD/CelesTrak TLE ephemerides via SGP4. Do not use this radar to verify real emergency satellite coverage — always use iOS's built-in Satellite Connection Demo inside Settings for actual hardware checks."
+    ]
+  },
+  {
+    "id": "plugin.scopesColor",
+    "overview": [
+      "Video Scopes & Colorimeter turns the rear camera into a broadcast-style Rec.709 monitoring suite and CIE L*a*b* colorimeter. In Scopes mode it displays a live luma waveform, RGB parade, vectorscope, focus-peaking Sobel edge overlay, and adjustable zebra clip indicators; in Colorimeter mode it samples the center reticle into hex, sRGB, XYZ, CIE L*a*b*, and nearest RAL/Lee/Rosco reference swatch with ΔE76 distance.",
+      "It gives cinematographers, lighting techs, and designers quick visual exposure and color-matching tools without carrying a dedicated field monitor."
+    ],
+    "designDecisions": [
+      "The camera outputs 640×480 32BGRA buffers throttled to ~8 fps (every 0.12 s) rather than 4K60 so CPU-side Rec.709 luma projection $(Y' = 0.2126R' + 0.7152G' + 0.0722B')$, 3×3 Sobel focus peaking, RGB parade binning, and vectorscope plotting run smoothly without heating the phone or starving the main thread.",
+      "The RAL/gel reference catalog was expanded with deep teals and blues (including RAL 5020 Ocean Blue, RAL 6004 Blue Green, RAL 5003, 5007, 5011, 5018, 6005, 6016, and 6026) after testing showed deep teal objects were previously mis-matching Anthracite Grey RAL 7016. When the camera is paused, the color swatch explicitly displays 'NO LIVE SAMPLE' instead of leaving a stale swatch looking active."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses a single dedicated AVCaptureSession coordinated on SharedCameraQueue with an exclusive .camera lease and camera permission. Marked manual start/stop (isPassiveSafe = false) so switching to another camera/LiDAR instrument cleanly tears down this session first."
+    ],
+    "calibrationAndLimits": [
+      "A phone camera applies auto-exposure, auto white balance, and tone mapping prior to RGB pixel output, so colorimetric hex/L*a*b* readings are relative matches rather than spectrophotometer measurements. Hold mode freezes the current frame while live capture runs; $\\Delta E_{76} \\approx 2.3$ marks a typical just-noticeable difference."
+    ]
+  },
+  {
+    "id": "instrument.lightMeter",
+    "overview": [
+      "The Light Meter & 4-Lens Photometer reads live camera exposure metadata (shutter duration, ISO, aperture) and sweeps across every physical rear and front lens to estimate EV100, reflected luminance (cd/m²), approximate incident lux, foot-candles, and correlated color temperature (Kelvin).",
+      "Because iPhones expose no public API to the physical ambient light sensors beside the earpiece, the camera image sensor is the only sanctioned photometric input available to third-party apps."
+    ],
+    "designDecisions": [
+      "EV100 is derived from AVFoundation exposure metadata using $\\text{EV}_{100} = \\log_2(N^2/t) - \\log_2(\\text{ISO}/100)$, then scaled via standard photographic calibration constants (K ≈ 12.5 for luminance, C ≈ 250 for incident lux estimate: $E \\approx 2.5 \\cdot 2^{\\text{EV}_{100}}$). Using hardware exposure metadata rather than raw pixel brightness means the reading remains valid across auto-exposure transitions and bright sunlight.",
+      "TelemetryRecorderManager explicitly checks optical.mode == .lightMeter || optical.mode == .photometerSweep before logging mainLux so stale values from earlier sweeps are never written into CSV exports after switching to LiDAR or off."
+    ],
+    "hardwareAndArchitecture": [
+      "Driven by OpticalDepthManager sharing an exclusive .camera lease on SharedCameraQueue. Switching directly from Light Meter to LiDAR or TrueDepth releases the previous optical lease before acquiring the new one so OpticalDepthManager never self-revokes to .off. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "A camera meters light reflected off a scene rather than incident illuminance falling onto a diffuser, so readings carry roughly ±20–30% uncertainty relative to a dedicated dome lux meter. Point at a matte neutral-white card or translucent white diffuser for more consistent incident estimates."
+    ]
+  },
+  {
+    "id": "instrument.macroBracket",
+    "overview": [
+      "Macro Focus Bracket captures a sequence of tightly stepped images across a near-to-far lens focus sweep on the Ultra Wide / macro-capable camera. By bracketing focus slices automatically, you can export the stack for external focus-stacking software to obtain deep depth of field on miniature objects, circuit boards, insects, or botanical specimens.",
+      "Separating Macro Bracket from the main Manual Camera keeps each tab's capture pipeline focused and readable inside the Camera suite."
+    ],
+    "designDecisions": [
+      "Stepping AVCaptureDevice lensPosition in controlled increments with settling delay ensures the voice-coil focus actuator finishes moving before each exposure fires, preventing motion blur and duplicated frames. Images write through ImageIO with metadata preserved, and Photos Library saving remains opt-in via .photosAdd."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses CameraExtrasManager with an exclusive .camera lease and camera/Photos-add permissions. Marked manual start/stop (isPassiveSafe = false) so lens locking never persists after leaving the suite."
+    ],
+    "calibrationAndLimits": [
+      "Hand tremor or subject movement between bracket steps introduces alignment artifacts during downstream focus stacking; brace the phone on a small tripod or flat surface. Very close distances below the lens minimum focus distance remain soft."
+    ]
+  },
+  {
+    "id": "instrument.manualCamera",
+    "overview": [
+      "Manual Camera & Long Exposure provides direct control over ISO, shutter speed, focus position, and white balance across available lenses, plus computational multi-frame averaging to emulate long-exposure motion blur without neutral-density filters.",
+      "It turns the fixed-aperture iPhone camera into a deterministic manual imaging instrument."
+    ],
+    "designDecisions": [
+      "Because iPhone apertures are physically fixed, exposure control operates strictly over shutter time (t) and sensor ISO gain. Multi-frame long exposure averages M aligned frames in linear space so random photon shot noise decreases by $\\sqrt{M}$ while moving water, clouds, or light trails smooth naturally.",
+      "Volume-button hardware shutter triggering integrates AVCaptureEventInteraction so you can fire exposures physically without tapping glass and shaking the phone on a tripod. Images are saved via ImageIO with optional GPS EXIF tags injected from LocationHub."
+    ],
+    "hardwareAndArchitecture": [
+      "Owned by ManualCameraManager on SharedCameraQueue with an exclusive .camera lease, camera permission, optional .photosAdd permission, and shared LocationHub geotagging. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Hand-held multi-frame stacks longer than ~1 second soften detail unless braced. Rolling-shutter readout can slightly bend vertical lines during rapid pans, and hardware ISO/shutter bounds vary across wide, ultra-wide, and telephoto lenses."
+    ]
+  },
+  {
+    "id": "instrument.proRAW",
+    "overview": [
+      "The ProRAW DNG Inspector captures Apple ProRAW linear DNG frames on supported Pro models and inspects their embedded ImageIO metadata, dynamic-range tags, bit depth, pixel dimensions, and file size directly on-device.",
+      "It lets photographers and imaging engineers examine what computational multi-frame information Apple preserves before JPEG/HEIF tone mapping compresses highlights and shadows."
+    ],
+    "designDecisions": [
+      "Inspecting DNG dictionaries straight through ImageIO avoids decoding giant 48 MP floating-point rasters into RAM unnecessarily when checking capture tags like shutter, ISO, lens model, color matrix, and orientation. ProRAW capture is enabled conditionally by inspecting AVCapturePhotoOutput.availableRawPhotoPixelFormatTypes so non-Pro devices fail gracefully instead of throwing capture exceptions."
+    ],
+    "hardwareAndArchitecture": [
+      "Managed by CameraExtrasManager with an exclusive .camera lease, camera permission, and opt-in .photosAdd permission. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Apple ProRAW is a linear demosaiced DNG that still includes multi-frame Deep Fusion/Smart HDR merging rather than untouched single-exposure Bayer sensor data. Individual 48 MP DNG files regularly consume 60–100 MB each."
+    ]
+  },
+  {
+    "id": "instrument.torchStrobe",
+    "overview": [
+      "Torch, Strobe RPM & Morse Lab drives the rear LED flash continuously via SharedTorchHelper as a dimmable flashlight, a variable-frequency stroboscope/tachometer with harmonic multiplier readout, an ITU-timed Morse code optical transmitter, and a screen-based Kelvin lightbox.",
+      "It turns the phone's LED emitter and OLED display into controlled optical sources for bench experiments and rotational speed checks."
+    ],
+    "designDecisions": [
+      "Routing hardware control through SharedTorchHelper ensures Torch Strobe, PPG Heart Rate, and AppIntents shortcuts never collide on AVCaptureDevice lockForConfiguration(). Strobe frequency includes a harmonic multiplier control because a rotating fan blade frozen at f_s could actually be spinning at any integer multiple $k f_s$.",
+      "Morse timing strictly follows the ITU PARIS standard ($\\text{unit\\_ms} = 1200/\\text{WPM}$, dot = 1, dash = 3, intra-character gap = 1, letter gap = 3, word gap = 7). Flashing modes carry photosensitive-epilepsy warnings because 3–60 Hz strobes (especially 15–25 Hz) are known triggers."
+    ],
+    "hardwareAndArchitecture": [
+      "Requests an exclusive .torch lease (which also conflicts with .camera/.arSession where required by AVFoundation exclusivity), camera permission (required by iOS to lock the torch device), and .torch hardware requirement. Marked manual start/stop (isPassiveSafe = false) for thermal and eye safety."
+    ],
+    "calibrationAndLimits": [
+      "Software-timed LED modulation experiences scheduling jitter, limiting clean stroboscopic freezing to roughly 1–60 Hz (higher RPMs require harmonic multiples). Extended full-power torch operation generates significant heat and triggers iOS thermal throttling."
+    ]
+  },
+  {
+    "id": "plugin.visionOCR",
+    "overview": [
+      "Vision Lab unites four real-time Apple Vision computer-vision pipelines over the live rear camera: barcode/QR decoding, optical character recognition (OCR), 2D human body pose tracking (19 joints), and 2D hand pose tracking (21 landmarks).",
+      "Grouping them inside one camera pipeline avoids duplicating AVCaptureSession boilerplate while letting you switch analysis tasks instantaneously."
+    ],
+    "designDecisions": [
+      "Frame processing runs off the main thread on a dedicated serial queue with backpressure dropping frames while a Vision request is already in flight, keeping UI previews responsive and preventing unbounded memory buildup. Body and hand pose skeletons overlay normalized Vision coordinates flipped accurately into SwiftUI's top-left origin space.",
+      "All Vision inference executes 100% locally on the Neural Engine / GPU with zero cloud upload."
+    ],
+    "hardwareAndArchitecture": [
+      "Acquires an exclusive .camera lease and camera permission, running AVCaptureVideoDataOutput into Vision request handlers. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "OCR accuracy drops on strongly curved labels, glossy reflections, or very small low-contrast text. Body and hand pose models expect well-lit subjects unobstructed by heavy clothing or overlapping limbs; joint coordinates are normalized 2D image estimates rather than metric 3D positions."
+    ]
+  },
+  {
+    "id": "instrument.computeProMotion",
+    "overview": [
+      "CPU, GPU Bench & ProMotion monitors Darwin kernel per-core CPU utilization, BSD interface network throughput (KB/s), adaptive OLED display refresh rate via CADisplayLink, RAM/storage/uptime, and on-demand synthetic benchmarks powered by Metal GPU compute, Accelerate vDSP, and CoreML.",
+      "It exposes the real compute and thermal headroom of Apple Silicon alongside the live display refresh rate."
+    ],
+    "designDecisions": [
+      "Info.plist now includes CADisableMinimumFrameDurationOnPhone = true — without that key, iOS caps CADisplayLink callbacks at 60 Hz even on ProMotion 120 Hz iPhone Pro displays. Benchmarks explicitly acquire a .heavyCompute lease before firing so ActiveHardwareStrip flags when synthetic load may skew simultaneous thermal, power, or frame-rate readings.",
+      "Passive kernel/display polling is marked isPassiveSafe = true so it resumes refreshing cleanly after returning from the background while canceling any active benchmark immediately on pause."
+    ],
+    "hardwareAndArchitecture": [
+      "Combines Darwin host_processor_info, getifaddrs throughput deltas, CADisplayLink, Metal, Accelerate, and CoreML with zero OS permissions required. Declares .heavyCompute lease only during benchmark bursts."
+    ],
+    "calibrationAndLimits": [
+      "ProMotion dynamically throttles refresh rate down to save power during static screens (commonly 10–60 Hz until you scroll or animate). Continuous Metal/vDSP benchmarks generate heat rapidly and can trigger iOS thermal throttling (Fair/Serious/Critical) within minutes."
+    ]
+  },
+  {
+    "id": "instrument.powerThermal",
+    "overview": [
+      "Power, PMU & Thermal combines UIDevice battery level and charging state, ProcessInfo Low Power Mode and thermal state envelopes, opportunistic IOKit AppleSmartBattery probing, a fallback 5%-step wattage estimator, and GPS-matched meteorological air temperature, dew point, and humidity from Open-Meteo.",
+      "Because iOS does not expose a direct ambient air temperature sensor or reliable chip-junction temperature, this instrument cleanly distinguishes measured device state, sandbox-limited estimates, and external weather context."
+    ],
+    "designDecisions": [
+      "IOKit symbols are loaded dynamically with dlopen/dlsym so the app fails gracefully inside the App Store sandbox when AppleSmartBattery denies access, falling back transparently to a 5%-battery-step wattage estimator calibrated to each iPhone model's rated Wh pack (e.g., 12.70 Wh for iPhone 15 Pro). Previously, PowerThermalInstrument hardcoded isRunning = true; it now tracks PowerTelemetryManager.isActive accurately so background pause and resume refresh battery percentage and thermal state immediately.",
+      "Outdoor air temperature fetches from Open-Meteo using coordinates from the shared LocationHub rather than spawning a dedicated CLLocationManager."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses UIDevice, ProcessInfo, runtime IOKit probe, LocationHub, and HTTPS requests to Open-Meteo. Zero exclusive hardware leases; marked isPassiveSafe = true so polling resumes automatically whenever the app returns from the background."
+    ],
+    "calibrationAndLimits": [
+      "On modern iOS builds the sandbox blocks direct AppleSmartBattery voltage/amperage/cycle-count/temp fields, so net wattage relies on the 5%-step estimator (which requires leaving the app open across a battery tick). Thermal state reports only four coarse buckets (Nominal, Fair, Serious, Critical), not °C."
+    ]
+  },
+  {
+    "id": "instrument.proximity",
+    "overview": [
+      "The IR Proximity Sensor card exposes the earpiece/TrueDepth infrared near-or-far switch through UIDevice.proximityState. It was moved out of the Cellular card into Silicon & System during the refactor so hardware inputs sit in their logical domain.",
+      "It provides a quick check for testing cases, screen protectors, or proximity-trigger experiments."
+    ],
+    "designDecisions": [
+      "Proximity monitoring is strictly opt-in and manual start/stop (isPassiveSafe = false) because setting UIDevice.current.isProximityMonitoringEnabled = true tells iOS to physically blank the screen whenever your hand or object approaches the top bezel — an alarming surprise if left on passively."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses UIDevice.isProximityMonitoringEnabled with zero permissions and zero exclusive hardware leases. Stops automatically on backgrounding or leaving the instrument."
+    ],
+    "calibrationAndLimits": [
+      "iOS exposes only a binary Boolean (near vs. far), never a raw distance in centimeters or raw reflected IR counts. Very dark or IR-absorbing fabrics and angled glossy covers can change the effective trigger distance."
+    ]
+  },
+  {
+    "id": "plugin.sysIntegrations",
+    "overview": [
+      "Live Activity & Action Button showcases Apple's system-level integration surfaces: AppIntents / Siri Shortcuts (such as Capture Snapshot and Toggle Torch) backed by SharedSensorContext, alongside an honest status panel for ActivityKit Live Activities.",
+      "It lets you bind physical Action Button triggers on iPhone 15 Pro and newer to launch fast workbench actions."
+    ],
+    "designDecisions": [
+      "AppIntent actions invoke injected handlers on SharedSensorContext (snapshot and torch toggle) rather than reaching directly into concrete Instrument classes, keeping the dependency graph clean. On the Live Activity tab, the Start button is explicitly disabled with a clear note stating that a separate Widget Extension target (ActivityConfiguration) is required and not bundled in this project — avoiding a button that silently fails to show anything on the Lock Screen or Dynamic Island."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses AppIntents, ActivityKit, SharedTorchHelper, and SharedSensorContext. Zero exclusive leases and manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "The physical Action Button on iPhone 15 Pro cannot be read as a raw switch by third-party apps; users assign the provided App Shortcut inside Settings → Action Button. Live Activities remain unavailable until a Widget Extension target is added in Xcode."
+    ]
+  },
+  {
+    "id": "plugin.touchAuth",
+    "overview": [
+      "The Multitouch & Face ID Lab pairs a live multi-finger capacitive touch inspector — plotting touch count, coordinates, approximate touch radius, and phase — with an on-demand LocalAuthentication (Face ID / Touch ID / passcode) probe.",
+      "It gives direct visibility into the digitizer grid while showing honestly what iOS permits around biometric hardware."
+    ],
+    "designDecisions": [
+      "In the redesigned dashboard launcher, InstrumentDetailView explicitly disables the outer vertical ScrollView when presenting plugin.touchAuth so multi-finger swipes and pinches on the touch pad never fight vertical page scrolling. Face ID exposes pass/fail status and structured error codes strictly on demand through LAContext — Apple never grants third-party apps raw depth maps or biometric templates."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses UIKit UITouch events wrapped in UIViewRepresentable and LocalAuthentication LAContext with .faceID permission metadata. Zero exclusive hardware leases; manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Approximate touch majorRadius reflects capacitive contact ellipse size rather than true force (3D Touch was retired after iPhone XS). Repeated failed biometric checks lock out Face ID until the device passcode is entered."
+    ]
+  },
+  {
+    "id": "plugin.usbExternalIO",
+    "overview": [
+      "The USB-C Storage & Display Inspector checks attached volume capacity, runs uncached sequential read/write throughput tests against Documents or connected USB-C drives, and inspects current UIWindowScene screen resolution, scale factor, color gamut, and external display connection state.",
+      "It is especially useful on iPhone 15 Pro and newer for benchmarking USB-3 external SSDs before shooting ProRes or large LiDAR scans."
+    ],
+    "designDecisions": [
+      "Storage benchmarks deliberately pass POSIX F_NOCACHE and fsync() so measured write/read MB/s reflect real flash/USB controller throughput rather than artificially inflated RAM page-cache numbers. Test files are cleaned up immediately after each run so the benchmark never wastes flash space on disk-constrained devices."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses FileManager volume resource keys, POSIX file descriptors, and UIWindowScene / UIScreen properties with zero permissions and zero exclusive hardware leases. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Throughput varies wildly by USB-C cable rating (USB 2.0 480 Mbps charge cables vs. USB 3.2 Gen 2 10 Gbps cables) and external SSD SLC cache exhaustion. Avoid running repeated giant write benchmarks on nearly full internal storage."
+    ]
+  },
+  {
+    "id": "plugin.lidarARMeasure",
+    "overview": [
+      "LiDAR Mesh & AR Caliper uses ARKit's hardware-accelerated scene reconstruction (ARMeshAnchor) and surface raycasting to build a live triangle wireframe of nearby geometry and measure real-world point-to-point distances, polyline lengths, and enclosed polygon areas with SceneKit 3D markers.",
+      "It turns the rear dToF LiDAR scanner into a fast spatial tape measure."
+    ],
+    "designDecisions": [
+      "AR raycasting uses estimated plane/mesh intersections anchored to world-tracking coordinates rather than assuming flat single-depth pixels, yielding far steadier endpoints while you walk around a corner. Polygon area sums cross products using Newell's method so non-horizontal tilted surfaces (like walls or sloped roofs) calculate true 3D surface area accurately.",
+      "Export leverages ModelIO for standard geometry formats while keeping heavy ARSession ownership cleanly isolated inside an exclusive .arSession lease."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses ARKit (ARWorldTrackingConfiguration + sceneReconstruction), SceneKit, and ModelIO. Requires .lidar device hardware, camera permission, and exclusive .arSession lease so it never collides with LiDAR Depth, TrueDepth, Spatial Capture, or Manual Camera. Manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Effective LiDAR mesh range tops out around ~5 m and degrades sharply on mirrors, clear glass, matte black surfaces, and bright direct sunlight where infrared solar background overwhelms returning VCSEL pulses."
+    ]
+  },
+  {
+    "id": "instrument.lidarDepth",
+    "overview": [
+      "LiDAR Depth & 3D Scan streams ARKit's dense 256×192 Float32 scene-depth map and confidence buffer into a false-color heatmap with live center crosshair distance (m/mm) and accumulates back-projected world-space point clouds exportable in PLY, XYZ, ASC, and PTS formats.",
+      "It provides direct metric access to the rear direct time-of-flight (dToF) SPAD array."
+    ],
+    "designDecisions": [
+      "World-space points are back-projected through exact camera intrinsics ($X = \\frac{(u - c_x)Z}{f_x},\\ Y = \\frac{(v - c_y)Z}{f_y}$) and transformed by the ARFrame camera pose, capping accumulation safely inside a thread-safe point buffer so long scans cannot exhaust iOS memory limits. Opening the fullscreen LiDAR viewer now acquires .lidarAR inside .onAppear and releases it inside .onDisappear only if the fullscreen view itself started the session — eliminating leaked hardware locks outside the lease model.",
+      "VolumeShutterBridge lets you start and stop 3D scanning physically with the volume button without jostling the phone."
+    ],
+    "hardwareAndArchitecture": [
+      "Driven by OpticalDepthManager with exclusive .arSession lease, camera permission, and .lidar hardware requirement. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "ARKit's depth map is neural-densified from a sparse infrared dot pattern fused with RGB imagery, so thin wires, transparent glass, dark fabrics, and ranges past ~5 m introduce depth dropouts or edge smearing. Expect centimeter-scale accuracy at 0.5–3 m indoors."
+    ]
+  },
+  {
+    "id": "plugin.spatialCapture",
+    "overview": [
+      "Spatial Video, RoomPlan & Object 3D consolidates three high-level Apple 3D capture workflows on LiDAR-equipped Pro devices: stereoscopic MV-HEVC spatial video recording, parametric architectural floor plans (walls, doors, windows, furniture) via RoomPlan, and multi-view photogrammetry 3D mesh reconstruction via RealityKit Object Capture.",
+      "It complements raw LiDAR Depth/Mesh with Apple's structured semantic capture pipelines."
+    ],
+    "designDecisions": [
+      "RoomPlan outputs clean parametric USDZ rooms (semantic walls, openings, bounding furniture) rather than raw triangle soup, which dramatically reduces file size and makes floor plans directly editable in CAD/Blender tools. All three capture engines share a single plugin coordinator with strict exclusive leases (.arSession and .camera) so switching modes always tears down the active session cleanly before starting the next."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses AVCaptureMovieFileOutput (spatialVideo), RoomPlan, and RealityKit ObjectCaptureSession. Requires .lidar hardware, camera permission, opt-in .photosAdd permission, and exclusive [.arSession, .camera] leases. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "RoomPlan requires steady slow panning in well-lit rooms and struggles with mirrored walls or glass partitions. Object Capture requires dozens of overlapping sharp images around a stationary matte object; reflective or featureless white objects fail to triangulate."
+    ]
+  },
+  {
+    "id": "instrument.trueDepth",
+    "overview": [
+      "TrueDepth Face & Gaze leverages the front-facing structured-light infrared projector and IR camera via ARKit's ARFaceTrackingConfiguration to display the 1,220-vertex face mesh, 52 real-time expression blendshape coefficients, and estimated screen-plane eye gaze intersection coordinates.",
+      "It exposes the same front-facing optical depth array that powers Face ID and portrait lighting without accessing private biometric data."
+    ],
+    "designDecisions": [
+      "Gaze intersection computes a ray from each eye transform and solves for the screen plane (z = 0), displaying live eye-tracking coordinates alongside key expression weights. Routing through OpticalDepthManager guarantees seamless lease handoff whenever switching between TrueDepth, LiDAR Depth, and Light Meter."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses ARKit ARFaceTrackingConfiguration through OpticalDepthManager with an exclusive .arSession lease, camera permission, and .trueDepth hardware requirement. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Structured-light triangulation noise grows with the square of distance $(\\sigma_Z \\propto Z^2)$, so tracking works best at arm's length (~25–75 cm). Bright outdoor sunlight and IR-blocking sunglasses degrade dot-pattern contrast."
+    ]
+  },
+  {
+    "id": "plugin.uwbRadar",
+    "overview": [
+      "UWB Precision Spatial Radar uses Apple's U1/U2 Ultra-Wideband impulse radio through NearbyInteraction (NISession) paired with MultipeerConnectivity token exchange to measure centimeter-scale distance and 3D relative bearing direction to another compatible iPhone running this app.",
+      "Unlike Bluetooth RSSI (which fluctuates wildly with bodies and walls), UWB measures physical two-way radio time of flight."
+    ],
+    "designDecisions": [
+      "Because iOS requires an out-of-band link to exchange ephemeral NIDiscoveryToken objects before starting an NISession, the plugin embeds a lightweight MultipeerConnectivity handshake so two phones discover each other automatically on local Wi-Fi/peer-to-peer radio with zero cloud server needed."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses NearbyInteraction NISession and MultipeerConnectivity, requiring .uwb hardware plus Nearby Interaction and Local Network permissions. Marked manual start/stop (isPassiveSafe = false) because UWB ranging pulses consume noticeable battery when left open."
+    ],
+    "calibrationAndLimits": [
+      "Directional azimuth/elevation arrows require unobstructed line of sight and U1/U2 antenna orientation facing the peer; holding the phone behind your body or through thick metal/concrete attenuates multipath timing and drops direction updates while keeping rough distance alive."
+    ]
+  },
+  {
+    "id": "plugin.bluetoothLab",
+    "overview": [
+      "The Bluetooth & iBeacon Lab operates as both a BLE central scanner (discovering nearby peripherals, RSSI, advertised services, GATT characteristics, and live values), a BLE peripheral/beacon advertiser, and an iBeacon RX ranging receiver detecting UUID/major/minor proximity beacons.",
+      "Adding iBeacon RX alongside TX broadcasting lets a single phone verify beacons in the field or test two-phone proximity setups."
+    ],
+    "designDecisions": [
+      "Central scanning, peripheral advertising, and iBeacon ranging live under a single exclusive .bluetooth lease so CoreBluetooth central and peripheral state machines never conflict inside the app. RSSI values are displayed directly without claiming exact meters, because walls, pockets, and human bodies routinely skew path-loss distance estimates by 2×–5×."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses CoreBluetooth (CBCentralManager and CBPeripheralManager) plus CoreLocation CLBeaconIdentityConstraint for iBeacon ranging. Requires Bluetooth and When-In-Use Location permissions (iOS gates iBeacon ranging on location privacy). Manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Apple masks raw MAC addresses behind per-app randomized UUIDs for privacy, and standard iOS builds cannot perform raw packet sniffing or Classic Bluetooth serial discovery."
+    ]
+  },
+  {
+    "id": "instrument.cellularIP",
+    "overview": [
+      "Cellular, Interface & IPv4 inspects live network path quality via NWPathMonitor, active radio access technology (5G/LTE/etc.) via CoreTelephony, and low-level local interface addresses (en0 Wi-Fi, pdp_ip0 cellular, awdl0, utun VPN tunnels) directly via POSIX getifaddrs().",
+      "Internet Radio and Proximity were moved out into their own domains during the refactor so this instrument stays focused purely on network interfaces and addressing."
+    ],
+    "designDecisions": [
+      "Reading POSIX getifaddrs() exposes exact IPv4/IPv6 addresses per BSD interface — including VPN tunnels and USB Ethernet dongles — that higher-level NWPathMonitor summaries omit. Because it makes no outbound probes and consumes negligible power, it is marked isPassiveSafe = true."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses Network.framework NWPathMonitor, CoreTelephony, and Darwin getifaddrs with zero exclusive hardware leases and zero extra OS permissions."
+    ],
+    "calibrationAndLimits": [
+      "iOS strictly prohibits third-party apps from reading raw cellular signal strength (dBm RSRP/RSRQ), serving cell tower IDs, carrier Wi-Fi BSSID/RSSI scans, or nearby Wi-Fi channel lists."
+    ]
+  },
+  {
+    "id": "plugin.mdnsInspector",
+    "overview": [
+      "The mDNS TXT & LAN Inspector browses Bonjour/zero-conf services advertised across your local network (such as _hap._tcp HomeKit, _matter._tcp, _airplay._tcp, _http._tcp, _ssh._tcp, and _smb._tcp), resolves endpoints, and decodes embedded TXT key-value metadata records.",
+      "It provides a native pocket equivalent to dns-sd / Avahi for diagnosing smart-home hubs, printers, NAS boxes, ESP32 nodes, and peer Sensor Hub devices."
+    ],
+    "designDecisions": [
+      "Uses Apple's modern NWBrowser and NWTXTRecord APIs rather than deprecated NetServiceBrowser so service browsing integrates cleanly with iOS Local Network privacy prompts and IPv6 link-local addressing. All supported Bonjour service types are explicitly declared in Info.plist under NSBonjourServices, as required by iOS 14+."
+    ],
+    "hardwareAndArchitecture": [
+      "Built on Network.framework NWBrowser, NWTXTRecord, and NWConnection. Requires Local Network permission and zero exclusive hardware leases. Marked isPassiveSafe = true so active LAN discovery resumes automatically after returning from the background."
+    ],
+    "calibrationAndLimits": [
+      "Only service types listed in NSBonjourServices can be browsed on iOS. Corporate and guest Wi-Fi networks frequently block multicast DNS (UDP port 5353) via AP client isolation."
+    ]
+  },
+  {
+    "id": "plugin.multipeerArray",
+    "overview": [
+      "Multi-Device Sensor Array connects multiple nearby iPhones or iPads over encrypted peer-to-peer Wi-Fi/Bluetooth via MultipeerConnectivity, streaming synchronized 2 Hz telemetry snapshots from SharedSensorContext across devices so you can compare acceleration, audio SPL, pressure, or heading live across rooms or vehicle corners.",
+      "It turns a handful of consumer iPhones into a wireless distributed measurement rig with zero backend infrastructure."
+    ],
+    "designDecisions": [
+      "Sessions run with required encryption and a conservative 2 Hz JSON cadence — fast enough for human-readable side-by-side comparison and multi-point anomaly correlation while avoiding packet storms on crowded peer-to-peer links. Telemetry is read via SharedSensorContext closures so the array never spawns duplicate hardware managers."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses MultipeerConnectivity (encrypted MCSession) and SharedSensorContext. Requires Local Network permission and zero exclusive leases. Marked manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Synchronization across peers reflects approximate network delivery time plus NTP offset (when Atomic Time is synced), not hardware microsecond PTP triggers. Practical range depends on local Wi-Fi Direct / AWDL obstructions (typically 10–30 m indoors)."
+    ]
+  },
+  {
+    "id": "instrument.nfcRfid",
+    "overview": [
+      "The NFC & 13.56 MHz RFID Lab reads and writes NDEF tags and probes ISO 14443 (Types A/B, MIFARE), ISO 15693 (vicinity), FeliCa (ISO 18092), and ISO 7816 APDU smart cards using CoreNFC.",
+      "It provides low-level diagnostic access for developers working with smart tags, transit cards, and NFC-enabled hardware they own."
+    ],
+    "designDecisions": [
+      "Gated behind a compile-time NFC_ENABLED flag so free Personal Team builds (which lack the Near Field Communication Tag Reading entitlement) compile cleanly without signing errors while preserving layout state. APDU commands validate even-length hexadecimal input strictly before hitting CoreNFC to prevent cryptic session aborts. Allowed ISO 7816 AIDs are declared explicitly in Info.plist per iOS requirements."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses CoreNFC NFCTagReaderSession and NFCNDEFReaderSession with exclusive .nfc lease, .nfc permission, and .nfc hardware requirement. Marked manual start/stop (isPassiveSafe = false) because iOS displays a modal system scanning sheet."
+    ],
+    "calibrationAndLimits": [
+      "CoreNFC sessions automatically time out after roughly 60 seconds, require physical iPhone 7 or later hardware, and do not permit Host Card Emulation (emulating an access badge) without restricted regional entitlements. Always read and write only tags and cards you own."
+    ]
+  },
+  {
+    "id": "plugin.netDiagnostics",
+    "overview": [
+      "Network Diagnostics & Speed Test bundles TCP latency probing (NWConnection), DNS lookup via Darwin getaddrinfo, TLS certificate chain inspection via SecTrust, and HTTP download throughput/metrics via URLSessionTaskMetrics into one pocket diagnostic bench.",
+      "It separates DNS resolution, TCP handshake, TLS negotiation, and payload transfer timing so you can pinpoint where a slow connection actually stalls."
+    ],
+    "designDecisions": [
+      "Using URLSessionTaskMetrics directly exposes Apple's own CFNetwork timing phases (domain lookup, connect, TLS handshake, TTFB, response) without relying on coarse wall-clock timers. Raw ICMP ping is intentionally avoided because iOS sandboxing restricts standard raw sockets, so TCP handshake RTT to an explicit port is reported honestly instead."
+    ],
+    "hardwareAndArchitecture": [
+      "Uses Network.framework NWConnection, Darwin getaddrinfo, Security SecTrust, and URLSessionTaskMetrics. Requests Local Network permission only when probing private LAN addresses. Zero exclusive hardware leases; manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "Throughput tests consume cellular data if run off Wi-Fi and reflect both your local link and the remote test endpoint's bandwidth/CDN distance. TLS certificate checks show chain metadata for the connected host without bypassing ATS verification."
+    ]
+  }
+]

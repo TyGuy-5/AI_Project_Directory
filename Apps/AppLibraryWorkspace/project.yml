@@ -1,0 +1,48 @@
+name: AppLibraryHost
+options:
+  bundleIdPrefix: com.tylercelotta
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+packages:
+  SensorHubModule:
+    path: Packages/SensorHubModule
+  JarvisModule:
+    path: Packages/JarvisModule
+  ApogeeLabModule:
+    path: Packages/ApogeeLabModule
+  GameSimModule:
+    path: Packages/GameSimModule
+targets:
+  AppLibraryHost:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: AppLibraryHost
+        excludes:
+          - Info.plist
+    info:
+      path: AppLibraryHost/Info.plist
+    settings:
+      base:
+        PRODUCT_NAME: AppLibraryHost
+        PRODUCT_BUNDLE_IDENTIFIER: com.tylercelotta.AppLibraryHost
+        EXECUTABLE_NAME: AppLibraryHost
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        ALWAYS_SEARCH_USER_PATHS: NO
+        CODE_SIGN_STYLE: Automatic
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+        SDKROOT: iphoneos
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+    dependencies:
+      - package: SensorHubModule
+        product: SensorHubModule
+      - package: JarvisModule
+        product: JarvisModule
+      - package: ApogeeLabModule
+        product: ApogeeLabModule
+      - package: GameSimModule
+        product: GameSimModule

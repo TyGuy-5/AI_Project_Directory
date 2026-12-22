@@ -1,0 +1,275 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0861409B5F63BFEE9C82BA60 /* AppLibraryHostApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEF23E6F97F0CD940F1ECDE9 /* AppLibraryHostApp.swift */; };
+		187C2A6B5A43A5EBE63601E7 /* GameSimModule in Frameworks */ = {isa = PBXBuildFile; productRef = 32F4877D071E7701B2CD10E4 /* GameSimModule */; };
+		29B8FE92DFF91BE09E1FB065 /* LibraryHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */; };
+		38156E664397106BFBFD97E0 /* ApogeeLabModule in Frameworks */ = {isa = PBXBuildFile; productRef = E05D92DA70BF43073F1AA3FD /* ApogeeLabModule */; };
+		B992494B65B0BBC5C99524B9 /* SensorHubModule in Frameworks */ = {isa = PBXBuildFile; productRef = 02C647BDE54AFE3563F3A91E /* SensorHubModule */; };
+		E0D3FD5A9E267E75415BCA57 /* JarvisModule in Frameworks */ = {isa = PBXBuildFile; productRef = 65443F25C8806A8731FB6665 /* JarvisModule */; };
+		F75659FBEAC746D2E6B67459 /* MiniAppRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17AA688699F5AB737C8AA776 /* MiniAppRegistry.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		17AA688699F5AB737C8AA776 /* MiniAppRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniAppRegistry.swift; sourceTree = "<group>"; };
+		3F43A6B04FB35C78BB43A82F /* SensorHubModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SensorHubModule; path = Packages/SensorHubModule; sourceTree = SOURCE_ROOT; };
+		6B19A6CCADCF25077474E23D /* GameSimModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GameSimModule; path = Packages/GameSimModule; sourceTree = SOURCE_ROOT; };
+		6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryHomeView.swift; sourceTree = "<group>"; };
+		8686A88873D213471C1B53D7 /* AppLibraryHost.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppLibraryHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DA31781F43185E83CC832C26 /* JarvisModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JarvisModule; path = Packages/JarvisModule; sourceTree = SOURCE_ROOT; };
+		EEF23E6F97F0CD940F1ECDE9 /* AppLibraryHostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLibraryHostApp.swift; sourceTree = "<group>"; };
+		FF1041FA179F2385221F0CCD /* ApogeeLabModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ApogeeLabModule; path = Packages/ApogeeLabModule; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BB177250FCD95EB98E23526E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B992494B65B0BBC5C99524B9 /* SensorHubModule in Frameworks */,
+				E0D3FD5A9E267E75415BCA57 /* JarvisModule in Frameworks */,
+				38156E664397106BFBFD97E0 /* ApogeeLabModule in Frameworks */,
+				187C2A6B5A43A5EBE63601E7 /* GameSimModule in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		024FC17CC530F92ED964B72B /* AppLibraryHost */ = {
+			isa = PBXGroup;
+			children = (
+				EEF23E6F97F0CD940F1ECDE9 /* AppLibraryHostApp.swift */,
+				6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */,
+				17AA688699F5AB737C8AA776 /* MiniAppRegistry.swift */,
+			);
+			path = AppLibraryHost;
+			sourceTree = "<group>";
+		};
+		440C35876D3F78E36CBF51B8 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				FF1041FA179F2385221F0CCD /* ApogeeLabModule */,
+				6B19A6CCADCF25077474E23D /* GameSimModule */,
+				DA31781F43185E83CC832C26 /* JarvisModule */,
+				3F43A6B04FB35C78BB43A82F /* SensorHubModule */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		B62F762F1C8911C8B9024E76 = {
+			isa = PBXGroup;
+			children = (
+				024FC17CC530F92ED964B72B /* AppLibraryHost */,
+				440C35876D3F78E36CBF51B8 /* Packages */,
+				D79F13045F6FB172E19E34A7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D79F13045F6FB172E19E34A7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8686A88873D213471C1B53D7 /* AppLibraryHost.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0119D2ADB92CB1092D4D9682 /* AppLibraryHost */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D22F8E2013D38502E3457557 /* Build configuration list for PBXNativeTarget "AppLibraryHost" */;
+			buildPhases = (
+				838EB7919C207003BA0CFBCA /* Sources */,
+				BB177250FCD95EB98E23526E /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AppLibraryHost;
+			packageProductDependencies = (
+				02C647BDE54AFE3563F3A91E /* SensorHubModule */,
+				65443F25C8806A8731FB6665 /* JarvisModule */,
+				E05D92DA70BF43073F1AA3FD /* ApogeeLabModule */,
+				32F4877D071E7701B2CD10E4 /* GameSimModule */,
+			);
+			productName = AppLibraryHost;
+			productReference = 8686A88873D213471C1B53D7 /* AppLibraryHost.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		74B50E886821ECF5DAD62628 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0119D2ADB92CB1092D4D9682 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = FF7EE91A6CFDE4713B7F5816 /* Build configuration list for PBXProject "AppLibraryHost" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B62F762F1C8911C8B9024E76;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E0665FC0753A9D99BF51E208 /* XCLocalSwiftPackageReference "Packages/ApogeeLabModule" */,
+				8D6E31F7427E61C580EFDDCC /* XCLocalSwiftPackageReference "Packages/GameSimModule" */,
+				A24000A3E943A3CB40D11802 /* XCLocalSwiftPackageReference "Packages/JarvisModule" */,
+				5B756ACCC02A6D25D58E8887 /* XCLocalSwiftPackageReference "Packages/SensorHubModule" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D79F13045F6FB172E19E34A7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0119D2ADB92CB1092D4D9682 /* AppLibraryHost */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		838EB7919C207003BA0CFBCA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0861409B5F63BFEE9C82BA60 /* AppLibraryHostApp.swift in Sources */,
+				29B8FE92DFF91BE09E1FB065 /* LibraryHomeView.swift in Sources */,
+				F75659FBEAC746D2E6B67459 /* MiniAppRegistry.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		410CB5E0853F39AB48958DDA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				EXECUTABLE_NAME = AppLibraryHost;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AppLibraryHost/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tylercelotta.AppLibraryHost;
+				PRODUCT_NAME = AppLibraryHost;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		83980D347E68FD8814A7DB4E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				EXECUTABLE_NAME = AppLibraryHost;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AppLibraryHost/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tylercelotta.AppLibraryHost;
+				PRODUCT_NAME = AppLibraryHost;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CAE9513F8A5406D5A304FA7B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
+		CC249D5EA64ED9510FAA3347 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D22F8E2013D38502E3457557 /* Build configuration list for PBXNativeTarget "AppLibraryHost" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				83980D347E68FD8814A7DB4E /* Debug */,
+				410CB5E0853F39AB48958DDA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FF7EE91A6CFDE4713B7F5816 /* Build configuration list for PBXProject "AppLibraryHost" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CC249D5EA64ED9510FAA3347 /* Debug */,
+				CAE9513F8A5406D5A304FA7B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5B756ACCC02A6D25D58E8887 /* XCLocalSwiftPackageReference "Packages/SensorHubModule" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SensorHubModule;
+		};
+		8D6E31F7427E61C580EFDDCC /* XCLocalSwiftPackageReference "Packages/GameSimModule" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/GameSimModule;
+		};
+		A24000A3E943A3CB40D11802 /* XCLocalSwiftPackageReference "Packages/JarvisModule" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/JarvisModule;
+		};
+		E0665FC0753A9D99BF51E208 /* XCLocalSwiftPackageReference "Packages/ApogeeLabModule" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ApogeeLabModule;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		02C647BDE54AFE3563F3A91E /* SensorHubModule */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SensorHubModule;
+		};
+		32F4877D071E7701B2CD10E4 /* GameSimModule */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = GameSimModule;
+		};
+		65443F25C8806A8731FB6665 /* JarvisModule */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JarvisModule;
+		};
+		E05D92DA70BF43073F1AA3FD /* ApogeeLabModule */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ApogeeLabModule;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 74B50E886821ECF5DAD62628 /* Project object */;
+}

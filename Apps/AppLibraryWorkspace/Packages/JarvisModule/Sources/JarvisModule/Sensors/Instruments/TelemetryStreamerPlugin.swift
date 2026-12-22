@@ -1,0 +1,196 @@
+import SwiftUI
+import Combine
+import Foundation
+import Network
+
+enum StreamProtocolMode: String, CaseIterable, Identifiable {
+    case udpJSON = "UDP JSON"
+    case tcpJSON = "TCP JSON"
+    case udpOSC = "UDP OSC"
+    var id: String { rawValue }
+}
+
+@MainActor
+final class TelemetryStreamerPlugin: InstrumentPlugin, ObservableObject {
+    let id = "plugin.telemetryStreamer"
+    let title = "Live UDP / TCP / OSC Streamer"
+    let subtitle = "Stream real-time JSON or Open Sound Control packets over Wi-Fi"
+    let icon = "antenna.radiowaves.left.and.right.circle"
+    let accent = LabTheme.cobalt
+    let category = InstrumentCategory.siliconSystem
+
+    let infoOverview = "Streams live multi-sensor telemetry (IMU, magnetometer, GPS, battery, acoustic SPL, CPU) at 1–20 Hz over local Wi-Fi as newline-delimited JSON (UDP/TCP) or binary Open Sound Control (OSC) packets directly to Python, MATLAB, TouchDesigner, or Max/MSP."
+    let hardwareSource = "Network.framework NWConnection (UDP / TCP) | Binary OSC 1.0 Encoder"
+    let usageTips = "Enter your Mac or workstation's LAN IP and port (e.g. 9000), select UDP JSON or UDP OSC, and tap Stream. Receive with `nc -ul 9000` or Python `socket`."
+
+    @Published var targetIP: String = "192.168.1.100"
+    @Published var targetPort: Int = 9000
+    @Published var mode: StreamProtocolMode = .udpJSON
+    @Published var rateHz: Double = 10.0
+    @Published var isStreaming: Bool = false
+    @Published var packetsSent: Int = 0
+    @Published var statusText: String = "Streamer Standby"
+
+    private var connection: NWConnection?
+    private var timer: Timer?
+    private weak var boundContext: SharedSensorContext?
+    private let queue = DispatchQueue(label: "com.sensorhub.streamer")
+
+    func toggle(context: SharedSensorContext) {
+        boundContext = context
+        if isStreaming { pause() } else { start(context: context) }
+    }
+
+    func start(context: SharedSensorContext) {
+        boundContext = context
+        pause()
+        let host = NWEndpoint.Host(targetIP.trimmingCharacters(in: .whitespacesAndNewlines))
+        let port = NWEndpoint.Port(rawValue: UInt16(clamping: targetPort)) ?? NWEndpoint.Port(rawValue: 9000)!
+        let params: NWParameters = (mode == .tcpJSON) ? .tcp : .udp
+        let conn = NWConnection(host: host, port: port, using: params)
+        conn.stateUpdateHandler = { [weak self] state in
+            Task { @MainActor [weak self] in
+                switch state {
+                case .ready: self?.statusText = "Streaming to \(self?.targetIP ?? ""):\(self?.targetPort ?? 0)"
+                case .failed(let e): self?.statusText = "Stream Failed: \(e.localizedDescription)"
+                default: break
+                }
+            }
+        }
+        conn.start(queue: queue)
+        connection = conn
+        isStreaming = true
+        packetsSent = 0
+
+        let interval = 1.0 / Swift.max(1.0, Swift.min(20.0, rateHz))
+        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.sendTick()
+            }
+        }
+    }
+
+    private func sendTick() {
+        guard isStreaming, let conn = connection, let ctx = boundContext else { return }
+        let ax = ctx.motion?.accelX ?? 0
+        let ay = ctx.motion?.accelY ?? 0
+        let az = ctx.motion?.accelZ ?? 1
+        let gx = ctx.motion?.gyroX ?? 0
+        let gy = ctx.motion?.gyroY ?? 0
+        let gz = ctx.motion?.gyroZ ?? 0
+        let mag = ctx.motion?.magMagnitudeUT ?? 0
+        let spl = ctx.audio?.estimatedSPL ?? 0
+
+        let payload: Data
+        if mode == .udpOSC {
+            payload = buildOSCPacket(address: "/sensorhub/imu", floats: [Float(ax), Float(ay), Float(az), Float(gx), Float(gy), Float(gz), Float(mag), spl])
+        } else {
+            let dict: [String: Any] = [
+                "ts": (ctx.atomicTime?.atomicDate ?? Date()).timeIntervalSince1970,
+                "ax": ax, "ay": ay, "az": az,
+                "gx": gx, "gy": gy, "gz": gz,
+                "mag_ut": mag,
+                "spl": spl,
+                "lat": ctx.location?.latitude ?? 0,
+                "lon": ctx.location?.longitude ?? 0,
+                "bat": ctx.power?.batteryPercent ?? 0
+            ]
+            var json = (try? JSONSerialization.data(withJSONObject: dict)) ?? Data()
+            json.append(0x0A) // newline delimiter
+            payload = json
+        }
+
+        conn.send(content: payload, completion: .contentProcessed { [weak self] err in
+            if err == nil {
+                Task { @MainActor [weak self] in
+                    self?.packetsSent += 1
+                }
+            }
+        })
+    }
+
+    private func buildOSCPacket(address: String, floats: [Float]) -> Data {
+        var data = Data()
+        func appendPaddedString(_ s: String) {
+            data.append(contentsOf: s.utf8)
+            data.append(0)
+            while data.count % 4 != 0 { data.append(0) }
+        }
+        appendPaddedString(address)
+        appendPaddedString("," + String(repeating: "f", count: floats.count))
+        for f in floats {
+            var big = f.bitPattern.bigEndian
+            withUnsafeBytes(of: &big) { data.append(contentsOf: $0) }
+        }
+        return data
+    }
+
+    func pause() {
+        timer?.invalidate(); timer = nil
+        connection?.cancel()
+        connection = nil
+        isStreaming = false
+        statusText = "Streamer Standby"
+    }
+
+    func resume() {}
+
+    func makeBody(compact: Bool, context: SharedSensorContext) -> AnyView {
+        AnyView(TelemetryStreamerView(plugin: self, context: context, compact: compact))
+    }
+}
+
+private struct TelemetryStreamerView: View {
+    @ObservedObject var plugin: TelemetryStreamerPlugin
+    @ObservedObject var context: SharedSensorContext
+    let compact: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(plugin.packetsSent) Packets Sent")
+                        .font(.system(size: 16, weight: .bold, design: .monospaced))
+                        .foregroundStyle(LabTheme.primaryText)
+                    Text(plugin.statusText)
+                        .font(.system(size: 11))
+                        .foregroundStyle(LabTheme.secondaryText)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Button(plugin.isStreaming ? "Stop" : "Stream") { plugin.toggle(context: context) }
+                    .font(.system(size: 12, weight: .bold))
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 38)
+                    .background(plugin.isStreaming ? LabTheme.crimson.opacity(0.14) : LabTheme.cobalt.opacity(0.14))
+                    .foregroundStyle(plugin.isStreaming ? LabTheme.crimson : LabTheme.cobalt)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+
+            if !compact {
+                Picker("Protocol", selection: $plugin.mode) {
+                    ForEach(StreamProtocolMode.allCases) { m in
+                        Text(m.rawValue).tag(m)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                HStack(spacing: 8) {
+                    TextField("Target IP", text: $plugin.targetIP)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.system(size: 12, design: .monospaced))
+                    TextField("Port", value: $plugin.targetPort, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.system(size: 12, design: .monospaced))
+                        .frame(width: 72)
+                }
+
+                HStack {
+                    Text(String(format: "Rate: %.0f Hz", plugin.rateHz))
+                        .font(.system(size: 11, design: .monospaced))
+                    Slider(value: $plugin.rateHz, in: 1...20, step: 1)
+                }
+            }
+        }
+    }
+}

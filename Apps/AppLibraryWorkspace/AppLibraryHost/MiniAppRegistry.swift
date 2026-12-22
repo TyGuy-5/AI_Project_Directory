@@ -1,0 +1,51 @@
+import SwiftUI
+import SensorHubModule
+import JarvisModule
+import ApogeeLabModule
+import GameSimModule
+
+enum EmbeddedApp: String, CaseIterable, Identifiable {
+    case sensorHub = "Sensor Hub"
+    case jarvis    = "J.A.R.V.I.S."
+    case apogeeLab = "Apogee Lab"
+    case gameSim   = "GameSim"
+
+    var id: String { rawValue }
+
+    var subtitle: String {
+        switch self {
+        case .sensorHub: "53 Hardware Instruments"
+        case .jarvis:    "Offline AI Assistant"
+        case .apogeeLab: "Rocket Builder & Flight Sim"
+        case .gameSim:   "60 Mini-Games & Labs"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .sensorHub: "waveform.path.ecg"
+        case .jarvis:    "cpu.fill"
+        case .apogeeLab: "flame.fill"
+        case .gameSim:   "gamecontroller.fill"
+        }
+    }
+
+    var accent: Color {
+        switch self {
+        case .sensorHub: .teal
+        case .jarvis:    .cyan
+        case .apogeeLab: .orange
+        case .gameSim:   .purple
+        }
+    }
+
+    @ViewBuilder
+    func makeRootView() -> some View {
+        switch self {
+        case .sensorHub: SensorHubEntryView()
+        case .jarvis:    JarvisEntryView()
+        case .apogeeLab: ApogeeLabEntryView()
+        case .gameSim:   GameSimEntryView()
+        }
+    }
+}
