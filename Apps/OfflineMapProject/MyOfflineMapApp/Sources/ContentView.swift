@@ -418,7 +418,9 @@ struct ContentView: View {
                 visibleBounds: visibleMapBounds,
                 downloader: viewModel.regionalDownloader,
                 onTrailsUpdated: { _ in
-                    viewModel.trailManager.rescan()
+                    Task {
+                        await viewModel.trailManager.reload()
+                    }
                 }
             )
         }

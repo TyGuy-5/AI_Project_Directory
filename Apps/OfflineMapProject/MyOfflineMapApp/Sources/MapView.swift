@@ -235,7 +235,7 @@ public struct MapView: UIViewRepresentable {
             let trackChanged = coordinator.lastActiveGPXTrackId != gpxTrack.id
             if trackChanged {
                 coordinator.lastActiveGPXTrackId = gpxTrack.id
-                let coords = gpxTrack.coordinates
+                let coords = gpxTrack.points.map(\.coordinate)
                 coordinator.drawActiveGPXTrail(on: uiView, coordinates: coords)
             }
         } else if coordinator.lastActiveGPXTrackId != nil {
@@ -260,7 +260,7 @@ public struct MapView: UIViewRepresentable {
         var lastOriginCoordinate: CLLocationCoordinate2D?
         var lastShowTrails: Bool = true
         var lastDownloadedTrailURLs: [URL] = []
-        var lastActiveGPXTrackId: String? = nil
+        var lastActiveGPXTrackId: UUID? = nil
 
         init(_ parent: MapView) {
             self.parent = parent
@@ -362,7 +362,7 @@ public struct MapView: UIViewRepresentable {
                 TrailOverlayManager.shared.applyTrailOverlay(to: style, geoJSONURLs: parent.downloadedTrailURLs)
             }
             if let activeGPX = parent.activeGPXTrack {
-                drawActiveGPXTrail(on: mapView, coordinates: activeGPX.coordinates)
+                drawActiveGPXTrail(on: mapView, coordinates: activeGPX.points.map(\.coordinate))
             }
             if let pending = pendingRoute {
                 drawRoute(on: mapView, coordinates: pending)
