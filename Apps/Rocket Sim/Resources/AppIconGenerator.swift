@@ -63,8 +63,8 @@ struct ApogeeAppIconView: View {
                     .fill(
                         LinearGradient(
                             colors: [.yellow, .orange, .clear],
-                            startPoint: .top,
-                            endPoint: .bottom
+                            startPoint: .bottom,
+                            endPoint: .top
                         )
                     )
                     .rotationEffect(.degrees(180))
