@@ -5,19 +5,31 @@ import UIKit
 import QuartzCore
 import Darwin
 
+enum EMFScopeMode: String, CaseIterable, Identifiable {
+    case scalar = "Scalar |B|"
+    case vector = "Vector ΔXYZ"
+    var id: String { rawValue }
+}
+
 @MainActor
 final class EMFAnomalyEngine: ObservableObject {
     @Published var isMagScopeActive: Bool = false
+    @Published var scopeMode: EMFScopeMode = .scalar
+    @Published var magBaseScalarUT: Double = 0
     @Published var magBaseX: Double = 0
     @Published var magBaseY: Double = 0
     @Published var magBaseZ: Double = 0
     @Published var magDeltaX: Double = 0
     @Published var magDeltaY: Double = 0
     @Published var magDeltaZ: Double = 0
+    @Published var magSignedDeltaUT: Double = 0
     @Published var magAnomalyUT: Double = 0
     @Published var magHistory: [Double] = Array(repeating: 0, count: 60)
     @Published var magStatusText: String = "EMF Baseline Scope Standby"
+
     private var hasMagBaseline: Bool = false
+    private var baselineSamples: [(x: Double, y: Double, z: Double, mag: Double)] = []
+    private let baselineWarmupCount = 10
     private var lastMagHapticTime: TimeInterval = 0
     private let magHaptic = UIImpactFeedbackGenerator(style: .light)
     weak var sharedContext: SharedSensorContext?
@@ -30,50 +42,81 @@ final class EMFAnomalyEngine: ObservableObject {
         guard let motion = sharedContext?.motion else { return }
         if !motion.isActive { motion.start() }
         hasMagBaseline = false
+        baselineSamples.removeAll()
         isMagScopeActive = true
-        magStatusText = "Locking baseline field..."
+        magStatusText = "Averaging ambient baseline..."
         magHaptic.prepare()
+
         motion.subscribeDeviceMotion(ownerID: "instrument.emfAnomaly") { [weak self] data in
             guard let self, self.isMagScopeActive else { return }
             let x = data.magneticField.field.x
             let y = data.magneticField.field.y
             let z = data.magneticField.field.z
+            let totalMag = Darwin.sqrt(x * x + y * y + z * z)
+
             if !self.hasMagBaseline {
-                self.magBaseX = x; self.magBaseY = y; self.magBaseZ = z
+                self.baselineSamples.append((x, y, z, totalMag))
+                if self.baselineSamples.count < self.baselineWarmupCount { return }
+                let invN = 1.0 / Double(self.baselineSamples.count)
+                self.magBaseX = self.baselineSamples.reduce(0) { $0 + $1.x } * invN
+                self.magBaseY = self.baselineSamples.reduce(0) { $0 + $1.y } * invN
+                self.magBaseZ = self.baselineSamples.reduce(0) { $0 + $1.z } * invN
+                self.magBaseScalarUT = self.baselineSamples.reduce(0) { $0 + $1.mag } * invN
                 self.hasMagBaseline = true
-                self.magStatusText = "Baseline locked — scan for anomalies"
+                self.magStatusText = String(format: "Baseline locked (%.1f µT) — scan freely", self.magBaseScalarUT)
             }
+
             let dx = x - self.magBaseX
             let dy = y - self.magBaseY
             let dz = z - self.magBaseZ
-            let mag = Darwin.sqrt(dx * dx + dy * dy + dz * dz)
-            self.magDeltaX = dx; self.magDeltaY = dy; self.magDeltaZ = dz
-            self.magAnomalyUT = mag
-            self.magHistory.append(mag)
+            self.magDeltaX = dx
+            self.magDeltaY = dy
+            self.magDeltaZ = dz
+
+            let signedScalar = totalMag - self.magBaseScalarUT
+            self.magSignedDeltaUT = signedScalar
+
+            let metric: Double
+            switch self.scopeMode {
+            case .scalar:
+                // Orientation-independent: rotating in Earth's uniform field leaves |B| unchanged
+                metric = abs(signedScalar)
+            case .vector:
+                // Directional vector difference for stationary bench measurements
+                metric = Darwin.sqrt(dx * dx + dy * dy + dz * dz)
+            }
+
+            self.magAnomalyUT = metric
+            self.magHistory.append(metric)
             if self.magHistory.count > 60 { self.magHistory.removeFirst() }
 
-            if mag > 80.0 {
-                self.magStatusText = String(format: "Strong Anomaly (%.1f uT)", mag)
+            if metric > 80.0 {
+                self.magStatusText = String(format: "Strong Anomaly (%.1f µT)", metric)
                 let now = CACurrentMediaTime()
                 if now - self.lastMagHapticTime >= 0.45 {
                     self.lastMagHapticTime = now
                     self.magHaptic.impactOccurred()
                 }
-            } else if mag > 25.0 {
-                self.magStatusText = String(format: "Elevated Field (%.1f uT)", mag)
+            } else if metric > 25.0 {
+                self.magStatusText = String(format: "Elevated Field (%.1f µT)", metric)
             } else {
-                self.magStatusText = "Nominal Baseline"
+                self.magStatusText = String(format: "Nominal (Base %.1f µT)", self.magBaseScalarUT)
             }
         }
     }
 
     func zeroMagBaseline() {
         guard let m = sharedContext?.motion else { return }
-        magBaseX = m.magX; magBaseY = m.magY; magBaseZ = m.magZ
+        magBaseX = m.magX
+        magBaseY = m.magY
+        magBaseZ = m.magZ
+        magBaseScalarUT = Darwin.sqrt(m.magX * m.magX + m.magY * m.magY + m.magZ * m.magZ)
         hasMagBaseline = true
-        magDeltaX = 0; magDeltaY = 0; magDeltaZ = 0; magAnomalyUT = 0
+        baselineSamples.removeAll()
+        magDeltaX = 0; magDeltaY = 0; magDeltaZ = 0
+        magSignedDeltaUT = 0; magAnomalyUT = 0
         magHistory = Array(repeating: 0, count: 60)
-        magStatusText = "Baseline Re-Zeroed"
+        magStatusText = String(format: "Baseline Re-Zeroed (%.1f µT)", magBaseScalarUT)
     }
 
     func stopMagScope() {

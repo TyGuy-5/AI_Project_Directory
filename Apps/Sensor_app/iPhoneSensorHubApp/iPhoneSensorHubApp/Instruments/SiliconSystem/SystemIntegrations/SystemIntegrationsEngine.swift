@@ -43,6 +43,12 @@ struct ToggleTorchBeaconIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let state = await MainActor.run { () -> String in
+            if let ctx = SystemIntegrationsPlugin.activeContext, let toggle = ctx.torchToggleHandler {
+                toggle()
+                let isOn = ctx.torchIsActiveProvider?() ?? false
+                NotificationCenter.default.post(name: .sensorHubTorchIntent, object: isOn)
+                return isOn ? "Torch enabled" : "Torch turned off"
+            }
             guard let dev = AVCaptureDevice.default(for: .video), dev.hasTorch else {
                 return "Torch unavailable"
             }
@@ -84,6 +90,7 @@ struct IntentEventItem: Identifiable {
 
 @MainActor
 final class SystemIntegrationsPlugin: ObservableObject {
+    static weak var activeContext: SharedSensorContext?
     let id = "plugin.sysIntegrations"
     var isRunning: Bool { isActivityActive }
 
@@ -100,7 +107,9 @@ final class SystemIntegrationsPlugin: ObservableObject {
     @Published var recentEvents: [IntentEventItem] = []
     private var snapshotObs: NSObjectProtocol?
     private var torchObs: NSObjectProtocol?
-    weak var boundContext: SharedSensorContext?
+    weak var boundContext: SharedSensorContext? {
+        didSet { Self.activeContext = boundContext }
+    }
 
     init() {
         // End any orphaned activities from prior launches cleanly.
@@ -121,10 +130,6 @@ final class SystemIntegrationsPlugin: ObservableObject {
             let nextOn = (note.object as? Bool) ?? false
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                // Sync FlashlightLabManager state cleanly
-                if !nextOn {
-                    self.boundContext?.torchStopHandler?()
-                }
                 self.record("Torch Intent -> \(nextOn ? "ON" : "OFF")")
             }
         }

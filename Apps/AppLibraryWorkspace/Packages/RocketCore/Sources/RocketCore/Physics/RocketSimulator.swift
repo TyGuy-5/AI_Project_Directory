@@ -703,6 +703,20 @@ public final class RocketSimulator {
         captureTelemetryFrame(thrust: currentThrust, accelerationG: accelG, dynamicPressure: q, aero: aero)
     }
 
+    /// Finalizes a flight cleanly once a stable orbit has been achieved (e.g., Mission 5 LEO).
+    public func completeFlightInOrbit() {
+        guard !isFinished, hasAchievedOrbit else { return }
+        outcome = .landedSafely
+        landingSpeed = 0
+        captureTelemetryFrame(
+            thrust: 0,
+            accelerationG: 0,
+            dynamicPressure: currentDynamicPressure,
+            aero: currentAero(),
+            force: true
+        )
+    }
+
     /// Runs identical 1/120s physics steps until apogee is reached or flight finishes.
     public func skipToApogee(maxSimulatedSeconds: Double = 900.0) {
         let maxSteps = Int(maxSimulatedSeconds / Self.fixedDeltaTime)
@@ -718,6 +732,9 @@ public final class RocketSimulator {
         let maxSteps = Int(maxSimulatedSeconds / Self.fixedDeltaTime)
         var steps = 0
         while !isFinished && steps < maxSteps {
+            if environment.orbitalMode && orbitInfo.isOrbiting {
+                break
+            }
             step()
             steps += 1
         }

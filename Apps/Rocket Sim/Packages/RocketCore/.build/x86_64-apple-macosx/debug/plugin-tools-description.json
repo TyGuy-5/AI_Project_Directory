@@ -60,6 +60,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/GuidanceComputer.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/RocketSimulator.swift"
         },
         {
@@ -91,6 +95,7 @@
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/Part.swift.o",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/RocketDesign.swift.o",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/DiagnosticEngine.swift.o",
+        "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/GuidanceComputer.swift.o",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/RocketSimulator.swift.o",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/SeededRNG.swift.o",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/StatsCalculator.swift.o"
@@ -186,6 +191,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/GuidanceComputer.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/RocketSimulator.swift.o"
         },
         {
@@ -211,6 +220,7 @@
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Models/Part.swift",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Models/RocketDesign.swift",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/DiagnosticEngine.swift",
+        "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/GuidanceComputer.swift",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/RocketSimulator.swift",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/SeededRNG.swift",
         "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/StatsCalculator.swift"
@@ -439,6 +449,7 @@
       "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Models/Part.swift",
       "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Models/RocketDesign.swift",
       "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/DiagnosticEngine.swift",
+      "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/GuidanceComputer.swift",
       "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/RocketSimulator.swift",
       "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/SeededRNG.swift",
       "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/StatsCalculator.swift",
@@ -707,6 +718,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/GuidanceComputer.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/RocketSimulator.swift"
         },
         {
@@ -760,6 +775,10 @@
         {
           "kind" : "file",
           "name" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/FlightRecord.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/GuidanceComputer.swift.o"
         },
         {
           "kind" : "file",

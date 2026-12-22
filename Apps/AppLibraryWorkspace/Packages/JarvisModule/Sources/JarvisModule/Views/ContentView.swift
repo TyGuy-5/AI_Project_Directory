@@ -37,6 +37,7 @@ struct ContentView: View {
         ("/briefing", "/briefing", true),
         ("/diag", "/diag", true),
         ("/instruments", "/instruments", true),
+        ("/phys", "/phys all", true),
         ("/plugin", "/plugin metal start", true),
         ("/sysinfo", "/sysinfo", true),
         ("/gps", "/gps", true),

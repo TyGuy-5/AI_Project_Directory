@@ -1463,6 +1463,15 @@ public nonisolated final class PythonInterpreter {
         case "list_files":
             let loc: ScriptFileLocation = (args.first?.displayString.lowercased() == "scripts") ? .scripts : .data
             return .array(ScriptFileStore.listFiles(in: loc).map { .string($0.name) })
+        case "sensor_read":
+            let snap = ScriptFileStore.readLiveSensors()
+            var dict: [String: ScriptValue] = [:]
+            for (k, v) in snap { dict[k] = .double(v) }
+            return .dict(dict)
+        case "sleep_ms":
+            let ms = Swift.max(1, Swift.min(5000, Int(args.first?.asDouble ?? 10)))
+            Thread.sleep(forTimeInterval: Double(ms) / 1000.0)
+            return .none
         case "read_csv":
             guard let path = args.first?.displayString else { throw ScriptRuntimeError("read_csv() requires filename", line: line) }
             let url = try ScriptFileStore.resolveSafeURL(path, forWriting: false)

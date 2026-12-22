@@ -74,19 +74,23 @@ final class InstrumentRegistry: ObservableObject {
                 "instrument.spiritLevel",
                 "instrument.imuScope",
                 "instrument.vibFFT",
+                "plugin.batchedVibFFT",
                 "instrument.emfAnomaly",
                 "instrument.variometer",
                 "instrument.tapticLab",
-                "instrument.airpodsIMU"
+                "instrument.airpodsIMU",
+                "plugin.gamepadIMU"
             ],
             tabLabels: [
                 "instrument.spiritLevel": "Level",
                 "instrument.imuScope": "9-Axis IMU",
                 "instrument.vibFFT": "Vib FFT",
+                "plugin.batchedVibFFT": "800 Hz FFT",
                 "instrument.emfAnomaly": "EMF",
                 "instrument.variometer": "Vario / QNH",
                 "instrument.tapticLab": "Taptic",
-                "instrument.airpodsIMU": "AirPods"
+                "instrument.airpodsIMU": "AirPods",
+                "plugin.gamepadIMU": "Gamepad"
             ]
         ),
         InstrumentSuite(
@@ -116,6 +120,7 @@ final class InstrumentRegistry: ObservableObject {
                 "instrument.proRAW",
                 "instrument.macroBracket",
                 "instrument.lightMeter",
+                "plugin.opticalFlicker",
                 "plugin.scopesColor",
                 "plugin.visionOCR"
             ],
@@ -124,6 +129,7 @@ final class InstrumentRegistry: ObservableObject {
                 "instrument.proRAW": "ProRAW",
                 "instrument.macroBracket": "Macro",
                 "instrument.lightMeter": "Light Meter",
+                "plugin.opticalFlicker": "Flicker PWM",
                 "plugin.scopesColor": "Scopes & Color",
                 "plugin.visionOCR": "Vision & Pose"
             ]
@@ -177,11 +183,12 @@ final class InstrumentRegistry: ObservableObject {
             symbol: "speaker.wave.3",
             accentHex: 0xB8253E,
             category: .audioAcoustics,
-            tabIDs: ["plugin.signalGenerator", "plugin.roomRT60", "plugin.ultrasonicSonar"],
+            tabIDs: ["plugin.signalGenerator", "plugin.roomRT60", "plugin.ultrasonicSonar", "plugin.dopplerRadar"],
             tabLabels: [
                 "plugin.signalGenerator": "Signal Gen",
                 "plugin.roomRT60": "Room RT60",
-                "plugin.ultrasonicSonar": "Sonar"
+                "plugin.ultrasonicSonar": "Sonar",
+                "plugin.dopplerRadar": "Doppler"
             ]
         ),
         InstrumentSuite(
@@ -235,6 +242,7 @@ final class InstrumentRegistry: ObservableObject {
             tabIDs: [
                 "instrument.powerThermal",
                 "instrument.computeProMotion",
+                "plugin.displayEDR",
                 "instrument.proximity",
                 "plugin.usbExternalIO",
                 "plugin.touchAuth",
@@ -243,6 +251,7 @@ final class InstrumentRegistry: ObservableObject {
             tabLabels: [
                 "instrument.powerThermal": "Power & Temp",
                 "instrument.computeProMotion": "CPU & Hz",
+                "plugin.displayEDR": "XDR EDR",
                 "instrument.proximity": "Proximity",
                 "plugin.usbExternalIO": "USB-C & Disp",
                 "plugin.touchAuth": "Touch & ID",

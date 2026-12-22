@@ -470,7 +470,24 @@ final class RocketCoreTests: XCTestCase {
         let parts = try JSONDecoder().decode([PartDefinition].self, from: partsData)
         let missions = try JSONDecoder().decode([Mission].self, from: missionsData)
         XCTAssertEqual(parts.count, PartCatalog.default.parts.count)
-        XCTAssertEqual(missions.count, 7)
+        XCTAssertEqual(missions.count, 9)
         XCTAssertTrue(missions.contains(where: { $0.id == "mission_5_leo" && $0.orbitalMode && $0.requireOrbit }))
+        XCTAssertTrue(missions.contains(where: { $0.id == "mission_8_circular_leo" }))
+        XCTAssertTrue(missions.contains(where: { $0.id == "mission_9_lunar_suicide_burn" && $0.forbidParachute }))
+    }
+
+    func testGuidanceComputerAndAutopilotRunCleanly() {
+        let env = SimulationEnvironment(body: .earth, windSpeed: 0.0, airDensityMultiplier: 1.0, orbitalMode: true)
+        let sim = RocketSimulator(design: .orbitalFalcon, environment: env, seed: 42, catalog: catalog)
+        let cfg = AutopilotConfig(enabled: true, targetOrbitAltM: 50_000, gravityTurnStartM: 1_200, gravityTurnEndM: 32_000, autoStage: true)
+        for _ in 0..<(120 * 40) {
+            GuidanceComputer.stepAutopilot(sim: sim, config: cfg)
+            sim.step()
+            if sim.isFinished { break }
+        }
+        let sol = GuidanceComputer.compute(for: sim)
+        XCTAssertGreaterThan(sim.maxAltitude, 5_000.0)
+        XCTAssertGreaterThanOrEqual(sol.circularizeDeltaV, 0.0)
+        XCTAssertTrue(PartCatalog.default.parts.contains(where: { $0.id == "engine_ion" }))
     }
 }

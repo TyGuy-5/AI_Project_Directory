@@ -10,6 +10,8 @@ struct OperationsHubView: View {
     @State private var commandSearch: String = ""
     @State private var latestDiagnosticReport: String = ""
     @State private var isRunningDiag: Bool = false
+    @State private var physicalBridgeReport: String = ""
+    @State private var activePhysicalProbe: String? = nil
 
     private var filteredTools: [any JarvisTool] {
         let q = commandSearch.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -25,6 +27,7 @@ struct OperationsHubView: View {
             VStack(alignment: .leading, spacing: 16) {
                 vitalsDeck
                 quickActionsGrid
+                physicalSensorsBridgeSection
                 timersSection
                 diagnosticsSection
                 commandDirectorySection
@@ -133,6 +136,112 @@ struct OperationsHubView: View {
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(color.opacity(0.45), lineWidth: 1))
             .foregroundStyle(color)
             .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+    }
+
+    // MARK: - Sensor Hub Physical Bridge (5 Bridged Sensors)
+
+    private var physicalSensorsBridgeSection: some View {
+        let isLinked = engine.physicalSensorBridge != nil
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("PHYSICAL SENSOR BRIDGE (5)", systemImage: "sensor.tag.radiowaves.forward.fill")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(HUDTheme.cyan)
+                Spacer()
+                Text(activePhysicalProbe.map { "SAMPLING \($0.uppercased())..." } ?? (isLinked ? "HOST LINKED" : "STANDALONE"))
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background((activePhysicalProbe != nil ? HUDTheme.amber : (isLinked ? HUDTheme.emerald : HUDTheme.dimText)).opacity(0.2))
+                    .foregroundStyle(activePhysicalProbe != nil ? HUDTheme.amber : (isLinked ? HUDTheme.emerald : HUDTheme.dimText))
+                    .clipShape(Capsule())
+            }
+
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                physicalBridgeButton("XDR EDR HEADROOM", key: "edr", icon: "sun.max.trianglebadge.exclamationmark", color: HUDTheme.cyan)
+                physicalBridgeButton("800 HZ VIB FFT", key: "vib800", icon: "waveform.path.ecg.rectangle.fill", color: HUDTheme.amber)
+                physicalBridgeButton("OPTICAL FLICKER", key: "flicker", icon: "camera.metering.multispot", color: HUDTheme.amber)
+                physicalBridgeButton("CW DOPPLER RADAR", key: "doppler", icon: "dot.radiowaves.forward", color: HUDTheme.emerald)
+                physicalBridgeButton("GAMEPAD 6-AXIS", key: "gamepad", icon: "gamecontroller.fill", color: HUDTheme.starkBlue)
+                physicalBridgeButton("RUN SAFE SUITE", key: "all", icon: "checklist.checked", color: HUDTheme.emerald)
+            }
+            .disabled(!isLinked || activePhysicalProbe != nil)
+            .opacity(isLinked ? 1.0 : 0.55)
+
+            HStack(spacing: 8) {
+                Button {
+                    runPhysicalBridgeProbe("stop")
+                } label: {
+                    Label("STOP ALL BRIDGED", systemImage: "stop.circle.fill")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(HUDTheme.crimson.opacity(0.18))
+                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(HUDTheme.crimson.opacity(0.45), lineWidth: 1))
+                        .foregroundStyle(HUDTheme.crimson)
+                        .clipShape(RoundedRectangle(cornerRadius: 7))
+                }
+                .disabled(!isLinked)
+
+                Button {
+                    onExecuteInTerminal("/phys all")
+                } label: {
+                    Label("OPEN IN TERMINAL", systemImage: "terminal")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(HUDTheme.cyan.opacity(0.16))
+                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(HUDTheme.cyan.opacity(0.45), lineWidth: 1))
+                        .foregroundStyle(HUDTheme.cyan)
+                        .clipShape(RoundedRectangle(cornerRadius: 7))
+                }
+                .disabled(!isLinked)
+            }
+
+            if !physicalBridgeReport.isEmpty {
+                Text(physicalBridgeReport)
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.92))
+                    .textSelection(.enabled)
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.black.opacity(0.45))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            } else if !isLinked {
+                Text("Launch J.A.R.V.I.S. inside AppLibraryHost to query SensorHubModule's 5 physical sensors.")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(HUDTheme.dimText)
+            }
+        }
+        .padding(12)
+        .background(HUDTheme.panel)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func physicalBridgeButton(_ title: String, key: String, icon: String, color: Color) -> some View {
+        quickActionButton(title, icon: icon, color: color) {
+            runPhysicalBridgeProbe(key)
+        }
+    }
+
+    private func runPhysicalBridgeProbe(_ key: String) {
+        engine.triggerHaptic(.light)
+        if key == "stop" {
+            engine.physicalSensorBridge?.stopAll()
+            activePhysicalProbe = nil
+            physicalBridgeReport = "All 5 Sensor Hub physical sensor pipelines stopped."
+            return
+        }
+        activePhysicalProbe = key
+        Task {
+            if let tool = engine.tools.get("phys") {
+                let res = await tool.execute(args: key)
+                physicalBridgeReport = res.success ? res.output : (res.error ?? "Sensor bridge error.")
+            }
+            activePhysicalProbe = nil
         }
     }
 

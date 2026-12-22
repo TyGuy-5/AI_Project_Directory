@@ -46,6 +46,13 @@ final class AudioFXService {
         player.scheduleBuffer(buffer, at: nil, options: [])
     }
 
+    func stop() {
+        player.stop()
+        if engine.isRunning {
+            engine.stop()
+        }
+    }
+
     private func synthesizeChord(freqs: [Double], duration: Double) -> AVAudioPCMBuffer {
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
         let frameCount = AVAudioFrameCount(sampleRate * duration)

@@ -6,6 +6,8 @@ struct ReversiView: View {
     @AppStorage("wins_reversi") private var wins = 0
     @State private var board: [[Int]] = [] // 0 empty, 1 player (black), 2 bot (white)
     @State private var isOver = false
+    @State private var isBotTurn = false
+    @State private var matchGen = 0
     @State private var statusText = "Your Turn (Black)"
 
     private let dirs = [(-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(1,1)]
@@ -78,6 +80,8 @@ struct ReversiView: View {
     }
 
     private func reset() {
+        matchGen &+= 1
+        isBotTurn = false
         var b = Array(repeating: Array(repeating: 0, count: 8), count: 8)
         b[3][3] = 2; b[4][4] = 2
         b[3][4] = 1; b[4][3] = 1
@@ -123,7 +127,7 @@ struct ReversiView: View {
     }
 
     private func tap(r: Int, c: Int) {
-        guard !isOver, !flips(r: r, c: c, player: 1).isEmpty else { return }
+        guard !isOver, !isBotTurn, !flips(r: r, c: c, player: 1).isEmpty else { return }
         place(r: r, c: c, player: 1)
         advanceTurn()
     }
@@ -131,22 +135,32 @@ struct ReversiView: View {
     private func advanceTurn() {
         let botMoves = legalMoves(for: 2)
         if !botMoves.isEmpty {
+            isBotTurn = true
+            let gen = matchGen
             statusText = "Bot thinking..."
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                guard !isOver, gen == matchGen else { return }
                 let best = botMoves.max {
                     flips(r: $0.0, c: $0.1, player: 2).count < flips(r: $1.0, c: $1.1, player: 2).count
                 }!
                 place(r: best.0, c: best.1, player: 2)
                 if legalMoves(for: 1).isEmpty {
-                    if legalMoves(for: 2).isEmpty { finishGame() }
-                    else { advanceTurn() }
+                    if legalMoves(for: 2).isEmpty {
+                        isBotTurn = false
+                        finishGame()
+                    } else {
+                        advanceTurn()
+                    }
                 } else {
+                    isBotTurn = false
                     statusText = "Your Turn (Black)"
                 }
             }
         } else if legalMoves(for: 1).isEmpty {
+            isBotTurn = false
             finishGame()
         } else {
+            isBotTurn = false
             statusText = "Bot has no moves — Your Turn!"
         }
     }

@@ -58,6 +58,13 @@
     "swift-dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/DiagnosticEngine.swiftdeps",
     "diagnostics": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/DiagnosticEngine.dia"
   },
+  "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/GuidanceComputer.swift": {
+    "dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/GuidanceComputer.d",
+    "object": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/GuidanceComputer.swift.o",
+    "swiftmodule": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/GuidanceComputer~partial.swiftmodule",
+    "swift-dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/GuidanceComputer.swiftdeps",
+    "diagnostics": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/GuidanceComputer.dia"
+  },
   "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/Sources/RocketCore/Physics/RocketSimulator.swift": {
     "dependencies": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/RocketSimulator.d",
     "object": "/Users/tylercelotta/Desktop/AI_Project_Directory/Apps/Rocket Sim/Packages/RocketCore/.build/x86_64-apple-macosx/debug/RocketCore.build/RocketSimulator.swift.o",

@@ -23,6 +23,7 @@ struct PadView: View {
     @State private var timeWarp: Double = 1.0
     @State private var throttle: Double = 1.0
     @State private var steering: Double = 0.0
+    @State private var autopilotConfig = AutopilotConfig()
     @State private var flightSeed: UInt64 = UInt64.random(in: 1...999_999)
     @State private var showConditionsSheet = false
     @State private var staticFireSamples: [StaticFireSample] = []
@@ -36,7 +37,7 @@ struct PadView: View {
 
     var body: some View {
         ZStack {
-            SpriteView(scene: scene)
+            SpriteView(scene: scene, isPaused: !isLaunched || isPaused)
                 .ignoresSafeArea(edges: .top)
 
             HUDView(
@@ -72,6 +73,9 @@ struct PadView: View {
                 onCycleSAS: setSASMode,
                 onSkipToApogee: skipToApogee,
                 onSkipToLanding: skipToLanding,
+                onCompleteOrbit: completeOrbit,
+                autopilotEnabled: autopilotConfig.enabled,
+                onToggleAutopilot: { autopilotConfig.enabled.toggle() },
                 onRestart: resetPad,
                 onOpenConditions: { showConditionsSheet = true }
             )
@@ -171,6 +175,9 @@ struct PadView: View {
         var steps = 0
         let maxStepsPerFrame = effectiveWarp > 10.0 ? 240 : 48
         while accumulator >= fixedDt && steps < maxStepsPerFrame && !sim.isFinished {
+            if autopilotConfig.enabled {
+                GuidanceComputer.stepAutopilot(sim: sim, config: autopilotConfig)
+            }
             sim.step()
             accumulator -= fixedDt
             steps += 1
@@ -271,6 +278,14 @@ struct PadView: View {
     private func skipToLanding() {
         guard let sim = simulator else { return }
         sim.skipToLanding()
+        scene.render(simulator: sim)
+        announceLatestFlightEventIfNeeded(for: sim)
+        if sim.isFinished { finalizeFlight(sim) }
+    }
+
+    private func completeOrbit() {
+        guard let sim = simulator else { return }
+        sim.completeFlightInOrbit()
         scene.render(simulator: sim)
         announceLatestFlightEventIfNeeded(for: sim)
         if sim.isFinished { finalizeFlight(sim) }

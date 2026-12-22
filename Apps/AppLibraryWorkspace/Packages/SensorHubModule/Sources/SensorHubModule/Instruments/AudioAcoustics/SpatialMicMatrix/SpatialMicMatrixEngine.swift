@@ -160,7 +160,7 @@ final class SpatialMicMatrixPlugin: ObservableObject {
         engine = nil
         isActive = false
         // Reset preferred input channels so other audio plugins get default layout.
-        if boundContext?.owner(of: .audioRecord)?.ownerID == id {
+        if boundContext?.owner(of: .audioPlayAndRecord)?.ownerID == id {
             try? AVAudioSession.sharedInstance().setPreferredInputNumberOfChannels(1)
             try? AVAudioSession.sharedInstance().setInputDataSource(nil)
         }

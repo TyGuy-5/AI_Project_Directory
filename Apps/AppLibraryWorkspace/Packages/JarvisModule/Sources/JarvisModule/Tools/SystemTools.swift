@@ -481,9 +481,10 @@ struct TimerTool: JarvisTool {
 
         // Foreground vocal + HUD callback
         let itemID = item.id
-        Task { @MainActor [weak engine] in
+        let task = Task { @MainActor [weak engine] in
             try? await Task.sleep(for: .seconds(seconds))
-            guard let engine else { return }
+            guard !Task.isCancelled, let engine else { return }
+            engine.timerTasks.removeValue(forKey: itemID)
             engine.activeTimers.removeAll { $0.id == itemID }
             engine.audioService.playEffect(.notify)
             engine.triggerHaptic(.heavy)
@@ -493,6 +494,7 @@ struct TimerTool: JarvisTool {
                 engine.voiceService.speak(msg)
             }
         }
+        engine?.timerTasks[itemID] = task
 
         return ToolResult(success: true, output: "Timer armed: \(durStr.uppercased()) for \"\(label)\". Local alert & vocal chime scheduled.")
     }

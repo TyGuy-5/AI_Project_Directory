@@ -14,7 +14,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .sensorHub: "53 Hardware Instruments"
+        case .sensorHub: "56 Hardware Instruments"
         case .jarvis:    "Offline AI Assistant"
         case .apogeeLab: "Rocket Builder & Flight Sim"
         case .gameSim:   "60 Mini-Games & Labs"
@@ -43,7 +43,15 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
     func makeRootView() -> some View {
         switch self {
         case .sensorHub: SensorHubEntryView()
-        case .jarvis:    JarvisEntryView()
+        case .jarvis:
+            JarvisEntryView(
+                physicalSensorBridge: PhysicalSensorBridge(
+                    query: { key, args in
+                        await SensorHubPhysicalBridge.shared.query(sensor: key, args: args)
+                    },
+                    stopAll: { SensorHubPhysicalBridge.shared.stopAll() }
+                )
+            )
         case .apogeeLab: ApogeeLabEntryView()
         case .gameSim:   GameSimEntryView()
         }

@@ -20,6 +20,8 @@ final class JarvisEngine {
     let audioService: AudioFXService
     let visionManager: TacticalVisionManager
     let sensorSuite: SensorSuiteCoordinator
+    var physicalSensorBridge: PhysicalSensorBridge?
+    var timerTasks: [UUID: Task<Void, Never>] = [:]
 
     var messages: [ChatMessage] = []
     var activeTimers: [ActiveTimerItem] = []
@@ -137,6 +139,7 @@ final class JarvisEngine {
         tools.register(ContextTool(contextStore: contextStore))
         tools.register(ClipboardTool())
         tools.register(TimerTool(engine: self))
+        tools.register(PhysicalSensorBridgeTool(engine: self))
         tools.register(MotionTool())
         tools.register(FaceIDTool(engine: self))
         tools.register(VisionObjectsTool(visionManager: visionManager, mode: .objects))
@@ -240,6 +243,7 @@ final class JarvisEngine {
     }
 
     func cancelTimer(id: UUID) {
+        timerTasks.removeValue(forKey: id)?.cancel()
         activeTimers.removeAll { $0.id == id }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id.uuidString])
         triggerHaptic(.light)

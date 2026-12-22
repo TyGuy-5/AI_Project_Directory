@@ -32,6 +32,12 @@ struct GNSSGlobeView: View {
                 solarAlignmentBanner
             }
         }
+        .onAppear {
+            location.requestLocation(ownerID: "instrument.gnssGlobe", needsHeading: true)
+        }
+        .onDisappear {
+            location.releaseLocation(ownerID: "instrument.gnssGlobe")
+        }
     }
 
 private var gnssAccuracyText: some View {

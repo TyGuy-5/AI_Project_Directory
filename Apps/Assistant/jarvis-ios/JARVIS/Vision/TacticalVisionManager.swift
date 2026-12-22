@@ -33,6 +33,8 @@ final class TacticalVisionManager: NSObject {
         private let lock = NSLock()
         var latestPixelBuffer: CVPixelBuffer?
         var isFrontCamera: Bool = false
+        var frameCounter: Int = 0
+        var prevLumaGrid: [UInt8]?
 
         func setBuffer(_ pb: CVPixelBuffer) {
             lock.lock()
@@ -56,6 +58,28 @@ final class TacticalVisionManager: NSObject {
             lock.lock()
             defer { lock.unlock() }
             return isFrontCamera
+        }
+
+        func nextFaceTick() -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            frameCounter &+= 1
+            return frameCounter % 3 == 0
+        }
+
+        func swapLumaGrid(_ next: [UInt8]) -> [UInt8]? {
+            lock.lock()
+            defer { lock.unlock() }
+            let old = prevLumaGrid
+            prevLumaGrid = next
+            return old
+        }
+
+        func resetTracking() {
+            lock.lock()
+            prevLumaGrid = nil
+            frameCounter = 0
+            lock.unlock()
         }
     }
 
@@ -109,6 +133,7 @@ final class TacticalVisionManager: NSObject {
 
     func stop() {
         guard isRunning else { return }
+        bufferState.resetTracking()
         let session = captureSession
         videoQueue.async { [weak self] in
             if session.isRunning {
@@ -307,10 +332,7 @@ extension TacticalVisionManager: AVCaptureVideoDataOutputSampleBufferDelegate {
     }
 
     private nonisolated func shouldProcessFaceFrame() -> Bool {
-        // Simple deterministic throttling counter
-        struct Counter { nonisolated(unsafe) static var val = 0 }
-        Counter.val += 1
-        return Counter.val % 3 == 0
+        bufferState.nextFaceTick()
     }
 
     private nonisolated func computeOpticalMotion(pixelBuffer: CVPixelBuffer) -> (Double, CGRect?) {
@@ -340,10 +362,7 @@ extension TacticalVisionManager: AVCaptureVideoDataOutputSampleBufferDelegate {
             }
         }
 
-        struct PrevStore { nonisolated(unsafe) static var prev: [UInt8]? }
-        defer { PrevStore.prev = grid }
-
-        guard let prev = PrevStore.prev, prev.count == grid.count else {
+        guard let prev = bufferState.swapLumaGrid(grid), prev.count == grid.count else {
             return (0, nil)
         }
 

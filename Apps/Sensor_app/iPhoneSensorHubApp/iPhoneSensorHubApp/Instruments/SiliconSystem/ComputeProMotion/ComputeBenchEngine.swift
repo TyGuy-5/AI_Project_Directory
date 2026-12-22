@@ -24,19 +24,25 @@ final class ComputeBenchManager: ObservableObject {
     @Published var computeDevicesSummary: String = "--"
     @Published var statusText: String = "Tap Run Benchmark to profile GPU & Accelerate"
 
+    private let leaseOwnerID = "instrument.computeProMotion"
     private var benchTask: Task<Void, Never>? = nil
+    private var benchGeneration: Int = 0
 
     func cancel() {
+        benchGeneration &+= 1
         benchTask?.cancel()
         benchTask = nil
         isRunning = false
-        sharedContext?.releaseResources(ownerID: "instrument.computeProMotion")
+        statusText = "Benchmark cancelled"
+        sharedContext?.releaseResources(ownerID: leaseOwnerID)
     }
 
     func runBenchmark() {
         guard !isRunning else { return }
+        benchGeneration &+= 1
+        let gen = benchGeneration
         isRunning = true
-        sharedContext?.acquireResources([.heavyCompute], ownerID: "instrument.computeProMotion", label: "GPU/vDSP Bench") { [weak self] in
+        sharedContext?.acquireResources([.heavyCompute], ownerID: leaseOwnerID, label: "GPU/vDSP Bench") { [weak self] in
             self?.cancel()
         }
         statusText = "Compiling Metal kernel & warming up CPU/GPU..."
@@ -44,9 +50,11 @@ final class ComputeBenchManager: ObservableObject {
         benchTask = Task.detached(priority: .userInitiated) { [weak self] in
             let result = Self.executeBenchmark()
             await MainActor.run { [weak self] in
-                guard let self else { return }
+                guard let self, self.benchGeneration == gen else { return }
                 self.benchTask = nil
                 self.isRunning = false
+                self.sharedContext?.releaseResources(ownerID: self.leaseOwnerID)
+
                 guard let result else {
                     self.statusText = "Benchmark cancelled"
                     return
@@ -64,7 +72,6 @@ final class ComputeBenchManager: ObservableObject {
     }
 
     nonisolated private static func executeBenchmark() -> ComputeBenchResult? {
-        // CoreML device enumeration (honest: reports available accelerators without claiming fake ANE GFLOPS)
         let devs = MLModel.availableComputeDevices
         let names = devs.map { d -> String in
             switch d {
@@ -101,7 +108,6 @@ final class ComputeBenchManager: ObservableObject {
                 let tg = MTLSize(width: tgSize, height: 1, depth: 1)
                 let grid = MTLSize(width: threadCount, height: 1, depth: 1)
 
-                // Warmup pass
                 if let warm = queue.makeCommandBuffer(), let enc = warm.makeComputeCommandEncoder() {
                     enc.setComputePipelineState(pipe)
                     enc.setBuffer(buf, offset: 0, index: 0)
@@ -112,7 +118,6 @@ final class ComputeBenchManager: ObservableObject {
                 }
                 if Task.isCancelled { return nil }
 
-                // Timed GPU pass using hardware gpuStartTime / gpuEndTime when available
                 if let cmd = queue.makeCommandBuffer(), let enc = cmd.makeComputeCommandEncoder() {
                     enc.setComputePipelineState(pipe)
                     enc.setBuffer(buf, offset: 0, index: 0)
@@ -125,7 +130,6 @@ final class ComputeBenchManager: ObservableObject {
                     if cmd.status == .completed {
                         let gpuDt = cmd.gpuEndTime > cmd.gpuStartTime ? (cmd.gpuEndTime - cmd.gpuStartTime) : hostDt
                         gpuMs = gpuDt * 1000.0
-                        // 2 FMAs/iter * 2 FLOPs/FMA * 512 iters = 2048 FLOPs/thread
                         let totalFlops = Double(threadCount) * 2048.0
                         gpuGflops = (totalFlops / Swift.max(gpuDt, 1e-6)) / 1e9
                     }
@@ -135,7 +139,6 @@ final class ComputeBenchManager: ObservableObject {
 
         if Task.isCancelled { return nil }
 
-        // Accelerate vDSP_mmul 512x512 FP32 with warmup + 3 timed runs
         let m = 512
         let a = [Float](repeating: 1.001, count: m * m)
         let b = [Float](repeating: 0.999, count: m * m)

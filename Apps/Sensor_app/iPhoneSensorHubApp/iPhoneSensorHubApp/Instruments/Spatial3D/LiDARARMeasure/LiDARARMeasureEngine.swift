@@ -53,7 +53,14 @@ final class LiDARARMeasurePlugin: NSObject, ObservableObject, ARSessionDelegate 
     @Published var areaM2: Float = 0
     @Published var extrudeHeightM: Double = 1.0
 
-    let arView = ARSCNView(frame: .zero)
+    private var isARViewLoaded: Bool = false
+    lazy var arView: ARSCNView = {
+        isARViewLoaded = true
+        let v = ARSCNView(frame: .zero)
+        v.autoenablesDefaultLighting = true
+        v.session.delegate = self
+        return v
+    }()
     private var meshAnchors: [UUID: ARMeshAnchor] = [:]
     private var meshNodes: [UUID: SCNNode] = [:]
     private var caliperPinNodes: [SCNNode] = []
@@ -65,8 +72,6 @@ final class LiDARARMeasurePlugin: NSObject, ObservableObject, ARSessionDelegate 
 
     override init() {
         super.init()
-        arView.autoenablesDefaultLighting = true
-        arView.session.delegate = self
     }
 
     func toggleSession() {
@@ -136,7 +141,9 @@ final class LiDARARMeasurePlugin: NSObject, ObservableObject, ARSessionDelegate 
 
     func pause() {
         sessionGeneration &+= 1
-        arView.session.pause()
+        if isARViewLoaded {
+            arView.session.pause()
+        }
         isSessionActive = false
         liveAimDistanceM = nil
         statusText = "LiDAR & AR Measure Standby"
@@ -244,6 +251,7 @@ final class LiDARARMeasurePlugin: NSObject, ObservableObject, ARSessionDelegate 
                 self.isExporting = false
                 if didSucceed {
                     self.exportedURL = outURL
+                    self.boundContext?.logLibrary?.refreshFiles()
                     self.statusText = "Exported \(outURL.lastPathComponent) (\(trisCopy.count) faces)"
                 } else {
                     self.statusText = finalErr

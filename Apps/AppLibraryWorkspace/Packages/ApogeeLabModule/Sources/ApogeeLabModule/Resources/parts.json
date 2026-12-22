@@ -642,5 +642,33 @@
     "safeLandingBonus": 0,
     "heatTolerance": 0,
     "isDeployable": false
+  },
+  {
+    "id": "engine_ion",
+    "name": "Dawn-X Ion Thruster",
+    "category": "engine",
+    "description": "Ultra-high-efficiency 1.2 kN electric xenon thruster for deep orbital transfers.",
+    "dryMass": 85,
+    "fuelMass": 0,
+    "height": 0.9,
+    "diameter": 0.8,
+    "cost": 3400,
+    "dragCoeff": 0.07,
+    "thrust": 1200,
+    "isp": 1850,
+    "chuteDragArea": 0,
+    "chuteMaxDeploySpeed": 0,
+    "finSpan": 0,
+    "finRootChord": 0,
+    "finTipChord": 0,
+    "cnAlpha": 0,
+    "cpRatio": 0.5,
+    "failureRate": 0.01,
+    "gimbalDegrees": 3.0,
+    "controlTorque": 0,
+    "rcsTorque": 0,
+    "safeLandingBonus": 0,
+    "heatTolerance": 0,
+    "isDeployable": false
   }
 ]

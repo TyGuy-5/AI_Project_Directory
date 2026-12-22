@@ -20,6 +20,7 @@ final class JarvisEngine {
     let audioService: AudioFXService
     let visionManager: TacticalVisionManager
     let sensorSuite: SensorSuiteCoordinator
+    var timerTasks: [UUID: Task<Void, Never>] = [:]
 
     var messages: [ChatMessage] = []
     var activeTimers: [ActiveTimerItem] = []
@@ -240,6 +241,7 @@ final class JarvisEngine {
     }
 
     func cancelTimer(id: UUID) {
+        timerTasks.removeValue(forKey: id)?.cancel()
         activeTimers.removeAll { $0.id == id }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id.uuidString])
         triggerHaptic(.light)

@@ -15,6 +15,7 @@ final class RoomRT60Plugin: ObservableObject {
     @Published var edtSeconds: Double? = nil
     @Published var peakImpulseDB: Double = -60
     @Published var schroederCurveDB: [Double] = Array(repeating: -60, count: 60)
+    @Published var bodeResponseDB: [Double] = Array(repeating: 0, count: 32)
     @Published var statusText: String = "RT60 Standby"
 
     private var engine: AVAudioEngine?
@@ -100,6 +101,7 @@ final class RoomRT60Plugin: ObservableObject {
                         self.edtSeconds = res.edt
                         self.peakImpulseDB = res.peakDB
                         self.schroederCurveDB = res.curve
+                        self.bodeResponseDB = res.bodeDB
                         let tag = emitPulse ? "Deconvolved RT60" : "Clap RT60"
                         let msg = String(format: "%@: %.2f s (EDT %.2f s)", tag, res.rt60, res.edt)
                         self.pause()
@@ -221,7 +223,7 @@ private nonisolated final class RT60CaptureState: @unchecked Sendable {
         self.buffer.reserveCapacity(self.targetSamples + 4096)
     }
 
-    func feed(samples: UnsafePointer<Float>, count: Int) -> (rt60: Double, edt: Double, peakDB: Double, curve: [Double])? {
+    func feed(samples: UnsafePointer<Float>, count: Int) -> (rt60: Double, edt: Double, peakDB: Double, curve: [Double], bodeDB: [Double])? {
         lock.lock(); defer { lock.unlock() }
         if !triggered {
             var peak: Float = 0
@@ -262,7 +264,7 @@ private nonisolated final class RT60CaptureState: @unchecked Sendable {
         return computeRT60()
     }
 
-    private func computeRT60() -> (rt60: Double, edt: Double, peakDB: Double, curve: [Double]) {
+    private func computeRT60() -> (rt60: Double, edt: Double, peakDB: Double, curve: [Double], bodeDB: [Double]) {
         let rawCount = min(buffer.count, targetSamples)
         var rawPeak: Float = 1e-6
         for i in 0..<rawCount {
@@ -340,7 +342,59 @@ private nonisolated final class RT60CaptureState: @unchecked Sendable {
             downsampled.append(dbCurve[i])
             if downsampled.count >= 60 { break }
         }
-        return (rt60, edt, peakDB, downsampled)
+        let bode = computeBodeResponse(impulse: impulse, sampleRate: sampleRate)
+        return (rt60, edt, peakDB, downsampled, bode)
+    }
+
+    private func computeBodeResponse(impulse: [Float], sampleRate: Double) -> [Double] {
+        let fftN = 4096
+        let log2n = vDSP_Length(12)
+        let half = fftN / 2
+        let winLen = min(impulse.count, fftN)
+        guard winLen >= 64, let setup = vDSP_create_fftsetup(log2n, FFTRadix(kFFTRadix2)) else {
+            return Array(repeating: 0, count: 32)
+        }
+        defer { vDSP_destroy_fftsetup(setup) }
+
+        var padded = [Float](repeating: 0, count: fftN)
+        var hann = [Float](repeating: 0, count: winLen)
+        vDSP_hann_window(&hann, vDSP_Length(winLen), Int32(vDSP_HANN_NORM))
+        for i in 0..<winLen { padded[i] = impulse[i] * hann[i] }
+
+        var real = [Float](repeating: 0, count: half)
+        var imag = [Float](repeating: 0, count: half)
+        var magSq = [Float](repeating: 0, count: half)
+        real.withUnsafeMutableBufferPointer { rp in
+            imag.withUnsafeMutableBufferPointer { ip in
+                var split = DSPSplitComplex(realp: rp.baseAddress!, imagp: ip.baseAddress!)
+                padded.withUnsafeBufferPointer { sp in
+                    sp.baseAddress?.withMemoryRebound(to: DSPComplex.self, capacity: half) { cp in
+                        vDSP_ctoz(cp, 2, &split, 1, vDSP_Length(half))
+                    }
+                }
+                vDSP_fft_zrip(setup, &split, 1, log2n, FFTDirection(FFT_FORWARD))
+                vDSP_zvmags(&split, 1, &magSq, 1, vDSP_Length(half))
+            }
+        }
+
+        let fMin = 200.0
+        let fMax = min(4000.0, sampleRate * 0.42)
+        let binHz = sampleRate / Double(fftN)
+        let bandCount = 32
+        var bandsDB = [Double](repeating: -40.0, count: bandCount)
+        let logSpan = log(fMax / fMin)
+        for b in 0..<bandCount {
+            let f0 = fMin * exp(logSpan * Double(b) / Double(bandCount))
+            let f1 = fMin * exp(logSpan * Double(b + 1) / Double(bandCount))
+            let k0 = max(1, min(half - 1, Int(floor(f0 / binHz))))
+            let k1 = max(k0 + 1, min(half, Int(ceil(f1 / binHz))))
+            var sum: Double = 0
+            for k in k0..<k1 { sum += Double(magSq[k]) }
+            let avg = sum / Double(max(1, k1 - k0))
+            bandsDB[b] = 10.0 * log10(max(avg, 1e-10))
+        }
+        let meanDB = bandsDB.reduce(0, +) / Double(bandCount)
+        return bandsDB.map { max(-30.0, min(18.0, $0 - meanDB)) }
     }
 
     private func fftLinearConvolve(signal: [Float], kernel: [Float]) -> [Float] {

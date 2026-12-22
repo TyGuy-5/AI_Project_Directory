@@ -322,7 +322,6 @@ final class AudioIntelligencePlugin: NSObject, ObservableObject, SNResultsObserv
         topSounds.removeAll()
         boundContext?.releaseResources(ownerID: id)
         boundContext?.setPluginActive(id, isActive: false)
-        SharedAudioSessionHelper.deactivateIfIdle()
     }
 
     func resume() {}

@@ -53,12 +53,7 @@ final class NavigationTrackManager: ObservableObject {
 
     init() {
         loadWaypoints()
-        // Periodically refresh active waypoint distance/bearing even when not recording.
-        navTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.refreshWaypointGuidance()
-            }
-        }
+        syncNavTimer()
     }
 
     deinit {
@@ -70,11 +65,23 @@ final class NavigationTrackManager: ObservableObject {
         if isRecordingTrack { stopRecording() } else { startRecording() }
     }
 
+    private func syncNavTimer() {
+        if activeWaypointID != nil {
+            guard navTimer == nil else { return }
+            navTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.refreshWaypointGuidance()
+                }
+            }
+        } else {
+            navTimer?.invalidate()
+            navTimer = nil
+        }
+    }
+
     func startRecording() {
         guard !isRecordingTrack else { return }
-        if sharedContext?.location?.isActive == false {
-            sharedContext?.location?.start()
-        }
+        sharedContext?.location?.requestLocation(ownerID: "instrument.gpxTrack", needsHeading: true)
         trackPoints.removeAll()
         totalDistanceM = 0
         elevationGainM = 0
@@ -93,6 +100,7 @@ final class NavigationTrackManager: ObservableObject {
     func stopRecording() {
         recordTimer?.invalidate()
         recordTimer = nil
+        sharedContext?.location?.releaseLocation(ownerID: "instrument.gpxTrack")
         isRecordingTrack = false
         gpxStatusText = trackPoints.isEmpty
             ? "Track stopped (no points recorded)"
@@ -134,12 +142,14 @@ final class NavigationTrackManager: ObservableObject {
         waypoints.insert(wp, at: 0)
         activeWaypointID = wp.id
         saveWaypoints()
+        syncNavTimer()
         refreshWaypointGuidance()
         gpxStatusText = "Dropped \(label)"
     }
 
     func selectWaypoint(_ id: UUID) {
         activeWaypointID = id
+        syncNavTimer()
         refreshWaypointGuidance()
     }
 
@@ -147,6 +157,7 @@ final class NavigationTrackManager: ObservableObject {
         waypoints.removeAll { $0.id == id }
         if activeWaypointID == id { activeWaypointID = waypoints.first?.id }
         saveWaypoints()
+        syncNavTimer()
         refreshWaypointGuidance()
     }
 
@@ -291,6 +302,8 @@ final class NavigationTrackManager: ObservableObject {
     func stopAll() {
         stopRecording()
         stopPDR()
+        navTimer?.invalidate()
+        navTimer = nil
     }
 
     private func saveWaypoints() {

@@ -215,6 +215,21 @@ final class DirectiveDispatcher {
         if containsAny(lower, ["dead reckoning", "indoor pdr", "indoor path"]) {
             await run("plugin", args: lower.contains("stop") ? "pdr stop" : "pdr start")
         }
+        if containsAny(lower, ["edr headroom", "display headroom", "xdr headroom", "hdr headroom"]) {
+            await run("phys", args: "edr")
+        }
+        if containsAny(lower, ["800 hz", "batched fft", "bearing vibration"]) {
+            await run("phys", args: "vib800")
+        }
+        if containsAny(lower, ["optical flicker", "pwm flicker", "light flicker", "led flicker"]) {
+            await run("phys", args: "flicker")
+        }
+        if containsAny(lower, ["doppler", "acoustic radar", "measure velocity"]) {
+            await run("phys", args: "doppler")
+        }
+        if containsAny(lower, ["gamepad imu", "dualsense imu", "controller imu", "controller motion"]) {
+            await run("phys", args: "gamepad")
+        }
 
         // 13b. Vorssaint Utility Suite Directives
         if containsAny(lower, ["clipboard history", "recent clips", "pinned clips"]) {

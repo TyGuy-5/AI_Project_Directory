@@ -44,6 +44,7 @@ struct RoomRT60View: View {
                 .disabled(plugin.isListening)
 
                 SparklineChartView(values: plugin.schroederCurveDB, color: LabTheme.teal, title: "SCHROEDER DECAY CURVE", unit: "dB")
+                SparklineChartView(values: plugin.bodeResponseDB, color: LabTheme.cobalt, title: "ROOM FREQ RESPONSE (200 Hz–4 kHz)", unit: "dB")
             }
         }
     }

@@ -314,6 +314,13 @@ public struct PartCatalog: Sendable {
             dryMass: 450, height: 1.8, diameter: 1.0, cost: 2500,
             dragCoeff: 0.11, thrust: 110000, isp: 285, failureRate: 0.045,
             gimbalDegrees: 6.0
+        ),
+        PartDefinition(
+            id: "engine_ion", name: "Dawn-X Ion Thruster", category: .engine,
+            description: "Ultra-high-efficiency 1.2 kN electric xenon thruster for deep orbital transfers.",
+            dryMass: 85, height: 0.9, diameter: 0.8, cost: 3400,
+            dragCoeff: 0.07, thrust: 1200, isp: 1850, failureRate: 0.01,
+            gimbalDegrees: 3.0
         )
     ])
 }

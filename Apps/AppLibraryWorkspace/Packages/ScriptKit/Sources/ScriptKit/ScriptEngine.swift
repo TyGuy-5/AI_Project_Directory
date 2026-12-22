@@ -529,6 +529,21 @@ public nonisolated enum ScriptFileStore {
         providerLock.unlock()
     }
 
+    private static var _liveSensorProvider: @Sendable () -> [String: Double] = { [:] }
+
+    public static func configureLiveSensorProvider(_ provider: @escaping @Sendable () -> [String: Double]) {
+        providerLock.lock()
+        _liveSensorProvider = provider
+        providerLock.unlock()
+    }
+
+    public static func readLiveSensors() -> [String: Double] {
+        providerLock.lock()
+        let provider = _liveSensorProvider
+        providerLock.unlock()
+        return provider()
+    }
+
     public static func scriptsDirectoryURL() -> URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory

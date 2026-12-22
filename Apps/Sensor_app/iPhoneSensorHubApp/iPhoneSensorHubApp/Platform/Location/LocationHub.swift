@@ -80,7 +80,6 @@ final class LocationHub: NSObject, ObservableObject, CLLocationManagerDelegate {
         manager.distanceFilter = kCLDistanceFilterNone
         manager.headingFilter = 0.5
         authorizationStatus = manager.authorizationStatus
-        requestLocation(ownerID: "app.default", needsHeading: true)
     }
 
     var activeConsumerCount: Int {

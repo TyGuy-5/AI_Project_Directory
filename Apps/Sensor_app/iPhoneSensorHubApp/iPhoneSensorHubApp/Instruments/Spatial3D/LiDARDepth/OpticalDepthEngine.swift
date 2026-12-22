@@ -232,7 +232,13 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
     @Published var arColorTempKelvin: Double? = nil
 
     @Published var isScanning3D: Bool = false
-    @Published var scanMaxRangeM: Float = 2.5
+    @Published var scanMaxRangeM: Float = 2.5 {
+        didSet {
+            scanRangeLock.lock()
+            scanMaxRangeMirror = scanMaxRangeM
+            scanRangeLock.unlock()
+        }
+    }
     @Published var scannedPointCount: Int = 0
     @Published var selectedExportFormat: PointCloudExportFormat = .ply
     @Published var exportedScanURL: URL? = nil
@@ -270,6 +276,7 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
     private var pipelineGeneration: Int = 0
     private nonisolated let depthThrottle = DepthRenderThrottle()
     private nonisolated let pointCloudStore = PointCloudAccumulator()
+    private nonisolated let scanRangeLock = NSLock()
     private nonisolated(unsafe) var scanMaxRangeMirror: Float = 2.5
     weak var sharedContext: SharedSensorContext?
 
@@ -421,7 +428,6 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
     // MARK: LiDAR 3D Object Scan & Point Cloud Export (ASC / XYZ / PTS / PLY)
 
     func start3DObjectScan() {
-        scanMaxRangeMirror = scanMaxRangeM
         if mode != .lidarAR {
             setMode(.lidarAR, keepScanning: true)
             return
@@ -430,7 +436,6 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
     }
 
     private func begin3DPointCapture() {
-        scanMaxRangeMirror = scanMaxRangeM
         exportedScanURL = nil
         pointCloudStore.clear()
         scannedPointCount = 0
@@ -505,6 +510,7 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
                 try out.write(to: fileURL, atomically: true, encoding: .utf8)
                 await MainActor.run {
                     self.exportedScanURL = fileURL
+                    self.sharedContext?.logLibrary?.refreshFiles()
                     self.scanStatusText = "Exported \(pts.count) pts -> \(fileURL.lastPathComponent)"
                 }
             } catch {
@@ -736,7 +742,10 @@ final class OpticalDepthManager: NSObject, ObservableObject, ARSessionDelegate {
 
     nonisolated func session(_ session: ARSession, didUpdate frame: ARFrame) {
         // Accumulate 3D LiDAR point cloud using user-selected max range
-        if let newCount = pointCloudStore.ingestFrame(frame, maxRangeM: Swift.max(0.5, scanMaxRangeMirror)) {
+        scanRangeLock.lock()
+        let rangeM = scanMaxRangeMirror
+        scanRangeLock.unlock()
+        if let newCount = pointCloudStore.ingestFrame(frame, maxRangeM: Swift.max(0.5, rangeM)) {
             Task { @MainActor [weak self] in
                 guard let self, self.arSession === session else { return }
                 self.scannedPointCount = newCount

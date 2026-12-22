@@ -6,6 +6,8 @@ struct GomokuView: View {
     @AppStorage("wins_gomoku") private var wins = 0
     @State private var board: [[Int]] = Array(repeating: Array(repeating: 0, count: 11), count: 11)
     @State private var isOver = false
+    @State private var isBotTurn = false
+    @State private var matchGen = 0
     @State private var statusText = "Your Turn (Black)"
 
     var body: some View {
@@ -50,6 +52,8 @@ struct GomokuView: View {
             Spacer()
 
             Button("New Game") {
+                matchGen &+= 1
+                isBotTurn = false
                 board = Array(repeating: Array(repeating: 0, count: 11), count: 11)
                 isOver = false
                 statusText = "Your Turn (Black)"
@@ -63,7 +67,7 @@ struct GomokuView: View {
     }
 
     private func tap(r: Int, c: Int) {
-        guard !isOver, board[r][c] == 0 else { return }
+        guard !isOver, !isBotTurn, board[r][c] == 0 else { return }
         board[r][c] = 1
         if checkFive(player: 1) {
             isOver = true
@@ -71,14 +75,22 @@ struct GomokuView: View {
             statusText = "You Win!"
             return
         }
+        if !board.flatMap({ $0 }).contains(0) {
+            isOver = true
+            statusText = "Draw!"
+            return
+        }
+        isBotTurn = true
+        let gen = matchGen
         statusText = "Bot thinking..."
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            botTurn()
+            botTurn(gen: gen)
         }
     }
 
-    private func botTurn() {
-        guard !isOver else { return }
+    private func botTurn(gen: Int) {
+        guard !isOver, gen == matchGen else { return }
+        defer { isBotTurn = false }
         var candidates: [(Int, Int)] = []
         for r in 0..<11 {
             for c in 0..<11 where board[r][c] == 0 {
@@ -102,12 +114,21 @@ struct GomokuView: View {
             let block = checkFive(player: 1)
             board[r][c] = 0
             return block
-        }) ?? candidates.randomElement() ?? (5, 5)
+        }) ?? candidates.randomElement()
+
+        guard let pick else {
+            isOver = true
+            statusText = "Draw!"
+            return
+        }
 
         board[pick.0][pick.1] = 2
         if checkFive(player: 2) {
             isOver = true
             statusText = "Bot Wins!"
+        } else if !board.flatMap({ $0 }).contains(0) {
+            isOver = true
+            statusText = "Draw!"
         } else {
             statusText = "Your Turn (Black)"
         }

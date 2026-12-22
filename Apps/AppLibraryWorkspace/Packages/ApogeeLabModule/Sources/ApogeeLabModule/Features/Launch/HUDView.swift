@@ -28,6 +28,9 @@ struct HUDView: View {
     let onCycleSAS: (SASMode) -> Void
     let onSkipToApogee: () -> Void
     let onSkipToLanding: () -> Void
+    let onCompleteOrbit: () -> Void
+    let autopilotEnabled: Bool
+    let onToggleAutopilot: () -> Void
     let onRestart: () -> Void
     let onOpenConditions: () -> Void
 
@@ -133,6 +136,33 @@ struct HUDView: View {
                             }
                         }
                     }
+
+                    if isLaunched {
+                        let guidance = GuidanceComputer.compute(for: sim)
+                        HStack(spacing: 8) {
+                            if sim.environment.orbitalMode && guidance.circularizeDeltaV > 0.5 && !sim.orbitInfo.isOrbiting {
+                                Text(String(format: "CIRC Δv %.0f m/s (%.1fs)", guidance.circularizeDeltaV, guidance.circularizeBurnSec))
+                                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                    .foregroundStyle(BlueprintTheme.accentCyan)
+                            }
+                            if let alt = guidance.suicideBurnAltM, let margin = guidance.suicideBurnMarginM {
+                                let sbColor: Color = margin < 30 ? BlueprintTheme.cpRed : (margin < 150 ? BlueprintTheme.warnAmber : BlueprintTheme.okGreen)
+                                Text(String(format: "SB %.0fm (Δ %+.0fm)", alt, margin))
+                                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                    .foregroundStyle(sbColor)
+                            }
+                            Spacer()
+                            Button(action: onToggleAutopilot) {
+                                Text(autopilotEnabled ? "AUTO ON" : "AUTO")
+                                    .font(.system(size: 9, weight: .black, design: .monospaced))
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(autopilotEnabled ? BlueprintTheme.accentCyan : BlueprintTheme.panel)
+                                    .foregroundStyle(autopilotEnabled ? .black : BlueprintTheme.textPrimary)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
@@ -213,6 +243,14 @@ struct HUDView: View {
                                 .font(.caption2.bold())
                                 .buttonStyle(.bordered)
                                 .accessibilityLabel("Skip to Apogee")
+                        }
+                        if let sim = simulator, sim.hasAchievedOrbit && !sim.isFinished {
+                            Button("Finish Orbit", action: onCompleteOrbit)
+                                .font(.caption2.bold())
+                                .buttonStyle(.borderedProminent)
+                                .tint(BlueprintTheme.okGreen)
+                                .foregroundStyle(.black)
+                                .accessibilityLabel("Finish Flight in Orbit")
                         }
                         if let sim = simulator, sim.hasLiftedOff && !sim.isFinished {
                             Button("Land", action: onSkipToLanding)

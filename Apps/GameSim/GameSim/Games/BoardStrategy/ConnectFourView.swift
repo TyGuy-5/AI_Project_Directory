@@ -6,6 +6,8 @@ struct ConnectFourView: View {
     @AppStorage("wins_connectFour") private var wins = 0
     @State private var board: [[Int]] = Array(repeating: Array(repeating: 0, count: 7), count: 6)
     @State private var isOver = false
+    @State private var isBotTurn = false
+    @State private var matchGen = 0
     @State private var statusText = "Your Turn (Red)"
 
     var body: some View {
@@ -43,6 +45,8 @@ struct ConnectFourView: View {
             Spacer()
 
             Button("New Game") {
+                matchGen &+= 1
+                isBotTurn = false
                 board = Array(repeating: Array(repeating: 0, count: 7), count: 6)
                 isOver = false
                 statusText = "Your Turn (Red)"
@@ -63,7 +67,7 @@ struct ConnectFourView: View {
     }
 
     private func dropInColumn(_ col: Int) {
-        guard !isOver, let r = dropRow(in: col) else { return }
+        guard !isOver, !isBotTurn, let r = dropRow(in: col) else { return }
         board[r][col] = 1
         if checkWin(player: 1) {
             isOver = true
@@ -76,14 +80,17 @@ struct ConnectFourView: View {
             statusText = "Draw!"
             return
         }
+        isBotTurn = true
+        let gen = matchGen
         statusText = "Bot thinking..."
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-            botTurn()
+            botTurn(gen: gen)
         }
     }
 
-    private func botTurn() {
-        guard !isOver else { return }
+    private func botTurn(gen: Int) {
+        guard !isOver, gen == matchGen else { return }
+        defer { isBotTurn = false }
         let validCols = (0..<7).filter { dropRow(in: $0) != nil }
         guard !validCols.isEmpty else { return }
 

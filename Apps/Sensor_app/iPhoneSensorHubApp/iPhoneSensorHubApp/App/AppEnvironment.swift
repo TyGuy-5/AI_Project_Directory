@@ -39,6 +39,8 @@ final class AppEnvironment: ObservableObject {
     let flashlight = FlashlightLabManager()
     let satellite = SatelliteRadarManager()
 
+    private let liveSensorCache = LiveSensorCache()
+    private var liveCacheTimer: Timer?
     let registry: InstrumentRegistry
     let layout = DashboardLayoutStore()
     let lifecycle: LifecycleCoordinator
@@ -48,6 +50,11 @@ final class AppEnvironment: ObservableObject {
         ScriptFileStore.configureDataDirectory {
             LocalLogLibraryManager.logsDirectoryURL()
         }
+        let cache = liveSensorCache
+        ScriptFileStore.configureLiveSensorProvider {
+            cache.snapshot()
+        }
+        startLiveSensorCacheFeed()
 
         sharedContext.bindIfNeeded(
             motion: motion,
@@ -90,6 +97,8 @@ final class AppEnvironment: ObservableObject {
             SpiritLevelInstrument(motion: motion),
             IMUEMFScopeInstrument(motion: motion, logLibrary: logLibrary),
             VibrationFFTInstrument(engine: vibrationFFT),
+            BatchedVibrationFFTPlugin(),
+            GamepadIMUPlugin(),
             EMFAnomalyInstrument(engine: emfAnomaly),
             VariometerInstrument(engine: variometer),
             AirPodsIMUInstrument(headphone: headphone, motion: motion),
@@ -103,6 +112,7 @@ final class AppEnvironment: ObservableObject {
             ProRAWInstrument(cameraExtras: cameraExtras),
             MacroBracketInstrument(cameraExtras: cameraExtras),
             LightMeterInstrument(optical: optical),
+            OpticalFlickerPlugin(),
             TorchStrobeInstrument(flashlight: flashlight),
             CameraScopesColorPlugin(),
             VisionOCRBarcodePlugin(),
@@ -119,6 +129,7 @@ final class AppEnvironment: ObservableObject {
             SignalGeneratorPlugin(),
             RoomRT60Plugin(),
             UltrasonicSonarPlugin(),
+            DopplerVelocimeterPlugin(),
             DTMFModemPlugin(),
             SpatialMicMatrixPlugin(),
             AudioIntelligencePlugin(),
@@ -134,6 +145,7 @@ final class AppEnvironment: ObservableObject {
             // Silicon & System
             PowerThermalInstrument(power: power, temperature: temperature, location: location),
             ComputeProMotionInstrument(compute: compute, computeBench: computeBench),
+            DisplayEDRPlugin(),
             ProximityInstrument(proximity: proximity),
             USBExternalIOPlugin(),
             TouchAndAuthPlugin(),
@@ -240,6 +252,37 @@ final class AppEnvironment: ObservableObject {
         )
     }
 
+    private func startLiveSensorCacheFeed() {
+        liveCacheTimer?.invalidate()
+        liveCacheTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                var d: [String: Double] = [
+                    "battery_pct": Double(self.power.batteryPercent),
+                    "cpu_pct": self.compute.totalCPUPct,
+                    "live_hz": Double(self.compute.liveRefreshHz)
+                ]
+                if self.motion.isActive {
+                    d["total_g"] = self.motion.totalG
+                    d["vib_g"] = self.motion.userVibrationG
+                    d["mag_ut"] = self.motion.magMagnitudeUT
+                    d["pitch_deg"] = self.motion.pitchDeg
+                    d["roll_deg"] = self.motion.rollDeg
+                    if let p = self.motion.pressureKPa { d["pressure_hpa"] = p * 10.0 }
+                }
+                if let lat = self.location.latitude, let lon = self.location.longitude {
+                    d["lat"] = lat
+                    d["lon"] = lon
+                }
+                if let alt = self.location.altitudeMeters { d["alt_m"] = alt }
+                if let hdg = self.location.trueHeadingDeg { d["heading_deg"] = hdg }
+                if self.audioFFT.isActive { d["spl_db"] = self.audioFFT.estimatedSPL }
+                if let lidar = self.optical.centerDistanceM { d["lidar_m"] = Double(lidar) }
+                self.liveSensorCache.update(d)
+            }
+        }
+    }
+
     func toggleRecording() {
         if recorder.isRecording {
             recorder.stopRecording()
@@ -256,5 +299,22 @@ final class AppEnvironment: ObservableObject {
                 )
             }
         }
+    }
+}
+
+private nonisolated final class LiveSensorCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var values: [String: Double] = [:]
+
+    func update(_ next: [String: Double]) {
+        lock.lock()
+        values = next
+        lock.unlock()
+    }
+
+    func snapshot() -> [String: Double] {
+        lock.lock()
+        defer { lock.unlock() }
+        return values
     }
 }

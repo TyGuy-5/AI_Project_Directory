@@ -6,9 +6,5 @@
 	<true/>
 	<key>com.apple.developer.kernel.increased-memory-limit</key>
 	<true/>
-	<key>com.apple.external-accessory.wireless-configuration</key>
-	<true/>
-	<key>inter-app-audio</key>
-	<true/>
 </dict>
 </plist>

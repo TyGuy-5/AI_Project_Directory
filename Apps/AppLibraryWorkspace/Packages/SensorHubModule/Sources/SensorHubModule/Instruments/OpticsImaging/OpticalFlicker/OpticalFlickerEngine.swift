@@ -264,3 +264,16 @@ final class OpticalFlickerPlugin: NSObject, ObservableObject, AVCaptureVideoData
         }
     }
 }
+
+extension OpticalFlickerPlugin {
+    var bridgeSummary: String {
+        String(
+            format: "── Optical Flicker / PWM Analyzer ──\n• Status: %@\n• Dominant Flicker: %.1f Hz | Mod Depth: %.1f%%\n• Flicker Index: %.3f | Rating: %@",
+            statusText,
+            flickerFreqHz,
+            modulationDepthPct,
+            flickerIndex,
+            riskRating
+        )
+    }
+}
