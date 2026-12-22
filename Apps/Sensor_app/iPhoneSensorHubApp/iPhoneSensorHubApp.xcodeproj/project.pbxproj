@@ -14,7 +14,7 @@
 		525C100A30B82BD600A7586D /* Exceptions for "iPhoneSensorHubApp" folder in "iPhoneSensorHubApp" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Info.plist,
+				Resources/Info.plist,
 			);
 			target = 525C0FEB30B8216900A7586D /* iPhoneSensorHubApp */;
 		};
@@ -269,7 +269,7 @@
 				DEVELOPMENT_TEAM = 4SDWZ7D38A;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = iPhoneSensorHubApp/Info.plist;
+				INFOPLIST_FILE = iPhoneSensorHubApp/Resources/Info.plist;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Reads and writes 13.56 MHz NFC and HF RFID tags.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Scans nearby Bluetooth 5.3 peripherals and measures live RSSI signal strength.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Streams live LiDAR depth bitmaps and measures per-lens light intensity (Lux).";
@@ -313,7 +313,7 @@
 				DEVELOPMENT_TEAM = 4SDWZ7D38A;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = iPhoneSensorHubApp/Info.plist;
+				INFOPLIST_FILE = iPhoneSensorHubApp/Resources/Info.plist;
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Reads and writes 13.56 MHz NFC and HF RFID tags.";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Scans nearby Bluetooth 5.3 peripherals and measures live RSSI signal strength.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Streams live LiDAR depth bitmaps and measures per-lens light intensity (Lux).";
