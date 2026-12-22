@@ -1,0 +1,35 @@
+{
+  "$schema": "https://repomix.com/schemas/latest/schema.json",
+  "input": {
+    "maxFileSize": 50000000
+  },
+  "output": {
+    "filePath": "repomix-output.xml",
+    "style": "xml",
+    "headerText": "J.A.R.V.I.S. iOS app: native Swift app source, resources, and project configuration. Xcode build products and signing profiles are excluded.",
+    "fileSummary": true,
+    "directoryStructure": true,
+    "files": true,
+    "truncateBase64": true,
+    "tokenCountTree": true,
+    "git": {
+      "includeDiffs": false,
+      "includeLogs": false
+    }
+  },
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "repomix-output.*",
+      "**/DerivedData/**",
+      "**/.build/**",
+      "**/build/**",
+      "**/*.ipa",
+      "**/*.mobileprovision"
+    ]
+  },
+  "security": {
+    "enableSecurityCheck": true
+  }
+}

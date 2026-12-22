@@ -1,0 +1,41 @@
+{
+  "$schema": "https://repomix.com/schemas/latest/schema.json",
+  "input": {
+    "maxFileSize": 50000000
+  },
+  "output": {
+    "filePath": "repomix-output.xml",
+    "style": "xml",
+    "headerText": "OfflineMapProject iOS app: offline mapping and routing source, tests, and project documentation. Large map tiles, databases, archives, and generated builds are excluded.",
+    "fileSummary": true,
+    "directoryStructure": true,
+    "files": true,
+    "truncateBase64": true,
+    "tokenCountTree": true,
+    "git": {
+      "includeDiffs": false,
+      "includeLogs": false
+    }
+  },
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "repomix-output.*",
+      "**/DerivedData/**",
+      "**/.build/**",
+      "**/build/**",
+      "data/**/*.pmtiles",
+      "data/**/*.sqlite",
+      "data/**/*.sqlite3",
+      "data/**/*.db",
+      "data/**/*.zip",
+      "data/**/*.tar",
+      "data/**/*.gz",
+      "**/*.ipa"
+    ]
+  },
+  "security": {
+    "enableSecurityCheck": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://repomix.com/schemas/latest/schema.json",
+  "input": {
+    "maxFileSize": 50000000
+  },
+  "output": {
+    "filePath": "repomix-output.xml",
+    "style": "xml",
+    "headerText": "Portfolio website: Quarto source, content, and site configuration. Generated site output, Quarto build state, local environment files, and operating-system metadata are excluded.",
+    "fileSummary": true,
+    "directoryStructure": true,
+    "files": true,
+    "truncateBase64": true,
+    "tokenCountTree": true,
+    "git": {
+      "includeDiffs": false,
+      "includeLogs": false
+    }
+  },
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "repomix-output.*",
+      "docs/**",
+      ".quarto/**",
+      "**/.DS_Store",
+      "**/.env",
+      "**/.env.*"
+    ]
+  },
+  "security": {
+    "enableSecurityCheck": true
+  }
+}
