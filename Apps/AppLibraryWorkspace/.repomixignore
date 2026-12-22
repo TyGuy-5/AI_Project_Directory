@@ -1,0 +1,14 @@
+**/build/
+**/.build/
+**/.swiftpm/
+**/*.xcarchive/
+**/*.dSYM/
+**/*.xcodeproj/
+**/Assets.xcassets/
+**/*.png
+**/*.car
+**/*.pbxproj
+**/*.ipa
+**/*.zip
+**/SensorHubCore.swift
+**/SensorHubUI.swift

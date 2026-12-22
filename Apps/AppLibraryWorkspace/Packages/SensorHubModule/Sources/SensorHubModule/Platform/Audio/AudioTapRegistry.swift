@@ -1,7 +1,7 @@
 import Foundation
 
 /// Pure ref-counted tap subscriber registry so fan-out logic is unit-testable without audio hardware.
-final class AudioTapRegistry<Payload>: @unchecked Sendable {
+nonisolated final class AudioTapRegistry<Payload>: @unchecked Sendable {
     private let lock = NSLock()
     private var handlers: [String: @Sendable (Payload) -> Void] = [:]
 
