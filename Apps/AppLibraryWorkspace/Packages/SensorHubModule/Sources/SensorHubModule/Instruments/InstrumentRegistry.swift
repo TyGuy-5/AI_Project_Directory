@@ -207,14 +207,15 @@ final class InstrumentRegistry: ObservableObject {
         InstrumentSuite(
             id: "suite.wirelessLab",
             title: "Wireless & Radio",
-            subtitle: "Cellular/IPv4, Bluetooth/iBeacon & NFC/RFID",
+            subtitle: "Cellular/IPv4, Bluetooth/iBeacon, Wi-Fi RSSI Radar & NFC/RFID",
             symbol: "antenna.radiowaves.left.and.right",
             accentHex: 0x1F3B85,
             category: .wirelessNetwork,
-            tabIDs: ["instrument.cellularIP", "plugin.bluetoothLab", "instrument.nfcRfid"],
+            tabIDs: ["instrument.cellularIP", "plugin.bluetoothLab", "plugin.wifiRSSIRadar", "instrument.nfcRfid"],
             tabLabels: [
                 "instrument.cellularIP": "Cellular / IP",
                 "plugin.bluetoothLab": "BLE & iBeacon",
+                "plugin.wifiRSSIRadar": "Wi-Fi Radar",
                 "instrument.nfcRfid": "NFC / RFID"
             ]
         ),

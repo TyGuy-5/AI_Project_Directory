@@ -891,5 +891,23 @@
     "calibrationAndLimits": [
       "Throughput tests consume cellular data if run off Wi-Fi and reflect both your local link and the remote test endpoint's bandwidth/CDN distance. TLS certificate checks show chain metadata for the connected host without bypassing ATS verification."
     ]
+  },
+  {
+    "id": "plugin.wifiRSSIRadar",
+    "overview": [
+      "Wi-Fi RSSI Presence Radar streams live received signal strength telemetry from a companion laptop running laptop_wifi_sensor.py over local HTTP Server-Sent Events (port 8731), avoiding iOS Wi-Fi scanning restrictions without requiring an ESP32-S3 CSI board.",
+      "It renders a sweeping radar scope, a dual trace of normalized motion energy and raw RSSI deviation, live Z-score and room-state badges (CALIBRATING, EMPTY, STILL, MOTION, ACTIVE), an anomaly alert flag, and a built-in on-device preview simulator."
+    ],
+    "designDecisions": [
+      "The companion server applies a 9-sample Hampel outlier filter (3-sigma MAD clamp), slow exponential baseline tracking (alpha 0.12 calibrating, 0.035 steady-state) to reject thermal and router drift, a 10-sample RMS residual energy window, robust Z-score normalization, and a hysteretic four-state machine with a 3-second anomaly hold to prevent flickering transitions.",
+      "In the iOS client, URLSession.shared.bytes consumes text/event-stream lines directly with session-generation cancellation so reconnecting or pausing never leaks tasks or triggers stale UI writes. TimelineView animation pauses automatically when neither connected nor simulating to avoid burning GPU/battery while idle, and Full-Screen Mode preserves the prior isIdleTimerDisabled flag."
+    ],
+    "hardwareAndArchitecture": [
+      "Offloads radio capture to macOS (system_profiler SPAirPortDataType), Windows (netsh wlan), Linux (/proc/net/wireless or iw), or a universal router ping RTT proxy fallback. Uses NSLocalNetworkUsageDescription and NSAppTransportSecurity NSAllowsLocalNetworking = true so plain local-LAN HTTP SSE streaming works without relaxing global HTTPS requirements. Zero exclusive hardware leases; manual start/stop (isPassiveSafe = false)."
+    ],
+    "calibrationAndLimits": [
+      "A standard laptop Wi-Fi card provides scalar RSSI only — supporting presence, coarse motion energy, sudden anomaly alerts, and someone crossing behind a thin interior wall along the laptop-to-router line. Breathing rate, heart rate, and skeletal pose physically require multi-subcarrier CSI hardware and are intentionally omitted rather than faked.",
+      "Disable VPNs so gateway ping fallback and interface readings reflect the local Wi-Fi link. Keep the room quiet for roughly 6–10 seconds after connecting (or tap Recalibrate Room) until CALIBRATING clears to EMPTY."
+    ]
   }
 ]

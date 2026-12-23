@@ -14,7 +14,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .sensorHub: "56 Hardware Instruments"
+        case .sensorHub: "57 Hardware Instruments"
         case .jarvis:    "Offline AI Assistant"
         case .apogeeLab: "Rocket Builder & Flight Sim"
         case .gameSim:   "60 Mini-Games & Labs"

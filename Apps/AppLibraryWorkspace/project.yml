@@ -52,7 +52,9 @@ targets:
         NSMotionUsageDescription: "Reads accelerometer, gyroscope, magnetometer, barometer, and pedometer telemetry."
         NSBluetoothAlwaysUsageDescription: "Scans nearby Bluetooth peripherals and measures live RSSI signal strength."
         NSBluetoothPeripheralUsageDescription: "Broadcasts BLE GATT beacon advertisements for RF calibration."
-        NSLocalNetworkUsageDescription: "Discovers Bonjour, Matter, Thread, UWB, and Multipeer devices on the local network."
+        NSLocalNetworkUsageDescription: "Connects to your laptop's local Wi-Fi RSSI sensing stream and discovers Bonjour, Matter, Thread, UWB, and Multipeer devices on the local network."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         NSNearbyInteractionUsageDescription: "Measures centimeter-level UWB distance and 3D direction to nearby UWB devices."
         NSPhotoLibraryAddUsageDescription: "Saves captured Manual Camera, ProRAW, and long-exposure photos to your library."
         NSFaceIDUsageDescription: "Uses Face ID to authenticate operator access and biometric security checks."

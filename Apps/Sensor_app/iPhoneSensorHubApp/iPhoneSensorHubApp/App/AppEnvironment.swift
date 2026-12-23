@@ -137,6 +137,7 @@ final class AppEnvironment: ObservableObject {
             // Wireless & Network
             CellularIPInstrument(cellular: cellular),
             BluetoothLabPlugin(),
+            WiFiRSSIRadarPlugin(),
             NetworkDiagnosticsPlugin(),
             MDNSInspectorPlugin(),
             MultipeerArrayPlugin(),

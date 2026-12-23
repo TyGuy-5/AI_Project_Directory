@@ -28,6 +28,11 @@
 	<true/>
 	<key>NFCReaderUsageDescription</key>
 	<string>Reads and writes 13.56 MHz NFC and HF RFID tags in Sensor Hub and J.A.R.V.I.S.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Scans nearby Bluetooth peripherals and measures live RSSI signal strength.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
@@ -54,7 +59,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>Reads HealthKit mobility, gait, audio exposure, and heart-rate metrics when enabled.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Discovers Bonjour, Matter, Thread, UWB, and Multipeer devices on the local network.</string>
+	<string>Connects to your laptop's local Wi-Fi RSSI sensing stream and discovers Bonjour, Matter, Thread, UWB, and Multipeer devices on the local network.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Reads dual-frequency GNSS coordinates, altitude, speed, compass heading, and sky geometry.</string>
 	<key>NSMicrophoneUsageDescription</key>
