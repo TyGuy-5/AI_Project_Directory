@@ -1,0 +1,12 @@
+name: Erasure
+options: { deploymentTarget: { iOS: "16.0" } }
+targets:
+  Erasure:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.erasure
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      TARGETED_DEVICE_FAMILY: "1"

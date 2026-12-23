@@ -202,6 +202,73 @@ final class AppState {
         }
     }
 
+    func duplicatePart(id: UUID) {
+        mutateDesign { design in
+            guard let idx = design.parts.firstIndex(where: { $0.id == id }) else { return }
+            var copy = design.parts[idx]
+            copy.id = UUID()
+            if copy.gridX != 0 {
+                copy.gridX = copy.gridX > 0 ? -copy.gridX : abs(copy.gridX)
+            } else {
+                copy.gridY += 2
+            }
+            design.parts.insert(copy, at: min(idx + 1, design.parts.count))
+            syncCenterlineGridY(in: &design)
+        }
+    }
+
+    func rotatePart(id: UUID) {
+        mutateDesign { design in
+            guard let idx = design.parts.firstIndex(where: { $0.id == id }) else { return }
+            design.parts[idx].rotationDeg = (design.parts[idx].rotationDeg + 90) % 360
+        }
+    }
+
+    func nudgePartGridX(id: UUID, delta: Int) {
+        mutateDesign { design in
+            guard let idx = design.parts.firstIndex(where: { $0.id == id }) else { return }
+            design.parts[idx].gridX = max(-8, min(8, design.parts[idx].gridX + delta))
+            syncCenterlineGridY(in: &design)
+        }
+    }
+
+    func repositionPart(id: UUID, centerlineInsertIndex: Int?, gridX: Int, gridY: Int) {
+        mutateDesign { design in
+            guard let currentIdx = design.parts.firstIndex(where: { $0.id == id }) else { return }
+            var part = design.parts.remove(at: currentIdx)
+            let clampedX = max(-8, min(8, gridX))
+            part.gridX = clampedX
+            part.gridY = max(0, gridY)
+            if clampedX == 0, let target = centerlineInsertIndex {
+                let adj = target > currentIdx ? target - 1 : target
+                let insertAt = max(0, min(design.parts.count, adj))
+                design.parts.insert(part, at: insertAt)
+            } else {
+                let insertAt = max(0, min(design.parts.count, currentIdx))
+                design.parts.insert(part, at: insertAt)
+            }
+            syncCenterlineGridY(in: &design)
+        }
+    }
+
+    func clearDesign() {
+        mutateDesign { design in
+            design.parts.removeAll()
+        }
+    }
+
+    private func syncCenterlineGridY(in design: inout RocketDesign) {
+        var cursorY = 0
+        for idx in design.parts.indices where design.parts[idx].gridX == 0 {
+            design.parts[idx].gridY = cursorY
+            if let def = catalog.part(id: design.parts[idx].partId) {
+                cursorY += max(1, Int((def.height * 2.0).rounded()))
+            } else {
+                cursorY += 2
+            }
+        }
+    }
+
     func setPartOffset(for placedId: UUID, x: Double, y: Double, z: Double, recordUndo: Bool = true) {
         let update: (inout RocketDesign) -> Void = { design in
             guard let idx = design.parts.firstIndex(where: { $0.id == placedId }) else { return }

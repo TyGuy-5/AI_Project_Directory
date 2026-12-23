@@ -4,6 +4,7 @@ import RocketCore
 struct SelectedPartInspectorBar: View {
     @Environment(AppState.self) private var appState
     @Binding var selectedPartId: UUID?
+    var onOpenTweak: (() -> Void)? = nil
 
     private var selectedIndex: Int? {
         guard let id = selectedPartId else { return nil }
@@ -16,69 +17,76 @@ struct SelectedPartInspectorBar: View {
            let def = appState.catalog.part(id: appState.activeDesign.parts[index].partId) {
             let placed = appState.activeDesign.parts[index]
 
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(def.name)
-                        .font(.caption.bold())
-                        .foregroundStyle(BlueprintTheme.comYellow)
-                    Text("Slot \(index + 1) of \(appState.activeDesign.parts.count)")
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(BlueprintTheme.textSecondary)
-                }
-
-                Spacer()
-
-                if def.category == .fin || def.id == "rcs_block" {
-                    Menu {
-                        ForEach([2, 3, 4], id: \.self) { count in
-                            Button("\(count)x \(def.category == .fin ? "Fins" : "RCS")") {
-                                appState.setSymmetry(for: placed.id, symmetry: count)
-                            }
-                        }
-                    } label: {
-                        Text("\(placed.symmetry)x")
-                            .font(.caption.monospaced().bold())
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(BlueprintTheme.accentCyan.opacity(0.2))
-                            .foregroundStyle(BlueprintTheme.accentCyan)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(def.name)
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(BlueprintTheme.comYellow)
+                            .lineLimit(1)
+                        Text("X:\(placed.gridX) • #\(index + 1)")
+                            .font(.system(size: 9, weight: .medium, design: .monospaced))
+                            .foregroundStyle(BlueprintTheme.textSecondary)
                     }
-                    .accessibilityLabel("\(def.name) symmetry \(placed.symmetry)x")
-                }
+                    .padding(.trailing, 4)
 
-                Button {
-                    appState.moveParts(from: IndexSet(integer: index), to: index - 1)
-                } label: {
-                    Image(systemName: "arrow.up")
-                }
-                .disabled(index == 0)
-                .accessibilityLabel("Move \(def.name) up toward nose")
+                    if let onOpenTweak {
+                        Button(action: onOpenTweak) {
+                            Label("Tweak", systemImage: "slider.horizontal.3")
+                                .font(.caption2.bold())
+                        }
+                        .tint(BlueprintTheme.accentCyan)
+                        .accessibilityLabel("Tweak \(def.name)")
+                    }
 
-                Button {
-                    appState.moveParts(from: IndexSet(integer: index), to: index + 2)
-                } label: {
-                    Image(systemName: "arrow.down")
-                }
-                .disabled(index >= appState.activeDesign.parts.count - 1)
-                .accessibilityLabel("Move \(def.name) down toward engine")
+                    Button {
+                        appState.nudgePartGridX(id: placed.id, delta: -1)
+                    } label: { Image(systemName: "arrow.left") }
+                    .accessibilityLabel("Move \(def.name) left")
 
-                Button(role: .destructive) {
-                    let removeId = placed.id
-                    selectedPartId = nil
-                    appState.removePart(id: removeId)
-                } label: {
-                    Image(systemName: "trash")
+                    Button {
+                        appState.nudgePartGridX(id: placed.id, delta: 1)
+                    } label: { Image(systemName: "arrow.right") }
+                    .accessibilityLabel("Move \(def.name) right")
+
+                    Button {
+                        appState.moveParts(from: IndexSet(integer: index), to: index - 1)
+                    } label: { Image(systemName: "arrow.up") }
+                    .disabled(index == 0 || placed.gridX != 0)
+                    .accessibilityLabel("Move \(def.name) up toward nose")
+
+                    Button {
+                        appState.moveParts(from: IndexSet(integer: index), to: index + 2)
+                    } label: { Image(systemName: "arrow.down") }
+                    .disabled(index >= appState.activeDesign.parts.count - 1 || placed.gridX != 0)
+                    .accessibilityLabel("Move \(def.name) down toward engine")
+
+                    Button {
+                        appState.rotatePart(id: placed.id)
+                    } label: { Image(systemName: "rotate.right") }
+                    .accessibilityLabel("Rotate \(def.name) 90 degrees")
+
+                    Button {
+                        appState.duplicatePart(id: placed.id)
+                    } label: { Image(systemName: "plus.square.on.square") }
+                    .accessibilityLabel("Duplicate \(def.name)")
+
+                    Button(role: .destructive) {
+                        let removeId = placed.id
+                        selectedPartId = nil
+                        appState.removePart(id: removeId)
+                    } label: { Image(systemName: "trash") }
+                    .accessibilityLabel("Remove \(def.name)")
                 }
-                .accessibilityLabel("Remove \(def.name)")
+                .buttonStyle(.bordered)
+                .controlSize(.mini)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
             }
-            .buttonStyle(.bordered)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(BlueprintTheme.panel.opacity(0.95))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(BlueprintTheme.comYellow.opacity(0.6), lineWidth: 1))
+            .background(BlueprintTheme.panel.opacity(0.96))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(BlueprintTheme.comYellow.opacity(0.65), lineWidth: 1))
             .clipShape(RoundedRectangle(cornerRadius: 12))
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 10)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }

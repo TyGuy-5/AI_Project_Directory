@@ -6,16 +6,18 @@ struct BuildView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var selectedPartId: UUID?
-    @AppStorage("apogee_builder_3d_mode") private var is3DMode = true
+    @AppStorage("apogee_builder_3d_mode") private var is3DMode = false
+    @State private var showTweakPopover = false
     @State private var showPartsSheet = false
     @State private var showStatsSheet = false
     @State private var showHangarSheet = false
+    @State private var showClearConfirm = false
+    @State private var trayCategory: PartCategory = .engine
 
     var body: some View {
         NavigationStack {
             Group {
                 if sizeClass == .regular {
-                    // iPad 3-column layout: Palette | Blueprint / 3D XYZ | Stats
                     HStack(spacing: 0) {
                         PartPalette()
                             .frame(width: 280)
@@ -27,11 +29,22 @@ struct BuildView: View {
                             .frame(width: 300)
                     }
                 } else {
-                    // iPhone layout: full-screen canvas + quick bottom bar to sheets
-                    ZStack(alignment: .bottom) {
-                        canvasView
+                    // iPhone: full canvas + non-blocking docked SFS Parts Strip (tap OR drag straight onto rocket!)
+                    VStack(spacing: 0) {
+                        ZStack(alignment: .bottom) {
+                            canvasView
 
-                        compactBottomControls
+                            VStack(spacing: 6) {
+                                SelectedPartInspectorBar(
+                                    selectedPartId: $selectedPartId,
+                                    onOpenTweak: { showTweakPopover = true }
+                                )
+                                compactStatsPill
+                            }
+                            .padding(.bottom, 8)
+                        }
+
+                        compactSFSPartsDock
                     }
                 }
             }
@@ -40,17 +53,21 @@ struct BuildView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
-                    Button { appState.undo() } label: {
-                        Image(systemName: "arrow.uturn.backward")
-                    }
-                    .disabled(!appState.canUndo)
-                    .accessibilityLabel("Undo")
+                    Button { appState.undo() } label: { Image(systemName: "arrow.uturn.backward") }
+                        .disabled(!appState.canUndo)
+                        .accessibilityLabel("Undo")
 
-                    Button { appState.redo() } label: {
-                        Image(systemName: "arrow.uturn.forward")
+                    Button { appState.redo() } label: { Image(systemName: "arrow.uturn.forward") }
+                        .disabled(!appState.canRedo)
+                        .accessibilityLabel("Redo")
+
+                    Button {
+                        showClearConfirm = true
+                    } label: {
+                        Image(systemName: "trash")
                     }
-                    .disabled(!appState.canRedo)
-                    .accessibilityLabel("Redo")
+                    .disabled(appState.activeDesign.parts.isEmpty)
+                    .accessibilityLabel("Clear Rocket")
                 }
 
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -59,12 +76,9 @@ struct BuildView: View {
                         Text("3D").tag(true)
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 82)
-                    .accessibilityLabel("Switch between 2D blueprint and 3D XYZ builder")
+                    .frame(width: 72)
 
-                    Button {
-                        showHangarSheet = true
-                    } label: {
+                    Button { showHangarSheet = true } label: {
                         Image(systemName: "folder")
                     }
                     .accessibilityLabel("Open Hangar and Saved Designs")
@@ -73,12 +87,19 @@ struct BuildView: View {
                         appState.selectedTab = .launch
                     } label: {
                         let critCount = appState.currentStats.warnings.filter { $0.severity == .critical }.count
-                        Label(critCount > 0 ? "Pad (\(critCount)!)" : "Pad", systemImage: critCount > 0 ? "exclamationmark.triangle.fill" : "flame.fill")
+                        Label(critCount > 0 ? "\(critCount)!" : "Launch", systemImage: critCount > 0 ? "exclamationmark.triangle.fill" : "flame.fill")
                             .font(.caption.bold())
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(appState.currentStats.warnings.contains(where: { $0.severity == .critical }) ? BlueprintTheme.warnAmber : BlueprintTheme.okGreen)
                 }
+            }
+            .confirmationDialog("Clear all parts from \(appState.activeDesign.name)?", isPresented: $showClearConfirm, titleVisibility: .visible) {
+                Button("Clear Rocket", role: .destructive) {
+                    selectedPartId = nil
+                    appState.clearDesign()
+                }
+                Button("Cancel", role: .cancel) {}
             }
             .sheet(isPresented: $showPartsSheet) {
                 NavigationStack {
@@ -86,9 +107,7 @@ struct BuildView: View {
                         .navigationTitle("Parts Catalog")
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
-                            ToolbarItem(placement: .topBarTrailing) {
-                                Button("Done") { showPartsSheet = false }
-                            }
+                            ToolbarItem(placement: .topBarTrailing) { Button("Done") { showPartsSheet = false } }
                         }
                 }
                 .presentationDetents([.medium, .large])
@@ -99,15 +118,19 @@ struct BuildView: View {
                         .navigationTitle("Specs & Stack")
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
-                            ToolbarItem(placement: .topBarTrailing) {
-                                Button("Done") { showStatsSheet = false }
-                            }
+                            ToolbarItem(placement: .topBarTrailing) { Button("Done") { showStatsSheet = false } }
                         }
                 }
                 .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showHangarSheet) {
                 SavedDesignsSheet()
+            }
+            .sheet(isPresented: $showTweakPopover) {
+                if let id = selectedPartId {
+                    PartTweakerSheet(partUUID: id)
+                        .presentationDetents([.fraction(0.55), .large])
+                }
             }
         }
     }
@@ -117,52 +140,122 @@ struct BuildView: View {
         if is3DMode {
             Rocket3DCanvas(selectedPartId: $selectedPartId)
         } else {
-            BlueprintCanvas(selectedPartId: $selectedPartId)
+            BlueprintCanvas(selectedPartId: $selectedPartId, showTweakPopover: $showTweakPopover)
         }
     }
 
-    private var compactBottomControls: some View {
+    private var compactStatsPill: some View {
         let stats = appState.currentStats
-        return VStack(spacing: 8) {
-            if let mission = appState.activeMission {
-                Text("Mission: \(mission.title)")
-                    .font(.caption2.bold())
+        return HStack(spacing: 12) {
+            miniStat("MASS", String(format: "%.1ft", stats.wetMass / 1000.0), BlueprintTheme.textPrimary)
+            miniStat("THR", String(format: "%.1ft", stats.launchThrust / 9800.0), BlueprintTheme.textPrimary)
+            miniStat("TWR", String(format: "%.2f", stats.launchTWR), stats.launchTWR < 1.0 ? BlueprintTheme.cpRed : BlueprintTheme.okGreen)
+            miniStat("Δv", "\(Int(stats.totalDeltaV))", BlueprintTheme.accentCyan)
+            Button { showStatsSheet = true } label: {
+                Image(systemName: "list.bullet.rectangle")
+                    .font(.caption.bold())
                     .foregroundStyle(BlueprintTheme.accentCyan)
             }
+            .accessibilityLabel("Open Specs & Stack")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(BlueprintTheme.panel.opacity(0.94))
+        .overlay(Capsule().stroke(BlueprintTheme.panelBorder, lineWidth: 1))
+        .clipShape(Capsule())
+    }
 
-            HStack(spacing: 10) {
+    private func miniStat(_ label: String, _ val: String, _ color: Color) -> some View {
+        VStack(spacing: 0) {
+            Text(label).font(.system(size: 7.5, weight: .bold, design: .monospaced)).foregroundStyle(BlueprintTheme.textSecondary)
+            Text(val).font(.system(size: 10.5, weight: .bold, design: .monospaced)).foregroundStyle(color)
+        }
+    }
+
+    /// Docked non-blocking SFS-style Parts Strip: tap to add OR drag directly onto the Blueprint Canvas!
+    private var compactSFSPartsDock: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 5) {
+                        ForEach(PartCategory.allCases) { cat in
+                            Button {
+                                trayCategory = cat
+                            } label: {
+                                Text(cat.displayName)
+                                    .font(.system(size: 10.5, weight: .bold))
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 5)
+                                    .background(trayCategory == cat ? BlueprintTheme.accentCyan : BlueprintTheme.panel)
+                                    .foregroundStyle(trayCategory == cat ? .black : BlueprintTheme.textPrimary)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
+                    .padding(.leading, 10)
+                }
+
                 Button {
                     showPartsSheet = true
                 } label: {
-                    Label("Parts", systemImage: "plus.circle.fill")
-                        .frame(maxWidth: .infinity)
+                    Image(systemName: "rectangle.grid.2x2")
+                        .font(.caption.bold())
+                        .padding(7)
+                        .background(BlueprintTheme.panel)
+                        .foregroundStyle(BlueprintTheme.accentCyan)
+                        .clipShape(Circle())
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(BlueprintTheme.accentCyan)
-                .foregroundStyle(.black)
-
-                Button {
-                    showStatsSheet = true
-                } label: {
-                    Label(
-                        String(format: "TWR %.2f • %dΔv", stats.launchTWR, Int(stats.totalDeltaV)),
-                        systemImage: "gauge.medium"
-                    )
-                    .font(.caption.monospaced().bold())
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .tint(stats.warnings.contains(where: { $0.severity == .critical }) ? BlueprintTheme.cpRed : BlueprintTheme.textPrimary)
+                .padding(.trailing, 8)
+                .accessibilityLabel("Expand full parts catalog")
             }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(appState.catalog.parts(in: trayCategory, challengeMode: appState.gameMode == .challenge)) { part in
+                        Button {
+                            appState.addPart(part, symmetry: 4)
+                            selectedPartId = appState.activeDesign.parts.last?.id
+                        } label: {
+                            VStack(spacing: 3) {
+                                SFSPartArt(
+                                    placed: PlacedPart(partId: part.id, symmetry: 4),
+                                    def: part,
+                                    width: min(34, max(16, CGFloat(part.diameter * 11))),
+                                    height: min(38, max(14, CGFloat(part.height * 10)))
+                                )
+                                .frame(height: 40)
+
+                                Text(part.name)
+                                    .font(.system(size: 8.5, weight: .bold))
+                                    .foregroundStyle(BlueprintTheme.textPrimary)
+                                    .lineLimit(1)
+                            }
+                            .frame(width: 72)
+                            .padding(.vertical, 5)
+                            .padding(.horizontal, 4)
+                            .background(BlueprintTheme.panel)
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(BlueprintTheme.panelBorder, lineWidth: 1))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
+                        .buttonStyle(.plain)
+                        .draggable(part.id) {
+                            SFSPartArt(
+                                placed: PlacedPart(partId: part.id, symmetry: 4),
+                                def: part,
+                                width: min(44, max(22, CGFloat(part.diameter * 16))),
+                                height: min(56, max(22, CGFloat(part.height * 14)))
+                            )
+                            .padding(6)
+                            .background(BlueprintTheme.panel.opacity(0.95), in: RoundedRectangle(cornerRadius: 8))
+                        }
+                    }
+                }
+                .padding(.horizontal, 10)
+            }
+            .padding(.bottom, 6)
         }
-        .padding(12)
-        .background(.ultraThinMaterial)
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(BlueprintTheme.panelBorder, lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .padding(.horizontal, 12)
-        .padding(.bottom, 10)
+        .padding(.top, 6)
+        .background(Color(red: 0.03, green: 0.06, blue: 0.11))
+        .overlay(Rectangle().fill(BlueprintTheme.panelBorder).frame(height: 1), alignment: .top)
     }
 }

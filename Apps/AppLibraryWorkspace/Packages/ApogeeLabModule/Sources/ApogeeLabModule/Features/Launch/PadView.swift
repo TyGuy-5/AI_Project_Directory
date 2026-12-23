@@ -17,11 +17,17 @@ struct PadView: View {
 
     @State private var simulator: OrbitalSimulator?
     @State private var isLaunched = false
+    @State private var isPaused = false
     @State private var isMapView = false
+    @State private var userZoom: CGFloat = 1.0
     @State private var mapZoom: CGFloat = 1.0
+    @State private var mapPanOffset: CGPoint = .zero
+    @State private var lastPinchFactor: CGFloat = 1.0
+    @State private var lastPanTranslation: CGSize = .zero
     @State private var throttle: Double = 1.0
     @State private var engineOn: Bool = true
     @State private var rcsOn: Bool = false
+    @State private var sasMode: SASMode = .off
     @State private var autopilotConfig = AutopilotConfig()
     @State private var timeWarpIndex: Int = 2 // 1.0x
     @State private var flightSeed: UInt64 = UInt64.random(in: 1...999_999)
@@ -41,21 +47,55 @@ struct PadView: View {
 
     var body: some View {
         ZStack {
-            SpriteView(scene: scene, isPaused: !isLaunched)
+            // Keep SpriteView active so pad zoom/pan/lighting always render smoothly!
+            SpriteView(scene: scene, isPaused: isPaused)
                 .ignoresSafeArea(edges: .top)
+                .contentShape(Rectangle())
+                .simultaneousGesture(
+                    MagnificationGesture()
+                        .onChanged { value in
+                            let delta = value / max(0.01, lastPinchFactor)
+                            lastPinchFactor = value
+                            applyZoomDelta(delta)
+                        }
+                        .onEnded { _ in
+                            lastPinchFactor = 1.0
+                        }
+                )
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 6)
+                        .onChanged { value in
+                            guard isMapView else { return }
+                            let dx = value.translation.width - lastPanTranslation.width
+                            let dy = value.translation.height - lastPanTranslation.height
+                            lastPanTranslation = value.translation
+                            mapPanOffset = CGPoint(x: mapPanOffset.x + dx, y: mapPanOffset.y + dy)
+                            scene.mapPanOffset = mapPanOffset
+                            if let sim = simulator { scene.render(simulator: sim) }
+                        }
+                        .onEnded { _ in
+                            lastPanTranslation = .zero
+                        }
+                )
+                .onTapGesture(count: 2) {
+                    resetZoom()
+                }
 
             HUDView(
                 simulator: simulator,
                 isLaunched: isLaunched,
+                isPaused: isPaused,
                 isMapView: $isMapView,
                 throttle: $throttle,
                 engineOn: $engineOn,
                 rcsOn: $rcsOn,
+                sasMode: sasMode,
                 autopilotEnabled: autopilotConfig.enabled,
                 timeWarp: activeWarp,
                 isRailWarp: usingRailWarp,
                 onRotateTap: { dir in
                     if autopilotConfig.enabled { autopilotConfig.enabled = false }
+                    if sasMode != .off { sasMode = .off; simulator?.setSASMode(.off) }
                     tapPulseTask?.cancel()
                     simulator?.controls.rotateInput = dir
                     HapticsManager.partSnap()
@@ -66,7 +106,12 @@ struct PadView: View {
                     }
                 },
                 onRotateChanged: { val in
-                    if abs(val) > 0.05 && autopilotConfig.enabled { autopilotConfig.enabled = false }
+                    if abs(val) > 0.05 {
+                        if autopilotConfig.enabled { autopilotConfig.enabled = false }
+                        if sasMode == .prograde || sasMode == .retrograde {
+                            sasMode = .off; simulator?.setSASMode(.off)
+                        }
+                    }
                     tapPulseTask?.cancel()
                     simulator?.controls.rotateInput = val
                 },
@@ -74,7 +119,26 @@ struct PadView: View {
                     simulator?.controls.rcsTranslateX = rx
                     simulator?.controls.rcsTranslateY = ry
                 },
+                onRoverDrive: { dir in
+                    simulator?.controls.roverDrive = dir
+                },
+                onCycleSAS: cycleSAS,
                 onToggleAutopilot: { autopilotConfig.enabled.toggle() },
+                onTogglePause: { isPaused.toggle() },
+                onRevertPad: resetPad,
+                onMECO: {
+                    throttle = 0
+                    engineOn = false
+                    simulator?.manualEngineCutoff()
+                    HapticsManager.partSnap()
+                },
+                onMaxThrottle: {
+                    engineOn = true
+                    throttle = 1.0
+                    simulator?.toggleEngine(true)
+                    simulator?.controls.throttle = 1.0
+                    HapticsManager.partSnap()
+                },
                 onLaunch: startLaunch,
                 onStaticFire: runStaticFire,
                 onStage: triggerStaging,
@@ -87,11 +151,9 @@ struct PadView: View {
                     let maxAllowedIdx = (simulator?.canRailWarp ?? false) ? (warpSteps.count - 1) : 4
                     timeWarpIndex = min(maxAllowedIdx, timeWarpIndex + 1)
                 },
-                onZoomMap: { factor in
-                    mapZoom = max(0.15, min(12.0, mapZoom * factor))
-                    scene.setMapView(isMapView, zoom: mapZoom)
-                    if let sim = simulator { scene.render(simulator: sim) }
-                },
+                onZoomOut: { applyZoomDelta(0.74) },
+                onZoomIn: { applyZoomDelta(1.35) },
+                onResetZoom: resetZoom,
                 onSkipApogee: skipToApogee,
                 onCompleteOrbit: completeOrbit,
                 onRecoverAndReport: recoverAndReport,
@@ -103,35 +165,51 @@ struct PadView: View {
         }
         .onChange(of: isMapView) { _, enabled in
             scene.setMapView(enabled, zoom: mapZoom)
+            scene.mapPanOffset = mapPanOffset
             if let sim = simulator { scene.render(simulator: sim) }
         }
-        .onChange(of: throttle) { _, val in
-            simulator?.controls.throttle = val
+        .onChange(of: throttle) { _, val in simulator?.controls.throttle = val }
+        .onChange(of: engineOn) { _, val in simulator?.toggleEngine(val) }
+        .onChange(of: rcsOn) { _, val in simulator?.controls.rcsOn = val }
+        .onChange(of: appState.activeDesign) { _, _ in if !isLaunched { preparePadSnapshot() } }
+        .onChange(of: appState.launchBodyId) { _, _ in if !isLaunched { preparePadSnapshot() } }
+        .onChange(of: appState.difficulty) { _, _ in if !isLaunched { preparePadSnapshot() } }
+        .onReceive(frameTimer) { now in stepSimulationFrame(now: now) }
+        .sheet(isPresented: $showMenuSheet) { flightMenuSheet }
+        .sheet(isPresented: $showStaticFireSheet) { staticFireSheet }
+    }
+
+    private func applyZoomDelta(_ factor: CGFloat) {
+        if isMapView {
+            mapZoom = max(0.15, min(16.0, mapZoom * factor))
+            scene.mapZoom = mapZoom
+        } else {
+            userZoom = max(0.25, min(4.5, userZoom * factor))
+            scene.userZoom = userZoom
         }
-        .onChange(of: engineOn) { _, val in
-            simulator?.toggleEngine(val)
+        if let sim = simulator { scene.render(simulator: sim) }
+    }
+
+    private func resetZoom() {
+        if isMapView {
+            mapZoom = 1.0
+            mapPanOffset = .zero
+            scene.mapZoom = 1.0
+            scene.mapPanOffset = .zero
+        } else {
+            userZoom = 1.0
+            scene.userZoom = 1.0
         }
-        .onChange(of: rcsOn) { _, val in
-            simulator?.controls.rcsOn = val
-        }
-        .onChange(of: appState.activeDesign) { _, _ in
-            if !isLaunched { preparePadSnapshot() }
-        }
-        .onChange(of: appState.launchBodyId) { _, _ in
-            if !isLaunched { preparePadSnapshot() }
-        }
-        .onChange(of: appState.difficulty) { _, _ in
-            if !isLaunched { preparePadSnapshot() }
-        }
-        .onReceive(frameTimer) { now in
-            stepSimulationFrame(now: now)
-        }
-        .sheet(isPresented: $showMenuSheet) {
-            flightMenuSheet
-        }
-        .sheet(isPresented: $showStaticFireSheet) {
-            staticFireSheet
-        }
+        if let sim = simulator { scene.render(simulator: sim) }
+        HapticsManager.partSnap()
+    }
+
+    private func cycleSAS() {
+        let all = SASMode.allCases
+        let nextIdx = ((all.firstIndex(of: sasMode) ?? 0) + 1) % all.count
+        sasMode = all[nextIdx]
+        simulator?.setSASMode(sasMode)
+        HapticsManager.partSnap()
     }
 
     private func preparePadSnapshot() {
@@ -155,8 +233,12 @@ struct PadView: View {
         sim.controls.throttle = throttle
         sim.controls.engineOn = engineOn
         sim.controls.rcsOn = rcsOn
+        sim.setSASMode(sasMode)
         simulator = sim
         announcedEventCount = sim.events.count
+        scene.userZoom = userZoom
+        scene.mapZoom = mapZoom
+        scene.mapPanOffset = mapPanOffset
         scene.configure(
             design: snapshot,
             body: appState.solarSystem.body(appState.launchBodyId),
@@ -172,6 +254,7 @@ struct PadView: View {
         preparePadSnapshot()
         throttle = 1.0
         engineOn = true
+        isPaused = false
         simulator?.controls.throttle = 1.0
         simulator?.controls.engineOn = true
         isLaunched = true
@@ -183,17 +266,22 @@ struct PadView: View {
 
     private func resetPad() {
         isLaunched = false
+        isPaused = false
         isMapView = false
         timeWarpIndex = 2
         throttle = 1.0
         engineOn = true
         rcsOn = false
+        sasMode = .off
+        userZoom = 1.0
+        mapZoom = 1.0
+        mapPanOffset = .zero
         autopilotConfig.enabled = false
         preparePadSnapshot()
     }
 
     private func stepSimulationFrame(now: Date) {
-        guard isLaunched, let sim = simulator, !sim.isFinished else {
+        guard isLaunched, !isPaused, let sim = simulator, !sim.isFinished else {
             lastTick = now
             return
         }
@@ -208,7 +296,7 @@ struct PadView: View {
             sim.railWarp(seconds: dtFrame * activeWarp)
             appState.worldVessels = sim.worldVessels
         } else {
-            let cappedWarp = sim.canRailWarp ? min(3.0, activeWarp) : min(3.0, activeWarp)
+            let cappedWarp = min(3.0, activeWarp)
             if !sim.canRailWarp && timeWarpIndex > 4 { timeWarpIndex = 4 }
             accumulator += dtFrame * cappedWarp
             let fixedDt = OrbitalSimulator.fixedDeltaTime
@@ -228,9 +316,7 @@ struct PadView: View {
         scene.render(simulator: sim)
         announceLatestEvent(for: sim)
 
-        if sim.isFinished {
-            finalizeFlight(sim)
-        }
+        if sim.isFinished { finalizeFlight(sim) }
     }
 
     private func announceLatestEvent(for sim: OrbitalSimulator) {
@@ -276,6 +362,7 @@ struct PadView: View {
 
     private func finalizeFlight(_ sim: OrbitalSimulator) {
         isLaunched = false
+        isPaused = false
         autopilotConfig.enabled = false
         if sim.outcome == .landedSafely { HapticsManager.success() } else { HapticsManager.crash() }
         appState.recordCompletedFlight(sim.buildFlightRecord(), context: modelContext)
@@ -286,8 +373,6 @@ struct PadView: View {
         HapticsManager.ignition()
         showStaticFireSheet = true
     }
-
-    // MARK: - SFS Flight Menu Sheet (Worlds, Difficulty, Cheats, Quicksaves, Fuel Transfer, Targets)
 
     private var flightMenuSheet: some View {
         @Bindable var state = appState

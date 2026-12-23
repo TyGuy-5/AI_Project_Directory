@@ -72,6 +72,8 @@ public final class OrbitalSimulator {
     public private(set) var currentDynamicPressure: Double = 0
     public private(set) var currentMach: Double = 0
     public private(set) var rcsFiringDirection: Int = 0
+    public private(set) var sasMode: SASMode = .off
+    private var sasHoldAngle: Double = 0
     public private(set) var currentOrbit: OrbitSolution
     public private(set) var telemetry: [TelemetryFrame] = []
     public private(set) var events: [FlightEvent] = []
@@ -226,6 +228,17 @@ public final class OrbitalSimulator {
     public var hasHeatShield: Bool {
         activePartIndices.contains { catalog.part(id: design.parts[$0].partId)?.isHeatShield == true }
     }
+    public var hasRoverWheels: Bool {
+        activePartIndices.contains { catalog.part(id: design.parts[$0].partId)?.isRoverWheel == true }
+    }
+    public var canDriveRover: Bool {
+        hasRoverWheels && altitude < 3.0 && speed < 30.0
+    }
+    public var activeStageFuelFraction: Double {
+        guard activeStageIndex < initialStats.stages.count else { return 0 }
+        let cap = initialStats.stages[activeStageIndex].fuelMass
+        return cap > 0 ? max(0, min(1, activeStageFuelRemaining / cap)) : 0
+    }
 
     public var isInAtmosphere: Bool {
         altitude < currentBody.atmosphereHeight(for: difficulty) && currentBody.baseAirDensity > 0
@@ -313,6 +326,13 @@ public final class OrbitalSimulator {
     public func toggleSolarPanels() {
         solarDeployed.toggle()
         events.append(FlightEvent(time: time, altitude: altitude, kind: .solarToggled, message: solarDeployed ? "Solar arrays deployed" : "Solar arrays retracted"))
+    }
+
+    public func setSASMode(_ mode: SASMode) {
+        sasMode = mode
+        if mode == .hold {
+            sasHoldAngle = angle
+        }
     }
 
     public func completeFlightInOrbit() {
@@ -542,7 +562,27 @@ public final class OrbitalSimulator {
 
         let cmdTorque = max(900.0, activePartIndices.compactMap { catalog.part(id: design.parts[$0].partId)?.torqueNMOrControl }.reduce(0, +))
         let rcsBoost = (controls.rcsOn && hasRCS) ? 18_000.0 : 0.0
-        torque += controls.rotateInput * (cmdTorque * 1.15 + rcsBoost)
+        var effectiveRotate = controls.rotateInput
+        if abs(controls.rotateInput) < 0.05 && sasMode != .off {
+            let desiredAngle: Double? = {
+                switch sasMode {
+                case .off: return nil
+                case .hold: return sasHoldAngle
+                case .prograde: return speed > 2.0 ? atan2(vx, vy) : nil
+                case .retrograde: return speed > 2.0 ? atan2(-vx, -vy) : nil
+                }
+            }()
+            if let desiredAngle {
+                let err = OrbitMechanics.normalizeAngle(desiredAngle - angle)
+                effectiveRotate = max(-1.0, min(1.0, err * 2.8 - angularVelocity * 1.6))
+                if controls.rcsOn && hasRCS && abs(err) > 0.05 {
+                    rcsFiringDirection = effectiveRotate > 0 ? 1 : -1
+                }
+            }
+        } else if abs(controls.rotateInput) >= 0.05 && sasMode == .hold {
+            sasHoldAngle = angle
+        }
+        torque += effectiveRotate * (cmdTorque * 1.15 + rcsBoost)
 
         let gimbalLever = min(6.0, max(1.2, initialStats.totalHeight * 0.75))
         torque += thrustMag * sin(gimbalRad) * gimbalLever
