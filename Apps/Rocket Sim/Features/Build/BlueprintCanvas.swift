@@ -158,30 +158,54 @@ struct BlueprintCanvas: View {
                 .foregroundStyle(BlueprintTheme.textSecondary)
                 .position(x: rulerX, y: topY - 12)
 
-            // CoM Marker (Yellow)
+            // CoM Marker (Yellow dot directly on centerline + dashed leader line to side label)
             let comY = topY + stats.centerOfMassWet * pxPerMeter
-            HStack(spacing: 4) {
-                Circle()
-                    .fill(BlueprintTheme.comYellow)
-                    .frame(width: 14, height: 14)
-                    .overlay(Circle().stroke(.black, lineWidth: 2))
-                Text("CoM")
-                    .font(.caption2.monospaced().bold())
-                    .foregroundStyle(BlueprintTheme.comYellow)
+            let comLabelX = centerX + bodyWidth * 0.7 + 28
+            Path { p in
+                p.move(to: CGPoint(x: centerX + 7, y: comY))
+                p.addLine(to: CGPoint(x: comLabelX - 16, y: comY))
             }
-            .position(x: centerX + bodyWidth * 0.7 + 22, y: comY)
+            .stroke(
+                BlueprintTheme.comYellow.opacity(0.85),
+                style: StrokeStyle(lineWidth: 1.25, dash: [4, 3])
+            )
+            Circle()
+                .fill(BlueprintTheme.comYellow)
+                .frame(width: 14, height: 14)
+                .overlay(Circle().stroke(.black, lineWidth: 2))
+                .position(x: centerX, y: comY)
+            Text("CoM")
+                .font(.caption2.monospaced().bold())
+                .foregroundStyle(BlueprintTheme.comYellow)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 2)
+                .background(BlueprintTheme.panel.opacity(0.9))
+                .clipShape(Capsule())
+                .position(x: comLabelX + 4, y: comY)
 
-            // CoP Marker (Red)
+            // CoP Marker (Red target directly on centerline + dashed leader line to side label)
             let cpY = topY + stats.centerOfPressure * pxPerMeter
-            HStack(spacing: 4) {
-                Text("CoP")
-                    .font(.caption2.monospaced().bold())
-                    .foregroundStyle(BlueprintTheme.cpRed)
-                Image(systemName: "target")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(BlueprintTheme.cpRed)
+            let cpLabelX = centerX - bodyWidth * 0.7 - 28
+            Path { p in
+                p.move(to: CGPoint(x: centerX - 8, y: cpY))
+                p.addLine(to: CGPoint(x: cpLabelX + 16, y: cpY))
             }
-            .position(x: centerX - bodyWidth * 0.7 - 22, y: cpY)
+            .stroke(
+                BlueprintTheme.cpRed.opacity(0.85),
+                style: StrokeStyle(lineWidth: 1.25, dash: [4, 3])
+            )
+            Image(systemName: "target")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(BlueprintTheme.cpRed)
+                .position(x: centerX, y: cpY)
+            Text("CoP")
+                .font(.caption2.monospaced().bold())
+                .foregroundStyle(BlueprintTheme.cpRed)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 2)
+                .background(BlueprintTheme.panel.opacity(0.9))
+                .clipShape(Capsule())
+                .position(x: cpLabelX - 4, y: cpY)
         }
     }
 

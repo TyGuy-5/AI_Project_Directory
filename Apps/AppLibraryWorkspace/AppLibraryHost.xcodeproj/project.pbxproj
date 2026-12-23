@@ -10,6 +10,7 @@
 		0861409B5F63BFEE9C82BA60 /* AppLibraryHostApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEF23E6F97F0CD940F1ECDE9 /* AppLibraryHostApp.swift */; };
 		187C2A6B5A43A5EBE63601E7 /* GameSimModule in Frameworks */ = {isa = PBXBuildFile; productRef = 32F4877D071E7701B2CD10E4 /* GameSimModule */; };
 		29B8FE92DFF91BE09E1FB065 /* LibraryHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */; };
+		327CB639C2953B488E0BA6CF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 36971F727D936717F62A99EB /* Assets.xcassets */; };
 		38156E664397106BFBFD97E0 /* ApogeeLabModule in Frameworks */ = {isa = PBXBuildFile; productRef = E05D92DA70BF43073F1AA3FD /* ApogeeLabModule */; };
 		B992494B65B0BBC5C99524B9 /* SensorHubModule in Frameworks */ = {isa = PBXBuildFile; productRef = 02C647BDE54AFE3563F3A91E /* SensorHubModule */; };
 		E0D3FD5A9E267E75415BCA57 /* JarvisModule in Frameworks */ = {isa = PBXBuildFile; productRef = 65443F25C8806A8731FB6665 /* JarvisModule */; };
@@ -18,6 +19,7 @@
 
 /* Begin PBXFileReference section */
 		17AA688699F5AB737C8AA776 /* MiniAppRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniAppRegistry.swift; sourceTree = "<group>"; };
+		36971F727D936717F62A99EB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3F43A6B04FB35C78BB43A82F /* SensorHubModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SensorHubModule; path = Packages/SensorHubModule; sourceTree = SOURCE_ROOT; };
 		6B19A6CCADCF25077474E23D /* GameSimModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GameSimModule; path = Packages/GameSimModule; sourceTree = SOURCE_ROOT; };
 		6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryHomeView.swift; sourceTree = "<group>"; };
@@ -46,6 +48,7 @@
 			isa = PBXGroup;
 			children = (
 				EEF23E6F97F0CD940F1ECDE9 /* AppLibraryHostApp.swift */,
+				36971F727D936717F62A99EB /* Assets.xcassets */,
 				6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */,
 				17AA688699F5AB737C8AA776 /* MiniAppRegistry.swift */,
 			);
@@ -88,6 +91,7 @@
 			buildConfigurationList = D22F8E2013D38502E3457557 /* Build configuration list for PBXNativeTarget "AppLibraryHost" */;
 			buildPhases = (
 				838EB7919C207003BA0CFBCA /* Sources */,
+				BC58C9A099BDAC55195210B7 /* Resources */,
 				BB177250FCD95EB98E23526E /* Frameworks */,
 			);
 			buildRules = (
@@ -144,6 +148,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		BC58C9A099BDAC55195210B7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				327CB639C2953B488E0BA6CF /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		838EB7919C207003BA0CFBCA /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -162,6 +177,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				EXECUTABLE_NAME = AppLibraryHost;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -180,6 +196,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				EXECUTABLE_NAME = AppLibraryHost;
 				GENERATE_INFOPLIST_FILE = NO;

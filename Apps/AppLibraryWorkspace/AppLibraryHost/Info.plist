@@ -2,8 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>App Library</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,8 +19,84 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.1</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>NFCReaderUsageDescription</key>
+	<string>Reads and writes 13.56 MHz NFC and HF RFID tags in Sensor Hub and J.A.R.V.I.S.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Scans nearby Bluetooth peripherals and measures live RSSI signal strength.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Broadcasts BLE GATT beacon advertisements for RF calibration.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_sensorhub-uwb._tcp</string>
+		<string>_sensorhub-uwb._udp</string>
+		<string>_sensorhub-ary._tcp</string>
+		<string>_sensorhub-ary._udp</string>
+		<string>_matter._tcp</string>
+		<string>_matterc._udp</string>
+		<string>_meshcop._udp</string>
+		<string>_hap._tcp</string>
+		<string>_airplay._tcp</string>
+		<string>_http._tcp</string>
+		<string>_ssh._tcp</string>
+		<string>_smb._tcp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Uses the camera for optical tracking, LiDAR depth scanning, light metering, optical flicker PWM, and manual photography.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Uses Face ID to authenticate operator access and biometric security checks.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Reads HealthKit mobility, gait, audio exposure, and heart-rate metrics when enabled.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Discovers Bonjour, Matter, Thread, UWB, and Multipeer devices on the local network.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Reads dual-frequency GNSS coordinates, altitude, speed, compass heading, and sky geometry.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Uses the microphone for offline voice commands, acoustic FFT, RT60, ultrasonic sonar, and Doppler radar.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Reads accelerometer, gyroscope, magnetometer, barometer, and pedometer telemetry.</string>
+	<key>NSNearbyInteractionUsageDescription</key>
+	<string>Measures centimeter-level UWB distance and 3D direction to nearby UWB devices.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves captured Manual Camera, ProRAW, and long-exposure photos to your library.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Processes vocal directives offline using on-device Apple Speech Recognition.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>
+	<array>
+		<string>A0000000031010</string>
+		<string>A0000000041010</string>
+		<string>D2760000850101</string>
+		<string>F0010203040506</string>
+	</array>
 </dict>
 </plist>

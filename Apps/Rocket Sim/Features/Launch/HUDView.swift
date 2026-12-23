@@ -34,6 +34,9 @@ struct HUDView: View {
     let onRestart: () -> Void
     let onOpenConditions: () -> Void
 
+    @State private var steerPressStart: Date? = nil
+    @State private var steerReleaseTask: Task<Void, Never>? = nil
+
     var body: some View {
         VStack(spacing: 6) {
             // Top Telemetry Bar
@@ -266,6 +269,16 @@ struct HUDView: View {
                             steerButton(symbol: "arrow.turn.up.left", label: "Steer Left", value: -1.0, active: steering < -0.1)
                             steerButton(symbol: "arrow.turn.up.right", label: "Steer Right", value: 1.0, active: steering > 0.1)
 
+                            if abs(steering) > 0.05 || abs(sim.currentGimbalAngle) > 0.005 {
+                                Text(steering < -0.05 ? "◀ L" : (steering > 0.05 ? "R ▶" : String(format: "G %+.1f°", sim.currentGimbalAngle * 180.0 / .pi)))
+                                    .font(.system(size: 10, weight: .black, design: .monospaced))
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 4)
+                                    .background(BlueprintTheme.accentCyan.opacity(0.22))
+                                    .foregroundStyle(BlueprintTheme.accentCyan)
+                                    .clipShape(Capsule())
+                            }
+
                             Spacer()
 
                             Menu {
@@ -417,20 +430,42 @@ struct HUDView: View {
     private func steerButton(symbol: String, label: String, value: Double, active: Bool) -> some View {
         Image(systemName: symbol)
             .font(.title3.bold())
-            .frame(width: 58, height: 38)
+            .frame(width: 60, height: 40)
             .background(active ? BlueprintTheme.accentCyan : BlueprintTheme.panel)
             .foregroundStyle(active ? .black : BlueprintTheme.textPrimary)
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(BlueprintTheme.panelBorder, lineWidth: 1))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(active ? BlueprintTheme.accentCyan : BlueprintTheme.panelBorder, lineWidth: active ? 2 : 1)
+            )
             .clipShape(RoundedRectangle(cornerRadius: 10))
+            .scaleEffect(active ? 0.94 : 1.0)
+            .shadow(color: active ? BlueprintTheme.accentCyan.opacity(0.55) : .clear, radius: 8)
+            .animation(.easeOut(duration: 0.08), value: active)
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
+                        steerReleaseTask?.cancel()
+                        steerReleaseTask = nil
                         if steering != value {
+                            steerPressStart = Date()
+                            HapticsManager.partSnap()
                             onChangeSteering(value)
                         }
                     }
                     .onEnded { _ in
-                        onChangeSteering(0.0)
+                        let elapsed = steerPressStart.map { Date().timeIntervalSince($0) } ?? 1.0
+                        steerPressStart = nil
+                        // Quick taps deliver a crisp 0.18 s impulse so tapping visibly turns the rocket
+                        if elapsed < 0.18 {
+                            let remaining = 0.18 - elapsed
+                            steerReleaseTask = Task { @MainActor in
+                                try? await Task.sleep(for: .seconds(remaining))
+                                guard !Task.isCancelled else { return }
+                                onChangeSteering(0.0)
+                            }
+                        } else {
+                            onChangeSteering(0.0)
+                        }
                     }
             )
             .accessibilityLabel(label)

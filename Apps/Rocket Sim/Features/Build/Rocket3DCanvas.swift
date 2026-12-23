@@ -478,6 +478,8 @@ private struct Rocket3DSceneView: UIViewRepresentable {
         private let cameraNode = SCNNode()
         private let comNode = SCNNode()
         private let cpNode = SCNNode()
+        private let comLeaderRoot = SCNNode()
+        private let cpLeaderRoot = SCNNode()
 
         // Cached geometry nodes keyed by PlacedPart.id so 60fps dragging only updates transforms!
         private var partNodesById: [UUID: SCNNode] = [:]
@@ -533,22 +535,30 @@ private struct Rocket3DSceneView: UIViewRepresentable {
             scene.rootNode.addChildNode(makeAxisArrow(axis: .y, length: 1.5, radius: 0.016))
             scene.rootNode.addChildNode(makeAxisArrow(axis: .z, length: 1.5, radius: 0.016))
 
-            // Persistent CoM & CoP marker spheres
-            let comSphere = SCNSphere(radius: 0.095)
+            // Persistent CoM & CoP marker spheres (rendered on centerline, visible through fuselage)
+            let comSphere = SCNSphere(radius: 0.11)
             let comMat = SCNMaterial()
             comMat.diffuse.contents = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1)
-            comMat.emission.contents = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 0.55)
+            comMat.emission.contents = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 0.75)
+            comMat.lightingModel = .constant
+            comMat.readsFromDepthBuffer = false
             comSphere.materials = [comMat]
             comNode.geometry = comSphere
+            comNode.renderingOrder = 200
             markerRoot.addChildNode(comNode)
+            markerRoot.addChildNode(comLeaderRoot)
 
-            let cpSphere = SCNSphere(radius: 0.095)
+            let cpSphere = SCNSphere(radius: 0.11)
             let cpMat = SCNMaterial()
             cpMat.diffuse.contents = UIColor(red: 0.98, green: 0.34, blue: 0.34, alpha: 1)
-            cpMat.emission.contents = UIColor(red: 0.98, green: 0.34, blue: 0.34, alpha: 0.55)
+            cpMat.emission.contents = UIColor(red: 0.98, green: 0.34, blue: 0.34, alpha: 0.75)
+            cpMat.lightingModel = .constant
+            cpMat.readsFromDepthBuffer = false
             cpSphere.materials = [cpMat]
             cpNode.geometry = cpSphere
+            cpNode.renderingOrder = 200
             markerRoot.addChildNode(cpNode)
+            markerRoot.addChildNode(cpLeaderRoot)
 
             scene.rootNode.addChildNode(rocketRoot)
             scene.rootNode.addChildNode(tetherRoot)
@@ -648,6 +658,53 @@ private struct Rocket3DSceneView: UIViewRepresentable {
             return node
         }
 
+        private func rebuildLeader(in container: SCNNode, fromX: Float, toX: Float, y: Float, label: String, color: UIColor) {
+            container.childNodes.forEach { $0.removeFromParentNode() }
+            let span = toX - fromX
+            let dir: Float = span >= 0 ? 1 : -1
+            let totalLen = abs(span)
+            let dashLen: Float = 0.09
+            let gapLen: Float = 0.06
+            var cursor: Float = 0
+            while cursor < totalLen {
+                let end = min(totalLen, cursor + dashLen)
+                let segNode = makeConnectorLine(
+                    from: SCNVector3(fromX + cursor * dir, y, 0),
+                    to: SCNVector3(fromX + end * dir, y, 0),
+                    color: color.withAlphaComponent(0.9)
+                )
+                segNode.geometry?.firstMaterial?.readsFromDepthBuffer = false
+                segNode.renderingOrder = 190
+                container.addChildNode(segNode)
+                cursor += dashLen + gapLen
+            }
+
+            let textGeo = SCNText(string: label, extrusionDepth: 0.005)
+            textGeo.font = UIFont.monospacedSystemFont(ofSize: 0.24, weight: .bold)
+            textGeo.flatness = 0.2
+            let textMat = SCNMaterial()
+            textMat.diffuse.contents = color
+            textMat.emission.contents = color
+            textMat.lightingModel = .constant
+            textMat.readsFromDepthBuffer = false
+            textGeo.materials = [textMat]
+            let textNode = SCNNode(geometry: textGeo)
+            let (minB, maxB) = textGeo.boundingBox
+            let textWidth = maxB.x - minB.x
+            let textHeight = maxB.y - minB.y
+            textNode.pivot = SCNMatrix4MakeTranslation(
+                dir > 0 ? minB.x : maxB.x,
+                minB.y + textHeight * 0.5,
+                0
+            )
+            textNode.position = SCNVector3(toX + dir * 0.08, y, 0)
+            textNode.constraints = [SCNBillboardConstraint()]
+            textNode.renderingOrder = 210
+            if textWidth.isFinite {
+                container.addChildNode(textNode)
+            }
+        }
+
         private func geometrySignature(design: RocketDesign, selectedId: UUID?, activeAxis: TransformAxis) -> String {
             let partsSig = design.parts.map { "\($0.id.uuidString):\($0.partId):\($0.symmetry)" }.joined(separator: "|")
             return "\(partsSig)#\(selectedId?.uuidString ?? "none")#\(activeAxis.rawValue)"
@@ -714,12 +771,30 @@ private struct Rocket3DSceneView: UIViewRepresentable {
                 }
             }
 
-            // Update 3D CoM & CoP marker positions
+            // Update 3D CoM & CoP dots directly on the rocket centerline + dashed leader lines to side labels
             let comY = Float(max(0.0, totalHeight - stats.centerOfMassWet))
-            comNode.position = SCNVector3(Float(stats.referenceDiameter * 0.88), comY, 0)
+            comNode.position = SCNVector3(0, comY, 0)
+            let comLabelX = Float(stats.referenceDiameter * 0.92 + 0.15)
+            rebuildLeader(
+                in: comLeaderRoot,
+                fromX: 0.12,
+                toX: comLabelX,
+                y: comY,
+                label: "CoM",
+                color: UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1)
+            )
 
             let cpY = Float(max(0.0, totalHeight - stats.centerOfPressure))
-            cpNode.position = SCNVector3(Float(-stats.referenceDiameter * 0.88), cpY, 0)
+            cpNode.position = SCNVector3(0, cpY, 0)
+            let cpLabelX = -Float(stats.referenceDiameter * 0.92 + 0.15)
+            rebuildLeader(
+                in: cpLeaderRoot,
+                fromX: -0.12,
+                toX: cpLabelX,
+                y: cpY,
+                label: "CoP",
+                color: UIColor(red: 0.98, green: 0.34, blue: 0.34, alpha: 1)
+            )
 
             // Update XYZ gizmo (rebuilt only on geometry/selection change, otherwise repositioned!)
             if needsRebuild {

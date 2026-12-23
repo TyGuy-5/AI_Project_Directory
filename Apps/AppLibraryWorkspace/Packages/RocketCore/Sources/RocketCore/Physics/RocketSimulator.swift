@@ -587,11 +587,11 @@ public final class RocketSimulator {
         // Off-axis engine thrust torque from lateral X offset in the 3D builder
         let offAxisTorque = currentThrust * (stageInfo.thrustLineX - aero.cgLateralX)
 
-        // Steering torques: TVC gimbal + command reaction wheel + RCS thrusters (tuned for SFS-like crisp, non-twitchy control)
-        let gimbalLever = min(2.4, max(0.8, (aero.totalHeight - aero.cgWet) * 0.35))
+        // Steering torques: TVC gimbal + command reaction wheel + RCS thrusters (responsive manual authority even in dense air)
+        let gimbalLever = min(6.0, max(1.2, (aero.totalHeight - aero.cgWet) * 0.75))
         let gimbalTorque = engineBurning ? (currentThrust * sin(gimbalAngle) * gimbalLever) : 0.0
         let controlAuthority = activeControlTorque()
-        let reactionWheelTorque = steerCmd * controlAuthority * 0.65
+        let reactionWheelTorque = steerCmd * controlAuthority * 1.15
 
         var rcsTorqueApplied = 0.0
         rcsFiringDirection = 0
@@ -602,7 +602,7 @@ public final class RocketSimulator {
                 if fuelAvail > 0.001 {
                     consumeFuelFromActiveStage(amount: min(fuelAvail, 0.12 * abs(steerCmd) * dt))
                 }
-                rcsTorqueApplied = steerCmd * rcsAuthority * 0.45
+                rcsTorqueApplied = steerCmd * rcsAuthority * 0.85
                 rcsFiringDirection = steerCmd > 0 ? 1 : -1
             }
         }
@@ -961,8 +961,8 @@ public final class RocketSimulator {
             guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { return total }
             return total + def.controlTorque
         }
-        // Always retain minimal probe torque (350 N·m) so rockets remain controllable even without nose cones
-        return max(350.0, sum)
+        // Always retain crisp probe torque (900 N·m) so rockets remain controllable even without nose cones or gimbal
+        return max(900.0, sum)
     }
 
     private func activeRCSTorque() -> Double {

@@ -66,6 +66,9 @@ struct PadView: View {
                     simulator?.setThrottle(newVal)
                 },
                 onChangeSteering: { newVal in
+                    if abs(newVal) > 0.05 && autopilotConfig.enabled {
+                        autopilotConfig.enabled = false
+                    }
                     steering = newVal
                     simulator?.setSteering(newVal)
                 },
