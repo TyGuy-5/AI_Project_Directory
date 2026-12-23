@@ -15,94 +15,119 @@ struct PadView: View {
         return s
     }()
 
-    @State private var simulator: RocketSimulator?
+    @State private var simulator: OrbitalSimulator?
     @State private var isLaunched = false
-    @State private var isPaused = false
     @State private var isMapView = false
     @State private var mapZoom: CGFloat = 1.0
-    @State private var timeWarp: Double = 1.0
     @State private var throttle: Double = 1.0
-    @State private var steering: Double = 0.0
+    @State private var engineOn: Bool = true
+    @State private var rcsOn: Bool = false
     @State private var autopilotConfig = AutopilotConfig()
+    @State private var timeWarpIndex: Int = 2 // 1.0x
     @State private var flightSeed: UInt64 = UInt64.random(in: 1...999_999)
-    @State private var showConditionsSheet = false
+    @State private var showMenuSheet = false
     @State private var staticFireSamples: [StaticFireSample] = []
     @State private var showStaticFireSheet = false
     @State private var accumulator: Double = 0
     @State private var lastTick: Date = Date()
+    @State private var tapPulseTask: Task<Void, Never>?
     @State private var announcedEventCount: Int = 0
 
-    // 60 FPS driver running exact 1/120 s RocketCore physics substeps
+    private let warpSteps: [Double] = [0.25, 0.5, 1, 2, 3, 5, 25, 100, 1_000, 10_000, 100_000]
     private let frameTimer = Timer.publish(every: 1.0 / 60.0, on: .main, in: .common).autoconnect()
+
+    private var activeWarp: Double { warpSteps[timeWarpIndex] }
+    private var usingRailWarp: Bool { (simulator?.canRailWarp ?? false) && activeWarp > 3.0 }
 
     var body: some View {
         ZStack {
-            SpriteView(scene: scene, isPaused: !isLaunched || isPaused)
+            SpriteView(scene: scene, isPaused: !isLaunched)
                 .ignoresSafeArea(edges: .top)
 
             HUDView(
                 simulator: simulator,
                 isLaunched: isLaunched,
-                isPaused: isPaused,
-                isMapView: isMapView,
-                timeWarp: timeWarp,
-                throttle: throttle,
-                steering: steering,
-                criticalWarningCount: appState.currentStats.warnings.filter { $0.severity == .critical }.count,
-                environment: appState.environment,
+                isMapView: $isMapView,
+                throttle: $throttle,
+                engineOn: $engineOn,
+                rcsOn: $rcsOn,
+                autopilotEnabled: autopilotConfig.enabled,
+                timeWarp: activeWarp,
+                isRailWarp: usingRailWarp,
+                onRotateTap: { dir in
+                    if autopilotConfig.enabled { autopilotConfig.enabled = false }
+                    tapPulseTask?.cancel()
+                    simulator?.controls.rotateInput = dir
+                    HapticsManager.partSnap()
+                    tapPulseTask = Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(180))
+                        guard !Task.isCancelled else { return }
+                        simulator?.controls.rotateInput = 0
+                    }
+                },
+                onRotateChanged: { val in
+                    if abs(val) > 0.05 && autopilotConfig.enabled { autopilotConfig.enabled = false }
+                    tapPulseTask?.cancel()
+                    simulator?.controls.rotateInput = val
+                },
+                onRCSTranslate: { rx, ry in
+                    simulator?.controls.rcsTranslateX = rx
+                    simulator?.controls.rcsTranslateY = ry
+                },
+                onToggleAutopilot: { autopilotConfig.enabled.toggle() },
                 onLaunch: startLaunch,
                 onStaticFire: runStaticFire,
-                onMECO: triggerMECO,
                 onStage: triggerStaging,
                 onDeployChute: triggerChute,
-                onToggleLegs: toggleLegs,
-                onToggleSolar: toggleSolar,
-                onTogglePause: { isPaused.toggle() },
-                onToggleMapView: toggleMapView,
-                onZoomMap: zoomMap,
-                onChangeTimeWarp: { timeWarp = $0 },
-                onChangeThrottle: { newVal in
-                    throttle = newVal
-                    simulator?.setThrottle(newVal)
+                onToggleLegs: { simulator?.toggleLandingLegs(); HapticsManager.partSnap() },
+                onToggleSolar: { simulator?.toggleSolarPanels(); HapticsManager.partSnap() },
+                onJettisonFairing: { simulator?.jettisonFairings(); HapticsManager.stageSeparation() },
+                onTimeWarpDown: { timeWarpIndex = max(0, timeWarpIndex - 1) },
+                onTimeWarpUp: {
+                    let maxAllowedIdx = (simulator?.canRailWarp ?? false) ? (warpSteps.count - 1) : 4
+                    timeWarpIndex = min(maxAllowedIdx, timeWarpIndex + 1)
                 },
-                onChangeSteering: { newVal in
-                    if abs(newVal) > 0.05 && autopilotConfig.enabled {
-                        autopilotConfig.enabled = false
-                    }
-                    steering = newVal
-                    simulator?.setSteering(newVal)
+                onZoomMap: { factor in
+                    mapZoom = max(0.15, min(12.0, mapZoom * factor))
+                    scene.setMapView(isMapView, zoom: mapZoom)
+                    if let sim = simulator { scene.render(simulator: sim) }
                 },
-                onToggleRCS: toggleRCS,
-                onCycleSAS: setSASMode,
-                onSkipToApogee: skipToApogee,
-                onSkipToLanding: skipToLanding,
+                onSkipApogee: skipToApogee,
                 onCompleteOrbit: completeOrbit,
-                autopilotEnabled: autopilotConfig.enabled,
-                onToggleAutopilot: { autopilotConfig.enabled.toggle() },
-                onRestart: resetPad,
-                onOpenConditions: { showConditionsSheet = true }
+                onRecoverAndReport: recoverAndReport,
+                onOpenMenu: { showMenuSheet = true }
             )
         }
         .onAppear {
-            if !isLaunched {
-                preparePadSnapshot()
-            }
+            if !isLaunched { preparePadSnapshot() }
+        }
+        .onChange(of: isMapView) { _, enabled in
+            scene.setMapView(enabled, zoom: mapZoom)
+            if let sim = simulator { scene.render(simulator: sim) }
+        }
+        .onChange(of: throttle) { _, val in
+            simulator?.controls.throttle = val
+        }
+        .onChange(of: engineOn) { _, val in
+            simulator?.toggleEngine(val)
+        }
+        .onChange(of: rcsOn) { _, val in
+            simulator?.controls.rcsOn = val
         }
         .onChange(of: appState.activeDesign) { _, _ in
-            if !isLaunched {
-                preparePadSnapshot()
-            }
+            if !isLaunched { preparePadSnapshot() }
         }
-        .onChange(of: appState.environment) { _, _ in
-            if !isLaunched {
-                preparePadSnapshot()
-            }
+        .onChange(of: appState.launchBodyId) { _, _ in
+            if !isLaunched { preparePadSnapshot() }
+        }
+        .onChange(of: appState.difficulty) { _, _ in
+            if !isLaunched { preparePadSnapshot() }
         }
         .onReceive(frameTimer) { now in
             stepSimulationFrame(now: now)
         }
-        .sheet(isPresented: $showConditionsSheet) {
-            environmentConditionsSheet
+        .sheet(isPresented: $showMenuSheet) {
+            flightMenuSheet
         }
         .sheet(isPresented: $showStaticFireSheet) {
             staticFireSheet
@@ -111,18 +136,30 @@ struct PadView: View {
 
     private func preparePadSnapshot() {
         let snapshot = appState.activeDesign
-        let sim = RocketSimulator(
+        let sim = OrbitalSimulator(
             design: snapshot,
-            environment: appState.environment,
+            bodyId: appState.launchBodyId,
+            difficulty: appState.difficulty,
+            windSpeed: appState.environment.windSpeed,
+            airDensityMultiplier: appState.environment.airDensityMultiplier,
+            randomFailuresEnabled: appState.environment.randomFailuresEnabled,
+            cheats: appState.cheats,
             seed: flightSeed,
             catalog: appState.catalog,
+            solarSystem: appState.solarSystem,
+            worldVessels: appState.worldVessels,
             mission: appState.activeMission
         )
+        sim.targetVesselId = appState.targetVesselId
+        sim.targetBodyId = appState.targetBodyId
+        sim.controls.throttle = throttle
+        sim.controls.engineOn = engineOn
+        sim.controls.rcsOn = rcsOn
         simulator = sim
         announcedEventCount = sim.events.count
         scene.configure(
             design: snapshot,
-            environment: appState.environment,
+            body: appState.solarSystem.body(appState.launchBodyId),
             catalog: appState.catalog,
             ghostRecord: appState.latestFlight
         )
@@ -134,237 +171,232 @@ struct PadView: View {
         flightSeed = UInt64.random(in: 1...999_999)
         preparePadSnapshot()
         throttle = 1.0
-        steering = 0.0
-        simulator?.setThrottle(1.0)
-        simulator?.setSteering(0.0)
+        engineOn = true
+        simulator?.controls.throttle = 1.0
+        simulator?.controls.engineOn = true
         isLaunched = true
-        isPaused = false
-        timeWarp = 1.0
+        timeWarpIndex = 2
         accumulator = 0
         lastTick = Date()
         HapticsManager.ignition()
-        if let firstEvent = simulator?.events.last {
-            AccessibilityNotification.Announcement(
-                AccessibilityFormatter.flightStatusAnnouncement(event: firstEvent)
-            ).post()
-        }
     }
 
     private func resetPad() {
         isLaunched = false
-        isPaused = false
         isMapView = false
-        timeWarp = 1.0
+        timeWarpIndex = 2
         throttle = 1.0
-        steering = 0.0
+        engineOn = true
+        rcsOn = false
+        autopilotConfig.enabled = false
         preparePadSnapshot()
     }
 
     private func stepSimulationFrame(now: Date) {
-        guard isLaunched, !isPaused, let sim = simulator, !sim.isFinished else {
+        guard isLaunched, let sim = simulator, !sim.isFinished else {
             lastTick = now
             return
         }
+        sim.cheats = appState.cheats
+        sim.targetVesselId = appState.targetVesselId
+        sim.targetBodyId = appState.targetBodyId
 
         let dtFrame = min(0.05, now.timeIntervalSince(lastTick))
         lastTick = now
 
-        // SFS-style automatic warp safety cap when under thrust or significant dynamic pressure
-        let engineBurning = sim.telemetry.last?.engineBurning ?? false
-        let effectiveWarp = (engineBurning || sim.currentDynamicPressure > 50.0) ? min(10.0, timeWarp) : timeWarp
-        accumulator += dtFrame * effectiveWarp
-
-        let fixedDt = RocketSimulator.fixedDeltaTime
-        var steps = 0
-        let maxStepsPerFrame = effectiveWarp > 10.0 ? 240 : 48
-        while accumulator >= fixedDt && steps < maxStepsPerFrame && !sim.isFinished {
-            if autopilotConfig.enabled {
-                GuidanceComputer.stepAutopilot(sim: sim, config: autopilotConfig)
+        if usingRailWarp {
+            sim.railWarp(seconds: dtFrame * activeWarp)
+            appState.worldVessels = sim.worldVessels
+        } else {
+            let cappedWarp = sim.canRailWarp ? min(3.0, activeWarp) : min(3.0, activeWarp)
+            if !sim.canRailWarp && timeWarpIndex > 4 { timeWarpIndex = 4 }
+            accumulator += dtFrame * cappedWarp
+            let fixedDt = OrbitalSimulator.fixedDeltaTime
+            var steps = 0
+            while accumulator >= fixedDt && steps < 48 && !sim.isFinished {
+                if autopilotConfig.enabled {
+                    GuidanceComputer.stepAutopilot(sim: sim, config: autopilotConfig)
+                    throttle = sim.controls.throttle
+                }
+                sim.step()
+                accumulator -= fixedDt
+                steps += 1
             }
-            sim.step()
-            accumulator -= fixedDt
-            steps += 1
+            appState.worldVessels = sim.worldVessels
         }
 
         scene.render(simulator: sim)
-        announceLatestFlightEventIfNeeded(for: sim)
+        announceLatestEvent(for: sim)
 
         if sim.isFinished {
             finalizeFlight(sim)
         }
     }
 
-    private func announceLatestFlightEventIfNeeded(for sim: RocketSimulator) {
-        guard sim.events.count > announcedEventCount, let lastEvent = sim.events.last else { return }
+    private func announceLatestEvent(for sim: OrbitalSimulator) {
+        guard sim.events.count > announcedEventCount, let ev = sim.events.last else { return }
         announcedEventCount = sim.events.count
-        AccessibilityNotification.Announcement(
-            AccessibilityFormatter.flightStatusAnnouncement(event: lastEvent)
-        ).post()
-    }
-
-    private func toggleMapView() {
-        isMapView.toggle()
-        scene.setMapView(isMapView, zoom: mapZoom)
-        if let sim = simulator {
-            scene.render(simulator: sim)
-        }
-        HapticsManager.partSnap()
-    }
-
-    private func zoomMap(_ factor: CGFloat) {
-        mapZoom = max(0.35, min(6.0, mapZoom * factor))
-        scene.setMapView(isMapView, zoom: mapZoom)
-        if let sim = simulator {
-            scene.render(simulator: sim)
-        }
-    }
-
-    private func toggleRCS() {
-        simulator?.toggleRCS()
-        HapticsManager.partSnap()
-    }
-
-    private func setSASMode(_ mode: SASMode) {
-        simulator?.setSASMode(mode)
-        HapticsManager.partSnap()
-    }
-
-    private func toggleLegs() {
-        guard let sim = simulator else { return }
-        sim.toggleLandingLegs()
-        announceLatestFlightEventIfNeeded(for: sim)
-        HapticsManager.partSnap()
-    }
-
-    private func toggleSolar() {
-        guard let sim = simulator else { return }
-        sim.toggleSolarPanels()
-        announceLatestFlightEventIfNeeded(for: sim)
-        HapticsManager.partSnap()
-    }
-
-    private func triggerMECO() {
-        guard let sim = simulator else { return }
-        sim.manualEngineCutoff()
-        announceLatestFlightEventIfNeeded(for: sim)
-        HapticsManager.partSnap()
+        AccessibilityNotification.Announcement(AccessibilityFormatter.flightStatusAnnouncement(event: ev)).post()
     }
 
     private func triggerStaging() {
         guard let sim = simulator else { return }
-        if sim.triggerStageSeparation() {
-            HapticsManager.stageSeparation()
-        } else {
-            HapticsManager.warning()
-        }
-        announceLatestFlightEventIfNeeded(for: sim)
+        if sim.triggerStageSeparation() { HapticsManager.stageSeparation() } else { HapticsManager.warning() }
+        announceLatestEvent(for: sim)
     }
 
     private func triggerChute() {
         guard let sim = simulator else { return }
-        if sim.deployParachute() {
-            HapticsManager.chuteDeploy()
-        } else {
-            HapticsManager.crash()
-        }
-        announceLatestFlightEventIfNeeded(for: sim)
+        if sim.deployParachute() { HapticsManager.chuteDeploy() } else { HapticsManager.crash() }
+        announceLatestEvent(for: sim)
     }
 
     private func skipToApogee() {
         guard let sim = simulator else { return }
         sim.skipToApogee()
         scene.render(simulator: sim)
-        announceLatestFlightEventIfNeeded(for: sim)
-        if sim.isFinished { finalizeFlight(sim) }
-    }
-
-    private func skipToLanding() {
-        guard let sim = simulator else { return }
-        sim.skipToLanding()
-        scene.render(simulator: sim)
-        announceLatestFlightEventIfNeeded(for: sim)
         if sim.isFinished { finalizeFlight(sim) }
     }
 
     private func completeOrbit() {
         guard let sim = simulator else { return }
         sim.completeFlightInOrbit()
-        scene.render(simulator: sim)
-        announceLatestFlightEventIfNeeded(for: sim)
         if sim.isFinished { finalizeFlight(sim) }
     }
 
-    private func finalizeFlight(_ sim: RocketSimulator) {
-        isLaunched = false
-        steering = 0.0
-        if sim.outcome == .landedSafely {
-            HapticsManager.success()
-        } else {
-            HapticsManager.crash()
+    private func recoverAndReport() {
+        guard let sim = simulator else { return }
+        if !sim.isFinished && !sim.currentOrbit.isStableOrbit {
+            sim.skipToLanding()
+        } else if !sim.isFinished {
+            sim.completeFlightInOrbit()
         }
-        let record = sim.buildFlightRecord()
-        appState.recordCompletedFlight(record, context: modelContext)
+        finalizeFlight(sim)
+    }
+
+    private func finalizeFlight(_ sim: OrbitalSimulator) {
+        isLaunched = false
+        autopilotConfig.enabled = false
+        if sim.outcome == .landedSafely { HapticsManager.success() } else { HapticsManager.crash() }
+        appState.recordCompletedFlight(sim.buildFlightRecord(), context: modelContext)
     }
 
     private func runStaticFire() {
-        staticFireSamples = RocketSimulator.runStaticFire(design: appState.activeDesign, catalog: appState.catalog)
+        staticFireSamples = OrbitalSimulator.runStaticFire(design: appState.activeDesign, catalog: appState.catalog)
         HapticsManager.ignition()
         showStaticFireSheet = true
     }
 
-    private var environmentConditionsSheet: some View {
+    // MARK: - SFS Flight Menu Sheet (Worlds, Difficulty, Cheats, Quicksaves, Fuel Transfer, Targets)
+
+    private var flightMenuSheet: some View {
         @Bindable var state = appState
-        let isMissionLocked = appState.activeMission != nil
+        let missionLocked = appState.activeMission != nil
 
         return NavigationStack {
             Form {
-                Section("Flight Physics") {
-                    Toggle("Orbital Mode (Curved Planet)", isOn: $state.environment.orbitalMode)
-                    Text("Scales planets to SFS proportions (Earth R=315 km, Moon R=100 km, Mars R=200 km) so you can steer into orbit.")
-                        .font(.caption2)
-                        .foregroundStyle(BlueprintTheme.textSecondary)
-                }
-                .disabled(isMissionLocked)
-
-                Section("Celestial Body") {
-                    Picker("Gravity", selection: $state.environment.body) {
-                        ForEach(CelestialBody.allCases) { body in
-                            Text("\(body.displayName) (\(String(format: "%.2f", body.gravity)) m/s²)").tag(body)
+                Section("World & Mode") {
+                    TextField("World Name", text: $state.worldName)
+                    Picker("Game Mode", selection: $state.gameMode) {
+                        ForEach(GameMode.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    Picker("Difficulty Scale", selection: $state.difficulty) {
+                        ForEach(DifficultyMode.allCases) { Text($0.displayName).tag($0) }
+                    }
+                    .disabled(missionLocked || isLaunched)
+                    Picker("Launch Body", selection: Binding(
+                        get: { appState.launchBodyId },
+                        set: { appState.setLaunchBody($0) }
+                    )) {
+                        ForEach(CelestialBodyID.allCases) { id in
+                            Text(appState.solarSystem.body(id).name).tag(id)
                         }
                     }
-                    .disabled(isMissionLocked)
+                    .disabled(missionLocked || isLaunched)
                 }
 
-                Section("Atmosphere & Wind") {
+                Section("Target (Hohmann Window & Docking)") {
+                    Picker("Target Vessel", selection: $state.targetVesselId) {
+                        Text("None").tag(UUID?.none)
+                        ForEach(appState.worldVessels.filter { !$0.isDebris }) { v in
+                            Text(v.name).tag(UUID?.some(v.id))
+                        }
+                    }
+                    Picker("Target Body", selection: $state.targetBodyId) {
+                        Text("None").tag(CelestialBodyID?.none)
+                        ForEach(CelestialBodyID.allCases) { id in
+                            Text(appState.solarSystem.body(id).name).tag(CelestialBodyID?.some(id))
+                        }
+                    }
+                }
+
+                if let sim = simulator, isLaunched {
+                    Section("Flight Controls & Fuel Transfer") {
+                        Button("Save Quicksave") {
+                            let slot = sim.createQuicksave(label: "T+\(Int(sim.time))s • \(sim.currentBody.name)")
+                            appState.quicksaves.insert(slot, at: 0)
+                            HapticsManager.success()
+                        }
+                        if sim.stageFuelRemaining.count > 1 && sim.canStage {
+                            Button("Transfer 1,000 kg Upper → Active Stage") {
+                                sim.transferFuel(fromStage: sim.activeStageIndex + 1, toStage: sim.activeStageIndex, amountKg: 1000)
+                                HapticsManager.partSnap()
+                            }
+                        }
+                        Button("Revert to Launch Pad", role: .destructive) {
+                            resetPad()
+                            showMenuSheet = false
+                        }
+                    }
+                }
+
+                if !appState.quicksaves.isEmpty {
+                    Section("Quicksaves") {
+                        ForEach(appState.quicksaves) { slot in
+                            Button("Load \(slot.label)") {
+                                if !isLaunched { startLaunch() }
+                                simulator?.restoreQuicksave(slot)
+                                showMenuSheet = false
+                            }
+                        }
+                    }
+                }
+
+                Section("SFS Cheats (disables Challenge Mode)") {
+                    Toggle("Infinite Build Area", isOn: cheatBinding(\.infiniteBuildArea))
+                    Toggle("Infinite Fuel", isOn: cheatBinding(\.infiniteFuel))
+                    Toggle("No Atmospheric Drag", isOn: cheatBinding(\.noAtmosphericDrag))
+                    Toggle("No Gravity", isOn: cheatBinding(\.noGravity))
+                    Toggle("No Collision Damage", isOn: cheatBinding(\.noCollisionDamage))
+                    Toggle("No Heat Damage", isOn: cheatBinding(\.noHeatDamage))
+                    Toggle("No Burn Marks", isOn: cheatBinding(\.noBurnMarks))
+                    Toggle("Part Clipping", isOn: cheatBinding(\.partClipping))
+                }
+
+                Section("Atmosphere & Fleet") {
                     VStack(alignment: .leading) {
-                        Text(String(format: "Crosswind: %+.1f m/s", state.environment.windSpeed))
-                            .font(.caption.monospaced())
+                        Text(String(format: "Crosswind: %+.1f m/s", state.environment.windSpeed)).font(.caption.monospaced())
                         Slider(value: $state.environment.windSpeed, in: -20...20, step: 0.5)
                     }
                     VStack(alignment: .leading) {
-                        Text(String(format: "Air Density: %.0f%%", state.environment.airDensityMultiplier * 100))
-                            .font(.caption.monospaced())
+                        Text(String(format: "Air Density: %.0f%%", state.environment.airDensityMultiplier * 100)).font(.caption.monospaced())
                         Slider(value: $state.environment.airDensityMultiplier, in: 0...2.0, step: 0.1)
                     }
-                }
-                .disabled(isMissionLocked)
-
-                Section("Reliability") {
-                    Toggle("Random Part Failures (Seeded)", isOn: $state.environment.randomFailuresEnabled)
-                    Text("Seed #\(flightSeed) — identical seed reproduces exact failures.")
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(BlueprintTheme.textSecondary)
-                }
-                .disabled(isMissionLocked)
-            }
-            .navigationTitle("Launch Conditions")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { showConditionsSheet = false }
+                    Toggle("Seeded Random Failures", isOn: $state.environment.randomFailuresEnabled)
+                    Button("Clear Orbital Debris") { appState.clearDebris() }
                 }
             }
+            .navigationTitle("World & Flight Menu")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { showMenuSheet = false } } }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func cheatBinding(_ keyPath: WritableKeyPath<CheatSettings, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { appState.cheats[keyPath: keyPath] },
+            set: { newValue in appState.updateCheats { $0[keyPath: keyPath] = newValue } }
+        )
     }
 
     private var staticFireSheet: some View {
@@ -374,20 +406,12 @@ struct PadView: View {
                     Text("No Stage 1 engine or fuel found for static fire.")
                         .foregroundStyle(BlueprintTheme.cpRed)
                 } else {
-                    Text("Hold-Down Thrust Curve (Stage 1)")
-                        .font(.headline)
+                    Text("Hold-Down Thrust Curve (Stage 1)").font(.headline)
                     Chart(staticFireSamples, id: \.time) { sample in
-                        AreaMark(
-                            x: .value("Time (s)", sample.time),
-                            y: .value("Thrust (kN)", sample.thrust / 1000.0)
-                        )
-                        .foregroundStyle(BlueprintTheme.comYellow.opacity(0.28))
-
-                        LineMark(
-                            x: .value("Time (s)", sample.time),
-                            y: .value("Thrust (kN)", sample.thrust / 1000.0)
-                        )
-                        .foregroundStyle(BlueprintTheme.comYellow)
+                        AreaMark(x: .value("Time (s)", sample.time), y: .value("Thrust (kN)", sample.thrust / 1000.0))
+                            .foregroundStyle(BlueprintTheme.comYellow.opacity(0.28))
+                        LineMark(x: .value("Time (s)", sample.time), y: .value("Thrust (kN)", sample.thrust / 1000.0))
+                            .foregroundStyle(BlueprintTheme.comYellow)
                     }
                     .frame(height: 220)
                     .chartXAxisLabel("Time (s)")
@@ -403,11 +427,7 @@ struct PadView: View {
             .padding()
             .background(BlueprintTheme.background)
             .navigationTitle("Static Engine Test")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close") { showStaticFireSheet = false }
-                }
-            }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Close") { showStaticFireSheet = false } } }
         }
         .presentationDetents([.medium])
     }

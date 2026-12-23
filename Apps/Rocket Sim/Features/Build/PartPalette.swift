@@ -5,6 +5,7 @@ struct PartPalette: View {
     @Environment(AppState.self) private var appState
     @State private var selectedCategory: PartCategory = .engine
     @State private var finSymmetry: Int = 4
+    @State private var sideGridX: Int = 0
 
     var body: some View {
         VStack(spacing: 10) {
@@ -44,11 +45,27 @@ struct PartPalette: View {
                 .padding(.horizontal, 12)
             }
 
+            if selectedCategory == .landing || selectedCategory == .command || selectedCategory == .engine {
+                HStack {
+                    Text("Mount X (0 = Center)")
+                        .font(.caption.bold())
+                        .foregroundStyle(BlueprintTheme.textSecondary)
+                    Spacer()
+                    Stepper("\(sideGridX)", value: $sideGridX, in: -6...6)
+                        .labelsHidden()
+                    Text("\(sideGridX)")
+                        .font(.caption.monospaced().bold())
+                        .frame(width: 24)
+                        .foregroundStyle(sideGridX == 0 ? BlueprintTheme.textPrimary : BlueprintTheme.comYellow)
+                }
+                .padding(.horizontal, 12)
+            }
+
             ScrollView {
                 LazyVStack(spacing: 8) {
-                    ForEach(appState.catalog.parts(in: selectedCategory)) { part in
+                    ForEach(appState.catalog.parts(in: selectedCategory, challengeMode: appState.gameMode == .challenge)) { part in
                         Button {
-                            appState.addPart(part, symmetry: finSymmetry)
+                            appState.addPart(part, gridX: sideGridX, symmetry: finSymmetry)
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
@@ -67,7 +84,11 @@ struct PartPalette: View {
                                 HStack(spacing: 10) {
                                     Text("Mass: \(Int(part.dryMass))kg")
                                     if part.fuelMass > 0 { Text("Fuel: \(Int(part.fuelMass))kg") }
-                                    if part.thrust > 0 { Text("Thrust: \(Int(part.thrust / 1000))kN") }
+                                    if part.thrust > 0 { Text(String(format: "%.1ft (Isp %d)", part.thrustTonnes, Int(part.isp))) }
+                                    if part.isSolidBooster { Text("SRB") }
+                                    if part.isDockingPort { Text("DOCK") }
+                                    if part.isRoverWheel { Text("ROVER 60m/s") }
+                                    if part.isFairing { Text("FAIRING") }
                                     if part.gimbalDegrees > 0 { Text(String(format: "Gimbal ±%.0f°", part.gimbalDegrees)) }
                                     if part.controlTorque > 0 { Text("Torque: \(Int(part.controlTorque))N·m") }
                                     if part.rcsTorque > 0 { Text("RCS: \(Int(part.rcsTorque))N·m") }

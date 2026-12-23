@@ -161,7 +161,17 @@ public enum BlueprintCodec {
             "heatshield": "heat_shield",
             "solar": "solar_panel",
             "valiant": "engine_valiant",
-            "srb": "engine_booster_srb"
+            "hawk": "engine_hawk",
+            "kolibri": "engine_kolibri",
+            "frontier": "engine_frontier",
+            "ion": "engine_ion",
+            "srb": "engine_booster_srb",
+            "docking": "docking_port",
+            "dock": "docking_port",
+            "fairing": "fairing_6",
+            "wheels": "rover_wheels",
+            "rover": "rover_wheels",
+            "probe": "probe_core"
         ]
         return legacyMap[normalized]
     }

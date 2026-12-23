@@ -7,6 +7,7 @@ public enum SuggestedFixAction: Codable, Hashable, Sendable {
     case addDrogueChute
     case reduceFuelMass
     case moveFinsToTail
+    case addHeatShield
 }
 
 public struct SuggestedFix: Codable, Identifiable, Hashable, Sendable {

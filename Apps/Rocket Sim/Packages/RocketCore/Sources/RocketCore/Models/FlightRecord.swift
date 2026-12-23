@@ -70,8 +70,11 @@ public enum FlightEventKind: String, Codable, Sendable {
     case fuelDepleted
     case stageSeparated
     case decouplerJam
+    case fairingJettisoned
     case apogee
     case orbitAchieved
+    case soiTransition
+    case docked
     case legsDeployed
     case solarToggled
     case reentryHeating
@@ -129,6 +132,11 @@ public struct TelemetryFrame: Codable, Hashable, Sendable {
     public let steeringInput: Double
     public let heatTemperature: Double
     public let inOrbit: Bool
+    public let apoapsisKm: Double
+    public let periapsisKm: Double
+
+    /// Temperature in Celsius for SFS telemetry charts.
+    public var heatTempC: Double { max(0, heatTemperature - 273.15) }
 
     public init(
         time: Double,
@@ -150,7 +158,9 @@ public struct TelemetryFrame: Codable, Hashable, Sendable {
         stabilityMarginCalibers: Double,
         steeringInput: Double = 0,
         heatTemperature: Double = 300,
-        inOrbit: Bool = false
+        inOrbit: Bool = false,
+        apoapsisKm: Double = 0,
+        periapsisKm: Double = 0
     ) {
         self.time = time
         self.x = x
@@ -172,6 +182,8 @@ public struct TelemetryFrame: Codable, Hashable, Sendable {
         self.steeringInput = steeringInput
         self.heatTemperature = heatTemperature
         self.inOrbit = inOrbit
+        self.apoapsisKm = apoapsisKm
+        self.periapsisKm = periapsisKm
     }
 
     public init(from decoder: Decoder) throws {
@@ -196,6 +208,8 @@ public struct TelemetryFrame: Codable, Hashable, Sendable {
         steeringInput = try c.decodeIfPresent(Double.self, forKey: .steeringInput) ?? 0
         heatTemperature = try c.decodeIfPresent(Double.self, forKey: .heatTemperature) ?? 300
         inOrbit = try c.decodeIfPresent(Bool.self, forKey: .inOrbit) ?? false
+        apoapsisKm = try c.decodeIfPresent(Double.self, forKey: .apoapsisKm) ?? 0
+        periapsisKm = try c.decodeIfPresent(Double.self, forKey: .periapsisKm) ?? 0
     }
 }
 
@@ -223,12 +237,94 @@ public struct FlightRecord: Codable, Identifiable, Hashable, Sendable {
     public let events: [FlightEvent]
     public let diagnosis: Diagnosis
     public let missionEvaluation: MissionEvaluation?
+    public let bodyId: CelestialBodyID?
+    public let maxTempC: Double
+    public let dockedWithTarget: Bool
+    public let milestonesEarned: [AchievedMilestone]
+
+    public var bodyDisplayName: String {
+        if let bodyId {
+            return SolarSystem.sfsStandard.body(bodyId).name
+        }
+        return environment.body.displayName
+    }
+
+    public init(
+        id: UUID = UUID(),
+        timestamp: Date = Date(),
+        designSnapshot: RocketDesign,
+        environment: SimulationEnvironment,
+        seed: UInt64,
+        missionId: String?,
+        outcome: FlightOutcome,
+        duration: Double,
+        maxAltitude: Double,
+        maxSpeed: Double,
+        maxAccelerationG: Double,
+        landingSpeed: Double,
+        downrangeDistance: Double,
+        telemetry: [TelemetryFrame],
+        events: [FlightEvent],
+        diagnosis: Diagnosis,
+        missionEvaluation: MissionEvaluation?,
+        bodyId: CelestialBodyID? = nil,
+        maxTempC: Double = 22.0,
+        dockedWithTarget: Bool = false,
+        milestonesEarned: [AchievedMilestone] = []
+    ) {
+        self.id = id
+        self.timestamp = timestamp
+        self.designSnapshot = designSnapshot
+        self.environment = environment
+        self.seed = seed
+        self.missionId = missionId
+        self.outcome = outcome
+        self.duration = duration
+        self.maxAltitude = maxAltitude
+        self.maxSpeed = maxSpeed
+        self.maxAccelerationG = maxAccelerationG
+        self.landingSpeed = landingSpeed
+        self.downrangeDistance = downrangeDistance
+        self.telemetry = telemetry
+        self.events = events
+        self.diagnosis = diagnosis
+        self.missionEvaluation = missionEvaluation
+        self.bodyId = bodyId ?? environment.body.bodyID
+        self.maxTempC = maxTempC
+        self.dockedWithTarget = dockedWithTarget
+        self.milestonesEarned = milestonesEarned
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        timestamp = try c.decode(Date.self, forKey: .timestamp)
+        designSnapshot = try c.decode(RocketDesign.self, forKey: .designSnapshot)
+        environment = try c.decode(SimulationEnvironment.self, forKey: .environment)
+        seed = try c.decode(UInt64.self, forKey: .seed)
+        missionId = try c.decodeIfPresent(String.self, forKey: .missionId)
+        outcome = try c.decode(FlightOutcome.self, forKey: .outcome)
+        duration = try c.decode(Double.self, forKey: .duration)
+        maxAltitude = try c.decode(Double.self, forKey: .maxAltitude)
+        maxSpeed = try c.decode(Double.self, forKey: .maxSpeed)
+        maxAccelerationG = try c.decode(Double.self, forKey: .maxAccelerationG)
+        landingSpeed = try c.decode(Double.self, forKey: .landingSpeed)
+        downrangeDistance = try c.decode(Double.self, forKey: .downrangeDistance)
+        telemetry = try c.decode([TelemetryFrame].self, forKey: .telemetry)
+        events = try c.decode([FlightEvent].self, forKey: .events)
+        diagnosis = try c.decode(Diagnosis.self, forKey: .diagnosis)
+        missionEvaluation = try c.decodeIfPresent(MissionEvaluation.self, forKey: .missionEvaluation)
+        bodyId = try c.decodeIfPresent(CelestialBodyID.self, forKey: .bodyId)
+        maxTempC = try c.decodeIfPresent(Double.self, forKey: .maxTempC) ?? (telemetry.map(\.heatTempC).max() ?? 22.0)
+        dockedWithTarget = try c.decodeIfPresent(Bool.self, forKey: .dockedWithTarget) ?? events.contains { $0.kind == .docked }
+        milestonesEarned = try c.decodeIfPresent([AchievedMilestone].self, forKey: .milestonesEarned) ?? []
+    }
 
     public var firstAnomalyEvent: FlightEvent? {
         events.first(where: \.isAnomaly)
     }
 
     public var achievedOrbit: Bool {
-        events.contains { $0.kind == .orbitAchieved }
+        events.contains { $0.kind == .orbitAchieved } || milestonesEarned.contains { $0.kind == .lowOrbit || $0.kind == .highOrbit }
     }
 }

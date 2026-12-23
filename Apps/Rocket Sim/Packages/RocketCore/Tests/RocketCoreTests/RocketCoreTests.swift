@@ -470,10 +470,13 @@ final class RocketCoreTests: XCTestCase {
         let parts = try JSONDecoder().decode([PartDefinition].self, from: partsData)
         let missions = try JSONDecoder().decode([Mission].self, from: missionsData)
         XCTAssertEqual(parts.count, PartCatalog.default.parts.count)
-        XCTAssertEqual(missions.count, 9)
+        XCTAssertEqual(missions.count, 12)
         XCTAssertTrue(missions.contains(where: { $0.id == "mission_5_leo" && $0.orbitalMode && $0.requireOrbit }))
         XCTAssertTrue(missions.contains(where: { $0.id == "mission_8_circular_leo" }))
         XCTAssertTrue(missions.contains(where: { $0.id == "mission_9_lunar_suicide_burn" && $0.forbidParachute }))
+        XCTAssertTrue(missions.contains(where: { $0.id == "mission_10_docking" && $0.requireDocking }))
+        XCTAssertTrue(missions.contains(where: { $0.id == "mission_11_reentry" && $0.requireReentrySurvival }))
+        XCTAssertTrue(missions.contains(where: { $0.id == "mission_12_moon_landing" && $0.requireMoonLanding }))
     }
 
     func testGuidanceComputerAndAutopilotRunCleanly() {
@@ -489,5 +492,139 @@ final class RocketCoreTests: XCTestCase {
         XCTAssertGreaterThan(sim.maxAltitude, 5_000.0)
         XCTAssertGreaterThanOrEqual(sol.circularizeDeltaV, 0.0)
         XCTAssertTrue(PartCatalog.default.parts.contains(where: { $0.id == "engine_ion" }))
+    }
+
+    // MARK: - SFS 2D Orbital Simulator Tests
+
+    func testSFSTwoStageOrbitalMathMatchesSpec() {
+        let solar = SolarSystem.sfsStandard
+        let stats = StatsCalculator.calculate(design: .sfsTwoStageOrbital, body: solar.body(.earth), catalog: catalog)
+        XCTAssertGreaterThan(stats.launchTWR, 1.35)
+        XCTAssertGreaterThan(stats.totalDeltaV, 4400)
+    }
+
+    func testEarth50kmTo150kmHohmannTransferMath() {
+        let earth = SolarSystem.sfsStandard.body(.earth)
+        let mu = earth.mu(for: .normal)
+        let r1 = earth.radius(for: .normal) + 50_000
+        let r2 = earth.radius(for: .normal) + 150_000
+        let plan = OrbitMechanics.computeHohmannTransfer(
+            chaserPos: (r1, 0),
+            targetPos: (r2 * cos(0.49), r2 * sin(0.49)),
+            targetName: "Station",
+            mu: mu
+        )
+        XCTAssertEqual(plan.burn1DeltaV, 95.5, accuracy: 1.5)
+        XCTAssertEqual(plan.burn2DeltaV, 89.9, accuracy: 1.5)
+        XCTAssertEqual(plan.transferDurationSec, 852.0, accuracy: 6.0)
+    }
+
+    func testKeplerRailWarpPreservesCircularOrbit() {
+        let earth = SolarSystem.sfsStandard.body(.earth)
+        let r = earth.radius(for: .normal) + 60_000
+        let v = OrbitMechanics.circularVelocity(radius: r, mu: earth.mu(for: .normal))
+        let res = OrbitMechanics.propagateKepler(px: 0, py: r, vx: v, vy: 0, dt: 600, body: earth, difficulty: .normal)
+        XCTAssertNotNil(res)
+        if let res {
+            XCTAssertEqual(hypot(res.px, res.py), r, accuracy: 5.0)
+        }
+    }
+
+    func testOrbitalSimulatorUnstableTumblesAndOneTapFixWorks() {
+        let sim = OrbitalSimulator(design: .unstableDemo, bodyId: .earth, windSpeed: 3.0, seed: 101, catalog: catalog)
+        XCTAssertLessThan(sim.initialStats.stabilityMarginCalibers, 0.0)
+        sim.skipToLanding(maxSimulatedSeconds: 120)
+        let rec = sim.buildFlightRecord()
+        XCTAssertTrue(rec.events.contains { $0.kind == .tumbleDetected })
+        XCTAssertEqual(rec.diagnosis.headline, "Aerodynamic Tumble")
+        XCTAssertFalse(rec.diagnosis.suggestedFixes.isEmpty)
+    }
+
+    func testOrbitalSimulatorStarterHopperLandsUnderChute() {
+        let sim = OrbitalSimulator(design: .starterHopper, bodyId: .earth, windSpeed: 0, seed: 42, catalog: catalog)
+        sim.skipToApogee()
+        XCTAssertTrue(sim.deployParachute())
+        sim.skipToLanding()
+        let rec = sim.buildFlightRecord()
+        XCTAssertEqual(rec.outcome, .landedSafely)
+        XCTAssertLessThan(rec.landingSpeed, 12.0)
+    }
+
+    func testOrbitalSimulatorLowTWRAndStagingAndFuelTransfer() {
+        let heavy = RocketDesign(name: "Too Heavy", parts: [
+            PlacedPart(partId: "nose_ogive"),
+            PlacedPart(partId: "tank_large"),
+            PlacedPart(partId: "engine_micro")
+        ])
+        let lowSim = OrbitalSimulator(design: heavy, bodyId: .earth, seed: 7, catalog: catalog)
+        lowSim.skipToLanding(maxSimulatedSeconds: 15)
+        XCTAssertFalse(lowSim.hasLiftedOff)
+        XCTAssertEqual(lowSim.outcome, .failedToLiftOff)
+
+        let stageSim = OrbitalSimulator(design: .sfsTwoStageOrbital, bodyId: .earth, seed: 99, catalog: catalog)
+        XCTAssertEqual(stageSim.initialStats.stages.count, 3)
+        for _ in 0..<(120 * 3) { stageSim.step() }
+        let before = stageSim.currentMass
+        let dropped = stageSim.initialStats.stages[0].dryMass + stageSim.activeStageFuelRemaining
+        XCTAssertTrue(stageSim.triggerStageSeparation())
+        XCTAssertEqual(before - stageSim.currentMass, dropped, accuracy: 0.1)
+
+        // Fuel transfer check between active stage and upper tank (if both have fuel)
+        let fuelSim = OrbitalSimulator(design: .twoStageExplorer, bodyId: .earth, seed: 12, catalog: catalog)
+        for _ in 0..<(120 * 2) { fuelSim.step() }
+        let f0 = fuelSim.stageFuelRemaining[0]
+        let f1 = fuelSim.stageFuelRemaining[1]
+        fuelSim.transferFuel(fromStage: 1, toStage: 0, amountKg: 100)
+        XCTAssertGreaterThan(fuelSim.stageFuelRemaining[0], f0)
+        XCTAssertLessThan(fuelSim.stageFuelRemaining[1], f1)
+    }
+
+    func testOrbitalSimulatorGuidanceAndChallengeFilter() {
+        let sim = OrbitalSimulator(design: .sfsTwoStageOrbital, bodyId: .earth, seed: 42, catalog: catalog)
+        let cfg = AutopilotConfig(enabled: true, targetOrbitAltM: 50_000, gravityTurnStartM: 500, gravityTurnEndM: 25_000, autoStage: true)
+        for _ in 0..<(120 * 20) {
+            GuidanceComputer.stepAutopilot(sim: sim, config: cfg)
+            sim.step()
+            if sim.isFinished { break }
+        }
+        XCTAssertGreaterThan(sim.maxAltitude, 1_000.0)
+        let sol = GuidanceComputer.compute(for: sim)
+        XCTAssertGreaterThanOrEqual(sol.circularizeDeltaV, 0.0)
+
+        let enginesNormal = catalog.parts(in: .engine, challengeMode: false)
+        let enginesChallenge = catalog.parts(in: .engine, challengeMode: true)
+        XCTAssertTrue(enginesNormal.contains(where: { $0.id == "engine_ion" }))
+        XCTAssertFalse(enginesChallenge.contains(where: { $0.id == "engine_ion" }))
+    }
+
+    func testDefaultApogeeStationIsInStableOrbit() {
+        let station = WorldVessel.defaultApogeeStation()
+        let earth = SolarSystem.sfsStandard.body(.earth)
+        let orbit = OrbitMechanics.solve(px: station.px, py: station.py, vx: station.vx, vy: station.vy, body: earth, difficulty: .normal)
+        XCTAssertTrue(orbit.isStableOrbit)
+        XCTAssertEqual(orbit.apoapsisAltitude, 120_000, accuracy: 200)
+    }
+
+    func testUnprotectedHighSpeedReentryOverheats() {
+        // Place probe at 12 km falling straight down into thick air at 1,400 m/s
+        let probe = RocketDesign(name: "Bare Probe", parts: [
+            PlacedPart(partId: "probe_core"),
+            PlacedPart(partId: "tank_small"),
+            PlacedPart(partId: "engine_kolibri")
+        ])
+        let sim = OrbitalSimulator(design: probe, bodyId: .earth, seed: 5, catalog: catalog)
+        let earthR = SolarSystem.sfsStandard.body(.earth).radius(for: .normal)
+        let slot = QuicksaveSlot(
+            label: "Reentry", worldTime: 10, bodyId: .earth,
+            px: 0, py: earthR + 10_000, vx: 0, vy: -1_400,
+            angle: 0, angularVelocity: 0, activeStageIndex: 0,
+            stageFuelRemaining: sim.stageFuelRemaining, throttle: 0, engineOn: false, rcsOn: false
+        )
+        sim.restoreQuicksave(slot)
+        sim.skipToLanding(maxSimulatedSeconds: 30)
+        XCTAssertEqual(sim.outcome, .overheated)
+        let rec = sim.buildFlightRecord()
+        XCTAssertEqual(rec.diagnosis.headline, "Burned Up on Reentry")
+        XCTAssertFalse(rec.diagnosis.suggestedFixes.isEmpty)
     }
 }

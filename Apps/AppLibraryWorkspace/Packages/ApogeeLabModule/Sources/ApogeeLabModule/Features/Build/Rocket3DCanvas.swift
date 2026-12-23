@@ -745,11 +745,13 @@ private struct Rocket3DSceneView: UIViewRepresentable {
                 guard let def = catalog.part(id: placed.partId),
                       let node = partNodesById[placed.id] else { continue }
                 let h = def.height
-                let midY = cursorTop - h * 0.5
-                cursorTop -= h
+                let gridShiftX = Float(placed.gridX) * 0.5
+                let isSide = placed.gridX != 0
+                let midY: Double = isSide ? max(0, totalHeight - Double(placed.gridY) * 0.5 - h * 0.5) : (cursorTop - h * 0.5)
+                if !isSide { cursorTop -= h }
 
                 let targetPos = SCNVector3(
-                    Float(placed.offsetX),
+                    Float(placed.offsetX) + gridShiftX,
                     Float(midY + placed.offsetY),
                     Float(placed.offsetZ)
                 )
@@ -760,7 +762,7 @@ private struct Rocket3DSceneView: UIViewRepresentable {
                 }
 
                 // Draw warning tether line if detached or off-axis engine
-                let isOffAxisEngine = def.category == .engine && hypot(placed.offsetX, placed.offsetZ) > 0.08
+                let isOffAxisEngine = def.category == .engine && placed.gridX == 0 && hypot(placed.offsetX, placed.offsetZ) > 0.08
                 let isDetached = hypot(placed.offsetX, placed.offsetZ) > stats.referenceDiameter * 0.75 || abs(placed.offsetY) > 0.45
                 if isOffAxisEngine || isDetached {
                     let stackAnchor = SCNVector3(0, Float(midY), 0)
@@ -949,7 +951,16 @@ private struct Rocket3DSceneView: UIViewRepresentable {
 
             case .tank:
                 let cyl = SCNCylinder(radius: r, height: h)
-                cyl.materials = [styledMaterial(UIColor(red: 0.76, green: 0.85, blue: 0.94, alpha: 1), metalness: 0.45, roughness: 0.32)]
+                let tankUIColor: UIColor = {
+                    switch placed.skin {
+                    case .standard: return UIColor(white: 0.88, alpha: 1)
+                    case .metallic: return UIColor(red: 0.72, green: 0.78, blue: 0.84, alpha: 1)
+                    case .orange:   return UIColor(red: 0.88, green: 0.45, blue: 0.16, alpha: 1)
+                    case .black:    return UIColor(white: 0.22, alpha: 1)
+                    case .striped:  return UIColor(red: 0.76, green: 0.85, blue: 0.94, alpha: 1)
+                    }
+                }()
+                cyl.materials = [styledMaterial(tankUIColor, metalness: 0.45, roughness: 0.32)]
                 let child = SCNNode(geometry: cyl)
                 child.name = partIdTag
                 group.addChildNode(child)
@@ -977,6 +988,13 @@ private struct Rocket3DSceneView: UIViewRepresentable {
                 let seamNode = SCNNode(geometry: seam)
                 seamNode.name = partIdTag
                 group.addChildNode(seamNode)
+
+            case .staging:
+                let ring = SCNCylinder(radius: r * 0.95, height: h)
+                ring.materials = [styledMaterial(UIColor(red: 0.98, green: 0.80, blue: 0.25, alpha: 1), metalness: 0.7, roughness: 0.25)]
+                let child = SCNNode(geometry: ring)
+                child.name = partIdTag
+                group.addChildNode(child)
 
             case .fin:
                 let core = SCNCylinder(radius: r, height: h)

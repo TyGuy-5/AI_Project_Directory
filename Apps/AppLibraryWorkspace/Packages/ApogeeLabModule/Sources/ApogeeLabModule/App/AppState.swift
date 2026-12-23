@@ -5,8 +5,8 @@ import RocketCore
 
 enum AppTab: String, CaseIterable, Identifiable {
     case build = "Build"
-    case launch = "Launch"
-    case report = "Report"
+    case launch = "Flight"
+    case report = "Analysis"
     case missions = "Missions"
 
     var id: String { rawValue }
@@ -14,7 +14,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .build: return "wrench.and.screwdriver"
-        case .launch: return "flame"
+        case .launch: return "flame.fill"
         case .report: return "chart.xyaxis.line"
         case .missions: return "flag.checkered"
         }
@@ -25,37 +25,89 @@ enum AppTab: String, CaseIterable, Identifiable {
 @Observable
 final class AppState {
     let catalog: PartCatalog
+    let solarSystem: SolarSystem = .sfsStandard
     let missions: [Mission]
 
     var selectedTab: AppTab = .build
     var activeDesign: RocketDesign
-    var environment: SimulationEnvironment = .earthDefault
+    var environment: SimulationEnvironment = .earthOrbital
     var activeMission: Mission? = nil
-    var isSandboxMode: Bool = false
+    var isSandboxMode: Bool = true
 
-    // Undo / Redo history (captures part edits, reordering, and symmetry changes)
+    // SFS World, Modes, Difficulty & Cheats
+    var worldName: String = "Solar World 1"
+    var gameMode: GameMode = .sandbox
+    var difficulty: DifficultyMode = .normal {
+        didSet {
+            // Keep default station altitude scaled with difficulty if user hasn't launched yet
+            if worldVessels.count == 1 && worldVessels[0].name == "Apogee Orbital Station" {
+                worldVessels = [WorldVessel.defaultApogeeStation(difficulty: difficulty)]
+            }
+        }
+    }
+    var cheats: CheatSettings = CheatSettings()
+    var launchBodyId: CelestialBodyID = .earth
+    var symmetryMirrorEnabled: Bool = false
+
+    // Persistent Fleet, Targets, Quicksaves & Milestones
+    var worldVessels: [WorldVessel] = [WorldVessel.defaultApogeeStation()]
+    var targetVesselId: UUID? = nil
+    var targetBodyId: CelestialBodyID? = nil
+    var quicksaves: [QuicksaveSlot] = []
+    var achievedMilestones: [AchievedMilestone] = []
+
+    // Undo / Redo history
     private var undoStack: [RocketDesign] = []
     private var redoStack: [RocketDesign] = []
 
-    // Current & Ghost flight reports (persisted in SwiftData, kept across pad visits)
+    // Current & Ghost flight reports
     var latestFlight: FlightRecord?
     var ghostFlight: FlightRecord?
 
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
 
+    var launchBody: CelestialBodySpec {
+        solarSystem.body(launchBodyId)
+    }
+
     var currentStats: RocketStats {
-        StatsCalculator.calculate(design: activeDesign, environment: environment, catalog: catalog)
+        StatsCalculator.calculate(
+            design: activeDesign,
+            body: solarSystem.body(launchBodyId),
+            catalog: catalog,
+            difficulty: difficulty
+        )
     }
 
     init() {
         self.catalog = ResourceLoader.loadPartCatalog()
         self.missions = ResourceLoader.loadMissions()
-        self.activeDesign = .starterHopper
-        self.activeMission = self.missions.first
-        if let first = self.missions.first {
-            self.environment = first.environment
+        self.activeDesign = .sfsTwoStageOrbital
+        self.activeMission = nil
+        self.isSandboxMode = true
+        self.targetVesselId = worldVessels.first?.id
+    }
+
+    /// Enabling any cheat permanently converts a Challenge world into Sandbox (SFS rule).
+    func updateCheats(_ mutate: (inout CheatSettings) -> Void) {
+        mutate(&cheats)
+        if gameMode == .challenge && cheats.anyActive {
+            gameMode = .sandbox
         }
+    }
+
+    func setLaunchBody(_ id: CelestialBodyID) {
+        launchBodyId = id
+        switch id {
+        case .moon: environment.body = .moon
+        case .mars: environment.body = .mars
+        default: environment.body = .earth
+        }
+    }
+
+    func clearDebris() {
+        worldVessels.removeAll(where: \.isDebris)
     }
 
     // MARK: - Build Mutations with Undo
@@ -82,30 +134,49 @@ final class AppState {
         HapticsManager.partSnap()
     }
 
-    func addPart(_ part: PartDefinition, at index: Int? = nil, symmetry: Int = 4) {
+    func addPart(_ part: PartDefinition, at index: Int? = nil, gridX: Int = 0, symmetry: Int = 4) {
         mutateDesign { design in
-            let usesSymmetry = part.category == .fin || part.id == "rcs_block"
-            let placed = PlacedPart(partId: part.id, symmetry: usesSymmetry ? symmetry : 1)
+            let usesSymmetry = part.finSpan > 0 || part.id == "rcs_block"
+            let nextY = (design.parts.map(\.gridY).max() ?? -3) + 3
+            let placed = PlacedPart(
+                partId: part.id,
+                symmetry: usesSymmetry ? symmetry : 1,
+                gridX: gridX,
+                gridY: nextY
+            )
+            if gridX != 0 {
+                design.parts.append(placed)
+                if symmetryMirrorEnabled {
+                    design.parts.append(PlacedPart(
+                        partId: part.id,
+                        symmetry: 1,
+                        gridX: -gridX,
+                        gridY: nextY
+                    ))
+                }
+                return
+            }
+
             if let index, index >= 0 && index <= design.parts.count {
                 design.parts.insert(placed, at: index)
             } else {
-                // Smart default placement: noses/capsules at top, chutes under nose, legs/engines at bottom
                 switch part.category {
                 case .nose:
                     design.parts.insert(placed, at: 0)
-                case .command where part.id == "pod_capsule":
+                case .command where part.isCommand:
                     design.parts.insert(placed, at: 0)
                 case .chute:
                     let topIsNoseOrPod = design.parts.first.flatMap {
-                        let cat = catalog.part(id: $0.partId)?.category
-                        return cat == .nose || $0.partId == "pod_capsule"
+                        let def = catalog.part(id: $0.partId)
+                        return def?.category == .nose || def?.isCommand == true
                     } ?? false
                     let pos = topIsNoseOrPod ? 1 : 0
                     design.parts.insert(placed, at: min(pos, design.parts.count))
                 case .engine:
                     design.parts.append(placed)
                 default:
-                    let insertPos = max(0, design.parts.count - (design.parts.last.flatMap { catalog.part(id: $0.partId)?.category == .engine ? 1 : 0 } ?? 0))
+                    let hasBottomEngine = design.parts.last.flatMap { catalog.part(id: $0.partId)?.category == .engine } ?? false
+                    let insertPos = max(0, design.parts.count - (hasBottomEngine ? 1 : 0))
                     design.parts.insert(placed, at: insertPos)
                 }
             }
@@ -170,7 +241,15 @@ final class AppState {
         activeMission = mission
         isSandboxMode = (mission == nil)
         if let mission {
+            setLaunchBody(mission.bodyId)
             environment = mission.environment
+            if mission.requireDocking {
+                targetVesselId = worldVessels.first(where: { $0.hasDockingPort })?.id
+                targetBodyId = nil
+            } else if mission.requireMoonLanding {
+                targetBodyId = .moon
+                targetVesselId = nil
+            }
         }
     }
 
@@ -181,11 +260,17 @@ final class AppState {
         let existingCount = (try? context.fetchCount(descriptor)) ?? 0
         guard existingCount == 0 else { return }
 
-        context.insert(SavedDesignRecord(design: .starterHopper))
-        context.insert(SavedDesignRecord(design: .unstableDemo))
-        context.insert(SavedDesignRecord(design: .twoStageExplorer))
-        context.insert(SavedDesignRecord(design: .orbitalFalcon))
-        context.insert(SavedDesignRecord(design: .lunarLander))
+        for preset in [
+            RocketDesign.sfsTwoStageOrbital,
+            .sfsMoonLander,
+            .orbitalFalcon,
+            .lunarLander,
+            .twoStageExplorer,
+            .starterHopper,
+            .unstableDemo
+        ] {
+            context.insert(SavedDesignRecord(design: preset))
+        }
         try? context.save()
     }
 
@@ -209,11 +294,14 @@ final class AppState {
     }
 
     func recordCompletedFlight(_ record: FlightRecord, context: ModelContext) {
-        // Shift previous flight into Ghost Replay slot automatically
         if let previous = latestFlight {
             ghostFlight = previous
         }
         latestFlight = record
+
+        for m in record.milestonesEarned where !achievedMilestones.contains(where: { $0.id == m.id }) {
+            achievedMilestones.append(m)
+        }
 
         context.insert(FlightHistoryRecord(record: record))
 

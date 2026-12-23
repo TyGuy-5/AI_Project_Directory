@@ -2,493 +2,384 @@ import SwiftUI
 import RocketCore
 
 struct HUDView: View {
-    let simulator: RocketSimulator?
+    let simulator: OrbitalSimulator?
     let isLaunched: Bool
-    let isPaused: Bool
-    let isMapView: Bool
+    @Binding var isMapView: Bool
+    @Binding var throttle: Double
+    @Binding var engineOn: Bool
+    @Binding var rcsOn: Bool
+    let autopilotEnabled: Bool
     let timeWarp: Double
-    let throttle: Double
-    let steering: Double
-    let criticalWarningCount: Int
-    let environment: SimulationEnvironment
+    let isRailWarp: Bool
+    let onRotateTap: (Double) -> Void
+    let onRotateChanged: (Double) -> Void
+    let onRCSTranslate: (Double, Double) -> Void
+    let onToggleAutopilot: () -> Void
     let onLaunch: () -> Void
     let onStaticFire: () -> Void
-    let onMECO: () -> Void
     let onStage: () -> Void
     let onDeployChute: () -> Void
     let onToggleLegs: () -> Void
     let onToggleSolar: () -> Void
-    let onTogglePause: () -> Void
-    let onToggleMapView: () -> Void
+    let onJettisonFairing: () -> Void
+    let onTimeWarpDown: () -> Void
+    let onTimeWarpUp: () -> Void
     let onZoomMap: (CGFloat) -> Void
-    let onChangeTimeWarp: (Double) -> Void
-    let onChangeThrottle: (Double) -> Void
-    let onChangeSteering: (Double) -> Void
-    let onToggleRCS: () -> Void
-    let onCycleSAS: (SASMode) -> Void
-    let onSkipToApogee: () -> Void
-    let onSkipToLanding: () -> Void
+    let onSkipApogee: () -> Void
     let onCompleteOrbit: () -> Void
-    let autopilotEnabled: Bool
-    let onToggleAutopilot: () -> Void
-    let onRestart: () -> Void
-    let onOpenConditions: () -> Void
+    let onRecoverAndReport: () -> Void
+    let onOpenMenu: () -> Void
 
-    @State private var steerPressStart: Date? = nil
-    @State private var steerReleaseTask: Task<Void, Never>? = nil
+    @State private var steeringHeldDir: Double = 0
 
     var body: some View {
-        VStack(spacing: 6) {
-            // Top Telemetry Bar
-            HStack(spacing: 6) {
-                telemetryPill("ALT", formatAltitude(simulator?.y ?? 0), spokenLabel: "Altitude")
-                telemetryPill("SPD", String(format: "%.0f m/s", hypot(simulator?.vx ?? 0, simulator?.vy ?? 0)), spokenLabel: "Speed")
-                if let sim = simulator {
-                    telemetryPill("PITCH", String(format: "%+.0f°", sim.pitchDegreesFromUp), spokenLabel: "Pitch angle")
+        ZStack {
+            VStack(spacing: 0) {
+                // MARK: Top Telemetry Row (SFS Layout)
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 6) {
+                            Button {
+                                isMapView.toggle()
+                            } label: {
+                                Label(isMapView ? "Rocket" : "Map", systemImage: isMapView ? "airplane" : "globe")
+                                    .font(.caption.bold())
+                                    .padding(.horizontal, 10).padding(.vertical, 6)
+                                    .background(isMapView ? BlueprintTheme.accentCyan : BlueprintTheme.panel.opacity(0.92))
+                                    .foregroundStyle(isMapView ? .black : BlueprintTheme.textPrimary)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
+
+                            if let sim = simulator {
+                                Text(String(format: "Angle %.0f° / %.0f°", sim.pitchFromVerticalDeg, sim.recommendedGravityTurnDeg))
+                                    .font(.caption2.monospaced().bold())
+                                    .padding(.horizontal, 8).padding(.vertical, 6)
+                                    .background(BlueprintTheme.panel.opacity(0.88))
+                                    .foregroundStyle(abs(sim.pitchFromVerticalDeg - sim.recommendedGravityTurnDeg) < 12 ? BlueprintTheme.okGreen : BlueprintTheme.comYellow)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
+                        }
+
+                        if let sim = simulator {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(sim.currentBody.name) • Height: \(formatDist(sim.altitude))")
+                                Text(String(format: "Velocity: %.1f m/s", sim.speed))
+                                if sim.currentOrbit.apoapsisAltitude > 1000 {
+                                    Text(String(format: "Ap: %.1f km • Pe: %.1f km", sim.currentOrbit.apoapsisAltitude / 1000, sim.currentOrbit.periapsisAltitude / 1000))
+                                        .foregroundStyle(sim.currentOrbit.isStableOrbit ? BlueprintTheme.okGreen : BlueprintTheme.accentCyan)
+                                }
+                                if sim.heatTempC > 120 {
+                                    Text(String(format: "Heat: %.0f °C", sim.heatTempC))
+                                        .foregroundStyle(sim.heatTempC > 750 ? BlueprintTheme.cpRed : BlueprintTheme.warnAmber)
+                                }
+                                if let docked = sim.dockedTargetName {
+                                    Text("DOCKED: \(docked)").foregroundStyle(BlueprintTheme.okGreen)
+                                }
+                            }
+                            .font(.caption2.monospaced().bold())
+                            .padding(8)
+                            .background(BlueprintTheme.panel.opacity(0.85))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
+                    }
+
+                    Spacer()
+
+                    VStack(alignment: .trailing, spacing: 6) {
+                        HStack(spacing: 4) {
+                            Button(action: onTimeWarpDown) {
+                                Image(systemName: "backward.fill")
+                                    .padding(7).background(BlueprintTheme.panel.opacity(0.9)).clipShape(RoundedRectangle(cornerRadius: 7))
+                            }
+                            Text(formatWarp(timeWarp) + (isRailWarp ? " R" : ""))
+                                .font(.caption.monospaced().bold())
+                                .frame(minWidth: 50)
+                                .padding(.vertical, 6)
+                                .background(isRailWarp ? BlueprintTheme.accentCyan.opacity(0.25) : BlueprintTheme.panel.opacity(0.9))
+                                .foregroundStyle(isRailWarp ? BlueprintTheme.accentCyan : BlueprintTheme.textPrimary)
+                                .clipShape(RoundedRectangle(cornerRadius: 7))
+                            Button(action: onTimeWarpUp) {
+                                Image(systemName: "forward.fill")
+                                    .padding(7).background(BlueprintTheme.panel.opacity(0.9)).clipShape(RoundedRectangle(cornerRadius: 7))
+                            }
+                            Button(action: onOpenMenu) {
+                                Image(systemName: "line.3.horizontal")
+                                    .padding(7).background(BlueprintTheme.panel.opacity(0.9)).clipShape(RoundedRectangle(cornerRadius: 7))
+                            }
+                        }
+
+                        if isMapView {
+                            HStack(spacing: 6) {
+                                Button { onZoomMap(0.65) } label: { Image(systemName: "minus.magnifyingglass").padding(6).background(BlueprintTheme.panel.opacity(0.9)).clipShape(RoundedRectangle(cornerRadius: 7)) }
+                                Button { onZoomMap(1.55) } label: { Image(systemName: "plus.magnifyingglass").padding(6).background(BlueprintTheme.panel.opacity(0.9)).clipShape(RoundedRectangle(cornerRadius: 7)) }
+                            }
+                        }
+
+                        if let sim = simulator, let target = sim.worldVessels.first(where: { $0.id == sim.targetVesselId && $0.bodyId == sim.bodyId }) {
+                            let dist = hypot(sim.px - target.px, sim.py - target.py)
+                            let relV = hypot(sim.vx - target.vx, sim.vy - target.vy)
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text("TGT: \(target.name)").foregroundStyle(BlueprintTheme.comYellow)
+                                Text("Dist: \(formatDist(dist))")
+                                Text(String(format: "Rel Vel: %.1f m/s", relV))
+                            }
+                            .font(.caption2.monospaced().bold())
+                            .padding(7)
+                            .background(BlueprintTheme.panel.opacity(0.88))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
+
+                        if let sim = simulator, let plan = sim.activeTransferPlan(), isMapView {
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(plan.isInWindow ? "TRANSFER WINDOW OPEN" : "TARGET: \(plan.targetName.uppercased())")
+                                    .foregroundStyle(plan.isInWindow ? BlueprintTheme.okGreen : .orange)
+                                Text(String(format: "Burn 1: %.0f m/s • Burn 2: %.0f m/s", abs(plan.burn1DeltaV), abs(plan.burn2DeltaV)))
+                            }
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .padding(7)
+                            .background(BlueprintTheme.panel.opacity(0.9))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
+                    }
                 }
-                telemetryPill("T+", String(format: "%.1fs", simulator?.time ?? 0), spokenLabel: "Mission Elapsed Time")
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
 
                 Spacer()
 
-                Button(action: onToggleMapView) {
-                    Image(systemName: isMapView ? "airplane" : "globe.americas.fill")
-                        .font(.subheadline.bold())
-                        .padding(8)
-                        .background(isMapView ? BlueprintTheme.accentCyan : BlueprintTheme.panel.opacity(0.9))
-                        .foregroundStyle(isMapView ? .black : BlueprintTheme.textPrimary)
-                        .clipShape(Circle())
-                }
-                .accessibilityLabel(isMapView ? "Switch to Flight View" : "Switch to Orbital Map View")
-
-                Button(action: onOpenConditions) {
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.subheadline.bold())
-                        .padding(8)
-                        .background(BlueprintTheme.panel.opacity(0.9))
-                        .clipShape(Circle())
-                }
-                .accessibilityLabel("Launch Conditions")
-            }
-            .padding(.horizontal, 12)
-            .padding(.top, 8)
-
-            // Active Stage, Fuel Bar, Orbital AP/PE, Heat & Event Strip
-            if let sim = simulator {
-                VStack(spacing: 4) {
-                    HStack(spacing: 8) {
-                        Text("S\(sim.activeStageIndex + 1)/\(max(1, sim.initialStats.stages.count))")
-                            .font(.caption2.monospaced().bold())
-                            .foregroundStyle(BlueprintTheme.accentCyan)
-
-                        let fuelCap = max(1.0, sim.activeStageFuelCapacity)
-                        let fuelFrac = max(0.0, min(1.0, sim.activeStageFuelRemaining / fuelCap))
-                        ProgressView(value: fuelFrac)
-                            .tint(fuelFrac < 0.15 ? BlueprintTheme.cpRed : BlueprintTheme.okGreen)
-                            .frame(width: 56)
-
-                        if isLaunched {
-                            Text("AP \(formatAltitude(sim.predictedApogee))")
-                                .font(.caption2.monospaced().bold())
-                                .foregroundStyle(BlueprintTheme.comYellow)
-                            if sim.environment.orbitalMode {
-                                let peStr = sim.orbitInfo.periapsis > 0 ? formatAltitude(sim.orbitInfo.periapsis) : "SUB"
-                                Text("PE \(peStr)")
-                                    .font(.caption2.monospaced().bold())
-                                    .foregroundStyle(sim.orbitInfo.isOrbiting ? BlueprintTheme.okGreen : BlueprintTheme.textSecondary)
-                            }
-                            if sim.orbitInfo.isOrbiting {
-                                Text("ORBIT")
-                                    .font(.system(size: 9, weight: .black, design: .monospaced))
-                                    .padding(.horizontal, 5)
-                                    .padding(.vertical, 2)
-                                    .background(BlueprintTheme.okGreen)
-                                    .foregroundStyle(.black)
-                                    .clipShape(Capsule())
-                            }
-                        }
-
-                        Spacer()
-                        if let lastEvent = sim.events.last {
-                            Text(lastEvent.message)
-                                .font(.caption2)
-                                .lineLimit(1)
-                                .foregroundStyle(lastEvent.isAnomaly ? BlueprintTheme.cpRed : BlueprintTheme.textSecondary)
-                        }
-                    }
-
-                    if isLaunched && (sim.reentryHeatRatio > 0.08 || (sim.environment.body != .moon && sim.currentMach > 0.15)) {
-                        HStack(spacing: 10) {
-                            Text(String(format: "Vx %+.0f • Vy %+.0f m/s", sim.orbitInfo.localHorizontalSpeed, sim.orbitInfo.localVerticalSpeed))
-                                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                                .foregroundStyle(BlueprintTheme.textSecondary)
-                            if sim.environment.body != .moon && sim.currentMach > 0.15 {
-                                Text(String(format: "M%.2f", sim.currentMach))
-                                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                    .foregroundStyle(sim.currentMach >= 0.9 && sim.currentMach <= 1.1 ? BlueprintTheme.warnAmber : BlueprintTheme.textPrimary)
-                            }
-                            Spacer()
-                            if sim.reentryHeatRatio > 0.08 {
-                                HStack(spacing: 4) {
-                                    Text("HEAT")
-                                        .font(.system(size: 9, weight: .bold, design: .monospaced))
-                                        .foregroundStyle(sim.reentryHeatRatio > 0.6 ? BlueprintTheme.cpRed : .orange)
-                                    ProgressView(value: sim.reentryHeatRatio)
-                                        .tint(sim.reentryHeatRatio > 0.6 ? BlueprintTheme.cpRed : .orange)
-                                        .frame(width: 54)
-                                }
-                            }
-                        }
-                    }
-
-                    if isLaunched {
-                        let guidance = GuidanceComputer.compute(for: sim)
-                        HStack(spacing: 8) {
-                            if sim.environment.orbitalMode && guidance.circularizeDeltaV > 0.5 && !sim.orbitInfo.isOrbiting {
-                                Text(String(format: "CIRC Δv %.0f m/s (%.1fs)", guidance.circularizeDeltaV, guidance.circularizeBurnSec))
-                                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                                    .foregroundStyle(BlueprintTheme.accentCyan)
-                            }
-                            if let alt = guidance.suicideBurnAltM, let margin = guidance.suicideBurnMarginM {
-                                let sbColor: Color = margin < 30 ? BlueprintTheme.cpRed : (margin < 150 ? BlueprintTheme.warnAmber : BlueprintTheme.okGreen)
-                                Text(String(format: "SB %.0fm (Δ %+.0fm)", alt, margin))
-                                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                                    .foregroundStyle(sbColor)
-                            }
-                            Spacer()
-                            Button(action: onToggleAutopilot) {
-                                Text(autopilotEnabled ? "AUTO ON" : "AUTO")
-                                    .font(.system(size: 9, weight: .black, design: .monospaced))
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(autopilotEnabled ? BlueprintTheme.accentCyan : BlueprintTheme.panel)
-                                    .foregroundStyle(autopilotEnabled ? .black : BlueprintTheme.textPrimary)
-                                    .clipShape(Capsule())
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(BlueprintTheme.panel.opacity(0.84))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .padding(.horizontal, 12)
-            }
-
-            if !isLaunched && criticalWarningCount > 0 {
-                HStack(spacing: 6) {
-                    Image(systemName: "exclamationmark.octagon.fill")
-                        .foregroundStyle(BlueprintTheme.cpRed)
-                    Text("\(criticalWarningCount) critical pre-flight issue\(criticalWarningCount == 1 ? "" : "s") — check Build tab")
-                        .font(.caption2.bold())
-                        .foregroundStyle(BlueprintTheme.textPrimary)
-                    Spacer()
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(BlueprintTheme.cpRed.opacity(0.20))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(BlueprintTheme.cpRed.opacity(0.5), lineWidth: 1))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .padding(.horizontal, 12)
-            }
-
-            Spacer()
-
-            // Map zoom controls (visible in Orbital Map View)
-            if isMapView {
-                HStack {
-                    Spacer()
-                    VStack(spacing: 6) {
-                        Button { onZoomMap(1.35) } label: {
-                            Image(systemName: "plus")
-                                .frame(width: 34, height: 34)
-                                .background(BlueprintTheme.panel.opacity(0.9))
-                                .clipShape(Circle())
-                        }
-                        .accessibilityLabel("Zoom in map")
-                        Button { onZoomMap(0.74) } label: {
-                            Image(systemName: "minus")
-                                .frame(width: 34, height: 34)
-                                .background(BlueprintTheme.panel.opacity(0.9))
-                                .clipShape(Circle())
-                        }
-                        .accessibilityLabel("Zoom out map")
-                    }
-                    .padding(.trailing, 14)
-                }
-            }
-
-            // Bottom Flight Controls
-            VStack(spacing: 8) {
-                if isLaunched {
-                    // Time warp & Fast Skip bar
-                    HStack(spacing: 4) {
-                        Button(action: onTogglePause) {
-                            Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                                .frame(width: 30, height: 28)
-                        }
-                        .buttonStyle(.bordered)
-                        .accessibilityLabel(isPaused ? "Resume Flight" : "Pause Flight")
-
-                        ForEach([0.25, 1.0, 4.0, 10.0, 50.0, 100.0], id: \.self) { warp in
-                            Button(warp == 0.25 ? "¼x" : "\(Int(warp))x") {
-                                onChangeTimeWarp(warp)
-                            }
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .buttonStyle(.borderedProminent)
-                            .tint(timeWarp == warp ? BlueprintTheme.accentCyan : BlueprintTheme.panel)
-                            .foregroundStyle(timeWarp == warp ? .black : BlueprintTheme.textPrimary)
-                        }
-
-                        Spacer()
-
-                        if let sim = simulator, !sim.hasPassedApogee && sim.hasLiftedOff {
-                            Button("Ap", action: onSkipToApogee)
-                                .font(.caption2.bold())
-                                .buttonStyle(.bordered)
-                                .accessibilityLabel("Skip to Apogee")
-                        }
-                        if let sim = simulator, sim.hasAchievedOrbit && !sim.isFinished {
-                            Button("Finish Orbit", action: onCompleteOrbit)
-                                .font(.caption2.bold())
-                                .buttonStyle(.borderedProminent)
-                                .tint(BlueprintTheme.okGreen)
+                // MARK: Middle Left & Right Controls
+                HStack(alignment: .bottom) {
+                    VStack(spacing: 9) {
+                        Button {
+                            engineOn.toggle()
+                        } label: {
+                            Text(engineOn ? "ON" : "OFF")
+                                .font(.caption.monospaced().bold())
+                                .frame(width: 48, height: 32)
+                                .background(engineOn ? BlueprintTheme.okGreen : BlueprintTheme.cpRed)
                                 .foregroundStyle(.black)
-                                .accessibilityLabel("Finish Flight in Orbit")
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
                         }
-                        if let sim = simulator, sim.hasLiftedOff && !sim.isFinished {
-                            Button("Land", action: onSkipToLanding)
-                                .font(.caption2.bold())
-                                .buttonStyle(.bordered)
-                                .accessibilityLabel("Skip to Landing")
-                        }
-                    }
 
-                    // SFS Steering, SAS & RCS Control Row
-                    if let sim = simulator {
-                        HStack(spacing: 8) {
-                            steerButton(symbol: "arrow.turn.up.left", label: "Steer Left", value: -1.0, active: steering < -0.1)
-                            steerButton(symbol: "arrow.turn.up.right", label: "Steer Right", value: 1.0, active: steering > 0.1)
+                        VerticalThrottleSlider(value: $throttle)
+                            .frame(width: 42, height: 145)
 
-                            if abs(steering) > 0.05 || abs(sim.currentGimbalAngle) > 0.005 {
-                                Text(steering < -0.05 ? "◀ L" : (steering > 0.05 ? "R ▶" : String(format: "G %+.1f°", sim.currentGimbalAngle * 180.0 / .pi)))
-                                    .font(.system(size: 10, weight: .black, design: .monospaced))
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 4)
-                                    .background(BlueprintTheme.accentCyan.opacity(0.22))
-                                    .foregroundStyle(BlueprintTheme.accentCyan)
-                                    .clipShape(Capsule())
-                            }
-
-                            Spacer()
-
-                            Menu {
-                                ForEach(SASMode.allCases) { mode in
-                                    Button(mode.displayName) {
-                                        onCycleSAS(mode)
-                                    }
-                                }
-                            } label: {
-                                Text("SAS: \(sim.sasMode.shortLabel)")
-                                    .font(.caption.monospaced().bold())
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 8)
-                                    .background(sim.sasMode == .off ? BlueprintTheme.panel : BlueprintTheme.okGreen)
-                                    .foregroundStyle(sim.sasMode == .off ? BlueprintTheme.textPrimary : .black)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                            }
-                            .accessibilityLabel("SAS Attitude Mode \(sim.sasMode.displayName)")
-
-                            Button(action: onToggleRCS) {
-                                Text("RCS")
-                                    .font(.caption.monospaced().bold())
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 8)
-                                    .background(sim.rcsEnabled ? BlueprintTheme.accentCyan : BlueprintTheme.panel)
-                                    .foregroundStyle(sim.rcsEnabled ? .black : BlueprintTheme.textPrimary)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                            }
-                            .accessibilityLabel(sim.rcsEnabled ? "Disable RCS thrusters" : "Enable RCS thrusters")
-                        }
-                    }
-
-                    // Live Throttle Slider with SFS 0% / 100% quick buttons
-                    HStack(spacing: 6) {
-                        Button("OFF") { onChangeThrottle(0.0) }
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .buttonStyle(.bordered)
-                        Slider(
-                            value: Binding(
-                                get: { throttle },
-                                set: { onChangeThrottle($0) }
-                            ),
-                            in: 0...1.0,
-                            step: 0.05
-                        )
-                        .tint(BlueprintTheme.comYellow)
-                        .accessibilityLabel("Engine Throttle")
-                        Button("MAX") { onChangeThrottle(1.0) }
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                            .buttonStyle(.bordered)
                         Text("\(Int(throttle * 100))%")
                             .font(.caption2.monospaced().bold())
-                            .frame(width: 34, alignment: .trailing)
-                            .foregroundStyle(BlueprintTheme.textPrimary)
-                    }
+                            .padding(.horizontal, 6).padding(.vertical, 3)
+                            .background(BlueprintTheme.panel.opacity(0.9))
+                            .clipShape(Capsule())
 
-                    // Action Buttons (MECO, Stage, Chute, Legs, Solar, Restart)
-                    HStack(spacing: 6) {
-                        Button(action: onMECO) {
-                            Label("MECO", systemImage: "stop.circle.fill")
-                                .font(.caption2.bold())
-                                .frame(maxWidth: .infinity)
+                        if let sim = simulator {
+                            Text(String(format: "Fuel %.0f%%", fuelPercent(sim) * 100))
+                                .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                .foregroundStyle(BlueprintTheme.accentCyan)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(BlueprintTheme.warnAmber)
-                        .foregroundStyle(.black)
-                        .disabled(simulator?.engineCutoffRequested ?? true)
 
                         Button(action: onStage) {
                             Label("Stage", systemImage: "arrow.up.and.down.circle.fill")
                                 .font(.caption2.bold())
-                                .frame(maxWidth: .infinity)
+                                .padding(.horizontal, 8).padding(.vertical, 8)
+                                .background((simulator?.canStage ?? false) ? BlueprintTheme.accentCyan : BlueprintTheme.panel.opacity(0.6))
+                                .foregroundStyle((simulator?.canStage ?? false) ? .black : BlueprintTheme.textSecondary)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(BlueprintTheme.accentCyan)
-                        .foregroundStyle(.black)
                         .disabled(!(simulator?.canStage ?? false))
-
-                        if simulator?.canDeployChute ?? false {
-                            Button(action: onDeployChute) {
-                                Label(simulator?.nextChuteLabel ?? "Chute", systemImage: "umbrella.fill")
-                                    .font(.caption2.bold())
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.orange)
-                            .foregroundStyle(.black)
-                        }
-
-                        if let sim = simulator, sim.hasLandingLegs {
-                            Button(action: onToggleLegs) {
-                                Label("Legs", systemImage: sim.legsDeployed ? "arrow.down.to.line" : "arrow.up.to.line")
-                                    .font(.caption2.bold())
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(sim.legsDeployed ? BlueprintTheme.okGreen : BlueprintTheme.panel)
-                            .foregroundStyle(sim.legsDeployed ? .black : BlueprintTheme.textPrimary)
-                        }
-
-                        if let sim = simulator, sim.hasSolarPanels {
-                            Button(action: onToggleSolar) {
-                                Image(systemName: "sun.max.fill")
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(sim.solarDeployed ? BlueprintTheme.comYellow : BlueprintTheme.panel)
-                            .foregroundStyle(sim.solarDeployed ? .black : BlueprintTheme.textPrimary)
-                            .accessibilityLabel("Toggle Solar Panels")
-                        }
-
-                        Button(action: onRestart) {
-                            Image(systemName: "arrow.counterclockwise")
-                        }
-                        .buttonStyle(.bordered)
-                        .accessibilityLabel("Restart on Launch Pad")
                     }
-                } else {
-                    // Pre-launch buttons
-                    HStack(spacing: 10) {
-                        Button(action: onStaticFire) {
-                            Label("Static Fire", systemImage: "waveform.path.ecg")
-                                .font(.subheadline.bold())
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 4)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(BlueprintTheme.comYellow)
 
-                        Button(action: onLaunch) {
-                            Label("LAUNCH (\(environment.body.displayName))", systemImage: "flame.fill")
-                                .font(.subheadline.bold())
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 4)
+                    Spacer()
+
+                    VStack(alignment: .trailing, spacing: 7) {
+                        if let sim = simulator, sim.hasRCS {
+                            Button {
+                                rcsOn.toggle()
+                            } label: {
+                                Text("RCS")
+                                    .font(.caption.monospaced().bold())
+                                    .padding(.horizontal, 12).padding(.vertical, 7)
+                                    .background(rcsOn ? BlueprintTheme.comYellow : BlueprintTheme.panel.opacity(0.9))
+                                    .foregroundStyle(rcsOn ? .black : BlueprintTheme.textPrimary)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(BlueprintTheme.okGreen)
-                        .foregroundStyle(.black)
+
+                        if isLaunched {
+                            Button(action: onToggleAutopilot) {
+                                Text(autopilotEnabled ? "AUTO ON" : "AUTO")
+                                    .font(.caption2.monospaced().bold())
+                                    .padding(.horizontal, 10).padding(.vertical, 7)
+                                    .background(autopilotEnabled ? BlueprintTheme.okGreen : BlueprintTheme.panel.opacity(0.9))
+                                    .foregroundStyle(autopilotEnabled ? .black : BlueprintTheme.textPrimary)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
+                        }
+
+                        if let sim = simulator, sim.hasFairing {
+                            quickActionButton("Fairing", icon: "chevron.left.forwardslash.chevron.right", color: .cyan, action: onJettisonFairing)
+                        }
+                        if let sim = simulator, sim.canDeployChute {
+                            quickActionButton("Chute", icon: "umbrella.fill", color: .orange, action: onDeployChute)
+                        }
+                        if let sim = simulator, sim.hasLandingLegs {
+                            quickActionButton(sim.legsDeployed ? "Legs In" : "Legs Out", icon: "arrow.down.to.line", color: .mint, action: onToggleLegs)
+                        }
+                        if let sim = simulator, sim.hasSolarPanels {
+                            quickActionButton(sim.solarDeployed ? "Solar In" : "Solar Out", icon: "sun.max.fill", color: .yellow, action: onToggleSolar)
+                        }
+                        if isLaunched, let sim = simulator, sim.currentOrbit.isStableOrbit || sim.dockedTargetName != nil {
+                            quickActionButton("Finish Orbit", icon: "checkmark.seal.fill", color: BlueprintTheme.okGreen, action: onCompleteOrbit)
+                        } else if isLaunched, let sim = simulator, !sim.hasPassedApogee {
+                            quickActionButton("Skip Ap", icon: "forward.end.fill", color: .gray, action: onSkipApogee)
+                        }
+                        if isLaunched {
+                            quickActionButton("Recover / Graph", icon: "chart.xyaxis.line", color: BlueprintTheme.okGreen, action: onRecoverAndReport)
+                        }
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 10)
+
+                // MARK: Bottom Controls
+                if !isLaunched {
+                    HStack(spacing: 12) {
+                        Button(action: onStaticFire) {
+                            Label("Static Fire", systemImage: "waveform.path.ecg")
+                                .font(.subheadline.bold()).frame(maxWidth: .infinity).padding(.vertical, 8)
+                        }
+                        .buttonStyle(.bordered).tint(BlueprintTheme.comYellow)
+
+                        Button(action: onLaunch) {
+                            Label("LAUNCH", systemImage: "flame.fill")
+                                .font(.subheadline.bold()).frame(maxWidth: .infinity).padding(.vertical, 8)
+                        }
+                        .buttonStyle(.borderedProminent).tint(BlueprintTheme.okGreen).foregroundStyle(.black)
+                    }
+                    .padding(.horizontal, 14).padding(.bottom, 12)
+                } else if rcsOn {
+                    HStack(spacing: 10) {
+                        steerHoldButton(icon: "rotate.left", label: "CCW", dir: -1, wide: false)
+                        VStack(spacing: 6) {
+                            rcsPadButton(icon: "arrow.up") { onRCSTranslate(0, $0 ? 1 : 0) }
+                            HStack(spacing: 6) {
+                                rcsPadButton(icon: "arrow.left") { onRCSTranslate($0 ? -1 : 0, 0) }
+                                rcsPadButton(icon: "arrow.down") { onRCSTranslate(0, $0 ? -1 : 0) }
+                                rcsPadButton(icon: "arrow.right") { onRCSTranslate($0 ? 1 : 0, 0) }
+                            }
+                        }
+                        steerHoldButton(icon: "rotate.right", label: "CW", dir: 1, wide: false)
+                    }
+                    .padding(.bottom, 10)
+                } else {
+                    HStack(spacing: 12) {
+                        steerHoldButton(icon: "arrow.counterclockwise", label: "LEFT", dir: -1, wide: true)
+                        if let sim = simulator {
+                            let gimbalDeg = sim.currentGimbalAngle * 180.0 / .pi
+                            Text(abs(gimbalDeg) > 0.1 ? String(format: "TVC %+.1f°", gimbalDeg) : (steeringHeldDir < 0 ? "◀ L" : (steeringHeldDir > 0 ? "R ▶" : "SAS")))
+                                .font(.caption2.monospaced().bold())
+                                .foregroundStyle(steeringHeldDir != 0 ? BlueprintTheme.comYellow : BlueprintTheme.textSecondary)
+                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .background(BlueprintTheme.panel.opacity(0.85))
+                                .clipShape(Capsule())
+                        }
+                        steerHoldButton(icon: "arrow.clockwise", label: "RIGHT", dir: 1, wide: true)
+                    }
+                    .padding(.horizontal, 20).padding(.bottom, 12)
+                }
             }
-            .padding(10)
-            .background(.ultraThinMaterial)
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(BlueprintTheme.panelBorder, lineWidth: 1))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .padding(.horizontal, 10)
-            .padding(.bottom, 8)
         }
     }
 
-    private func steerButton(symbol: String, label: String, value: Double, active: Bool) -> some View {
-        Image(systemName: symbol)
-            .font(.title3.bold())
-            .frame(width: 60, height: 40)
-            .background(active ? BlueprintTheme.accentCyan : BlueprintTheme.panel)
-            .foregroundStyle(active ? .black : BlueprintTheme.textPrimary)
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(active ? BlueprintTheme.accentCyan : BlueprintTheme.panelBorder, lineWidth: active ? 2 : 1)
-            )
+    private func quickActionButton(_ title: String, icon: String, color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(.caption2.bold())
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .background(color.opacity(0.88))
+                .foregroundStyle(.black)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+    }
+
+    private func steerHoldButton(icon: String, label: String, dir: Double, wide: Bool) -> some View {
+        let active = steeringHeldDir == dir
+        return HStack(spacing: 4) {
+            Image(systemName: icon)
+            Text(label).font(.caption2.bold())
+        }
+        .frame(width: wide ? 104 : 58, height: 44)
+        .background(active ? BlueprintTheme.comYellow : BlueprintTheme.panel.opacity(0.92))
+        .foregroundStyle(active ? .black : BlueprintTheme.textPrimary)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(active ? BlueprintTheme.comYellow : BlueprintTheme.panelBorder, lineWidth: active ? 2 : 1))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .onTapGesture { onRotateTap(dir) }
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    if steeringHeldDir != dir {
+                        steeringHeldDir = dir
+                        onRotateChanged(dir)
+                    }
+                }
+                .onEnded { _ in
+                    steeringHeldDir = 0
+                    onRotateChanged(0)
+                }
+        )
+    }
+
+    private func rcsPadButton(icon: String, onChanged: @escaping (Bool) -> Void) -> some View {
+        Image(systemName: icon)
+            .frame(width: 48, height: 40)
+            .background(BlueprintTheme.panel.opacity(0.92))
+            .foregroundStyle(BlueprintTheme.textPrimary)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(BlueprintTheme.panelBorder, lineWidth: 1))
             .clipShape(RoundedRectangle(cornerRadius: 10))
-            .scaleEffect(active ? 0.94 : 1.0)
-            .shadow(color: active ? BlueprintTheme.accentCyan.opacity(0.55) : .clear, radius: 8)
-            .animation(.easeOut(duration: 0.08), value: active)
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        steerReleaseTask?.cancel()
-                        steerReleaseTask = nil
-                        if steering != value {
-                            steerPressStart = Date()
-                            HapticsManager.partSnap()
-                            onChangeSteering(value)
-                        }
-                    }
-                    .onEnded { _ in
-                        let elapsed = steerPressStart.map { Date().timeIntervalSince($0) } ?? 1.0
-                        steerPressStart = nil
-                        // Quick taps deliver a crisp 0.18 s impulse so tapping visibly turns the rocket
-                        if elapsed < 0.18 {
-                            let remaining = 0.18 - elapsed
-                            steerReleaseTask = Task { @MainActor in
-                                try? await Task.sleep(for: .seconds(remaining))
-                                guard !Task.isCancelled else { return }
-                                onChangeSteering(0.0)
-                            }
-                        } else {
-                            onChangeSteering(0.0)
-                        }
+                    .onChanged { _ in onChanged(true) }
+                    .onEnded { _ in onChanged(false) }
+            )
+    }
+
+    private func fuelPercent(_ sim: OrbitalSimulator) -> Double {
+        guard sim.activeStageIndex < sim.initialStats.stages.count else { return 0 }
+        let maxF = sim.initialStats.stages[sim.activeStageIndex].fuelMass
+        return maxF > 0 ? sim.activeStageFuelRemaining / maxF : 0
+    }
+
+    private func formatDist(_ m: Double) -> String {
+        if m >= 1_000_000 { return String(format: "%.2f Mm", m / 1_000_000) }
+        if m >= 1_000 { return String(format: "%.2f km", m / 1_000) }
+        return String(format: "%.0f m", m)
+    }
+
+    private func formatWarp(_ w: Double) -> String {
+        if w < 1 { return String(format: "%.2gx", w) }
+        if w >= 1000 { return "\(Int(w / 1000))kx" }
+        return "\(Int(w))x"
+    }
+}
+
+private struct VerticalThrottleSlider: View {
+    @Binding var value: Double
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(BlueprintTheme.panel.opacity(0.9))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(BlueprintTheme.panelBorder, lineWidth: 1))
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(LinearGradient(colors: [.orange, .yellow], startPoint: .bottom, endPoint: .top))
+                    .frame(height: max(6, geo.size.height * CGFloat(value)))
+                    .padding(3)
+            }
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { g in
+                        let norm = 1.0 - Double(g.location.y / max(1, geo.size.height))
+                        value = max(0, min(1, norm))
                     }
             )
-            .accessibilityLabel(label)
-    }
-
-    private func telemetryPill(_ label: String, _ value: String, spokenLabel: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(label)
-                .font(.system(size: 9, weight: .bold, design: .monospaced))
-                .foregroundStyle(BlueprintTheme.textSecondary)
-            Text(value)
-                .font(.caption.monospaced().bold())
-                .foregroundStyle(BlueprintTheme.textPrimary)
         }
-        .padding(.horizontal, 7)
-        .padding(.vertical, 4)
-        .background(BlueprintTheme.panel.opacity(0.9))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(spokenLabel) \(value)")
-    }
-
-    private func formatAltitude(_ meters: Double) -> String {
-        meters >= 1000 ? String(format: "%.2f km", meters / 1000.0) : "\(Int(meters)) m"
     }
 }

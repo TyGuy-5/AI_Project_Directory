@@ -11,7 +11,7 @@ public enum StatsCalculator {
 
         for (index, placed) in design.parts.enumerated() {
             let def = catalog.part(id: placed.partId)
-            if def?.category == .decoupler {
+            if def?.isDecoupler == true {
                 if !topDownGroups[topDownGroups.count - 1].isEmpty {
                     topDownGroups.append([index])
                 } else {
@@ -26,8 +26,60 @@ public enum StatsCalculator {
         return topDownGroups.reversed()
     }
 
+    /// SFS SolarSystem overload supporting all 13 celestial bodies and Normal/Hard difficulty scaling.
     public static func calculate(
         design: RocketDesign,
+        body: CelestialBodySpec,
+        catalog: PartCatalog,
+        difficulty: DifficultyMode = .normal
+    ) -> RocketStats {
+        let compatBody: CelestialBody = {
+            switch body.id {
+            case .moon: return .moon
+            case .mars: return .mars
+            default: return .earth
+            }
+        }()
+        let env = SimulationEnvironment(
+            body: compatBody,
+            windSpeed: 0,
+            airDensityMultiplier: 1.0,
+            randomFailuresEnabled: false,
+            orbitalMode: true
+        )
+        return calculateInternal(
+            design: design,
+            gravity: body.surfaceGravity,
+            rho0: body.airDensity(atAltitude: 0, difficulty: difficulty),
+            bodyName: body.name,
+            hasAtmosphere: body.baseAirDensity > 0,
+            environment: env,
+            catalog: catalog
+        )
+    }
+
+    public static func calculate(
+        design: RocketDesign,
+        environment: SimulationEnvironment,
+        catalog: PartCatalog
+    ) -> RocketStats {
+        calculateInternal(
+            design: design,
+            gravity: environment.body.gravity,
+            rho0: environment.airDensity(atAltitude: 0),
+            bodyName: environment.body.displayName,
+            hasAtmosphere: environment.body.baseAirDensity > 0,
+            environment: environment,
+            catalog: catalog
+        )
+    }
+
+    private static func calculateInternal(
+        design: RocketDesign,
+        gravity: Double,
+        rho0: Double,
+        bodyName: String,
+        hasAtmosphere: Bool,
         environment: SimulationEnvironment,
         catalog: PartCatalog
     ) -> RocketStats {
@@ -66,19 +118,21 @@ public enum StatsCalculator {
             let currentItems = currentIndices.compactMap { idx in resolved.first { $0.index == idx } }
 
             let stageDry = currentItems.reduce(0.0) { $0 + partDryMass($1.placed, $1.def) }
-            let stageFuel = currentItems.reduce(0.0) { $0 + $1.def.fuelMass }
-            let stageThrust = currentItems.reduce(0.0) { $0 + $1.def.thrust }
+            let stageFuel = currentItems.reduce(0.0) { $0 + $1.def.fuelMass * $1.placed.fuelFillPercent }
+            let stageThrust = currentItems.reduce(0.0) { sum, item in
+                guard item.def.thrust > 0, !item.def.isRCS, item.placed.engineEnabled else { return sum }
+                return sum + item.def.thrust
+            }
             let massFlow = currentItems.reduce(0.0) { sum, item in
-                guard item.def.thrust > 0, item.def.isp > 0 else { return sum }
+                guard item.def.thrust > 0, !item.def.isRCS, item.placed.engineEnabled, item.def.isp > 0 else { return sum }
                 return sum + item.def.thrust / (item.def.isp * g0)
             }
             let effectiveIsp = massFlow > 0 ? stageThrust / (massFlow * g0) : 0
             let burnTime = massFlow > 0 ? stageFuel / massFlow : 0
 
-            // Upper stack mass carried by this stage (all stages with index >= stageIdx)
             let carriedIndices = groups[stageIdx...].flatMap { $0 }
             let carriedItems = carriedIndices.compactMap { idx in resolved.first { $0.index == idx } }
-            let startMass = carriedItems.reduce(0.0) { $0 + partDryMass($1.placed, $1.def) + $1.def.fuelMass }
+            let startMass = carriedItems.reduce(0.0) { $0 + partDryMass($1.placed, $1.def) + $1.def.fuelMass * $1.placed.fuelFillPercent }
             let endMass = max(1.0, startMass - stageFuel)
 
             let dv: Double
@@ -89,7 +143,7 @@ public enum StatsCalculator {
             }
             totalDeltaV += dv
 
-            let stageWeight = startMass * environment.body.gravity
+            let stageWeight = startMass * gravity
             let twr = stageWeight > 0 ? stageThrust / stageWeight : 0
 
             stageSummaries.append(StageSummary(
@@ -114,22 +168,22 @@ public enum StatsCalculator {
         let topStageItems = resolved.filter { topStageIndices.contains($0.index) }
         let recoveryDryMass = topStageItems.reduce(0.0) { $0 + partDryMass($1.placed, $1.def) }
         let largestChuteArea = topStageItems.map(\.def.chuteDragArea).max() ?? 0
-        let rho0 = environment.airDensity(atAltitude: 0)
         let estimatedLandingSpeed: Double?
         if largestChuteArea > 0 && rho0 > 0 && recoveryDryMass > 0 {
-            estimatedLandingSpeed = sqrt((2.0 * recoveryDryMass * environment.body.gravity) / (rho0 * largestChuteArea))
+            estimatedLandingSpeed = sqrt((2.0 * recoveryDryMass * gravity) / (rho0 * largestChuteArea))
         } else {
             estimatedLandingSpeed = nil
         }
 
         let totalControlTorque = resolved.reduce(0.0) { $0 + $1.def.controlTorque }
         let totalRCSTorque = resolved.reduce(0.0) { sum, item in
-            guard item.def.rcsTorque > 0 else { return sum }
+            guard item.def.isRCS else { return sum }
+            let base = max(item.def.rcsTorque, 1200.0)
             let count = item.def.id == "rcs_block" ? Double(max(2, item.placed.symmetry)) : 1.0
-            return sum + item.def.rcsTorque * count
+            return sum + base * count
         }
         let landingBonus = resolved.map(\.def.safeLandingBonus).max() ?? 0
-        let safeLandingLimit = 12.0 + landingBonus
+        let safeLandingLimit = resolved.contains(where: { $0.def.isRoverWheel }) ? 60.0 : (12.0 + landingBonus)
         let maxHeatTolerance = max(1600.0, resolved.map(\.def.heatTolerance).max() ?? 0)
 
         let warnings = buildWarnings(
@@ -138,7 +192,9 @@ public enum StatsCalculator {
             aero: aero,
             launchTWR: launchTWR,
             estimatedLandingSpeed: estimatedLandingSpeed,
-            environment: environment
+            bodyName: bodyName,
+            hasAtmosphere: hasAtmosphere,
+            rho0: rho0
         )
 
         return RocketStats(
@@ -192,7 +248,7 @@ public enum StatsCalculator {
     }
 
     public static func partDryMass(_ placed: PlacedPart, _ def: PartDefinition) -> Double {
-        if def.category == .fin || def.id == "rcs_block" {
+        if def.finSpan > 0 || def.id == "rcs_block" {
             return def.dryMass * Double(max(2, placed.symmetry))
         }
         return def.dryMass
@@ -228,7 +284,8 @@ public enum StatsCalculator {
         resolved: [(index: Int, placed: PlacedPart, def: PartDefinition)],
         fuelScaleByIndex: [Int: Double]? = nil
     ) -> AeroProperties {
-        let refDiameter = resolved.map(\.def.diameter).max() ?? 1.0
+        let centerlineDiameter = resolved.filter { $0.placed.gridX == 0 }.map(\.def.diameter).max()
+        let refDiameter = centerlineDiameter ?? resolved.map(\.def.diameter).max() ?? 1.0
         let radius = refDiameter * 0.5
 
         var cursorY = 0.0
@@ -243,20 +300,25 @@ public enum StatsCalculator {
         var sumCnX = 0.0
         var axialCd = 0.0
 
-        // Track item centers for moment of inertia
         var partCentroids: [(mass: Double, y: Double, x: Double, h: Double)] = []
 
         for item in resolved {
             let def = item.def
             let h = def.height
-            // In the 3D builder +offsetY moves a part UP toward the nose (-cursorY)
-            let leadingEdge = cursorY - item.placed.offsetY
+            let isSideMounted = item.placed.gridX != 0
+            // Centerline parts advance the stack cursor; side-mounted parts sit at gridY*0.5.
+            let leadingEdge: Double
+            if isSideMounted {
+                leadingEdge = max(0, Double(item.placed.gridY) * 0.5) - item.placed.offsetY
+            } else {
+                leadingEdge = cursorY - item.placed.offsetY
+            }
             let center = leadingEdge + h * 0.5
-            let latX = item.placed.offsetX
+            let latX = item.placed.offsetX + Double(item.placed.gridX) * 0.5
             let latDist = hypot(item.placed.offsetX, item.placed.offsetZ)
 
             let dMass = partDryMass(item.placed, def)
-            let fuelFactor = fuelScaleByIndex?[item.index] ?? 1.0
+            let fuelFactor = fuelScaleByIndex?[item.index] ?? item.placed.fuelFillPercent
             let fMass = def.fuelMass * max(0, min(1, fuelFactor))
             let totalPartMass = dMass + fMass
 
@@ -268,17 +330,16 @@ public enum StatsCalculator {
             lateralMomentX += totalPartMass * latX
             partCentroids.append((totalPartMass, center, latX, h))
 
-            // Base drag + parasitic drag penalty if part protrudes laterally off the stack
             let protrusionDrag = latDist > refDiameter * 0.15 ? min(0.65, (latDist / refDiameter) * 0.32) : 0
             axialCd += def.dragCoeff + protrusionDrag
 
-            // Barrowman aerodynamic lifting surfaces (nose cones and capsules)
-            if def.category == .nose || (def.category == .command && def.cnAlpha > 0) {
+            // Barrowman aerodynamic lifting surfaces (nose cones, capsules, fairings)
+            if def.category == .nose || (def.isCommand && def.cnAlpha > 0) || def.isFairing {
                 let cn = max(def.cnAlpha, 2.0)
                 let xcp = leadingEdge + def.cpRatio * h
                 sumCnAlpha += cn
                 sumCnX += cn * xcp
-            } else if def.category == .fin {
+            } else if def.finSpan > 0 {
                 let nFins = Double(max(2, item.placed.symmetry))
                 let s = def.finSpan
                 let cr = def.finRootChord
@@ -289,7 +350,6 @@ public enum StatsCalculator {
                 let denom = 1.0 + sqrt(1.0 + pow((2.0 * lf) / max(0.01, cr + ct), 2.0))
                 let cnFins = kfb * (4.0 * nFins * pow(s / refDiameter, 2.0)) / denom
 
-                // Barrowman fin CP location relative to fin leading edge
                 let xRootToMid = (cr - ct) * 0.5
                 let term1 = (xRootToMid / 3.0) * ((cr + 2.0 * ct) / max(0.01, cr + ct))
                 let term2 = (1.0 / 6.0) * (cr + ct - (cr * ct) / max(0.01, cr + ct))
@@ -299,22 +359,23 @@ public enum StatsCalculator {
                 sumCnX += cnFins * xcp
             }
 
-            cursorY += h
+            if !isSideMounted {
+                cursorY += h
+            }
         }
 
-        // If rocket has no nose cone, give the blunt top face a baseline aerodynamic CP near front
         if sumCnAlpha < 0.01 {
             sumCnAlpha = 2.0
-            sumCnX = 2.0 * min(0.5, cursorY * 0.25)
+            sumCnX = 2.0 * min(0.5, max(1.0, cursorY) * 0.25)
             axialCd += 0.55
         }
 
-        let cgWet = wetMass > 0 ? wetMoment / wetMass : cursorY * 0.5
-        let cgDry = dryMass > 0 ? dryMoment / dryMass : cursorY * 0.5
+        let totalHeight = max(1.0, cursorY)
+        let cgWet = wetMass > 0 ? wetMoment / wetMass : totalHeight * 0.5
+        let cgDry = dryMass > 0 ? dryMoment / dryMass : totalHeight * 0.5
         let cgLateralX = wetMass > 0 ? lateralMomentX / wetMass : 0
         let cp = sumCnX / sumCnAlpha
 
-        // Moment of inertia about pitch axis through CG (includes lateral X offset via parallel axis theorem)
         let inertia = max(50.0, partCentroids.reduce(0.0) { acc, p in
             let distY = p.y - cgWet
             let distX = p.x - cgLateralX
@@ -325,7 +386,7 @@ public enum StatsCalculator {
             wetMass: wetMass,
             dryMass: dryMass,
             fuelMass: fuelMass,
-            totalHeight: cursorY,
+            totalHeight: totalHeight,
             referenceDiameter: refDiameter,
             cgWet: cgWet,
             cgDry: cgDry,
@@ -343,7 +404,9 @@ public enum StatsCalculator {
         aero: AeroProperties,
         launchTWR: Double,
         estimatedLandingSpeed: Double?,
-        environment: SimulationEnvironment
+        bodyName: String,
+        hasAtmosphere: Bool,
+        rho0: Double
     ) -> [PreflightWarning] {
         var warnings: [PreflightWarning] = []
 
@@ -351,13 +414,13 @@ public enum StatsCalculator {
             warnings.append(PreflightWarning(
                 id: "no_engine", severity: .critical,
                 title: "No Launch Engine",
-                detail: "Stage 1 needs an engine at the bottom of the stack."
+                detail: "Stage 1 needs an armed engine at the bottom of the stack."
             ))
         } else if launchTWR < 1.0 {
             warnings.append(PreflightWarning(
                 id: "low_twr", severity: .critical,
                 title: "Too Heavy to Lift Off",
-                detail: String(format: "TWR is %.2f on %@. Needs > 1.0 to leave the pad.", launchTWR, environment.body.displayName)
+                detail: String(format: "TWR is %.2f on %@. Needs > 1.0 to leave the pad.", launchTWR, bodyName)
             ))
         } else if launchTWR < 1.25 {
             warnings.append(PreflightWarning(
@@ -375,12 +438,12 @@ public enum StatsCalculator {
             ))
         }
 
-        if environment.airDensity(atAltitude: 0) > 0.05 {
+        if hasAtmosphere && rho0 > 0.05 {
             if aero.marginWetCalibers < 0.0 {
                 warnings.append(PreflightWarning(
                     id: "unstable", severity: .critical,
                     title: "Aerodynamically Unstable",
-                    detail: String(format: "Stability margin is %.2f cal (CP ahead of CoM). Rocket will tumble.", aero.marginWetCalibers)
+                    detail: String(format: "Stability margin is %.2f cal (CP ahead of CoM). Add tail fins.", aero.marginWetCalibers)
                 ))
             } else if aero.marginWetCalibers < 0.5 {
                 warnings.append(PreflightWarning(
@@ -397,8 +460,8 @@ public enum StatsCalculator {
             }
         }
 
-        let hasChute = resolved.contains { $0.def.category == .chute }
-        if !hasChute && environment.body == .earth {
+        let hasChute = resolved.contains { $0.def.chuteDragArea > 0 }
+        if !hasChute && hasAtmosphere && rho0 > 0.5 {
             warnings.append(PreflightWarning(
                 id: "no_chute", severity: .caution,
                 title: "No Parachute",
@@ -412,8 +475,8 @@ public enum StatsCalculator {
             ))
         }
 
-        let firstCat = resolved.first?.def.category
-        if firstCat != .nose && firstCat != .command {
+        let firstDef = resolved.first?.def
+        if firstDef?.category != .nose && firstDef?.isCommand != true && firstDef?.chuteDragArea == 0 {
             warnings.append(PreflightWarning(
                 id: "no_nose", severity: .info,
                 title: "Missing Nose Cone / Pod",
@@ -421,20 +484,16 @@ public enum StatsCalculator {
             ))
         }
 
-        // --- Structural & Design Logic Checks ---
-
-        // 1. Multiple nose cones
-        let noseCount = resolved.filter { $0.def.category == .nose || $0.def.id == "pod_capsule" }.count
+        let noseCount = resolved.filter { $0.def.category == .nose || $0.def.id == "pod_capsule" || $0.def.id == "capsule_mk1" }.count
         if noseCount > 1 {
             warnings.append(PreflightWarning(
                 id: "duplicate_nose", severity: .caution,
                 title: "Multiple Nose Cones",
-                detail: "Found \(noseCount) nose cones. Extra noses add dead mass and drag."
+                detail: "Found \(noseCount) nose cones/capsules. Extra noses add dead mass and drag."
             ))
         }
 
-        // 2. Orphan decoupler at top or bottom of stack
-        if resolved.first?.def.category == .decoupler || resolved.last?.def.category == .decoupler {
+        if resolved.first?.def.isDecoupler == true || resolved.last?.def.isDecoupler == true {
             warnings.append(PreflightWarning(
                 id: "orphan_decoupler", severity: .caution,
                 title: "Orphan Decoupler",
@@ -442,10 +501,9 @@ public enum StatsCalculator {
             ))
         }
 
-        // 3. Parachute buried in a lower stage (dropped before recovery)
         if hasChute && stages.count > 1 {
             let topStageIndices = Set(stages.last?.partIndices ?? [])
-            let topHasChute = resolved.contains { topStageIndices.contains($0.index) && $0.def.category == .chute }
+            let topHasChute = resolved.contains { topStageIndices.contains($0.index) && $0.def.chuteDragArea > 0 }
             if !topHasChute {
                 warnings.append(PreflightWarning(
                     id: "buried_chute", severity: .critical,
@@ -455,7 +513,6 @@ public enum StatsCalculator {
             }
         }
 
-        // 4. Per-stage fuel/engine pairing & inverted engine order
         for stage in stages {
             let stageItems = stage.partIndices.compactMap { idx in resolved.first { $0.index == idx } }
             let hasEngine = stageItems.contains { $0.def.category == .engine }
@@ -474,8 +531,9 @@ public enum StatsCalculator {
                     detail: "Stage \(stage.stageNumber) carries a tank with no engine."
                 ))
             }
-            if let firstEnginePos = stageItems.firstIndex(where: { $0.def.category == .engine }),
-               let lastTankPos = stageItems.lastIndex(where: { $0.def.category == .tank }),
+            let centerlineItems = stageItems.filter { $0.placed.gridX == 0 }
+            if let firstEnginePos = centerlineItems.firstIndex(where: { $0.def.category == .engine }),
+               let lastTankPos = centerlineItems.lastIndex(where: { $0.def.category == .tank }),
                firstEnginePos < lastTankPos {
                 warnings.append(PreflightWarning(
                     id: "engine_above_tank_\(stage.stageNumber)", severity: .caution,
@@ -485,7 +543,7 @@ public enum StatsCalculator {
             }
         }
 
-        // 5. 3D XYZ structural checks (floating parts & off-axis engine torque)
+        // Only flag 3D offset detachment (intentional 2D gridX mounts for RCS/legs/SRBs/solar are expected)
         let detachedParts = resolved.filter { item in
             hypot(item.placed.offsetX, item.placed.offsetZ) > aero.referenceDiameter * 0.75
                 || abs(item.placed.offsetY) > 0.45
@@ -499,7 +557,7 @@ public enum StatsCalculator {
         }
 
         let offAxisEngines = resolved.filter { item in
-            item.def.category == .engine && hypot(item.placed.offsetX, item.placed.offsetZ) > 0.08
+            item.def.category == .engine && item.placed.gridX == 0 && hypot(item.placed.offsetX, item.placed.offsetZ) > 0.08
         }
         if !offAxisEngines.isEmpty {
             warnings.append(PreflightWarning(

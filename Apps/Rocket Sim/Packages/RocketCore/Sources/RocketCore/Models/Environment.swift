@@ -64,6 +64,14 @@ public enum CelestialBody: String, Codable, CaseIterable, Identifiable, Sendable
     public var mu: Double {
         gravity * planetRadius * planetRadius
     }
+
+    public var bodyID: CelestialBodyID {
+        switch self {
+        case .earth: return .earth
+        case .mars: return .mars
+        case .moon: return .moon
+        }
+    }
 }
 
 public struct SimulationEnvironment: Codable, Hashable, Sendable {

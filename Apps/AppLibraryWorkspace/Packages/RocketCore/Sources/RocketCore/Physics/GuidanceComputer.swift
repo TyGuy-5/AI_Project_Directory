@@ -120,4 +120,81 @@ public enum GuidanceComputer {
             sim.setThrottle(1.0)
         }
     }
+
+    // MARK: - OrbitalSimulator Overloads (SFS 2D Solar System)
+
+    public static func compute(for sim: OrbitalSimulator) -> GuidanceSolution {
+        let body = sim.currentBody
+        let mu = body.mu(for: sim.difficulty)
+        let rPlanet = body.radius(for: sim.difficulty)
+        let mass = max(1.0, sim.currentMass)
+
+        let stageIdx = min(sim.activeStageIndex, max(0, sim.initialStats.stages.count - 1))
+        let stage = sim.initialStats.stages.indices.contains(stageIdx) ? sim.initialStats.stages[stageIdx] : nil
+        let thrust = stage?.thrust ?? 0
+        let isp = stage?.effectiveIsp ?? 0
+        let ve = isp * StatsCalculator.g0
+
+        let apAlt = max(0, sim.currentOrbit.apoapsisAltitude.isFinite ? sim.currentOrbit.apoapsisAltitude : sim.altitude)
+        let rAp = rPlanet + apAlt
+        let vCirc = sqrt(mu / max(1.0, rAp))
+        let a = sim.currentOrbit.semiMajorAxis
+        let vAtAp: Double
+        if !sim.currentOrbit.isEscape && a > 0 {
+            vAtAp = sqrt(max(0.0, mu * (2.0 / rAp - 1.0 / a)))
+        } else {
+            vAtAp = sim.localHorizontalSpeed
+        }
+        let dvCirc = max(0.0, vCirc - vAtAp)
+        let burnSec = (thrust > 1.0 && ve > 1.0 && dvCirc > 0.1)
+            ? (mass * ve / thrust) * (1.0 - exp(-dvCirc / ve))
+            : 0
+
+        let rNow = max(1.0, hypot(sim.px, sim.py))
+        let gLocal = mu / (rNow * rNow)
+        let netUpAccel = (thrust / mass) - gLocal
+        let vDown = -sim.localVerticalSpeed
+        let burnAlt: Double?
+        let margin: Double?
+        if vDown > 2.0 && netUpAccel > 0.25 && sim.activeStageFuelRemaining > 0.1 {
+            let hReq = (vDown * vDown) / (2.0 * netUpAccel) * 1.08
+            burnAlt = hReq
+            margin = sim.altitude - hReq
+        } else {
+            burnAlt = nil
+            margin = nil
+        }
+
+        return GuidanceSolution(
+            circularizeDeltaV: dvCirc,
+            circularizeBurnSec: burnSec,
+            suicideBurnAltM: burnAlt,
+            suicideBurnMarginM: margin,
+            maxVerticalAccel: netUpAccel
+        )
+    }
+
+    public static func stepAutopilot(sim: OrbitalSimulator, config: AutopilotConfig) {
+        guard config.enabled, !sim.isFinished else { return }
+        if config.autoStage && sim.activeStageFuelRemaining <= 0.1 && sim.canStage {
+            _ = sim.triggerStageSeparation()
+        }
+        if sim.currentOrbit.isStableOrbit {
+            sim.controls.throttle = 0.0
+            sim.controls.rotateInput = 0.0
+            return
+        }
+        let targetPitch: Double = sim.recommendedGravityTurnDeg
+        let errDeg = targetPitch - sim.pitchFromVerticalDeg
+        let cmd = max(-1.0, min(1.0, errDeg * 0.08 - sim.angularVelocity * 1.5))
+        sim.controls.rotateInput = cmd
+
+        if sim.currentOrbit.apoapsisAltitude >= config.targetOrbitAltM &&
+            sim.altitude < config.targetOrbitAltM * 0.88 &&
+            sim.localVerticalSpeed > 5.0 {
+            sim.controls.throttle = 0.0
+        } else {
+            sim.controls.throttle = 1.0
+        }
+    }
 }

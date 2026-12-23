@@ -2,7 +2,7 @@ import Foundation
 
 public struct Mission: Codable, Identifiable, Hashable, Sendable {
     public enum Difficulty: String, Codable, Sendable {
-        case easy, medium, hard, expert
+        case easy, medium, hard, expert, orbital
     }
 
     public let id: String
@@ -10,6 +10,7 @@ public struct Mission: Codable, Identifiable, Hashable, Sendable {
     public let difficulty: Difficulty
     public let summary: String
     public let body: CelestialBody
+    public let bodyId: CelestialBodyID
     public let windSpeed: Double
     public let minApogee: Double
     public let maxApogee: Double?
@@ -24,6 +25,9 @@ public struct Mission: Codable, Identifiable, Hashable, Sendable {
     public let requireOrbit: Bool
     public let minPeriapsis: Double?
     public let forbidParachute: Bool
+    public let requireDocking: Bool
+    public let requireReentrySurvival: Bool
+    public let requireMoonLanding: Bool
 
     public init(
         id: String,
@@ -31,6 +35,7 @@ public struct Mission: Codable, Identifiable, Hashable, Sendable {
         difficulty: Difficulty,
         summary: String,
         body: CelestialBody,
+        bodyId: CelestialBodyID? = nil,
         windSpeed: Double,
         minApogee: Double,
         maxApogee: Double? = nil,
@@ -43,13 +48,17 @@ public struct Mission: Codable, Identifiable, Hashable, Sendable {
         orbitalMode: Bool = false,
         requireOrbit: Bool = false,
         minPeriapsis: Double? = nil,
-        forbidParachute: Bool = false
+        forbidParachute: Bool = false,
+        requireDocking: Bool = false,
+        requireReentrySurvival: Bool = false,
+        requireMoonLanding: Bool = false
     ) {
         self.id = id
         self.title = title
         self.difficulty = difficulty
         self.summary = summary
         self.body = body
+        self.bodyId = bodyId ?? body.bodyID
         self.windSpeed = windSpeed
         self.minApogee = minApogee
         self.maxApogee = maxApogee
@@ -63,6 +72,9 @@ public struct Mission: Codable, Identifiable, Hashable, Sendable {
         self.requireOrbit = requireOrbit
         self.minPeriapsis = minPeriapsis
         self.forbidParachute = forbidParachute
+        self.requireDocking = requireDocking
+        self.requireReentrySurvival = requireReentrySurvival
+        self.requireMoonLanding = requireMoonLanding
     }
 
     public init(from decoder: Decoder) throws {
@@ -71,9 +83,24 @@ public struct Mission: Codable, Identifiable, Hashable, Sendable {
         title = try c.decode(String.self, forKey: .title)
         difficulty = try c.decode(Difficulty.self, forKey: .difficulty)
         summary = try c.decode(String.self, forKey: .summary)
-        body = try c.decode(CelestialBody.self, forKey: .body)
-        windSpeed = try c.decode(Double.self, forKey: .windSpeed)
-        minApogee = try c.decode(Double.self, forKey: .minApogee)
+        let decodedBodyId = try c.decodeIfPresent(CelestialBodyID.self, forKey: .bodyId)
+        let decodedBody = try c.decodeIfPresent(CelestialBody.self, forKey: .body)
+        if let decodedBodyId {
+            bodyId = decodedBodyId
+            switch decodedBodyId {
+            case .moon: body = .moon
+            case .mars: body = .mars
+            default: body = decodedBody ?? .earth
+            }
+        } else if let decodedBody {
+            body = decodedBody
+            bodyId = decodedBody.bodyID
+        } else {
+            body = .earth
+            bodyId = .earth
+        }
+        windSpeed = try c.decodeIfPresent(Double.self, forKey: .windSpeed) ?? 0
+        minApogee = try c.decodeIfPresent(Double.self, forKey: .minApogee) ?? 0
         maxApogee = try c.decodeIfPresent(Double.self, forKey: .maxApogee)
         requireSafeLanding = try c.decodeIfPresent(Bool.self, forKey: .requireSafeLanding) ?? false
         maxLandingSpeed = try c.decodeIfPresent(Double.self, forKey: .maxLandingSpeed)
@@ -85,6 +112,9 @@ public struct Mission: Codable, Identifiable, Hashable, Sendable {
         requireOrbit = try c.decodeIfPresent(Bool.self, forKey: .requireOrbit) ?? false
         minPeriapsis = try c.decodeIfPresent(Double.self, forKey: .minPeriapsis)
         forbidParachute = try c.decodeIfPresent(Bool.self, forKey: .forbidParachute) ?? false
+        requireDocking = try c.decodeIfPresent(Bool.self, forKey: .requireDocking) ?? false
+        requireReentrySurvival = try c.decodeIfPresent(Bool.self, forKey: .requireReentrySurvival) ?? false
+        requireMoonLanding = try c.decodeIfPresent(Bool.self, forKey: .requireMoonLanding) ?? false
     }
 
     public var environment: SimulationEnvironment {
@@ -165,6 +195,32 @@ public struct Mission: Codable, Identifiable, Hashable, Sendable {
                 label: "Powered landing (no chute)",
                 passed: !usedChute,
                 actual: usedChute ? "Chute deployed" : "Propulsive only"
+            ))
+        }
+
+        if requireDocking {
+            checks.append(MissionCheck(
+                label: "Dock with Orbital Station",
+                passed: record.dockedWithTarget,
+                actual: record.dockedWithTarget ? "Docked" : "Not Docked"
+            ))
+        }
+
+        if requireReentrySurvival {
+            let ok = record.milestonesEarned.contains { $0.kind == .survivedReentry }
+            checks.append(MissionCheck(
+                label: "Survive Reentry Plasma",
+                passed: ok,
+                actual: String(format: "%.0f °C", record.maxTempC)
+            ))
+        }
+
+        if requireMoonLanding {
+            let ok = record.milestonesEarned.contains { $0.bodyId == .moon && $0.kind == .landedSafely }
+            checks.append(MissionCheck(
+                label: "Land Safely on Moon",
+                passed: ok,
+                actual: ok ? "Landed" : "Pending"
             ))
         }
 

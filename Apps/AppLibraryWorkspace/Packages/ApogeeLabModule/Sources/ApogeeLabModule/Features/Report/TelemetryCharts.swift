@@ -18,6 +18,9 @@ struct TelemetryCharts: View {
             chartCard(title: "Acceleration (G)", color: BlueprintTheme.okGreen) { frame in
                 frame.accelerationG
             }
+            chartCard(title: "Reentry Temp (°C)", color: BlueprintTheme.cpRed) { frame in
+                frame.heatTempC
+            }
         }
     }
 

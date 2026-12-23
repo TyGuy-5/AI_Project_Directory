@@ -67,7 +67,7 @@ struct SavedDesignsSheet: View {
                 }
 
                 Section("Preset Rockets") {
-                    ForEach([RocketDesign.orbitalFalcon, .lunarLander, .twoStageExplorer, .starterHopper], id: \.name) { preset in
+                    ForEach([RocketDesign.sfsTwoStageOrbital, .sfsMoonLander, .orbitalFalcon, .lunarLander, .twoStageExplorer, .starterHopper], id: \.name) { preset in
                         let stats = StatsCalculator.calculate(
                             design: preset,
                             environment: appState.environment,

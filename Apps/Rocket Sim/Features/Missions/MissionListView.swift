@@ -39,6 +39,25 @@ struct MissionListView: View {
                     }
                     .buttonStyle(.plain)
 
+                    // Solar System Milestones Card
+                    if !appState.achievedMilestones.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("EARNED MILESTONES (\(appState.achievedMilestones.count))")
+                                .font(.caption2.monospaced().bold())
+                                .foregroundStyle(BlueprintTheme.okGreen)
+                            ForEach(appState.achievedMilestones.prefix(6)) { m in
+                                HStack {
+                                    Image(systemName: "star.fill").font(.caption2).foregroundStyle(BlueprintTheme.comYellow)
+                                    Text("\(appState.solarSystem.body(m.bodyId).name): \(m.kind.rawValue)")
+                                        .font(.caption2)
+                                        .foregroundStyle(BlueprintTheme.textPrimary)
+                                    Spacer()
+                                }
+                            }
+                        }
+                        .blueprintCard()
+                    }
+
                     // Progressive Missions
                     ForEach(appState.missions) { mission in
                         let progress = completedLookup[mission.id]
@@ -72,10 +91,18 @@ struct MissionListView: View {
                                         Text("ORBIT")
                                             .font(.caption2.monospaced().bold())
                                             .foregroundStyle(BlueprintTheme.comYellow)
-                                    } else if let maxApogee = mission.maxApogee {
-                                        Text("Apogee \(Int(mission.minApogee / 1000))–\(Int(maxApogee / 1000)) km")
-                                    } else {
-                                        Text("Apogee ≥ \(Int(mission.minApogee)) m")
+                                    }
+                                    if mission.requireDocking {
+                                        Text("DOCK")
+                                            .foregroundStyle(BlueprintTheme.okGreen)
+                                    }
+                                    if mission.requireReentrySurvival {
+                                        Text("REENTRY")
+                                            .foregroundStyle(BlueprintTheme.cpRed)
+                                    }
+                                    if mission.requireMoonLanding {
+                                        Text("MOON LAND")
+                                            .foregroundStyle(BlueprintTheme.comYellow)
                                     }
                                     if mission.forbidParachute {
                                         Text("NO CHUTE")
@@ -121,6 +148,7 @@ struct MissionListView: View {
             case .medium: return BlueprintTheme.accentCyan
             case .hard: return BlueprintTheme.warnAmber
             case .expert: return BlueprintTheme.cpRed
+            case .orbital: return BlueprintTheme.accentCyan
             }
         }()
         return Text(diff.rawValue.uppercased())

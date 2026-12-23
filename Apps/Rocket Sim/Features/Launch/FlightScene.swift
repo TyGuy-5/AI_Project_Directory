@@ -2,375 +2,406 @@ import SpriteKit
 import UIKit
 import RocketCore
 
-/// Pure visual renderer of RocketSimulator state (with SFS-style Flight View + Orbital Map View).
+/// Dual-mode SpriteKit renderer for OrbitalSimulator:
+/// - Physics View: rocket-centered, curved planetary horizon, burn marks, reentry plasma, RCS puffs, nearby station
+/// - Map View: Keplerian orbit conic, AP/PE, SOI ring, Apogee Station, satellites, Hohmann transfer window
 final class FlightScene: SKScene {
-    private let worldNode = SKNode()
-    private let mapNode = SKNode()
+    // Physics view nodes
+    private let physicsRoot = SKNode()
     private let starsNode = SKNode()
+    private let planetHorizonNode = SKShapeNode()
+    private let atmoHorizonNode = SKShapeNode()
+    private let padTowerNode = SKShapeNode()
+    private let ghostTrailNode = SKShapeNode()
+    private let trailNode = SKShapeNode()
+    private let nearbyVesselNode = SKNode()
     private let rocketNode = SKNode()
     private let rocketBodyNode = SKNode()
+    private let burnOverlayNode = SKShapeNode()
     private let flameNode = SKShapeNode()
     private let flameCoreNode = SKShapeNode()
     private let machConeNode = SKShapeNode()
-    private let reentryGlowNode = SKShapeNode()
+    private let plasmaGlowNode = SKShapeNode()
     private let chuteNode = SKNode()
-    private let apogeeMarkerNode = SKNode()
-    private let groundNode = SKShapeNode()
-    private let horizonGlowNode = SKShapeNode()
-    private let padTowerNode = SKShapeNode()
-    private let trailNode = SKShapeNode()
-    private let ghostTrailNode = SKShapeNode()
-    private let altitudeMarkersNode = SKNode()
-    private let cameraNode = SKCameraNode()
+    private let physicsCamera = SKCameraNode()
 
-    // Orbital Map View nodes
+    // Map view nodes
+    private let mapRoot = SKNode()
+    private let mapSOIRing = SKShapeNode()
+    private let mapAtmoRing = SKShapeNode()
     private let mapPlanetNode = SKShapeNode()
-    private let mapAtmoNode = SKShapeNode()
-    private let mapPadPinNode = SKShapeNode()
-    private let mapOrbitPathNode = SKShapeNode()
-    private let mapRocketNode = SKShapeNode()
-    private let mapVelocityLineNode = SKShapeNode()
+    private let mapPadDot = SKShapeNode(circleOfRadius: 4)
+    private let mapSatellitesNode = SKNode()
+    private let mapTargetOrbitPath = SKShapeNode()
+    private let mapOrbitPath = SKShapeNode()
+    private let mapRocketDot = SKShapeNode()
+    private let mapTargetDot = SKShapeNode(circleOfRadius: 6)
+    private let mapTransferMarker = SKShapeNode(circleOfRadius: 7)
     private let mapApLabel = SKLabelNode(fontNamed: "Menlo-Bold")
     private let mapPeLabel = SKLabelNode(fontNamed: "Menlo-Bold")
+    private let mapTargetLabel = SKLabelNode(fontNamed: "Menlo-Bold")
+    private let mapTransferLabel = SKLabelNode(fontNamed: "Menlo-Bold")
 
     private var catalog: PartCatalog = .default
-    private var lastRenderedPartIndices: [Int] = []
+    private var lastActiveParts: [Int] = []
     private var lastLegsDeployed = false
     private var lastSolarDeployed = false
+    private var lastFairingJettisoned = false
     private var lastChuteIsMain: Bool?
     private var trailPoints: [CGPoint] = []
-    private let pixelsPerMeter: CGFloat = 14.0
-    private var currentBody: CelestialBody = .earth
-    private var rocketHeightPx: CGFloat = 90
     private var smokeCounter = 0
-    private var rcsPuffCounter = 0
-    private var apogeeMarkerPlaced = false
-    private var isMapView = false
-    private var mapZoom: CGFloat = 1.0
+    private var rcsCounter = 0
+    private var rocketHeightPx: CGFloat = 90
+    private let pixelsPerMeter: CGFloat = 12.0
+
+    var isMapMode: Bool = false { didSet { updateModeVisibility() } }
+    var mapZoom: CGFloat = 1.0
 
     override func didMove(to view: SKView) {
         physicsWorld.gravity = .zero
         physicsWorld.speed = 0
-        backgroundColor = skyColor(for: currentBody, altitude: 0)
-
-        if worldNode.parent == nil {
+        if physicsRoot.parent == nil {
             setupSceneGraph()
         }
+        updateModeVisibility()
     }
 
     func setMapView(_ enabled: Bool, zoom: CGFloat = 1.0) {
-        isMapView = enabled
-        mapZoom = max(0.35, min(6.0, zoom))
-        worldNode.isHidden = enabled
-        mapNode.isHidden = !enabled
-        if enabled {
+        isMapMode = enabled
+        mapZoom = max(0.15, min(12.0, zoom))
+        updateModeVisibility()
+    }
+
+    private func updateModeVisibility() {
+        physicsRoot.isHidden = isMapMode
+        mapRoot.isHidden = !isMapMode
+        if isMapMode {
             backgroundColor = UIColor(red: 0.01, green: 0.02, blue: 0.05, alpha: 1)
+            camera?.position = .zero
+            camera?.setScale(1.0)
             starsNode.alpha = 0.85
-            cameraNode.position = .zero
-            cameraNode.setScale(1.0)
             starsNode.setScale(1.0)
         }
     }
 
     private func setupSceneGraph() {
-        addChild(worldNode)
-        addChild(mapNode)
-        mapNode.isHidden = true
-        camera = cameraNode
-        addChild(cameraNode)
-
+        camera = physicsCamera
+        addChild(physicsCamera)
         setupStarfield()
-        cameraNode.addChild(starsNode)
+        physicsCamera.addChild(starsNode)
 
-        // Subtle atmospheric horizon glow
-        horizonGlowNode.path = CGPath(rect: CGRect(x: -40000, y: 0, width: 80000, height: 1800), transform: nil)
-        horizonGlowNode.fillColor = UIColor.cyan.withAlphaComponent(0.06)
-        horizonGlowNode.strokeColor = .clear
-        horizonGlowNode.zPosition = -2
-        worldNode.addChild(horizonGlowNode)
+        addChild(physicsRoot)
+        addChild(mapRoot)
 
-        // Ground plane
-        groundNode.path = CGPath(rect: CGRect(x: -40000, y: -400, width: 80000, height: 400), transform: nil)
-        groundNode.fillColor = groundColor(for: currentBody)
-        groundNode.strokeColor = .cyan.withAlphaComponent(0.45)
-        groundNode.lineWidth = 2.5
-        worldNode.addChild(groundNode)
+        // Curved planet & atmosphere horizon
+        atmoHorizonNode.strokeColor = .clear
+        atmoHorizonNode.zPosition = -3
+        physicsRoot.addChild(atmoHorizonNode)
 
-        // Launch pad & gantry tower
+        planetHorizonNode.lineWidth = 2.5
+        planetHorizonNode.zPosition = -2
+        physicsRoot.addChild(planetHorizonNode)
+
+        // Pad gantry tower
         let towerPath = CGMutablePath()
-        towerPath.addRect(CGRect(x: -48, y: 0, width: 96, height: 10))
-        towerPath.addRect(CGRect(x: -26, y: 10, width: 7, height: 135))
-        towerPath.addRect(CGRect(x: -19, y: 55, width: 16, height: 4))
-        towerPath.addRect(CGRect(x: -19, y: 110, width: 16, height: 4))
+        towerPath.addRect(CGRect(x: -44, y: 0, width: 88, height: 10))
+        towerPath.addRect(CGRect(x: -24, y: 10, width: 7, height: 130))
+        towerPath.addRect(CGRect(x: -17, y: 55, width: 16, height: 4))
+        towerPath.addRect(CGRect(x: -17, y: 105, width: 16, height: 4))
         padTowerNode.path = towerPath
         padTowerNode.fillColor = UIColor(white: 0.36, alpha: 1)
         padTowerNode.strokeColor = UIColor.cyan.withAlphaComponent(0.55)
-        padTowerNode.lineWidth = 1.5
-        worldNode.addChild(padTowerNode)
+        padTowerNode.lineWidth = 1.4
+        padTowerNode.zPosition = 1
+        physicsRoot.addChild(padTowerNode)
 
-        // Altitude markers every 500 m up to 40 km
-        for meters in stride(from: 500, through: 40000, by: 500) {
-            let yPx = CGFloat(meters) * pixelsPerMeter
-            let line = SKShapeNode(rectOf: CGSize(width: 28000, height: 1))
-            line.fillColor = UIColor.cyan.withAlphaComponent(meters % 2000 == 0 ? 0.14 : 0.06)
-            line.strokeColor = .clear
-            line.position = CGPoint(x: 0, y: yPx)
-            altitudeMarkersNode.addChild(line)
-
-            let label = SKLabelNode(fontNamed: "Menlo-Bold")
-            label.fontSize = 18
-            label.fontColor = UIColor.cyan.withAlphaComponent(0.40)
-            label.text = meters >= 1000 ? String(format: "%.1f km", Double(meters) / 1000.0) : "\(meters) m"
-            label.horizontalAlignmentMode = .left
-            label.position = CGPoint(x: 90, y: yPx + 6)
-            altitudeMarkersNode.addChild(label)
-        }
-        worldNode.addChild(altitudeMarkersNode)
-
-        // Ghost & Active flight paths
         ghostTrailNode.strokeColor = UIColor.white.withAlphaComponent(0.28)
-        ghostTrailNode.lineWidth = 2.5
+        ghostTrailNode.lineWidth = 2.0
         ghostTrailNode.zPosition = 2
-        worldNode.addChild(ghostTrailNode)
+        physicsRoot.addChild(ghostTrailNode)
 
-        trailNode.strokeColor = UIColor.cyan.withAlphaComponent(0.82)
-        trailNode.lineWidth = 3.2
+        trailNode.strokeColor = UIColor.cyan.withAlphaComponent(0.8)
+        trailNode.lineWidth = 2.8
         trailNode.zPosition = 3
-        worldNode.addChild(trailNode)
+        physicsRoot.addChild(trailNode)
 
-        // Apogee marker pin
-        let pinDot = SKShapeNode(circleOfRadius: 10)
-        pinDot.fillColor = UIColor.systemYellow
-        pinDot.strokeColor = .black
-        pinDot.lineWidth = 2
-        apogeeMarkerNode.addChild(pinDot)
-        let pinLabel = SKLabelNode(fontNamed: "Menlo-Bold")
-        pinLabel.name = "apogeeLabel"
-        pinLabel.fontSize = 18
-        pinLabel.fontColor = UIColor.systemYellow
-        pinLabel.horizontalAlignmentMode = .left
-        pinLabel.position = CGPoint(x: 16, y: -6)
-        apogeeMarkerNode.addChild(pinLabel)
-        apogeeMarkerNode.isHidden = true
-        apogeeMarkerNode.zPosition = 8
-        worldNode.addChild(apogeeMarkerNode)
+        // Nearby station proxy for orbital rendezvous & docking
+        let stBody = SKShapeNode(rectOf: CGSize(width: 22, height: 46), cornerRadius: 3)
+        stBody.fillColor = UIColor(white: 0.85, alpha: 1)
+        stBody.strokeColor = UIColor.systemYellow
+        stBody.lineWidth = 1.5
+        nearbyVesselNode.addChild(stBody)
+        for side: CGFloat in [-1, 1] {
+            let panel = SKShapeNode(rectOf: CGSize(width: 48, height: 14))
+            panel.fillColor = UIColor(red: 0.1, green: 0.38, blue: 0.85, alpha: 1)
+            panel.strokeColor = .cyan
+            panel.position = CGPoint(x: side * 38, y: 0)
+            nearbyVesselNode.addChild(panel)
+        }
+        let stLbl = SKLabelNode(fontNamed: "Menlo-Bold")
+        stLbl.text = "STATION"
+        stLbl.fontSize = 11
+        stLbl.fontColor = .systemYellow
+        stLbl.position = CGPoint(x: 0, y: 30)
+        nearbyVesselNode.addChild(stLbl)
+        nearbyVesselNode.isHidden = true
+        nearbyVesselNode.zPosition = 8
+        physicsRoot.addChild(nearbyVesselNode)
 
-        // Rocket assembly node
+        // Rocket assembly
         rocketNode.zPosition = 10
-        worldNode.addChild(rocketNode)
+        physicsRoot.addChild(rocketNode)
         rocketNode.addChild(chuteNode)
         rocketNode.addChild(flameNode)
         rocketNode.addChild(rocketBodyNode)
+        rocketNode.addChild(burnOverlayNode)
         rocketNode.addChild(machConeNode)
-        rocketNode.addChild(reentryGlowNode)
+        rocketNode.addChild(plasmaGlowNode)
 
         buildFlameGraphic()
         buildMachConeGraphic()
-        buildReentryGlowGraphic()
+        buildPlasmaGraphic()
         setupMapGraph()
-        cameraNode.position = CGPoint(x: 0, y: 120)
     }
 
     private func setupMapGraph() {
-        mapAtmoNode.fillColor = UIColor.cyan.withAlphaComponent(0.10)
-        mapAtmoNode.strokeColor = UIColor.cyan.withAlphaComponent(0.32)
-        mapAtmoNode.lineWidth = 1.5
-        mapNode.addChild(mapAtmoNode)
+        mapSOIRing.fillColor = .clear
+        mapSOIRing.strokeColor = UIColor.white.withAlphaComponent(0.18)
+        mapSOIRing.lineWidth = 1.2
+        mapRoot.addChild(mapSOIRing)
 
-        mapPlanetNode.strokeColor = UIColor.white.withAlphaComponent(0.35)
-        mapPlanetNode.lineWidth = 2
-        mapNode.addChild(mapPlanetNode)
+        mapAtmoRing.strokeColor = UIColor.cyan.withAlphaComponent(0.32)
+        mapAtmoRing.lineWidth = 1.4
+        mapRoot.addChild(mapAtmoRing)
 
-        mapPadPinNode.path = CGPath(ellipseIn: CGRect(x: -5, y: -5, width: 10, height: 10), transform: nil)
-        mapPadPinNode.fillColor = UIColor.systemGreen
-        mapPadPinNode.strokeColor = .black
-        mapPadPinNode.lineWidth = 1.5
-        mapNode.addChild(mapPadPinNode)
+        mapPlanetNode.strokeColor = UIColor.white.withAlphaComponent(0.4)
+        mapPlanetNode.lineWidth = 2.0
+        mapRoot.addChild(mapPlanetNode)
 
-        mapOrbitPathNode.strokeColor = UIColor.white.withAlphaComponent(0.75)
-        mapOrbitPathNode.lineWidth = 2.0
-        mapNode.addChild(mapOrbitPathNode)
+        mapPadDot.fillColor = .systemGreen
+        mapPadDot.strokeColor = .black
+        mapPadDot.lineWidth = 1.2
+        mapRoot.addChild(mapPadDot)
 
-        mapVelocityLineNode.strokeColor = UIColor.systemYellow.withAlphaComponent(0.85)
-        mapVelocityLineNode.lineWidth = 2.0
-        mapNode.addChild(mapVelocityLineNode)
+        mapRoot.addChild(mapSatellitesNode)
+
+        mapTargetOrbitPath.strokeColor = UIColor.systemYellow.withAlphaComponent(0.45)
+        mapTargetOrbitPath.lineWidth = 1.4
+        mapRoot.addChild(mapTargetOrbitPath)
+
+        mapOrbitPath.lineWidth = 2.2
+        mapRoot.addChild(mapOrbitPath)
 
         let chevron = CGMutablePath()
-        chevron.move(to: CGPoint(x: 0, y: 14))
-        chevron.addLine(to: CGPoint(x: -9, y: -10))
-        chevron.addLine(to: CGPoint(x: 0, y: -5))
-        chevron.addLine(to: CGPoint(x: 9, y: -10))
+        chevron.move(to: CGPoint(x: 0, y: 12))
+        chevron.addLine(to: CGPoint(x: -7, y: -9))
+        chevron.addLine(to: CGPoint(x: 0, y: -4))
+        chevron.addLine(to: CGPoint(x: 7, y: -9))
         chevron.closeSubpath()
-        mapRocketNode.path = chevron
-        mapRocketNode.fillColor = UIColor.cyan
-        mapRocketNode.strokeColor = .white
-        mapRocketNode.lineWidth = 1.2
-        mapRocketNode.zPosition = 20
-        mapNode.addChild(mapRocketNode)
+        mapRocketDot.path = chevron
+        mapRocketDot.fillColor = .cyan
+        mapRocketDot.strokeColor = .white
+        mapRocketDot.lineWidth = 1.2
+        mapRocketDot.zPosition = 20
+        mapRoot.addChild(mapRocketDot)
 
-        mapApLabel.fontSize = 14
-        mapApLabel.fontColor = UIColor.systemYellow
-        mapApLabel.horizontalAlignmentMode = .center
-        mapNode.addChild(mapApLabel)
+        mapTargetDot.fillColor = .systemYellow
+        mapTargetDot.strokeColor = .black
+        mapTargetDot.lineWidth = 1.2
+        mapTargetDot.zPosition = 18
+        mapRoot.addChild(mapTargetDot)
 
-        mapPeLabel.fontSize = 14
-        mapPeLabel.fontColor = UIColor.cyan
-        mapPeLabel.horizontalAlignmentMode = .center
-        mapNode.addChild(mapPeLabel)
+        mapTransferMarker.fillColor = UIColor.systemOrange.withAlphaComponent(0.3)
+        mapTransferMarker.strokeColor = .systemOrange
+        mapTransferMarker.lineWidth = 2
+        mapTransferMarker.zPosition = 17
+        mapRoot.addChild(mapTransferMarker)
+
+        for lbl in [mapApLabel, mapPeLabel, mapTargetLabel, mapTransferLabel] {
+            lbl.fontSize = 11
+            lbl.horizontalAlignmentMode = .center
+            lbl.zPosition = 25
+            mapRoot.addChild(lbl)
+        }
+        mapApLabel.fontColor = .systemYellow
+        mapPeLabel.fontColor = .cyan
+        mapTargetLabel.fontColor = .systemYellow
+        mapTransferLabel.fontColor = .systemOrange
     }
 
     private func setupStarfield() {
         starsNode.removeAllChildren()
-        starsNode.zPosition = -10
-        var seed: UInt64 = 0x5EED_1234
-        func nextRand() -> CGFloat {
+        starsNode.zPosition = -20
+        var seed: UInt64 = 0x5EED_CAFE
+        func rand() -> CGFloat {
             seed = seed &* 6364136223846793005 &+ 1442695040888963407
             return CGFloat((seed >> 33) & 0xFFFF) / CGFloat(0xFFFF)
         }
-        for _ in 0..<110 {
-            let star = SKShapeNode(circleOfRadius: nextRand() * 1.6 + 0.6)
-            star.fillColor = UIColor.white.withAlphaComponent(nextRand() * 0.65 + 0.35)
-            star.strokeColor = .clear
-            star.position = CGPoint(
-                x: (nextRand() - 0.5) * 1400,
-                y: (nextRand() - 0.5) * 1800
-            )
-            starsNode.addChild(star)
+        for _ in 0..<120 {
+            let dot = SKShapeNode(circleOfRadius: rand() * 1.5 + 0.5)
+            dot.fillColor = UIColor.white.withAlphaComponent(rand() * 0.65 + 0.35)
+            dot.strokeColor = .clear
+            dot.position = CGPoint(x: (rand() - 0.5) * 1400, y: (rand() - 0.5) * 1800)
+            starsNode.addChild(dot)
         }
-        starsNode.alpha = 0
     }
 
-    func configure(
-        design: RocketDesign,
-        environment: SimulationEnvironment,
-        catalog: PartCatalog,
-        ghostRecord: FlightRecord?
-    ) {
+    func configure(design: RocketDesign, body: CelestialBodySpec, catalog: PartCatalog, ghostRecord: FlightRecord?) {
         self.catalog = catalog
-        self.currentBody = environment.body
         self.trailPoints.removeAll()
         self.trailNode.path = nil
-        self.lastRenderedPartIndices.removeAll()
+        self.lastActiveParts.removeAll()
         self.lastLegsDeployed = false
         self.lastSolarDeployed = false
+        self.lastFairingJettisoned = false
         self.lastChuteIsMain = nil
-        self.apogeeMarkerPlaced = false
-        self.apogeeMarkerNode.isHidden = true
-
-        groundNode.fillColor = groundColor(for: environment.body)
-        horizonGlowNode.isHidden = (environment.body == .moon)
-        horizonGlowNode.fillColor = environment.body == .mars
-            ? UIColor(red: 0.72, green: 0.32, blue: 0.20, alpha: 0.08)
-            : UIColor.cyan.withAlphaComponent(0.06)
-        backgroundColor = skyColor(for: environment.body, altitude: 0)
-        starsNode.alpha = environment.body == .moon ? 0.9 : 0.0
 
         if let ghost = ghostRecord, !ghost.telemetry.isEmpty {
-            let path = CGMutablePath()
-            for (idx, frame) in ghost.telemetry.enumerated() {
-                let pt = CGPoint(x: CGFloat(frame.x) * pixelsPerMeter, y: CGFloat(frame.y) * pixelsPerMeter)
-                if idx == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+            let p = CGMutablePath()
+            for (i, f) in ghost.telemetry.enumerated() {
+                let pt = CGPoint(x: CGFloat(f.x) * pixelsPerMeter, y: CGFloat(f.y) * pixelsPerMeter)
+                if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
             }
-            ghostTrailNode.path = path.copy(dashingWithPhase: 0, lengths: [10, 8])
+            ghostTrailNode.path = p.copy(dashingWithPhase: 0, lengths: [10, 8])
         } else {
             ghostTrailNode.path = nil
         }
 
-        rebuildRocketVisual(design: design, activeIndices: Array(design.parts.indices), legsDeployed: false, solarDeployed: false)
+        rebuildRocketVisual(
+            design: design,
+            activeIndices: Array(design.parts.indices),
+            legsDeployed: design.parts.contains(where: { $0.preDeployed && catalog.part(id: $0.partId)?.isLandingLeg == true }),
+            solarDeployed: design.parts.contains(where: { $0.preDeployed && catalog.part(id: $0.partId)?.id == "solar_panel" }),
+            fairingsJettisoned: false
+        )
         rocketNode.position = CGPoint(x: 0, y: 10)
         rocketNode.zRotation = 0
         flameNode.isHidden = true
-        flameNode.zRotation = 0
+        plasmaGlowNode.isHidden = true
         machConeNode.isHidden = true
-        reentryGlowNode.isHidden = true
         chuteNode.isHidden = true
-        cameraNode.position = CGPoint(x: 0, y: 120)
-        cameraNode.setScale(1.0)
+        burnOverlayNode.alpha = 0
+        physicsCamera.position = CGPoint(x: 0, y: 110)
+        physicsCamera.setScale(1.0)
+        backgroundColor = skyColor(for: body, altitude: 0)
     }
 
-    func render(simulator: RocketSimulator, isStaticFiring: Bool = false) {
-        if isMapView {
+    func render(simulator: OrbitalSimulator) {
+        if isMapMode {
             renderMapView(simulator: simulator)
             return
         }
 
-        let activeIndices = simulator.activePartIndices
-        if activeIndices != lastRenderedPartIndices
+        let active = simulator.activePartIndices
+        if active != lastActiveParts
             || simulator.legsDeployed != lastLegsDeployed
-            || simulator.solarDeployed != lastSolarDeployed {
-            if activeIndices != lastRenderedPartIndices {
-                spawnSeparatedDebris(at: rocketNode.position, angle: rocketNode.zRotation)
+            || simulator.solarDeployed != lastSolarDeployed
+            || simulator.fairingsJettisoned != lastFairingJettisoned {
+            if !lastActiveParts.isEmpty && active != lastActiveParts {
+                spawnDebris(at: rocketNode.position, angle: rocketNode.zRotation)
             }
             rebuildRocketVisual(
                 design: simulator.design,
-                activeIndices: activeIndices,
+                activeIndices: active,
                 legsDeployed: simulator.legsDeployed,
-                solarDeployed: simulator.solarDeployed
+                solarDeployed: simulator.solarDeployed,
+                fairingsJettisoned: simulator.fairingsJettisoned
             )
         }
 
-        let pos = CGPoint(
-            x: CGFloat(simulator.x) * pixelsPerMeter,
-            y: max(10, CGFloat(simulator.y) * pixelsPerMeter + 10)
-        )
-        rocketNode.position = pos
-        // SpriteKit +zRotation is counter-clockwise; simulator +angle is clockwise
+        let alt = simulator.altitude
+        let xMeters = simulator.downrangeX
+        let rocketPos = CGPoint(x: CGFloat(xMeters) * pixelsPerMeter, y: max(10, CGFloat(alt) * pixelsPerMeter + 10))
+        rocketNode.position = rocketPos
+        // SpriteKit +zRotation is CCW; simulator +angle is CW
         rocketNode.zRotation = -CGFloat(simulator.angle)
 
-        let reduceMotion = UIAccessibility.isReduceMotionEnabled
+        // Dynamic curved planetary horizon centered beneath the rocket
+        let spec = simulator.currentBody
+        let bodyRpx = CGFloat(spec.radius(for: simulator.difficulty)) * pixelsPerMeter
+        let visualR = min(bodyRpx, 2_500_000) // Cap float32 precision while maintaining crisp curvature
+        let planetCenter = CGPoint(x: rocketPos.x, y: rocketPos.y - CGFloat(alt) * pixelsPerMeter - visualR)
+        planetHorizonNode.path = CGPath(ellipseIn: CGRect(x: planetCenter.x - visualR, y: planetCenter.y - visualR, width: visualR * 2, height: visualR * 2), transform: nil)
+        planetHorizonNode.fillColor = hexColor(spec.colorHex).withAlphaComponent(0.95)
+        planetHorizonNode.strokeColor = hexColor(spec.atmosphereHex ?? "#88AACC").withAlphaComponent(0.65)
 
-        // Flame state scaled by throttle + visible gimbal vectoring tilt
-        let burning = isStaticFiring || (simulator.telemetry.last?.engineBurning ?? false)
+        if let atmoHex = spec.atmosphereHex, spec.baseAtmosphereHeight > 0 {
+            let atmoPx = visualR + CGFloat(spec.atmosphereHeight(for: simulator.difficulty)) * pixelsPerMeter
+            atmoHorizonNode.isHidden = false
+            atmoHorizonNode.path = CGPath(ellipseIn: CGRect(x: planetCenter.x - atmoPx, y: planetCenter.y - atmoPx, width: atmoPx * 2, height: atmoPx * 2), transform: nil)
+            atmoHorizonNode.fillColor = hexColor(atmoHex).withAlphaComponent(0.11)
+        } else {
+            atmoHorizonNode.isHidden = true
+        }
+
+        // Pad tower only visible near pad
+        padTowerNode.isHidden = abs(xMeters) > 600 || alt > 1200
+
+        // Nearby orbital target (e.g. Apogee Orbital Station within 4 km)
+        if let vessel = simulator.worldVessels.first(where: { $0.bodyId == simulator.bodyId && ($0.id == simulator.targetVesselId || hypot($0.px - simulator.px, $0.py - simulator.py) < 4000) }) {
+            let dx = vessel.px - simulator.px
+            let dy = vessel.py - simulator.py
+            let dist = hypot(dx, dy)
+            if dist < 4000 {
+                nearbyVesselNode.isHidden = false
+                let up = simulator.localUp
+                let rx = up.y, ry = -up.x
+                let localRight = dx * rx + dy * ry
+                let localUpM = dx * up.x + dy * up.y
+                nearbyVesselNode.position = CGPoint(x: rocketPos.x + CGFloat(localRight) * pixelsPerMeter, y: rocketPos.y + CGFloat(localUpM) * pixelsPerMeter)
+            } else {
+                nearbyVesselNode.isHidden = true
+            }
+        } else {
+            nearbyVesselNode.isHidden = true
+        }
+
+        // Flame & gimbal feedback
+        let burning = simulator.isEngineBurning
         flameNode.isHidden = !burning
         if burning {
-            let throttleScale = CGFloat(max(0.25, isStaticFiring ? 1.0 : simulator.throttle))
-            let flicker = reduceMotion ? 1.0 : CGFloat.random(in: 0.86...1.22)
+            let throttleScale = CGFloat(max(0.28, simulator.isSolidBoosterLit ? 1.0 : simulator.controls.throttle))
+            let flicker = UIAccessibility.isReduceMotionEnabled ? 1.0 : CGFloat.random(in: 0.86...1.22)
             flameNode.yScale = throttleScale * flicker
             flameNode.xScale = 0.72 + 0.30 * throttleScale
-            // Exaggerate engine gimbal angle slightly for clear visual feedback
             flameNode.zRotation = CGFloat(simulator.currentGimbalAngle) * 2.4
-
-            if !reduceMotion && simulator.environment.body != .moon && simulator.y < 1400 {
+            if !UIAccessibility.isReduceMotionEnabled && spec.baseAirDensity > 0 && alt < 1800 {
                 smokeCounter += 1
-                if smokeCounter % 3 == 0 {
-                    spawnSmokePuff(at: pos, angle: rocketNode.zRotation)
-                }
+                if smokeCounter % 3 == 0 { spawnSmoke(at: rocketPos, angle: rocketNode.zRotation) }
             }
         } else {
             flameNode.zRotation = 0
         }
 
-        // Visible RCS puff jets when steering with RCS enabled
-        if !reduceMotion && simulator.rcsFiringDirection != 0 {
-            rcsPuffCounter += 1
-            if rcsPuffCounter % 2 == 0 {
-                spawnRCSPuffs(at: pos, angle: rocketNode.zRotation, dir: simulator.rcsFiringDirection)
+        // RCS puffs (rotation + translation)
+        if !UIAccessibility.isReduceMotionEnabled && simulator.controls.rcsOn && simulator.hasRCS &&
+            (simulator.rcsFiringDirection != 0 || abs(simulator.controls.rcsTranslateX) > 0.05 || abs(simulator.controls.rcsTranslateY) > 0.05) {
+            rcsCounter += 1
+            if rcsCounter % 2 == 0 {
+                spawnRCSPuff(at: rocketPos, angle: rocketNode.zRotation, dir: simulator.rcsFiringDirection != 0 ? simulator.rcsFiringDirection : 1)
             }
         }
 
-        // Transonic Mach vapor cone around Mach 0.88 ... 1.14
-        let showMach = simulator.environment.body != .moon
-            && simulator.currentDynamicPressure > 500
-            && simulator.currentMach >= 0.88
-            && simulator.currentMach <= 1.14
+        // Transonic Mach cone
+        let showMach = spec.baseAirDensity > 0 && simulator.currentDynamicPressure > 500 && simulator.currentMach >= 0.88 && simulator.currentMach <= 1.14
         machConeNode.isHidden = !showMach
         if showMach {
-            let intensity = max(0.0, 1.0 - abs(simulator.currentMach - 1.0) / 0.14)
-            machConeNode.alpha = CGFloat(intensity * 0.65)
             machConeNode.position = CGPoint(x: 0, y: rocketHeightPx * 0.62)
+            machConeNode.alpha = CGFloat(max(0, 1.0 - abs(simulator.currentMach - 1.0) / 0.14) * 0.65)
         }
 
-        // Reentry heating plasma envelope
+        // Reentry plasma envelope & burn marks
         let heatRatio = simulator.reentryHeatRatio
-        reentryGlowNode.isHidden = heatRatio < 0.12
-        if heatRatio >= 0.12 {
-            reentryGlowNode.alpha = CGFloat(min(0.95, heatRatio * 1.1))
-            reentryGlowNode.position = CGPoint(x: 0, y: rocketHeightPx * 0.55)
-            reentryGlowNode.setScale(CGFloat(0.9 + heatRatio * 0.35))
+        plasmaGlowNode.isHidden = heatRatio < 0.08
+        if heatRatio >= 0.08 {
+            plasmaGlowNode.position = CGPoint(x: 0, y: rocketHeightPx * 0.5)
+            plasmaGlowNode.alpha = CGFloat(min(0.95, heatRatio * 1.15))
+            plasmaGlowNode.setScale(CGFloat(0.9 + heatRatio * 0.45))
         }
+        burnOverlayNode.alpha = CGFloat(simulator.burnMarkIntensity * 0.55)
 
-        // Parachute canopy state (distinct visual for Drogue vs Main)
-        let chuteDeployed = (simulator.chuteState == .deployed)
+        // Parachute canopy
+        let chuteDeployed = simulator.chuteState == .deployed
         chuteNode.isHidden = !chuteDeployed
         if chuteDeployed {
             let isMain = simulator.isMainChuteActive
@@ -381,14 +412,15 @@ final class FlightScene: SKScene {
             chuteNode.zRotation = -rocketNode.zRotation * 0.6
         }
 
-        // Trail update
-        if simulator.hasLiftedOff {
+        // Trail
+        if simulator.hasLiftedOff && alt < 120_000 {
             if let last = trailPoints.last {
-                if hypot(pos.x - last.x, pos.y - last.y) > 8 {
-                    trailPoints.append(pos)
+                if hypot(rocketPos.x - last.x, rocketPos.y - last.y) > 10 {
+                    trailPoints.append(rocketPos)
+                    if trailPoints.count > 260 { trailPoints.removeFirst() }
                 }
             } else {
-                trailPoints.append(pos)
+                trailPoints.append(rocketPos)
             }
             if trailPoints.count > 1 {
                 let path = CGMutablePath()
@@ -397,321 +429,290 @@ final class FlightScene: SKScene {
             }
         }
 
-        // Drop apogee marker pin once apogee is passed
-        if simulator.hasPassedApogee && !apogeeMarkerPlaced && simulator.maxAltitude > 20 {
-            apogeeMarkerPlaced = true
-            apogeeMarkerNode.position = pos
-            if let label = apogeeMarkerNode.childNode(withName: "apogeeLabel") as? SKLabelNode {
-                label.text = simulator.maxAltitude >= 1000
-                    ? String(format: "APOGEE %.2f km", simulator.maxAltitude / 1000.0)
-                    : "APOGEE \(Int(simulator.maxAltitude)) m"
-            }
-            apogeeMarkerNode.isHidden = false
-        }
-
-        // Dynamic sky color, starfield fade-in, & smooth zoom-out at altitude
-        backgroundColor = skyColor(for: simulator.environment.body, altitude: simulator.y)
-        starsNode.alpha = starOpacity(for: simulator.environment.body, altitude: simulator.y)
-        let targetScale = CGFloat(min(7.5, max(1.0, 1.0 + simulator.y / 2500.0)))
-        cameraNode.setScale(cameraNode.xScale + (targetScale - cameraNode.xScale) * 0.08)
-        starsNode.setScale(cameraNode.xScale)
-        let targetCam = CGPoint(x: pos.x, y: max(120 * targetScale, pos.y + 40 * targetScale))
-        cameraNode.position = CGPoint(
-            x: cameraNode.position.x + (targetCam.x - cameraNode.position.x) * 0.25,
-            y: cameraNode.position.y + (targetCam.y - cameraNode.position.y) * 0.25
+        // Sky fade, starfield, and camera tracking
+        backgroundColor = skyColor(for: spec, altitude: alt)
+        starsNode.alpha = starOpacity(for: spec, altitude: alt)
+        let targetScale = CGFloat(min(6.0, max(1.0, 1.0 + alt / 3000.0)))
+        physicsCamera.setScale(physicsCamera.xScale + (targetScale - physicsCamera.xScale) * 0.1)
+        starsNode.setScale(physicsCamera.xScale)
+        let targetCam = CGPoint(x: rocketPos.x, y: max(100 * targetScale, rocketPos.y + 35 * targetScale))
+        physicsCamera.position = CGPoint(
+            x: physicsCamera.position.x + (targetCam.x - physicsCamera.position.x) * 0.25,
+            y: physicsCamera.position.y + (targetCam.y - physicsCamera.position.y) * 0.25
         )
     }
 
-    private func renderMapView(simulator: RocketSimulator) {
+    private func renderMapView(simulator: OrbitalSimulator) {
         let minDim = max(240.0, min(size.width, size.height))
-        let basePlanetPx = minDim * 0.27 * mapZoom
+        let spec = simulator.currentBody
+        let rPlanet = spec.radius(for: simulator.difficulty)
+        let maxAp = simulator.currentOrbit.isEscape ? rPlanet * 2.5 : max(rPlanet * 1.3, rPlanet + min(rPlanet * 4.0, simulator.currentOrbit.apoapsisAltitude))
+        let baseScale = (minDim * 0.36) / CGFloat(max(rPlanet * 1.25, maxAp))
+        let scale = baseScale * mapZoom
 
-        let rPlanet = simulator.environment.body.planetRadius
-        let scale: CGFloat
-        if simulator.environment.orbitalMode {
-            let maxOrbitR = max(rPlanet * 1.25, rPlanet + min(rPlanet * 2.5, max(simulator.y, simulator.orbitInfo.apoapsis.isFinite ? simulator.orbitInfo.apoapsis : simulator.y)))
-            let targetPx = minDim * 0.40 * mapZoom
-            scale = min(basePlanetPx / CGFloat(rPlanet), targetPx / CGFloat(maxOrbitR))
+        let drawR = CGFloat(rPlanet) * scale
+        mapPlanetNode.path = CGPath(ellipseIn: CGRect(x: -drawR, y: -drawR, width: drawR * 2, height: drawR * 2), transform: nil)
+        mapPlanetNode.fillColor = hexColor(spec.colorHex)
+
+        if let atmoHex = spec.atmosphereHex, spec.baseAtmosphereHeight > 0 {
+            let atmoR = CGFloat(rPlanet + spec.atmosphereHeight(for: simulator.difficulty)) * scale
+            mapAtmoRing.isHidden = false
+            mapAtmoRing.path = CGPath(ellipseIn: CGRect(x: -atmoR, y: -atmoR, width: atmoR * 2, height: atmoR * 2), transform: nil)
+            mapAtmoRing.fillColor = hexColor(atmoHex).withAlphaComponent(0.14)
         } else {
-            scale = basePlanetPx / CGFloat(rPlanet)
+            mapAtmoRing.isHidden = true
         }
 
-        let drawPlanetR = CGFloat(rPlanet) * scale
-        mapPlanetNode.path = CGPath(ellipseIn: CGRect(x: -drawPlanetR, y: -drawPlanetR, width: drawPlanetR * 2, height: drawPlanetR * 2), transform: nil)
-        mapPlanetNode.fillColor = groundColor(for: simulator.environment.body)
-
-        let atmoTop = simulator.environment.body.atmosphereTop
-        mapAtmoNode.isHidden = atmoTop <= 0
-        if atmoTop > 0 {
-            let atmoR = CGFloat(rPlanet + atmoTop) * scale
-            mapAtmoNode.path = CGPath(ellipseIn: CGRect(x: -atmoR, y: -atmoR, width: atmoR * 2, height: atmoR * 2), transform: nil)
-            mapAtmoNode.fillColor = simulator.environment.body == .mars
-                ? UIColor(red: 0.72, green: 0.32, blue: 0.20, alpha: 0.14)
-                : UIColor.cyan.withAlphaComponent(0.12)
+        let soiR = CGFloat(spec.soiRadius * simulator.difficulty.radiusScale) * scale
+        mapSOIRing.isHidden = soiR > minDim * 4
+        if !mapSOIRing.isHidden {
+            mapSOIRing.path = CGPath(ellipseIn: CGRect(x: -soiR, y: -soiR, width: soiR * 2, height: soiR * 2), transform: nil)
         }
 
-        mapPadPinNode.position = CGPoint(x: 0, y: drawPlanetR)
+        mapPadDot.position = CGPoint(x: 0, y: drawR)
 
-        let rocketMapPos = simulator.environment.orbitalMode
-            ? CGPoint(x: CGFloat(simulator.worldX) * scale, y: CGFloat(simulator.worldY) * scale)
-            : CGPoint(x: CGFloat(simulator.x) * scale * 8.0, y: drawPlanetR + max(4, CGFloat(simulator.y) * scale * 8.0))
-        mapRocketNode.position = rocketMapPos
-        mapRocketNode.zRotation = -CGFloat(simulator.angle)
+        // Satellites (e.g., Moon around Earth)
+        mapSatellitesNode.removeAllChildren()
+        for sat in simulator.solarSystem.satellites(of: simulator.bodyId) {
+            let satR = CGFloat(sat.orbitRadius * simulator.difficulty.radiusScale) * scale
+            if satR < minDim * 5 {
+                let ring = SKShapeNode(circleOfRadius: satR)
+                ring.fillColor = .clear
+                ring.strokeColor = UIColor.white.withAlphaComponent(0.14)
+                ring.lineWidth = 1
+                mapSatellitesNode.addChild(ring)
 
-        // Velocity vector indicator
-        let spd = hypot(simulator.vx, simulator.vy)
-        if spd > 1.0 {
-            let vPath = CGMutablePath()
-            vPath.move(to: rocketMapPos)
-            let len: CGFloat = 34
-            vPath.addLine(to: CGPoint(
-                x: rocketMapPos.x + CGFloat(simulator.vx / spd) * len,
-                y: rocketMapPos.y + CGFloat(simulator.vy / spd) * len
-            ))
-            mapVelocityLineNode.path = vPath
-        } else {
-            mapVelocityLineNode.path = nil
-        }
+                let st = simulator.solarSystem.bodyState(id: sat.id, at: simulator.time, difficulty: simulator.difficulty)
+                let dot = SKShapeNode(circleOfRadius: max(4, CGFloat(sat.radius(for: simulator.difficulty)) * scale))
+                dot.fillColor = hexColor(sat.colorHex)
+                dot.strokeColor = simulator.targetBodyId == sat.id ? .systemOrange : .white.withAlphaComponent(0.5)
+                dot.position = CGPoint(x: CGFloat(st.x) * scale, y: CGFloat(st.y) * scale)
+                mapSatellitesNode.addChild(dot)
 
-        // Predicted Keplerian trajectory arc
-        if simulator.environment.orbitalMode {
-            let pts = simulator.predictTrajectoryPoints(steps: 100)
-            if pts.count > 1 {
-                let p = CGMutablePath()
-                for (i, pt) in pts.enumerated() {
-                    let mp = CGPoint(x: CGFloat(pt.x) * scale, y: CGFloat(pt.y) * scale)
-                    if i == 0 { p.move(to: mp) } else { p.addLine(to: mp) }
-                }
-                mapOrbitPathNode.path = p.copy(dashingWithPhase: 0, lengths: [6, 5])
-                mapOrbitPathNode.strokeColor = simulator.orbitInfo.isOrbiting
-                    ? UIColor.systemGreen.withAlphaComponent(0.9)
-                    : UIColor.white.withAlphaComponent(0.72)
-
-                // Find highest point along predicted arc for AP marker
-                if let maxPt = pts.max(by: { hypot($0.x, $0.y) < hypot($1.x, $1.y) }) {
-                    mapApLabel.position = CGPoint(x: CGFloat(maxPt.x) * scale, y: CGFloat(maxPt.y) * scale + 12)
-                    mapApLabel.text = simulator.orbitInfo.apoapsis < 900_000_000
-                        ? String(format: "AP %.1f km", simulator.orbitInfo.apoapsis / 1000.0)
-                        : "ESCAPE"
-                }
-                if simulator.orbitInfo.periapsis > 0,
-                   let minPt = pts.min(by: { hypot($0.x, $0.y) < hypot($1.x, $1.y) }) {
-                    mapPeLabel.isHidden = false
-                    mapPeLabel.position = CGPoint(x: CGFloat(minPt.x) * scale, y: CGFloat(minPt.y) * scale - 18)
-                    mapPeLabel.text = String(format: "PE %.1f km", simulator.orbitInfo.periapsis / 1000.0)
-                } else {
-                    mapPeLabel.isHidden = true
-                }
+                let lbl = SKLabelNode(fontNamed: "Menlo-Bold")
+                lbl.text = sat.name
+                lbl.fontSize = 10
+                lbl.fontColor = .white.withAlphaComponent(0.75)
+                lbl.position = CGPoint(x: dot.position.x, y: dot.position.y + 10)
+                mapSatellitesNode.addChild(lbl)
             }
+        }
+
+        // Player rocket position & heading
+        let rocketPos = CGPoint(x: CGFloat(simulator.px) * scale, y: CGFloat(simulator.py) * scale)
+        mapRocketDot.position = rocketPos
+        mapRocketDot.zRotation = -CGFloat(simulator.angle)
+
+        // Orbit conic curve
+        let orb = simulator.currentOrbit
+        let path = CGMutablePath()
+        let samples = 120
+        var started = false
+        for i in 0...samples {
+            let nu: Double = orb.isEscape
+                ? (-1.8 + 3.6 * Double(i) / Double(samples))
+                : (-.pi + 2.0 * .pi * Double(i) / Double(samples))
+            let pt = orb.point(atTrueAnomaly: nu)
+            let dist = hypot(pt.x, pt.y)
+            if !dist.isFinite || dist > rPlanet * 40 { continue }
+            let mp = CGPoint(x: CGFloat(pt.x) * scale, y: CGFloat(pt.y) * scale)
+            if !started { path.move(to: mp); started = true } else { path.addLine(to: mp) }
+        }
+        mapOrbitPath.path = orb.isStableOrbit ? path : path.copy(dashingWithPhase: 0, lengths: [6, 5])
+        mapOrbitPath.strokeColor = orb.isEscape
+            ? UIColor.systemOrange
+            : (orb.isStableOrbit ? UIColor.systemGreen : UIColor.white.withAlphaComponent(0.78))
+
+        // AP / PE labels
+        if !orb.isEscape && orb.apoapsisAltitude > 1000 {
+            let apPt = orb.point(atTrueAnomaly: .pi)
+            mapApLabel.isHidden = false
+            mapApLabel.position = CGPoint(x: CGFloat(apPt.x) * scale, y: CGFloat(apPt.y) * scale + 10)
+            mapApLabel.text = String(format: "AP %.1f km", orb.apoapsisAltitude / 1000.0)
         } else {
-            mapOrbitPathNode.path = nil
-            mapApLabel.text = String(format: "AP %.1f km", simulator.predictedApogee / 1000.0)
-            mapApLabel.position = CGPoint(x: rocketMapPos.x, y: rocketMapPos.y + 24)
+            mapApLabel.isHidden = true
+        }
+        if orb.periapsisAltitude > 0 {
+            let pePt = orb.point(atTrueAnomaly: 0)
+            mapPeLabel.isHidden = false
+            mapPeLabel.position = CGPoint(x: CGFloat(pePt.x) * scale, y: CGFloat(pePt.y) * scale - 14)
+            mapPeLabel.text = String(format: "PE %.1f km", orb.periapsisAltitude / 1000.0)
+        } else {
             mapPeLabel.isHidden = true
+        }
+
+        // Target vessel orbit (e.g., Apogee Orbital Station)
+        if let target = simulator.worldVessels.first(where: { $0.bodyId == simulator.bodyId && ($0.id == simulator.targetVesselId || simulator.targetVesselId == nil) }) {
+            let tOrb = OrbitMechanics.solve(px: target.px, py: target.py, vx: target.vx, vy: target.vy, body: spec, difficulty: simulator.difficulty)
+            let tp = CGMutablePath()
+            for i in 0...90 {
+                let nu = -.pi + 2.0 * .pi * Double(i) / 90.0
+                let pt = tOrb.point(atTrueAnomaly: nu)
+                let mp = CGPoint(x: CGFloat(pt.x) * scale, y: CGFloat(pt.y) * scale)
+                if i == 0 { tp.move(to: mp) } else { tp.addLine(to: mp) }
+            }
+            mapTargetOrbitPath.path = tp
+            mapTargetDot.isHidden = false
+            mapTargetLabel.isHidden = false
+            mapTargetDot.position = CGPoint(x: CGFloat(target.px) * scale, y: CGFloat(target.py) * scale)
+            mapTargetLabel.position = CGPoint(x: mapTargetDot.position.x, y: mapTargetDot.position.y + 10)
+            mapTargetLabel.text = target.name
+        } else {
+            mapTargetOrbitPath.path = nil
+            mapTargetDot.isHidden = true
+            mapTargetLabel.isHidden = true
+        }
+
+        // Hohmann Transfer Window marker
+        if let plan = simulator.activeTransferPlan() {
+            let rNow = max(rPlanet * 1.05, hypot(simulator.px, simulator.py))
+            let angle = atan2(simulator.py, simulator.px) + OrbitMechanics.normalizeAngle(plan.currentPhaseAngleRad - plan.transferWindowAngleRad)
+            let mp = CGPoint(x: CGFloat(rNow * cos(angle)) * scale, y: CGFloat(rNow * sin(angle)) * scale)
+            mapTransferMarker.isHidden = false
+            mapTransferLabel.isHidden = false
+            mapTransferMarker.position = mp
+            mapTransferLabel.position = CGPoint(x: mp.x, y: mp.y - 18)
+            mapTransferLabel.text = plan.isInWindow
+                ? String(format: "WINDOW OPEN · Δv %.0f", abs(plan.burn1DeltaV))
+                : String(format: "TRANSFER Δv %.0f", abs(plan.burn1DeltaV))
+        } else {
+            mapTransferMarker.isHidden = true
+            mapTransferLabel.isHidden = true
         }
     }
 
-    private func rebuildRocketVisual(design: RocketDesign, activeIndices: [Int], legsDeployed: Bool, solarDeployed: Bool) {
-        lastRenderedPartIndices = activeIndices
+    private func rebuildRocketVisual(design: RocketDesign, activeIndices: [Int], legsDeployed: Bool, solarDeployed: Bool, fairingsJettisoned: Bool) {
+        lastActiveParts = activeIndices
         lastLegsDeployed = legsDeployed
         lastSolarDeployed = solarDeployed
+        lastFairingJettisoned = fairingsJettisoned
         rocketBodyNode.removeAllChildren()
 
-        let items: [(PlacedPart, PartDefinition)] = activeIndices.compactMap { idx in
-            guard idx < design.parts.count,
-                  let def = catalog.part(id: design.parts[idx].partId) else { return nil }
+        let items = activeIndices.compactMap { idx -> (PlacedPart, PartDefinition)? in
+            guard idx < design.parts.count, let def = catalog.part(id: design.parts[idx].partId) else { return nil }
+            if def.isFairing && fairingsJettisoned { return nil }
             return (design.parts[idx], def)
         }
 
-        let totalHeightPx = items.reduce(CGFloat(0)) { $0 + CGFloat($1.1.height) * pixelsPerMeter }
-        rocketHeightPx = max(40, totalHeightPx)
-        var cursorY = totalHeightPx
+        let totalH = items.filter { $0.0.gridX == 0 }.reduce(CGFloat(0)) { $0 + CGFloat($1.1.height) * pixelsPerMeter }
+        rocketHeightPx = max(40, totalH)
+        var cursorY = rocketHeightPx
 
         for (placed, def) in items {
-            let h = CGFloat(def.height) * pixelsPerMeter
-            let w = CGFloat(def.diameter) * pixelsPerMeter
-            let offsetX = CGFloat(placed.offsetX) * pixelsPerMeter
-            let offsetY = CGFloat(placed.offsetY) * pixelsPerMeter
-            let bottomY = cursorY - h + offsetY
-            let topY = cursorY + offsetY
+            let h = max(8, CGFloat(def.height) * pixelsPerMeter)
+            let w = max(8, CGFloat(def.diameter) * pixelsPerMeter)
+            let isSide = placed.gridX != 0
+            let gridXpx = CGFloat(placed.gridX) * (pixelsPerMeter * 0.5)
+            let bottomY = isSide ? max(0, rocketHeightPx - CGFloat(placed.gridY) * (pixelsPerMeter * 0.5) - h) : (cursorY - h)
+            if !isSide { cursorY -= h }
 
-            let partGroup = SKNode()
-            partGroup.position = CGPoint(x: offsetX, y: 0)
-            let partShape = SKShapeNode()
+            let grp = SKNode()
+            grp.position = CGPoint(x: gridXpx + CGFloat(placed.offsetX) * pixelsPerMeter, y: 0)
+            let shape = SKShapeNode()
 
             switch def.category {
             case .nose:
                 let p = CGMutablePath()
-                p.move(to: CGPoint(x: 0, y: topY))
-                p.addQuadCurve(to: CGPoint(x: w / 2, y: bottomY), control: CGPoint(x: w / 2, y: topY - h * 0.35))
+                p.move(to: CGPoint(x: 0, y: bottomY + h))
+                p.addQuadCurve(to: CGPoint(x: w / 2, y: bottomY), control: CGPoint(x: w / 2, y: bottomY + h * 0.65))
                 p.addLine(to: CGPoint(x: -w / 2, y: bottomY))
-                p.addQuadCurve(to: CGPoint(x: 0, y: topY), control: CGPoint(x: -w / 2, y: topY - h * 0.35))
+                p.addQuadCurve(to: CGPoint(x: 0, y: bottomY + h), control: CGPoint(x: -w / 2, y: bottomY + h * 0.65))
                 p.closeSubpath()
-                partShape.path = p
-                partShape.fillColor = UIColor(red: 0.88, green: 0.94, blue: 1.0, alpha: 1)
-
-            case .command:
-                if def.id == "pod_capsule" {
-                    let p = CGMutablePath()
-                    p.move(to: CGPoint(x: -w * 0.24, y: topY))
-                    p.addLine(to: CGPoint(x: w * 0.24, y: topY))
-                    p.addLine(to: CGPoint(x: w * 0.52, y: bottomY))
-                    p.addLine(to: CGPoint(x: -w * 0.52, y: bottomY))
-                    p.closeSubpath()
-                    partShape.path = p
-                    partShape.fillColor = UIColor(red: 0.88, green: 0.92, blue: 0.96, alpha: 1)
-                    let porthole = SKShapeNode(circleOfRadius: w * 0.16)
-                    porthole.fillColor = UIColor(red: 0.15, green: 0.72, blue: 0.98, alpha: 1)
-                    porthole.strokeColor = UIColor(white: 0.15, alpha: 1)
-                    porthole.lineWidth = 1.5
-                    porthole.position = CGPoint(x: 0, y: bottomY + h * 0.5)
-                    partGroup.addChild(porthole)
-                } else if def.id == "rcs_block" {
-                    partShape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
-                    partShape.fillColor = UIColor(red: 0.22, green: 0.28, blue: 0.36, alpha: 1)
-                    for side: CGFloat in [-1, 1] {
-                        let pod = SKShapeNode(rect: CGRect(x: side * (w * 0.5) - (side < 0 ? 4 : 0), y: bottomY + h * 0.2, width: 4, height: h * 0.6))
-                        pod.fillColor = .white
-                        pod.strokeColor = .clear
-                        partGroup.addChild(pod)
-                    }
-                } else {
-                    partShape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
-                    partShape.fillColor = UIColor(red: 0.18, green: 0.45, blue: 0.62, alpha: 1)
-                }
-
-            case .landing:
-                partShape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
-                partShape.fillColor = UIColor(red: 0.22, green: 0.28, blue: 0.36, alpha: 1)
-                let legPath = CGMutablePath()
-                if legsDeployed {
-                    let spread = w * 1.15
-                    let drop = h * 1.4
-                    legPath.move(to: CGPoint(x: -w * 0.5, y: bottomY + h * 0.7))
-                    legPath.addLine(to: CGPoint(x: -spread, y: bottomY - drop))
-                    legPath.move(to: CGPoint(x: w * 0.5, y: bottomY + h * 0.7))
-                    legPath.addLine(to: CGPoint(x: spread, y: bottomY - drop))
-                } else {
-                    legPath.move(to: CGPoint(x: -w * 0.55, y: bottomY + h * 0.85))
-                    legPath.addLine(to: CGPoint(x: -w * 0.55, y: bottomY))
-                    legPath.move(to: CGPoint(x: w * 0.55, y: bottomY + h * 0.85))
-                    legPath.addLine(to: CGPoint(x: w * 0.55, y: bottomY))
-                }
-                let legsNode = SKShapeNode(path: legPath)
-                legsNode.strokeColor = UIColor.systemOrange
-                legsNode.lineWidth = 3.2
-                legsNode.lineCap = .round
-                partGroup.addChild(legsNode)
-
-            case .utility:
-                if def.id == "heat_shield" {
-                    partShape.path = CGPath(roundedRect: CGRect(x: -w * 0.56, y: bottomY, width: w * 1.12, height: h), cornerWidth: 3, cornerHeight: 3, transform: nil)
-                    partShape.fillColor = UIColor(red: 0.62, green: 0.24, blue: 0.14, alpha: 1)
-                } else {
-                    partShape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
-                    partShape.fillColor = UIColor(white: 0.28, alpha: 1)
-                    if solarDeployed {
-                        for side: CGFloat in [-1, 1] {
-                            let panelW = w * 1.5
-                            let rectX = side < 0 ? (-w * 0.5 - panelW) : (w * 0.5)
-                            let panel = SKShapeNode(rect: CGRect(x: rectX, y: bottomY + h * 0.15, width: panelW, height: h * 0.7))
-                            panel.fillColor = UIColor(red: 0.08, green: 0.34, blue: 0.78, alpha: 1)
-                            panel.strokeColor = UIColor.cyan.withAlphaComponent(0.8)
-                            panel.lineWidth = 1.0
-                            partGroup.addChild(panel)
-                        }
-                    }
-                }
-
-            case .chute:
-                partShape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
-                partShape.fillColor = UIColor.systemOrange
-                let stripe = SKShapeNode(rect: CGRect(x: -w / 2, y: bottomY + h * 0.38, width: w, height: h * 0.24))
-                stripe.fillColor = .white
-                stripe.strokeColor = .clear
-                partGroup.addChild(stripe)
-
+                shape.path = p
+                shape.fillColor = skinUIColor(placed.skin)
+            case .staging:
+                shape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
+                shape.fillColor = UIColor.systemYellow
             case .tank:
-                partShape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
-                partShape.fillColor = UIColor(red: 0.74, green: 0.84, blue: 0.94, alpha: 1)
-                let bandTop = SKShapeNode(rect: CGRect(x: -w / 2, y: topY - 3, width: w, height: 3))
-                bandTop.fillColor = UIColor(red: 0.16, green: 0.26, blue: 0.38, alpha: 1)
-                bandTop.strokeColor = .clear
-                partGroup.addChild(bandTop)
-                let bandBot = SKShapeNode(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: 3))
-                bandBot.fillColor = UIColor(red: 0.16, green: 0.26, blue: 0.38, alpha: 1)
-                bandBot.strokeColor = .clear
-                partGroup.addChild(bandBot)
-
+                shape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
+                shape.fillColor = skinUIColor(placed.skin)
             case .decoupler:
-                partShape.path = CGPath(rect: CGRect(x: -w * 0.54, y: bottomY, width: w * 1.08, height: h), transform: nil)
-                partShape.fillColor = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1)
-
+                shape.path = CGPath(rect: CGRect(x: -w * 0.54, y: bottomY, width: w * 1.08, height: h), transform: nil)
+                shape.fillColor = UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1)
+            case .chute:
+                shape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
+                shape.fillColor = .systemOrange
+            case .command:
+                shape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
+                shape.fillColor = def.isCommand ? skinUIColor(placed.skin) : UIColor(red: 0.22, green: 0.36, blue: 0.52, alpha: 1)
+            case .landing:
+                shape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
+                shape.fillColor = def.isRoverWheel ? UIColor(white: 0.22, alpha: 1) : UIColor.systemOrange
+                if def.isLandingLeg && legsDeployed {
+                    let leg = CGMutablePath()
+                    leg.move(to: CGPoint(x: 0, y: bottomY + h * 0.7))
+                    leg.addLine(to: CGPoint(x: placed.gridX < 0 ? -w * 1.3 : w * 1.3, y: bottomY - h * 0.9))
+                    let lNode = SKShapeNode(path: leg)
+                    lNode.strokeColor = .systemOrange
+                    lNode.lineWidth = 3
+                    grp.addChild(lNode)
+                }
+            case .utility:
+                shape.path = CGPath(rect: CGRect(x: -w / 2, y: bottomY, width: w, height: h), transform: nil)
+                shape.fillColor = def.isHeatShield ? UIColor(red: 0.62, green: 0.24, blue: 0.14, alpha: 1) : (def.isFairing ? UIColor(white: 0.92, alpha: 0.85) : UIColor(white: 0.3, alpha: 1))
+                if def.id == "solar_panel" && solarDeployed {
+                    let wing = SKShapeNode(rect: CGRect(x: placed.gridX < 0 ? -w * 2.2 : w * 0.5, y: bottomY + h * 0.15, width: w * 1.7, height: h * 0.7))
+                    wing.fillColor = UIColor(red: 0.08, green: 0.36, blue: 0.82, alpha: 1)
+                    wing.strokeColor = .cyan
+                    grp.addChild(wing)
+                }
             case .fin:
                 let spanPx = max(w * 0.5, CGFloat(def.finSpan) * pixelsPerMeter)
-                let rootPx = min(h, max(h * 0.4, CGFloat(def.finRootChord) * pixelsPerMeter))
-                let tipPx = min(rootPx, max(h * 0.2, CGFloat(def.finTipChord) * pixelsPerMeter))
                 let p = CGMutablePath()
                 p.addRect(CGRect(x: -w / 2, y: bottomY, width: w, height: h))
-                p.move(to: CGPoint(x: -w / 2, y: bottomY + rootPx))
-                p.addLine(to: CGPoint(x: -w / 2 - spanPx, y: bottomY + tipPx))
+                p.move(to: CGPoint(x: -w / 2, y: bottomY + h))
                 p.addLine(to: CGPoint(x: -w / 2 - spanPx, y: bottomY))
                 p.addLine(to: CGPoint(x: -w / 2, y: bottomY))
-                p.closeSubpath()
-                p.move(to: CGPoint(x: w / 2, y: bottomY + rootPx))
-                p.addLine(to: CGPoint(x: w / 2 + spanPx, y: bottomY + tipPx))
+                p.move(to: CGPoint(x: w / 2, y: bottomY + h))
                 p.addLine(to: CGPoint(x: w / 2 + spanPx, y: bottomY))
                 p.addLine(to: CGPoint(x: w / 2, y: bottomY))
-                p.closeSubpath()
-                partShape.path = p
-                partShape.fillColor = UIColor(red: 0.20, green: 0.72, blue: 0.95, alpha: 1)
-
+                shape.path = p
+                shape.fillColor = UIColor(red: 0.20, green: 0.72, blue: 0.95, alpha: 1)
             case .engine:
                 let p = CGMutablePath()
-                p.move(to: CGPoint(x: -w * 0.24, y: topY))
-                p.addLine(to: CGPoint(x: w * 0.24, y: topY))
+                p.move(to: CGPoint(x: -w * 0.24, y: bottomY + h))
+                p.addLine(to: CGPoint(x: w * 0.24, y: bottomY + h))
                 p.addLine(to: CGPoint(x: w * 0.46, y: bottomY))
                 p.addLine(to: CGPoint(x: -w * 0.46, y: bottomY))
                 p.closeSubpath()
-                partShape.path = p
-                partShape.fillColor = UIColor(white: 0.30, alpha: 1)
+                shape.path = p
+                shape.fillColor = def.isSolidBooster ? .systemOrange : UIColor(white: 0.32, alpha: 1)
             }
 
-            partShape.strokeColor = UIColor(red: 0.06, green: 0.12, blue: 0.20, alpha: 1)
-            partShape.lineWidth = 1.2
-            partGroup.addChild(partShape)
-            rocketBodyNode.addChild(partGroup)
-            cursorY -= h
+            shape.strokeColor = UIColor(red: 0.06, green: 0.12, blue: 0.20, alpha: 1)
+            shape.lineWidth = 1.2
+            grp.addChild(shape)
+            rocketBodyNode.addChild(grp)
         }
 
-        chuteNode.position = CGPoint(x: 0, y: totalHeightPx)
+        // Burn mark darkening overlay synced to rocket height
+        burnOverlayNode.path = CGPath(roundedRect: CGRect(x: -18, y: 0, width: 36, height: rocketHeightPx), cornerWidth: 6, cornerHeight: 6, transform: nil)
+        burnOverlayNode.fillColor = UIColor.black
+        burnOverlayNode.strokeColor = .clear
+        burnOverlayNode.alpha = 0
+
+        chuteNode.position = CGPoint(x: 0, y: rocketHeightPx)
         flameNode.position = CGPoint(x: 0, y: 0)
     }
 
     private func buildChuteGraphic(isMain: Bool) {
         chuteNode.removeAllChildren()
-        let radius: CGFloat = isMain ? 44 : 24
-        let height: CGFloat = isMain ? 68 : 44
-
+        let r: CGFloat = isMain ? 44 : 24
+        let h: CGFloat = isMain ? 66 : 42
         let lines = CGMutablePath()
-        lines.move(to: .zero)
-        lines.addLine(to: CGPoint(x: -radius * 0.92, y: height))
-        lines.move(to: .zero)
-        lines.addLine(to: CGPoint(x: 0, y: height + radius * 0.15))
-        lines.move(to: .zero)
-        lines.addLine(to: CGPoint(x: radius * 0.92, y: height))
+        lines.move(to: .zero); lines.addLine(to: CGPoint(x: -r * 0.9, y: h))
+        lines.move(to: .zero); lines.addLine(to: CGPoint(x: r * 0.9, y: h))
         let cords = SKShapeNode(path: lines)
         cords.strokeColor = .white.withAlphaComponent(0.75)
         cords.lineWidth = 1.2
         chuteNode.addChild(cords)
-
         let dome = CGMutablePath()
-        dome.addArc(center: CGPoint(x: 0, y: height), radius: radius, startAngle: 0, endAngle: .pi, clockwise: false)
+        dome.addArc(center: CGPoint(x: 0, y: h), radius: r, startAngle: 0, endAngle: .pi, clockwise: false)
         dome.closeSubpath()
         let canopy = SKShapeNode(path: dome)
-        canopy.fillColor = isMain ? UIColor.systemOrange : UIColor(red: 0.98, green: 0.78, blue: 0.18, alpha: 1)
+        canopy.fillColor = isMain ? .systemOrange : .systemYellow
         canopy.strokeColor = .white
-        canopy.lineWidth = 1.6
+        canopy.lineWidth = 1.5
         chuteNode.addChild(canopy)
     }
 
@@ -719,136 +720,115 @@ final class FlightScene: SKScene {
         let p = CGMutablePath()
         p.move(to: CGPoint(x: -8, y: 0))
         p.addLine(to: CGPoint(x: 8, y: 0))
-        p.addLine(to: CGPoint(x: 0, y: -52))
+        p.addLine(to: CGPoint(x: 0, y: -56))
         p.closeSubpath()
         flameNode.path = p
-        flameNode.fillColor = UIColor.systemOrange
-        flameNode.strokeColor = UIColor.systemYellow
+        flameNode.fillColor = .systemOrange
+        flameNode.strokeColor = .systemYellow
         flameNode.lineWidth = 2
 
         let core = CGMutablePath()
         core.move(to: CGPoint(x: -4, y: 0))
         core.addLine(to: CGPoint(x: 4, y: 0))
-        core.addLine(to: CGPoint(x: 0, y: -28))
+        core.addLine(to: CGPoint(x: 0, y: -30))
         core.closeSubpath()
         flameCoreNode.path = core
-        flameCoreNode.fillColor = UIColor.white
+        flameCoreNode.fillColor = .white
         flameCoreNode.strokeColor = .clear
         flameNode.addChild(flameCoreNode)
     }
 
     private func buildMachConeGraphic() {
         let p = CGMutablePath()
-        p.move(to: CGPoint(x: -36, y: -24))
-        p.addLine(to: CGPoint(x: 0, y: 20))
-        p.addLine(to: CGPoint(x: 36, y: -24))
+        p.move(to: CGPoint(x: -36, y: -24)); p.addLine(to: CGPoint(x: 0, y: 20)); p.addLine(to: CGPoint(x: 36, y: -24))
         p.closeSubpath()
         machConeNode.path = p
         machConeNode.fillColor = UIColor.white.withAlphaComponent(0.28)
         machConeNode.strokeColor = UIColor.cyan.withAlphaComponent(0.55)
-        machConeNode.lineWidth = 1.5
         machConeNode.isHidden = true
     }
 
-    private func buildReentryGlowGraphic() {
+    private func buildPlasmaGraphic() {
         let p = CGMutablePath()
-        p.addArc(center: .zero, radius: 34, startAngle: 0, endAngle: .pi, clockwise: false)
-        reentryGlowNode.path = p
-        reentryGlowNode.fillColor = .clear
-        reentryGlowNode.strokeColor = UIColor(red: 1.0, green: 0.45, blue: 0.12, alpha: 0.9)
-        reentryGlowNode.lineWidth = 10
-        reentryGlowNode.glowWidth = 8
-        reentryGlowNode.isHidden = true
+        p.addArc(center: .zero, radius: 36, startAngle: 0, endAngle: .pi, clockwise: false)
+        plasmaGlowNode.path = p
+        plasmaGlowNode.fillColor = .clear
+        plasmaGlowNode.strokeColor = UIColor(red: 1.0, green: 0.42, blue: 0.10, alpha: 0.92)
+        plasmaGlowNode.lineWidth = 10
+        plasmaGlowNode.glowWidth = 9
+        plasmaGlowNode.isHidden = true
     }
 
-    private func spawnRCSPuffs(at position: CGPoint, angle: CGFloat, dir: Int) {
-        // CW turn (dir > 0): upper-left fires left, lower-right fires right
+    private func spawnRCSPuff(at position: CGPoint, angle: CGFloat, dir: Int) {
         let sign = CGFloat(dir)
-        let cosA = cos(angle)
-        let sinA = sin(angle)
-        let topOffset = CGPoint(x: -sinA * rocketHeightPx * 0.85, y: cosA * rocketHeightPx * 0.85)
-        let puffTop = SKShapeNode(circleOfRadius: 4)
-        puffTop.fillColor = UIColor.white.withAlphaComponent(0.75)
-        puffTop.strokeColor = .clear
-        puffTop.position = CGPoint(x: position.x + topOffset.x - cosA * sign * 8, y: position.y + topOffset.y - sinA * sign * 8)
-        puffTop.zPosition = 9
-        worldNode.addChild(puffTop)
-        puffTop.run(SKAction.sequence([
-            SKAction.group([
-                SKAction.moveBy(x: -cosA * sign * 28, y: -sinA * sign * 28, duration: 0.25),
-                SKAction.fadeOut(withDuration: 0.25),
-                SKAction.scale(to: 2.0, duration: 0.25)
-            ]),
-            .removeFromParent()
-        ]))
+        let cosA = cos(angle), sinA = sin(angle)
+        let puff = SKShapeNode(circleOfRadius: 4)
+        puff.fillColor = UIColor.white.withAlphaComponent(0.75)
+        puff.strokeColor = .clear
+        puff.position = CGPoint(x: position.x - sinA * rocketHeightPx * 0.8 - cosA * sign * 8, y: position.y + cosA * rocketHeightPx * 0.8 - sinA * sign * 8)
+        puff.zPosition = 9
+        physicsRoot.addChild(puff)
+        puff.run(SKAction.sequence([SKAction.group([SKAction.moveBy(x: -cosA * sign * 28, y: -sinA * sign * 28, duration: 0.25), SKAction.fadeOut(withDuration: 0.25)]), .removeFromParent()]))
     }
 
-    private func spawnSmokePuff(at position: CGPoint, angle: CGFloat) {
+    private func spawnSmoke(at position: CGPoint, angle: CGFloat) {
         let puff = SKShapeNode(circleOfRadius: CGFloat.random(in: 5...9))
-        puff.fillColor = UIColor(white: 0.9, alpha: 0.25)
+        puff.fillColor = UIColor(white: 0.9, alpha: 0.24)
         puff.strokeColor = .clear
         puff.position = CGPoint(x: position.x - sin(angle) * 10, y: position.y - cos(angle) * 10)
         puff.zPosition = 4
-        worldNode.addChild(puff)
-        let action = SKAction.group([
-            SKAction.scale(to: 2.8, duration: 1.0),
-            SKAction.fadeOut(withDuration: 1.0),
-            SKAction.moveBy(x: CGFloat.random(in: -14...14), y: -18, duration: 1.0)
-        ])
-        puff.run(SKAction.sequence([action, .removeFromParent()]))
+        physicsRoot.addChild(puff)
+        puff.run(SKAction.sequence([SKAction.group([SKAction.scale(to: 2.8, duration: 0.9), SKAction.fadeOut(withDuration: 0.9), SKAction.moveBy(x: CGFloat.random(in: -14...14), y: -18, duration: 0.9)]), .removeFromParent()]))
     }
 
-    private func spawnSeparatedDebris(at position: CGPoint, angle: CGFloat) {
+    private func spawnDebris(at position: CGPoint, angle: CGFloat) {
         guard position.y > 20 else { return }
-        let debris = SKShapeNode(rectOf: CGSize(width: 16, height: 34))
-        debris.fillColor = UIColor.lightGray
-        debris.strokeColor = .orange
-        debris.position = position
-        debris.zRotation = angle
-        worldNode.addChild(debris)
-
-        let reduceMotion = UIAccessibility.isReduceMotionEnabled
-        var actions: [SKAction] = [
-            SKAction.moveBy(x: reduceMotion ? 0 : CGFloat.random(in: -45...45), y: -140, duration: 1.6),
-            SKAction.fadeOut(withDuration: 1.6)
-        ]
-        if !reduceMotion {
-            actions.append(SKAction.rotate(byAngle: 2.5, duration: 1.6))
-        }
-        debris.run(SKAction.sequence([SKAction.group(actions), .removeFromParent()]))
+        let d = SKShapeNode(rectOf: CGSize(width: 16, height: 34))
+        d.fillColor = .lightGray; d.strokeColor = .orange
+        d.position = position; d.zRotation = angle
+        physicsRoot.addChild(d)
+        d.run(SKAction.sequence([SKAction.group([SKAction.moveBy(x: CGFloat.random(in: -40...40), y: -140, duration: 1.5), SKAction.rotate(byAngle: 2.4, duration: 1.5), SKAction.fadeOut(withDuration: 1.5)]), .removeFromParent()]))
     }
 
-    private func starOpacity(for body: CelestialBody, altitude: Double) -> CGFloat {
-        switch body {
-        case .moon: return 0.92
-        case .mars: return CGFloat(min(0.88, max(0.0, (altitude - 3000.0) / 10000.0)))
-        case .earth: return CGFloat(min(0.92, max(0.0, (altitude - 5000.0) / 12000.0)))
+    private func skinUIColor(_ skin: PartSkin) -> UIColor {
+        switch skin {
+        case .standard: return UIColor(white: 0.88, alpha: 1)
+        case .metallic: return UIColor(red: 0.72, green: 0.78, blue: 0.84, alpha: 1)
+        case .orange:   return UIColor(red: 0.88, green: 0.45, blue: 0.16, alpha: 1)
+        case .black:    return UIColor(white: 0.22, alpha: 1)
+        case .striped:  return UIColor(red: 0.75, green: 0.86, blue: 0.94, alpha: 1)
         }
     }
 
-    private func skyColor(for body: CelestialBody, altitude: Double) -> UIColor {
-        switch body {
-        case .moon:
-            return UIColor(red: 0.02, green: 0.03, blue: 0.06, alpha: 1)
-        case .mars:
-            let fade = min(1.0, altitude / 14000.0)
-            return UIColor(red: 0.24 * (1 - fade) + 0.03, green: 0.11 * (1 - fade) + 0.03, blue: 0.09 * (1 - fade) + 0.06, alpha: 1)
-        case .earth:
-            let fade = min(1.0, altitude / 16000.0)
-            return UIColor(
-                red: 0.04 * (1 - fade) + 0.01,
-                green: 0.14 * (1 - fade) + 0.02,
-                blue: 0.28 * (1 - fade) + 0.06,
-                alpha: 1
-            )
-        }
+    private func starOpacity(for body: CelestialBodySpec, altitude: Double) -> CGFloat {
+        if body.baseAirDensity <= 0 { return 0.92 }
+        let maxH = max(1000, body.baseAtmosphereHeight)
+        return CGFloat(min(0.92, max(0.0, (altitude - maxH * 0.18) / (maxH * 0.6))))
     }
 
-    private func groundColor(for body: CelestialBody) -> UIColor {
-        switch body {
-        case .earth: return UIColor(red: 0.10, green: 0.22, blue: 0.18, alpha: 1)
-        case .mars: return UIColor(red: 0.42, green: 0.20, blue: 0.14, alpha: 1)
-        case .moon: return UIColor(red: 0.28, green: 0.29, blue: 0.32, alpha: 1)
-        }
+    private func skyColor(for body: CelestialBodySpec, altitude: Double) -> UIColor {
+        if body.baseAirDensity <= 0 { return UIColor(red: 0.01, green: 0.02, blue: 0.05, alpha: 1) }
+        let fade = min(1.0, altitude / max(1000, body.baseAtmosphereHeight * 0.85))
+        let base = hexColor(body.atmosphereHex ?? "#1E4B8A")
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
+        base.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return UIColor(
+            red: r * 0.35 * (1 - fade) + 0.01,
+            green: g * 0.35 * (1 - fade) + 0.02,
+            blue: b * 0.45 * (1 - fade) + 0.05,
+            alpha: 1
+        )
+    }
+
+    private func hexColor(_ hex: String) -> UIColor {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var val: UInt64 = 0
+        Scanner(string: cleaned).scanHexInt64(&val)
+        return UIColor(
+            red: CGFloat((val >> 16) & 0xFF) / 255.0,
+            green: CGFloat((val >> 8) & 0xFF) / 255.0,
+            blue: CGFloat(val & 0xFF) / 255.0,
+            alpha: 1
+        )
     }
 }

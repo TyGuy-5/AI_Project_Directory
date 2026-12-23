@@ -27,6 +27,22 @@ struct DiagnosisView: View {
                 .font(.subheadline)
                 .foregroundStyle(BlueprintTheme.textPrimary)
 
+            if !record.milestonesEarned.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("MILESTONES EARNED (\(record.bodyDisplayName.uppercased()))")
+                        .font(.caption2.monospaced().bold())
+                        .foregroundStyle(BlueprintTheme.comYellow)
+                    ForEach(record.milestonesEarned) { m in
+                        HStack(spacing: 6) {
+                            Image(systemName: "star.fill").font(.caption2).foregroundStyle(BlueprintTheme.comYellow)
+                            Text("\(m.bodyId.rawValue.capitalized): \(m.kind.rawValue)")
+                                .font(.caption2)
+                                .foregroundStyle(BlueprintTheme.textPrimary)
+                        }
+                    }
+                }
+            }
+
             // One-tap suggested fixes with live before -> after preview
             if !record.diagnosis.suggestedFixes.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
