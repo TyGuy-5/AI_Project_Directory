@@ -54,7 +54,6 @@ final class AppEnvironment: ObservableObject {
         ScriptFileStore.configureLiveSensorProvider {
             cache.snapshot()
         }
-        startLiveSensorCacheFeed()
 
         sharedContext.bindIfNeeded(
             motion: motion,
@@ -213,6 +212,7 @@ final class AppEnvironment: ObservableObject {
 
         layout.syncDescriptors(registry.descriptors)
         refreshSatelliteGeometry()
+        startLiveSensorCacheFeed()
     }
 
     func makeCurrentTelemetrySample() -> TelemetrySample {
@@ -276,7 +276,7 @@ final class AppEnvironment: ObservableObject {
                 }
                 if let alt = self.location.altitudeMeters { d["alt_m"] = alt }
                 if let hdg = self.location.trueHeadingDeg { d["heading_deg"] = hdg }
-                if self.audioFFT.isActive { d["spl_db"] = self.audioFFT.estimatedSPL }
+                if self.audioFFT.isActive { d["spl_db"] = Double(self.audioFFT.estimatedSPL) }
                 if let lidar = self.optical.centerDistanceM { d["lidar_m"] = Double(lidar) }
                 self.liveSensorCache.update(d)
             }

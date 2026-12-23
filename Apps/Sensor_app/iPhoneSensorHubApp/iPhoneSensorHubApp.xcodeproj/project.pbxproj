@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		525C200130B8216900A7586D /* ScriptKit in Frameworks */ = {isa = PBXBuildFile; productRef = 525C200230B8216900A7586D /* ScriptKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		525C0FEC30B8216900A7586D /* iPhoneSensorHubApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iPhoneSensorHubApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +40,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				525C200130B8216900A7586D /* ScriptKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 			);
 			name = iPhoneSensorHubApp;
 			packageProductDependencies = (
+				525C200230B8216900A7586D /* ScriptKit */,
 			);
 			productName = iPhoneSensorHubApp;
 			productReference = 525C0FEC30B8216900A7586D /* iPhoneSensorHubApp.app */;
@@ -107,6 +113,9 @@
 			);
 			mainGroup = 525C0FE330B8216900A7586D;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				525C200330B8216900A7586D /* XCLocalSwiftPackageReference "Packages/ScriptKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 525C0FED30B8216900A7586D /* Products */;
 			projectDirPath = "";
@@ -367,6 +376,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		525C200330B8216900A7586D /* XCLocalSwiftPackageReference "Packages/ScriptKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ScriptKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		525C200230B8216900A7586D /* ScriptKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 525C200330B8216900A7586D /* XCLocalSwiftPackageReference "Packages/ScriptKit" */;
+			productName = ScriptKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 525C0FE430B8216900A7586D /* Project object */;
 }
