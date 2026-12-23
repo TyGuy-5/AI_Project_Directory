@@ -312,14 +312,34 @@ final class JarvisEngine {
             localLLM.resetSession(systemInstructions: activeSystemInstructions())
             return greeting
         case "voice":
-            if args.lowercased() == "off" {
+            let vArg = args.trimmingCharacters(in: .whitespacesAndNewlines)
+            let vLower = vArg.lowercased()
+            if vLower == "off" {
                 voiceOutputEnabled = false
                 voiceService.stopSpeaking()
                 return "Vocal synthesis offline, \(contextStore.userTitle)."
+            } else if vLower == "list" {
+                return voiceService.voiceCatalogSummary()
+            } else if vLower == "test" {
+                voiceOutputEnabled = true
+                voiceService.speakSample()
+                return "Testing British voice: \(voiceService.activeVoiceDisplayName) [\(voiceService.activeVoiceQualityLabel)]."
+            } else if vLower == "auto" || vLower == "best" {
+                _ = voiceService.selectVoice(matching: "auto")
+                voiceOutputEnabled = true
+                voiceService.speakSample()
+                return "Switched to best British male voice: \(voiceService.activeVoiceDisplayName) [\(voiceService.activeVoiceQualityLabel)]."
+            } else if !vArg.isEmpty && vLower != "on" {
+                if let matched = voiceService.selectVoice(matching: vArg) {
+                    voiceOutputEnabled = true
+                    voiceService.speakSample()
+                    return "Voice set to \(matched.name) [\(voiceService.activeVoiceQualityLabel)]."
+                }
+                return "No British voice matching '\(vArg)' found.\n\n\(voiceService.voiceCatalogSummary())"
             } else {
                 voiceOutputEnabled = true
                 audioService.playEffect(.notify)
-                return "Vocal synthesis online, \(contextStore.userTitle)."
+                return "Vocal synthesis online (\(voiceService.activeVoiceDisplayName) [\(voiceService.activeVoiceQualityLabel)]), \(contextStore.userTitle)."
             }
         default:
             if let tool = tools.get(cmd) {

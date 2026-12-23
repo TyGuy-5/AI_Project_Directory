@@ -27,6 +27,7 @@ struct OperationsHubView: View {
             VStack(alignment: .leading, spacing: 16) {
                 vitalsDeck
                 quickActionsGrid
+                voiceSynthesisSection
                 physicalSensorsBridgeSection
                 timersSection
                 diagnosticsSection
@@ -137,6 +138,137 @@ struct OperationsHubView: View {
             .foregroundStyle(color)
             .clipShape(RoundedRectangle(cornerRadius: 8))
         }
+    }
+
+    // MARK: - British Vocal Synthesis
+
+    private var voiceSynthesisSection: some View {
+        let voice = engine.voiceService
+        let options = voice.availableBritishVoices
+        let qualityColor: Color = voice.activeVoiceQualityLabel == "PREMIUM"
+            ? HUDTheme.emerald
+            : (voice.activeVoiceQualityLabel == "ENHANCED" ? HUDTheme.cyan : HUDTheme.amber)
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("BRITISH VOICE (EN-GB)", systemImage: "waveform.circle.fill")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(HUDTheme.cyan)
+                Spacer()
+                Text("\(voice.activeVoiceDisplayName.uppercased()) • \(voice.activeVoiceQualityLabel)")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(qualityColor.opacity(0.2))
+                    .foregroundStyle(qualityColor)
+                    .clipShape(Capsule())
+            }
+
+            if voice.needsEnhancedVoiceUpgrade {
+                Text("Only a Compact UK voice is installed (sounds robotic). Download Jamie (Premium), Arthur (Enhanced), Oliver (Enhanced), or Daniel (Enhanced) in iOS Settings → Accessibility → Read & Speak → Voices → English → English (UK).")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(HUDTheme.amber)
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(HUDTheme.amber.opacity(0.12))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(HUDTheme.amber.opacity(0.4), lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+
+            if !options.isEmpty {
+                Menu {
+                    Button("Auto (Best UK Male)") {
+                        voice.selectVoice(identifier: "")
+                        voice.speakSample()
+                    }
+                    Divider()
+                    ForEach(options) { opt in
+                        Button("\(opt.name) — \(opt.qualityLabel)\(opt.isMalePreferred ? " (Male)" : "")") {
+                            voice.selectVoice(identifier: opt.identifier)
+                            voice.speakSample()
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Text(voice.selectedVoiceIdentifier.isEmpty ? "Auto: \(voice.activeVoiceDisplayName)" : voice.activeVoiceDisplayName)
+                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        Spacer()
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption2)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(Color.black.opacity(0.45))
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+            }
+
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(format: "CADENCE %.2fx", voice.speechRateMultiplier))
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundStyle(HUDTheme.dimText)
+                    Slider(
+                        value: Binding(
+                            get: { Double(voice.speechRateMultiplier) },
+                            set: { voice.speechRateMultiplier = Float($0) }
+                        ),
+                        in: 0.78...1.18,
+                        step: 0.02
+                    )
+                    .tint(HUDTheme.cyan)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(format: "PITCH %.2f", voice.speechPitch))
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundStyle(HUDTheme.dimText)
+                    Slider(
+                        value: Binding(
+                            get: { Double(voice.speechPitch) },
+                            set: { voice.speechPitch = Float($0) }
+                        ),
+                        in: 0.78...1.12,
+                        step: 0.01
+                    )
+                    .tint(HUDTheme.cyan)
+                }
+            }
+
+            HStack(spacing: 8) {
+                Button {
+                    engine.triggerHaptic(.light)
+                    voice.speakSample()
+                } label: {
+                    Label("TEST VOICE", systemImage: "speaker.wave.2.fill")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(HUDTheme.cyan.opacity(0.18))
+                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(HUDTheme.cyan.opacity(0.45), lineWidth: 1))
+                        .foregroundStyle(HUDTheme.cyan)
+                        .clipShape(RoundedRectangle(cornerRadius: 7))
+                }
+
+                Button {
+                    onExecuteInTerminal("/voice list")
+                } label: {
+                    Label("LIST INSTALLED", systemImage: "list.bullet")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(HUDTheme.starkBlue.opacity(0.18))
+                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(HUDTheme.starkBlue.opacity(0.45), lineWidth: 1))
+                        .foregroundStyle(HUDTheme.starkBlue)
+                        .clipShape(RoundedRectangle(cornerRadius: 7))
+                }
+            }
+        }
+        .padding(12)
+        .background(HUDTheme.panel)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     // MARK: - Sensor Hub Physical Bridge (5 Bridged Sensors)

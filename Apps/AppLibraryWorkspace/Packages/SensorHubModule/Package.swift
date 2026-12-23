@@ -20,9 +20,6 @@ let package = Package(
             ],
             exclude: [
                 "App/SensorHubApp.swift",
-                "SensorHubCore.swift",
-                "SensorHubUI.swift",
-                "Info.plist",
                 "Resources/Info.plist",
                 "Resources/iPhoneSensorHubApp.entitlements"
             ],

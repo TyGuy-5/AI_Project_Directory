@@ -3,8 +3,19 @@ import AVFoundation
 import Speech
 import Observation
 
-/// Handles 100% offline Speech Recognition (iOS 18.6 on-device dictation)
-/// and British English vocal synthesis via AVSpeechSynthesizer.
+struct BritishVoiceOption: Identifiable, Hashable {
+    let identifier: String
+    let name: String
+    let language: String
+    let qualityLabel: String
+    let qualityRank: Int
+    let isMalePreferred: Bool
+
+    var id: String { identifier }
+}
+
+/// Handles 100% offline Speech Recognition (on-device dictation)
+/// and refined British English vocal synthesis via AVSpeechSynthesizer.
 @MainActor
 @Observable
 final class VoiceService: NSObject {
@@ -12,6 +23,16 @@ final class VoiceService: NSObject {
     var isSpeaking: Bool = false
     var liveTranscript: String = ""
     var permissionError: String?
+
+    var selectedVoiceIdentifier: String {
+        didSet { UserDefaults.standard.set(selectedVoiceIdentifier, forKey: Self.voiceIDKey) }
+    }
+    var speechRateMultiplier: Float {
+        didSet { UserDefaults.standard.set(speechRateMultiplier, forKey: Self.rateKey) }
+    }
+    var speechPitch: Float {
+        didSet { UserDefaults.standard.set(speechPitch, forKey: Self.pitchKey) }
+    }
 
     var onFinalUtterance: ((String) -> Void)?
     var onSpeakingChanged: ((Bool) -> Void)?
@@ -24,21 +45,173 @@ final class VoiceService: NSObject {
     private var silenceTimer: Task<Void, Never>?
     private var continuousMode: Bool = false
 
+    private static let voiceIDKey = "jarvis.voice.selectedIdentifier"
+    private static let rateKey = "jarvis.voice.rateMultiplier"
+    private static let pitchKey = "jarvis.voice.pitchMultiplier"
+
+    // Refined British male voice priority (Paul Bettany / classic butler cadence).
+    private static let preferredMaleNames = ["jamie", "oliver", "arthur", "malcolm", "daniel", "gordon", "lee", "aaron"]
+    private static let noveltyVoiceNames: Set<String> = [
+        "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos",
+        "eddy", "flo", "fred", "good news", "grandma", "grandpa", "jester",
+        "organ", "ralph", "reed", "rocko", "sandy", "shelley", "superstar",
+        "trinoids", "whisper", "wobble", "zarvox"
+    ]
+
     override init() {
+        let defaults = UserDefaults.standard
+        self.selectedVoiceIdentifier = defaults.string(forKey: Self.voiceIDKey) ?? ""
+        let savedRate = defaults.float(forKey: Self.rateKey)
+        self.speechRateMultiplier = savedRate > 0.5 ? savedRate : 0.94
+        let savedPitch = defaults.float(forKey: Self.pitchKey)
+        self.speechPitch = savedPitch > 0.5 ? savedPitch : 0.95
         super.init()
         synthesizer.delegate = self
+    }
+
+    // MARK: - Voice Discovery & Ranking
+
+    var availableBritishVoices: [BritishVoiceOption] {
+        rankedBritishAVVoices().map { v in
+            let qRank = Self.qualityRank(v.quality)
+            let qLabel = qRank == 3 ? "PREMIUM" : (qRank == 2 ? "ENHANCED" : "COMPACT")
+            return BritishVoiceOption(
+                identifier: v.identifier,
+                name: v.name,
+                language: v.language,
+                qualityLabel: qLabel,
+                qualityRank: qRank,
+                isMalePreferred: Self.isMaleBritish(v)
+            )
+        }
+    }
+
+    var activeVoice: AVSpeechSynthesisVoice? {
+        preferredBritishVoice()
+    }
+
+    var activeVoiceDisplayName: String {
+        activeVoice?.name ?? "Default (en-GB)"
+    }
+
+    var activeVoiceQualityLabel: String {
+        guard let v = activeVoice else { return "COMPACT" }
+        switch Self.qualityRank(v.quality) {
+        case 3: return "PREMIUM"
+        case 2: return "ENHANCED"
+        default: return "COMPACT"
+        }
+    }
+
+    var needsEnhancedVoiceUpgrade: Bool {
+        guard let v = activeVoice else { return true }
+        return Self.qualityRank(v.quality) < 2
+    }
+
+    func selectVoice(identifier: String) {
+        selectedVoiceIdentifier = identifier
+    }
+
+    func selectVoice(matching name: String) -> AVSpeechSynthesisVoice? {
+        let q = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !q.isEmpty else { return nil }
+        if q == "auto" || q == "best" {
+            selectedVoiceIdentifier = ""
+            return preferredBritishVoice()
+        }
+        guard let match = rankedBritishAVVoices().first(where: { $0.name.lowercased().contains(q) }) else {
+            return nil
+        }
+        selectedVoiceIdentifier = match.identifier
+        return match
+    }
+
+    func speakSample() {
+        speak("Good evening, Tyler. All subsystems are online and operating within nominal parameters. At your service, sir.")
+    }
+
+    func voiceCatalogSummary() -> String {
+        let options = availableBritishVoices
+        guard !options.isEmpty else {
+            return "No British English (en-GB) voices found on this device."
+        }
+        let activeID = activeVoice?.identifier ?? ""
+        var lines = ["British Voice Catalog (\(options.count) installed):"]
+        for opt in options.prefix(12) {
+            let mark = opt.identifier == activeID ? "▸" : " "
+            let genderTag = opt.isMalePreferred ? "UK Male" : "UK"
+            lines.append("\(mark) \(opt.name) [\(opt.qualityLabel) • \(genderTag)]")
+        }
+        if needsEnhancedVoiceUpgrade {
+            lines.append("")
+            lines.append("Tip: Only Compact voices are installed — they sound robotic.")
+            lines.append("Download Jamie (Premium), Arthur (Enhanced), Oliver (Enhanced), or Daniel (Enhanced) in:")
+            lines.append("iOS Settings → Accessibility → Read & Speak → Voices → English → English (UK)")
+        }
+        lines.append("Commands: /voice list | /voice test | /voice auto | /voice <name>")
+        return lines.joined(separator: "\n")
+    }
+
+    private static func qualityRank(_ quality: AVSpeechSynthesisVoiceQuality) -> Int {
+        switch quality {
+        case .premium: return 3
+        case .enhanced: return 2
+        default: return 1
+        }
+    }
+
+    private static func isNoveltyVoice(_ v: AVSpeechSynthesisVoice) -> Bool {
+        if v.voiceTraits.contains(.isNoveltyVoice) { return true }
+        return noveltyVoiceNames.contains(v.name.lowercased())
+    }
+
+    private static func isMaleBritish(_ v: AVSpeechSynthesisVoice) -> Bool {
+        if v.gender == .male { return true }
+        let lower = v.name.lowercased()
+        return preferredMaleNames.contains(where: { lower.contains($0) })
+    }
+
+    private func rankedBritishAVVoices() -> [AVSpeechSynthesisVoice] {
+        let all = AVSpeechSynthesisVoice.speechVoices()
+        let ukVoices = all.filter {
+            $0.language.lowercased().hasPrefix("en-gb") && !Self.isNoveltyVoice($0)
+        }
+        let pool = ukVoices.isEmpty ? all.filter { $0.language.lowercased().hasPrefix("en-ie") || $0.language.lowercased().hasPrefix("en-au") } : ukVoices
+
+        return pool.sorted { a, b in
+            // 1. Always prefer Premium > Enhanced > Compact (fixes robotic Daniel Compact bug)
+            let qa = Self.qualityRank(a.quality)
+            let qb = Self.qualityRank(b.quality)
+            if qa != qb { return qa > qb }
+
+            // 2. Prefer British male voices
+            let ma = Self.isMaleBritish(a)
+            let mb = Self.isMaleBritish(b)
+            if ma != mb { return ma }
+
+            // 3. Rank preferred refined UK male names (Jamie > Oliver > Arthur > Malcolm > Daniel ...)
+            let ia = Self.preferredMaleNames.firstIndex(where: { a.name.lowercased().contains($0) }) ?? 99
+            let ib = Self.preferredMaleNames.firstIndex(where: { b.name.lowercased().contains($0) }) ?? 99
+            if ia != ib { return ia < ib }
+
+            return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
+        }
+    }
+
+    private func preferredBritishVoice() -> AVSpeechSynthesisVoice? {
+        if !selectedVoiceIdentifier.isEmpty,
+           let explicit = AVSpeechSynthesisVoice(identifier: selectedVoiceIdentifier) {
+            return explicit
+        }
+        return rankedBritishAVVoices().first
+            ?? AVSpeechSynthesisVoice(language: "en-GB")
+            ?? AVSpeechSynthesisVoice(language: "en-US")
     }
 
     // MARK: - British Text-to-Speech
 
     func speak(_ text: String) {
-        let clean = text
-            .replacingOccurrences(of: #"[\*_#`]"#, with: "", options: .regularExpression)
-            .replacingOccurrences(of: #"──.*?──"#, with: "", options: .regularExpression)
-            .replacingOccurrences(of: "═", with: "")
-            .replacingOccurrences(of: "─", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-
+        let clean = sanitizeForSpeech(text)
         guard !clean.isEmpty else { return }
 
         // Keep spoken mobile alerts concise if output is long telemetry
@@ -50,27 +223,38 @@ final class VoiceService: NSObject {
         }
 
         let utterance = AVSpeechUtterance(string: spokenSlice)
-        utterance.voice = preferredBritishVoice()
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.98
-        utterance.pitchMultiplier = 0.94
+        let chosen = preferredBritishVoice()
+        utterance.voice = chosen
+
+        // Slightly crisper, measured delivery; avoid overly heavy pitch shift on compact voices
+        let isHighQuality = chosen.map { Self.qualityRank($0.quality) >= 2 } ?? false
+        let baseRate = AVSpeechUtteranceDefaultSpeechRate * speechRateMultiplier
+        utterance.rate = max(AVSpeechUtteranceMinimumSpeechRate, min(AVSpeechUtteranceMaximumSpeechRate, baseRate))
+        utterance.pitchMultiplier = isHighQuality ? speechPitch : max(0.96, speechPitch)
+        utterance.preUtteranceDelay = 0.04
+        utterance.postUtteranceDelay = 0.08
         synthesizer.speak(utterance)
+    }
+
+    private func sanitizeForSpeech(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: #"https?://\S+"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"[\*_#`▸]"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"──.*?──"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: "•", with: ". ")
+            .replacingOccurrences(of: "|", with: ", ")
+            .replacingOccurrences(of: "═", with: "")
+            .replacingOccurrences(of: "─", with: "")
+            .replacingOccurrences(of: "⚠", with: "Warning: ")
+            .replacingOccurrences(of: "⏰", with: "")
+            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     func stopSpeaking() {
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
-    }
-
-    private func preferredBritishVoice() -> AVSpeechSynthesisVoice? {
-        let voices = AVSpeechSynthesisVoice.speechVoices()
-        if let daniel = voices.first(where: { $0.language == "en-GB" && $0.name.localizedCaseInsensitiveContains("Daniel") }) {
-            return daniel
-        }
-        if let enhancedGB = voices.first(where: { $0.language == "en-GB" && $0.quality == .enhanced }) {
-            return enhancedGB
-        }
-        return AVSpeechSynthesisVoice(language: "en-GB") ?? AVSpeechSynthesisVoice(language: "en-US")
     }
 
     // MARK: - On-Device Speech Recognition
@@ -187,7 +371,6 @@ final class VoiceService: NSObject {
         var cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if cleaned.isEmpty { return }
 
-        // Strip wake word if spoken
         let lower = cleaned.lowercased()
         if lower.hasPrefix("hey jarvis") {
             cleaned = String(cleaned.dropFirst(10)).trimmingCharacters(in: CharacterSet(charactersIn: " ,.;:"))
