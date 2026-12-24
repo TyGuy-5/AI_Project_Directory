@@ -13,9 +13,15 @@ public struct WalkthroughEntryView: View {
         case .library:
             HouseLibraryView(
                 store: store,
+                scanner: scanner,
                 onStartNewScan: {
-                    scanner.resetSession()
+                    scanner.resetSession(clearSavedDraft: true, restartCamera: false)
                     route = .scanning
+                },
+                onResumeDraft: {
+                    if scanner.resumeSavedDraft() {
+                        route = .scanning
+                    }
                 },
                 onOpenHouse: { meta in
                     route = .walkthrough(meta)
@@ -39,6 +45,7 @@ public struct WalkthroughEntryView: View {
             WalkthroughView(
                 metadata: meta,
                 sceneURL: store.sceneURL(for: meta.id),
+                texturesFolderURL: store.texturesFolderURL(for: meta.id),
                 usdzURL: store.usdzURL(for: meta.id),
                 onClose: {
                     route = .library

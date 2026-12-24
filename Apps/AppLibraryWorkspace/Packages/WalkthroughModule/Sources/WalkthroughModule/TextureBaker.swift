@@ -5,7 +5,7 @@ import simd
 import CoreGraphics
 
 /// Unified wrapper so TextureBaker works identically on a merged CapturedStructure or a single CapturedRoom.
-struct HouseGeometry: Sendable {
+struct HouseGeometry: @unchecked Sendable {
     let walls: [CapturedRoom.Surface]
     let floors: [CapturedRoom.Surface]
     let doors: [CapturedRoom.Surface]
@@ -45,17 +45,43 @@ struct HouseGeometry: Sendable {
     }
 }
 
-/// Oriented bounding box used to test ray occlusion while baking.
+/// Oriented bounding box with a world-space AABB fast-rejection guard for rapid ray occlusion.
 private struct OccluderBox: Sendable {
     let ownerID: Int
     let inverse: simd_float4x4
     let half: SIMD3<Float>
+    let aabbMin: SIMD3<Float>
+    let aabbMax: SIMD3<Float>
 
+    init(ownerID: Int, transform: simd_float4x4, half: SIMD3<Float>) {
+        self.ownerID = ownerID
+        self.inverse = transform.inverse
+        self.half = half
+
+        let c = SIMD3<Float>(transform.columns.3.x, transform.columns.3.y, transform.columns.3.z)
+        let rx = abs(SIMD3<Float>(transform.columns.0.x, transform.columns.0.y, transform.columns.0.z)) * half.x
+        let ry = abs(SIMD3<Float>(transform.columns.1.x, transform.columns.1.y, transform.columns.1.z)) * half.y
+        let rz = abs(SIMD3<Float>(transform.columns.2.x, transform.columns.2.y, transform.columns.2.z)) * half.z
+        let extent = rx + ry + rz
+        self.aabbMin = c - extent
+        self.aabbMax = c + extent
+    }
+
+    @inline(__always)
     func blocks(_ from: SIMD3<Float>, _ to: SIMD3<Float>, ignoringID: Int) -> Bool {
         if ownerID == ignoringID { return false }
+
+        let segMin = simd_min(from, to)
+        let segMax = simd_max(from, to)
+        if segMax.x < aabbMin.x || segMin.x > aabbMax.x ||
+           segMax.y < aabbMin.y || segMin.y > aabbMax.y ||
+           segMax.z < aabbMin.z || segMin.z > aabbMax.z {
+            return false
+        }
+
         let a = inverse * SIMD4<Float>(from, 1)
         let b = inverse * SIMD4<Float>(to, 1)
-        var near: Float = 0.001
+        var near: Float = 0.002
         var far: Float = 0.985
         for k in 0..<3 {
             let d = b[k] - a[k]
@@ -63,8 +89,9 @@ private struct OccluderBox: Sendable {
                 if abs(a[k]) > half[k] { return false }
                 continue
             }
-            let t1 = (-half[k] - a[k]) / d
-            let t2 = (half[k] - a[k]) / d
+            let invD = 1.0 / d
+            let t1 = (-half[k] - a[k]) * invD
+            let t2 = (half[k] - a[k]) * invD
             near = max(near, min(t1, t2))
             far = min(far, max(t1, t2))
             if near > far { return false }
@@ -81,11 +108,38 @@ private struct CutWallPanel: Sendable {
     let isCollisionWall: Bool
 }
 
+/// Manages writing baked textures directly to disk as JPEGs to keep memory & `.scn` size tiny.
+private final class TextureDiskWriter: @unchecked Sendable {
+    let folderURL: URL
+    private let lock = NSLock()
+    private var counter = 0
+
+    init(folderURL: URL) {
+        self.folderURL = folderURL
+    }
+
+    func save(_ image: UIImage) -> String? {
+        guard let jpeg = image.jpegData(compressionQuality: 0.82) else { return nil }
+        lock.lock()
+        counter += 1
+        let filename = String(format: "tex_%04d.jpg", counter)
+        lock.unlock()
+
+        let url = folderURL.appendingPathComponent(filename)
+        do {
+            try jpeg.write(to: url, options: .atomic)
+            return filename
+        } catch {
+            return nil
+        }
+    }
+}
+
 enum TextureBaker {
     static let wallTexelsPerMeter: Float = 72
-    static let floorTexelsPerMeter: Float = 64
-    static let ceilingTexelsPerMeter: Float = 40
-    static let objectTexelsPerMeter: Float = 44
+    static let floorTexelsPerMeter: Float = 60
+    static let ceilingTexelsPerMeter: Float = 36
+    static let objectTexelsPerMeter: Float = 42
     static let maxDecodedFrames = 180
 
     enum BakeError: LocalizedError {
@@ -102,23 +156,42 @@ enum TextureBaker {
         }
     }
 
+    /// Re-attaches externally stored JPEG textures to materials named `tex_XXXX.jpg` when loading a scene.
+    static func hydrateExternalTextures(in scene: SCNScene, texturesFolder: URL) {
+        scene.rootNode.enumerateChildNodes { node, _ in
+            guard let materials = node.geometry?.materials else { return }
+            for mat in materials {
+                guard let name = mat.name, name.hasPrefix("tex_") else { continue }
+                let url = texturesFolder.appendingPathComponent(name)
+                if let img = UIImage(contentsOfFile: url.path) {
+                    mat.diffuse.contents = img
+                    mat.diffuse.mipFilter = .linear
+                }
+            }
+        }
+    }
+
     static func bakeAndSave(
         id: UUID,
         name: String,
         roomCount: Int,
         geometry: HouseGeometry,
-        roomStarts: [(String, SIMD3<Float>)],
+        roomStarts: [(String, SIMD3<Float>, Float)],
         frameRecords: [KeyframeRecord],
+        framesFolder: URL,
         sceneOutputURL: URL,
+        texturesOutputFolder: URL,
+        thumbnailOutputURL: URL,
         onProgress: @Sendable (Double, String) -> Void
     ) throws -> HouseMetadata {
         guard !geometry.walls.isEmpty else { throw BakeError.noGeometry }
         guard !frameRecords.isEmpty else { throw BakeError.noFrames }
 
-        onProgress(0.12, "Decoding captured views…")
-        let frames = decodeKeyframes(selectBestRecords(frameRecords, limit: maxDecodedFrames))
+        onProgress(0.10, "Decoding captured views…")
+        let frames = decodeKeyframes(selectBestRecords(frameRecords, limit: maxDecodedFrames), in: framesFolder)
         guard !frames.isEmpty else { throw BakeError.noFrames }
 
+        let writer = TextureDiskWriter(folderURL: texturesOutputFolder)
         let scene = SCNScene()
         scene.background.contents = UIColor(red: 0.08, green: 0.09, blue: 0.11, alpha: 1)
 
@@ -132,9 +205,16 @@ enum TextureBaker {
         scene.rootNode.addChildNode(ceilingsContainer)
         scene.rootNode.addChildNode(furnitureContainer)
 
-        // 1. Cut every wall around openings and doors (open doors are cut cleanly; closed doors are
-        //    cut from collision so you can walk through every room).
-        onProgress(0.20, "Cutting doorways and openings…")
+        // 1. Cut openings, open doors, and interior connecting closed doors across ALL coplanar walls
+        //    (so fallback unmerged walls from adjacent rooms never seal shut a doorway).
+        onProgress(0.18, "Cutting doorways and openings…")
+        let activePassThroughGaps: [CapturedRoom.Surface] = geometry.openings + geometry.doors.filter { door in
+            if case .door(let isOpen) = door.category, isOpen {
+                return true
+            }
+            return isConnectingDoor(door, frames: frames)
+        }
+
         var cutPanels: [CutWallPanel] = []
         var occluders: [OccluderBox] = []
         var collisionSegments: [WallSegment2D] = []
@@ -142,8 +222,6 @@ enum TextureBaker {
 
         var minP = SIMD3<Float>(repeating: .greatestFiniteMagnitude)
         var maxP = SIMD3<Float>(repeating: -.greatestFiniteMagnitude)
-
-        let passThroughGaps = geometry.openings + geometry.doors
 
         for wall in geometry.walls {
             let t = wall.transform
@@ -165,17 +243,12 @@ enum TextureBaker {
             }
 
             let local = t.inverse
-            let holes: [(x: ClosedRange<Float>, y: ClosedRange<Float>)] = passThroughGaps.compactMap { gap in
-                // Match by parentIdentifier when available, otherwise require aligned normal + 3D overlap
-                if let parent = gap.parentIdentifier {
-                    guard parent == wall.identifier else { return nil }
-                } else {
-                    let gapNormal = xyz(gap.transform.columns.2)
-                    guard abs(simd_dot(normal, gapNormal)) > 0.85 else { return nil }
-                }
+            let holes: [(x: ClosedRange<Float>, y: ClosedRange<Float>)] = activePassThroughGaps.compactMap { gap in
+                let gapNormal = xyz(gap.transform.columns.2)
+                guard abs(simd_dot(normal, gapNormal)) > 0.80 else { return nil }
                 let c = local * gap.transform.columns.3
                 let half = gap.dimensions * 0.5
-                guard abs(c.z) < 0.35,
+                guard abs(c.z) < 0.45,
                       abs(c.x) < (w * 0.5 + half.x),
                       abs(c.y) < (h * 0.5 + half.y) else { return nil }
                 return (
@@ -193,20 +266,29 @@ enum TextureBaker {
                     .map { min(h / 2, max(-h / 2, $0)) }
             )
 
-            // Build 2D collision segments only for horizontal spans that are solid at walk height
             for (x0, x1) in zip(xs, xs.dropFirst()) where (x1 - x0) > 0.05 {
                 let midX = (x0 + x1) * 0.5
-                let walkY = -h * 0.5 + 1.0
-                let isDoorway = holes.contains { $0.x.contains(midX) && $0.y.contains(walkY) }
+                let isDoorway = holes.contains {
+                    $0.x.contains(midX) &&
+                    $0.y.lowerBound < (-h * 0.5 + 0.65) &&
+                    $0.y.upperBound > (-h * 0.5 + 1.05)
+                }
                 if !isDoorway {
-                    let pA = center + right * x0
-                    let pB = center + right * x1
-                    collisionSegments.append(WallSegment2D(
-                        ax: pA.x, az: pA.z,
-                        bx: pB.x, bz: pB.z,
-                        minY: center.y - h * 0.5,
-                        maxY: center.y + h * 0.5
-                    ))
+                    // Inset collision segment slightly when bordering a doorway so walking through feels effortless
+                    let leftTouchesDoor = holes.contains { abs($0.x.upperBound - x0) < 0.04 }
+                    let rightTouchesDoor = holes.contains { abs($0.x.lowerBound - x1) < 0.04 }
+                    let insetL: Float = leftTouchesDoor ? 0.04 : 0
+                    let insetR: Float = rightTouchesDoor ? 0.04 : 0
+                    if (x1 - insetR) - (x0 + insetL) > 0.04 {
+                        let pA = center + right * (x0 + insetL)
+                        let pB = center + right * (x1 - insetR)
+                        collisionSegments.append(WallSegment2D(
+                            ax: pA.x, az: pA.z,
+                            bx: pB.x, bz: pB.z,
+                            minY: center.y - h * 0.5,
+                            maxY: center.y + h * 0.5
+                        ))
+                    }
                 }
 
                 for (y0, y1) in zip(ys, ys.dropFirst()) where (y1 - y0) > 0.03 {
@@ -229,21 +311,21 @@ enum TextureBaker {
                     ))
                     occluders.append(OccluderBox(
                         ownerID: pid,
-                        inverse: piece.inverse,
+                        transform: piece,
                         half: SIMD3<Float>(pw * 0.5, ph * 0.5, 0.025)
                     ))
                 }
             }
         }
 
-        // Furniture occluders (keep ownerID so each piece doesn't block itself when textured)
+        // Furniture occluders
         var objectIDs: [Int] = []
         for obj in geometry.objects {
             let oid = nextID; nextID += 1
             objectIDs.append(oid)
             occluders.append(OccluderBox(
                 ownerID: oid,
-                inverse: obj.transform.inverse,
+                transform: obj.transform,
                 half: simd_max(obj.dimensions * 0.5, SIMD3<Float>(repeating: 0.02))
             ))
         }
@@ -251,119 +333,175 @@ enum TextureBaker {
         let totalWork = max(1, cutPanels.count + max(1, geometry.floors.count) * 2 + geometry.objects.count)
         var completedWork = 0
 
-        // 2. Bake wall panels (supports TWO-SIDED shared interior walls!)
+        // 2. Bake wall panels
         for panel in cutPanels {
-            let frontNormal = xyz(panel.transform.columns.2)
-            let center = xyz(panel.transform.columns.3)
+            autoreleasepool {
+                let frontVisible = hasClearViews(
+                    transform: panel.transform,
+                    width: panel.width,
+                    height: panel.height,
+                    flipNormal: false,
+                    frames: frames,
+                    occluders: occluders,
+                    ignoringID: panel.id
+                )
+                let backVisible = hasClearViews(
+                    transform: panel.transform,
+                    width: panel.width,
+                    height: panel.height,
+                    flipNormal: true,
+                    frames: frames,
+                    occluders: occluders,
+                    ignoringID: panel.id
+                )
 
-            let frontVisible = hasClearViews(
-                center: center, normal: frontNormal,
-                frames: frames, occluders: occluders, ignoringID: panel.id
-            )
-            let backVisible = hasClearViews(
-                center: center, normal: -frontNormal,
-                frames: frames, occluders: occluders, ignoringID: panel.id
-            )
+                let frontNormal = xyz(panel.transform.columns.2)
 
-            // Bake both sides if cameras saw both rooms; otherwise bake the seen side (or front fallback)
-            let bakeFront = frontVisible || !backVisible
-            let bakeBack = backVisible
+                if frontVisible && backVisible {
+                    var frontT = panel.transform
+                    frontT.columns.3 += SIMD4<Float>(frontNormal * 0.012, 0)
+                    wallsContainer.addChildNode(makeBakedPlane(
+                        transform: frontT, width: panel.width, height: panel.height,
+                        texelsPerMeter: wallTexelsPerMeter, maxDim: 512,
+                        frames: frames, occluders: occluders, ignoringID: panel.id,
+                        doubleSided: false,
+                        fallbackRGB: SIMD3(216, 212, 205),
+                        writer: writer
+                    ))
 
-            if bakeFront && bakeBack {
-                var frontT = panel.transform
-                frontT.columns.3 += SIMD4<Float>(frontNormal * 0.012, 0)
-                wallsContainer.addChildNode(makeBakedPlane(
-                    transform: frontT, width: panel.width, height: panel.height,
-                    texelsPerMeter: wallTexelsPerMeter,
-                    frames: frames, occluders: occluders, ignoringID: panel.id,
-                    doubleSided: false,
-                    fallbackRGB: SIMD3(216, 212, 205)
-                ))
-
-                var backT = flippedTransform(panel.transform)
-                backT.columns.3 += SIMD4<Float>(-frontNormal * 0.012, 0)
-                wallsContainer.addChildNode(makeBakedPlane(
-                    transform: backT, width: panel.width, height: panel.height,
-                    texelsPerMeter: wallTexelsPerMeter,
-                    frames: frames, occluders: occluders, ignoringID: panel.id,
-                    doubleSided: false,
-                    fallbackRGB: SIMD3(216, 212, 205)
-                ))
-            } else if bakeFront {
-                wallsContainer.addChildNode(makeBakedPlane(
-                    transform: panel.transform, width: panel.width, height: panel.height,
-                    texelsPerMeter: wallTexelsPerMeter,
-                    frames: frames, occluders: occluders, ignoringID: panel.id,
-                    doubleSided: true,
-                    fallbackRGB: SIMD3(216, 212, 205)
-                ))
-            } else {
-                let backT = flippedTransform(panel.transform)
-                wallsContainer.addChildNode(makeBakedPlane(
-                    transform: backT, width: panel.width, height: panel.height,
-                    texelsPerMeter: wallTexelsPerMeter,
-                    frames: frames, occluders: occluders, ignoringID: panel.id,
-                    doubleSided: true,
-                    fallbackRGB: SIMD3(216, 212, 205)
-                ))
+                    var backT = flippedTransform(panel.transform)
+                    backT.columns.3 += SIMD4<Float>(-frontNormal * 0.012, 0)
+                    wallsContainer.addChildNode(makeBakedPlane(
+                        transform: backT, width: panel.width, height: panel.height,
+                        texelsPerMeter: wallTexelsPerMeter, maxDim: 512,
+                        frames: frames, occluders: occluders, ignoringID: panel.id,
+                        doubleSided: false,
+                        fallbackRGB: SIMD3(216, 212, 205),
+                        writer: writer
+                    ))
+                } else if frontVisible {
+                    wallsContainer.addChildNode(makeBakedPlane(
+                        transform: panel.transform, width: panel.width, height: panel.height,
+                        texelsPerMeter: wallTexelsPerMeter, maxDim: 512,
+                        frames: frames, occluders: occluders, ignoringID: panel.id,
+                        doubleSided: false,
+                        fallbackRGB: SIMD3(216, 212, 205),
+                        writer: writer
+                    ))
+                } else if backVisible {
+                    let backT = flippedTransform(panel.transform)
+                    wallsContainer.addChildNode(makeBakedPlane(
+                        transform: backT, width: panel.width, height: panel.height,
+                        texelsPerMeter: wallTexelsPerMeter, maxDim: 512,
+                        frames: frames, occluders: occluders, ignoringID: panel.id,
+                        doubleSided: false,
+                        fallbackRGB: SIMD3(216, 212, 205),
+                        writer: writer
+                    ))
+                } else {
+                    wallsContainer.addChildNode(makeBakedPlane(
+                        transform: panel.transform, width: panel.width, height: panel.height,
+                        texelsPerMeter: wallTexelsPerMeter, maxDim: 256,
+                        frames: frames, occluders: occluders, ignoringID: panel.id,
+                        doubleSided: true,
+                        fallbackRGB: SIMD3(216, 212, 205),
+                        writer: writer
+                    ))
+                }
             }
 
             completedWork += 1
-            onProgress(0.22 + 0.50 * (Double(completedWork) / Double(totalWork)), "Painting walls…")
+            onProgress(0.20 + 0.66 * (Double(completedWork) / Double(totalWork)), "Painting walls…")
         }
 
-        // 3. Bake Floors & Inferred Ceilings (using exact iOS 17+ polygonCorners when present)
+        // 3. Bake Floors & Per-Story Ceilings
+        var floorZones: [FloorZone] = []
+
         if !geometry.floors.isEmpty {
             for floorSurface in geometry.floors {
-                let (floorNode, ceilingNode) = makePolygonFloorAndCeiling(
-                    surface: floorSurface,
-                    ceilingY: maxP.y,
-                    frames: frames,
-                    occluders: occluders
-                )
-                if let floorNode { floorsContainer.addChildNode(floorNode) }
-                if let ceilingNode { ceilingsContainer.addChildNode(ceilingNode) }
+                autoreleasepool {
+                    let (floorNode, ceilingNode, zone) = makePolygonFloorAndCeiling(
+                        surface: floorSurface,
+                        walls: geometry.walls,
+                        globalMaxY: maxP.y,
+                        frames: frames,
+                        occluders: occluders,
+                        writer: writer
+                    )
+                    if let floorNode { floorsContainer.addChildNode(floorNode) }
+                    if let ceilingNode { ceilingsContainer.addChildNode(ceilingNode) }
+                    if let zone { floorZones.append(zone) }
+                }
 
                 completedWork += 2
-                onProgress(0.22 + 0.50 * (Double(completedWork) / Double(totalWork)), "Painting floors & ceilings…")
+                onProgress(0.20 + 0.66 * (Double(completedWork) / Double(totalWork)), "Painting floors & ceilings…")
             }
         } else {
-            let (floorNode, ceilingNode) = makeFallbackFloorAndCeiling(
-                walls: geometry.walls,
-                minP: minP,
-                maxP: maxP,
-                frames: frames,
-                occluders: occluders
-            )
-            floorsContainer.addChildNode(floorNode)
-            ceilingsContainer.addChildNode(ceilingNode)
+            autoreleasepool {
+                let (floorNode, ceilingNode) = makeFallbackFloorAndCeiling(
+                    minP: minP,
+                    maxP: maxP,
+                    frames: frames,
+                    occluders: occluders,
+                    writer: writer
+                )
+                floorsContainer.addChildNode(floorNode)
+                ceilingsContainer.addChildNode(ceilingNode)
+                floorZones.append(FloorZone(
+                    minX: minP.x, maxX: maxP.x,
+                    minZ: minP.z, maxZ: maxP.z,
+                    floorY: minP.y, story: 0
+                ))
+            }
             completedWork += 2
         }
 
-        // 4. Bake textured furniture boxes into a toggleable layer
+        // 4. Bake textured furniture into a toggleable layer
         for (idx, obj) in geometry.objects.enumerated() {
             let oid = objectIDs[idx]
-            let node = makeTexturedFurnitureBox(
-                object: obj,
-                ownerID: oid,
-                frames: frames,
-                occluders: occluders
-            )
-            furnitureContainer.addChildNode(node)
+            autoreleasepool {
+                let node = makeTexturedFurnitureBox(
+                    object: obj,
+                    ownerID: oid,
+                    frames: frames,
+                    occluders: occluders,
+                    writer: writer
+                )
+                furnitureContainer.addChildNode(node)
+            }
 
             completedWork += 1
-            onProgress(0.22 + 0.65 * (Double(completedWork) / Double(totalWork)), "Texturing furniture…")
+            onProgress(0.20 + 0.66 * (Double(completedWork) / Double(totalWork)), "Texturing furniture…")
         }
 
-        // 5. Build Waypoints & Camera
+        // 5. Build Waypoints, Start Pose, Floorplan Thumbnail & Save Scene
         onProgress(0.90, "Saving walkthrough…")
-        let eyeY = minP.y + 1.55
-        let startPos: SIMD3<Float> = {
-            if let first = roomStarts.first?.1 {
-                return SIMD3(first.x, eyeY, first.z)
+        let eyeOffset: Float = 1.55
+
+        func floorHeightNear(_ pt: SIMD3<Float>, story: Int? = nil) -> Float {
+            if let story, let match = floorZones.first(where: { $0.story == story && $0.contains(x: pt.x, z: pt.z, margin: 0.6) }) {
+                return match.floorY
             }
-            return SIMD3(frames[0].position.x, eyeY, frames[0].position.z)
-        }()
+            if let match = floorZones
+                .filter({ $0.contains(x: pt.x, z: pt.z, margin: 0.6) })
+                .min(by: { abs($0.floorY - (pt.y - eyeOffset)) < abs($1.floorY - (pt.y - eyeOffset)) }) {
+                return match.floorY
+            }
+            return minP.y
+        }
+
+        let startPos: SIMD3<Float>
+        let startYaw: Float
+        if let first = roomStarts.first {
+            let fy = floorHeightNear(first.1)
+            startPos = SIMD3(first.1.x, fy + eyeOffset, first.1.z)
+            startYaw = first.2
+        } else {
+            let fy = floorHeightNear(frames[0].position)
+            startPos = SIMD3(frames[0].position.x, fy + eyeOffset, frames[0].position.z)
+            let fwd = SIMD3<Float>(-frames[0].transform.columns.2.x, 0, -frames[0].transform.columns.2.z)
+            startYaw = atan2(-fwd.x, -fwd.z)
+        }
 
         var waypoints: [RoomWaypoint] = []
         var usedLabels: [String: Int] = [:]
@@ -374,24 +512,35 @@ enum TextureBaker {
             let count = (usedLabels[base] ?? 0) + 1
             usedLabels[base] = count
             let display = count == 1 ? base : "\(base) \(count)"
+            let fy = floorHeightNear(section.center, story: section.story)
+
+            // Pick a natural yaw from the nearest scan start if close
+            let nearestStartYaw = roomStarts.min {
+                simd_distance($0.1, section.center) < simd_distance($1.1, section.center)
+            }?.2
+
             waypoints.append(RoomWaypoint(
                 id: UUID(),
                 name: display,
                 x: section.center.x,
-                y: max(minP.y + 1.55, section.center.y),
+                y: fy + eyeOffset,
                 z: section.center.z,
-                story: section.story
+                story: section.story,
+                yaw: nearestStartYaw
             ))
         }
         if waypoints.isEmpty {
             for (idx, item) in roomStarts.enumerated() {
+                let fy = floorHeightNear(item.1)
+                let story = floorZones.min(by: { abs($0.floorY - fy) < abs($1.floorY - fy) })?.story ?? 0
                 waypoints.append(RoomWaypoint(
                     id: UUID(),
                     name: item.0.isEmpty ? "Room \(idx + 1)" : item.0,
                     x: item.1.x,
-                    y: eyeY,
+                    y: fy + eyeOffset,
                     z: item.1.z,
-                    story: 0
+                    story: story,
+                    yaw: item.2
                 ))
             }
         }
@@ -405,21 +554,51 @@ enum TextureBaker {
         cameraNode.simdPosition = startPos
         scene.rootNode.addChildNode(cameraNode)
 
-        let saved = scene.write(to: sceneOutputURL, options: nil, delegate: nil, progressHandler: nil)
-        guard saved else { throw BakeError.saveFailed }
-
-        return HouseMetadata(
+        let meta = HouseMetadata(
             id: id,
             name: name,
             createdAt: Date(),
             roomCount: roomCount,
             startX: startPos.x, startY: startPos.y, startZ: startPos.z,
+            startYaw: startYaw,
             minX: minP.x, maxX: maxP.x,
             minY: minP.y, maxY: maxP.y,
             minZ: minP.z, maxZ: maxP.z,
             waypoints: waypoints,
-            wallSegments: collisionSegments
+            wallSegments: collisionSegments,
+            floorZones: floorZones,
+            hasExternalTextures: true
         )
+
+        // Render thumbnail for primary story so multi-story houses look crisp
+        let primaryStory = meta.availableStories.first ?? 0
+        renderFloorplanThumbnail(
+            wallSegments: meta.wallSegments(forStory: primaryStory),
+            waypoints: waypoints.filter { $0.story == primaryStory },
+            to: thumbnailOutputURL
+        )
+
+        let saved = scene.write(to: sceneOutputURL, options: nil, delegate: nil, progressHandler: nil)
+        guard saved else { throw BakeError.saveFailed }
+
+        return meta
+    }
+
+    // MARK: - Smart Door Detection
+
+    private static func isConnectingDoor(_ door: CapturedRoom.Surface, frames: [DecodedKeyframe]) -> Bool {
+        let local = door.transform.inverse
+        var hasFront = false
+        var hasBack = false
+
+        for frame in frames {
+            let rel = local * SIMD4<Float>(frame.position, 1)
+            guard abs(rel.x) < 2.2, abs(rel.y) < 1.8, abs(rel.z) < 3.0 else { continue }
+            if rel.z > 0.35 { hasFront = true }
+            if rel.z < -0.35 { hasBack = true }
+            if hasFront && hasBack { return true }
+        }
+        return false
     }
 
     // MARK: - Keyframe Selection & Decoding
@@ -430,14 +609,15 @@ enum TextureBaker {
         return (0..<limit).map { records[min(records.count - 1, Int(Double($0) * step))] }
     }
 
-    private static func decodeKeyframes(_ records: [KeyframeRecord]) -> [DecodedKeyframe] {
+    private static func decodeKeyframes(_ records: [KeyframeRecord], in folder: URL) -> [DecodedKeyframe] {
         var decoded = [DecodedKeyframe?](repeating: nil, count: records.count)
         let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
 
         decoded.withUnsafeMutableBufferPointer { buffer in
             DispatchQueue.concurrentPerform(iterations: records.count) { i in
                 let rec = records[i]
-                guard let data = try? Data(contentsOf: rec.imageURL),
+                let url = rec.imageURL(in: folder)
+                guard let data = try? Data(contentsOf: url),
                       let uiImage = UIImage(data: data),
                       let cgImage = uiImage.cgImage else { return }
 
@@ -456,18 +636,18 @@ enum TextureBaker {
                         space: colorSpace,
                         bitmapInfo: bitmapInfo
                     ) else { return false }
-                    // CGContext origin is bottom-left; drawing cgImage places pixel (0,0) at top-left in memory.
                     ctx.draw(cgImage, in: CGRect(x: 0, y: 0, width: w, height: h))
                     return true
                 }
                 guard ok else { return }
 
+                let t = rec.transform
                 buffer[i] = DecodedKeyframe(
                     pixels: pixels,
                     width: w,
                     height: h,
-                    transform: rec.transform,
-                    inverseTransform: rec.transform.inverse,
+                    transform: t,
+                    inverseTransform: t.inverse,
                     fx: rec.fx, fy: rec.fy,
                     cx: rec.cx, cy: rec.cy
                 )
@@ -478,32 +658,57 @@ enum TextureBaker {
 
     // MARK: - Geometry Builders
 
+    private static func configureMaterial(
+        _ material: SCNMaterial,
+        bakedImage: UIImage,
+        fallbackRGB: SIMD3<Float>,
+        doubleSided: Bool,
+        writer: TextureDiskWriter
+    ) {
+        material.lightingModel = .constant
+        material.isDoubleSided = doubleSided
+        material.diffuse.mipFilter = .linear
+
+        if let filename = writer.save(bakedImage) {
+            material.name = filename
+            material.diffuse.contents = UIColor(
+                red: CGFloat(fallbackRGB.x / 255),
+                green: CGFloat(fallbackRGB.y / 255),
+                blue: CGFloat(fallbackRGB.z / 255),
+                alpha: 1
+            )
+        } else {
+            material.diffuse.contents = bakedImage
+        }
+    }
+
     private static func makeBakedPlane(
         transform: simd_float4x4,
         width: Float,
         height: Float,
         texelsPerMeter: Float,
+        maxDim: Int,
         frames: [DecodedKeyframe],
         occluders: [OccluderBox],
         ignoringID: Int,
         doubleSided: Bool,
-        fallbackRGB: SIMD3<Float>
+        fallbackRGB: SIMD3<Float>,
+        writer: TextureDiskWriter
     ) -> SCNNode {
         let plane = SCNPlane(width: CGFloat(width), height: CGFloat(height))
         if let material = plane.firstMaterial {
-            material.lightingModel = .constant
-            material.isDoubleSided = doubleSided
-            material.diffuse.contents = bakeTexture(
+            let img = bakeTexture(
                 transform: transform,
                 width: width,
                 height: height,
                 texelsPerMeter: texelsPerMeter,
+                maxDim: maxDim,
                 frames: frames,
                 occluders: occluders,
                 ignoringID: ignoringID,
                 fallbackRGB: fallbackRGB
             )
-            material.diffuse.mipFilter = .linear
+            configureMaterial(material, bakedImage: img, fallbackRGB: fallbackRGB, doubleSided: doubleSided, writer: writer)
         }
         let node = SCNNode(geometry: plane)
         node.simdTransform = transform
@@ -512,10 +717,12 @@ enum TextureBaker {
 
     private static func makePolygonFloorAndCeiling(
         surface: CapturedRoom.Surface,
-        ceilingY: Float,
+        walls: [CapturedRoom.Surface],
+        globalMaxY: Float,
         frames: [DecodedKeyframe],
-        occluders: [OccluderBox]
-    ) -> (SCNNode?, SCNNode?) {
+        occluders: [OccluderBox],
+        writer: TextureDiskWriter
+    ) -> (SCNNode?, SCNNode?, FloorZone?) {
         let worldCorners: [SIMD3<Float>]
         if surface.polygonCorners.count >= 3 {
             worldCorners = surface.polygonCorners.map { corner in
@@ -530,11 +737,10 @@ enum TextureBaker {
             ].map { xyz(surface.transform * SIMD4<Float>($0, 1)) }
         }
 
-        guard worldCorners.count >= 3 else { return (nil, nil) }
+        guard worldCorners.count >= 3 else { return (nil, nil, nil) }
 
         let floorY = worldCorners.map(\.y).reduce(0, +) / Float(worldCorners.count)
 
-        // Guaranteed right-handed upward-facing basis (right = +X, upOnPlane = -Z, normal = +Y)
         let axisX = SIMD3<Float>(1, 0, 0)
         let axisY = SIMD3<Float>(0, 0, -1)
         let floorNormal = SIMD3<Float>(0, 1, 0)
@@ -542,7 +748,7 @@ enum TextureBaker {
         var pts2D = worldCorners.map { SIMD2<Float>(simd_dot($0, axisX), simd_dot($0, axisY)) }
         if signedArea(pts2D) < 0 { pts2D.reverse() }
 
-        guard let indices = triangulatePolygon(pts2D), !indices.isEmpty else { return (nil, nil) }
+        guard let indices = triangulatePolygon(pts2D), !indices.isEmpty else { return (nil, nil, nil) }
 
         var min2 = SIMD2<Float>(repeating: .greatestFiniteMagnitude)
         var max2 = SIMD2<Float>(repeating: -.greatestFiniteMagnitude)
@@ -551,12 +757,33 @@ enum TextureBaker {
             max2 = simd_max(max2, p)
         }
 
+        let minWorldX = min2.x, maxWorldX = max2.x
+        let minWorldZ = -max2.y, maxWorldZ = -min2.y
+
+        let localWallTops: [Float] = walls.compactMap { wall in
+            let c = xyz(wall.transform.columns.3)
+            let h = wall.dimensions.y
+            let wallBottom = c.y - h * 0.5
+            let wallTop = c.y + h * 0.5
+            guard abs(wallBottom - floorY) < 0.75,
+                  wallTop > floorY + 1.5,
+                  c.x >= minWorldX - 1.2 && c.x <= maxWorldX + 1.2,
+                  c.z >= minWorldZ - 1.2 && c.z <= maxWorldZ + 1.2 else { return nil }
+            return wallTop
+        }
+        let ceilingY: Float
+        if !localWallTops.isEmpty {
+            let sortedTops = localWallTops.sorted()
+            ceilingY = sortedTops[min(sortedTops.count - 1, Int(Float(sortedTops.count) * 0.75))]
+        } else {
+            ceilingY = min(globalMaxY, floorY + 2.65)
+        }
+
         let w = max(0.2, max2.x - min2.x)
         let h = max(0.2, max2.y - min2.y)
         let cx2 = (min2.x + max2.x) * 0.5
         let cy2 = (min2.y + max2.y) * 0.5
 
-        // Floor node
         let floorCenter = axisX * cx2 + axisY * cy2 + floorNormal * floorY
         let floorTransform = simd_float4x4(columns: (
             SIMD4<Float>(axisX, 0),
@@ -565,11 +792,9 @@ enum TextureBaker {
             SIMD4<Float>(floorCenter, 1)
         ))
 
-        let floorVertices = pts2D.map { p in
-            SCNVector3(p.x, floorY, -p.y)
-        }
-        let floorUVs = pts2D.map { p in
-            CGPoint(x: CGFloat((p.x - min2.x) / w), y: CGFloat(1.0 - (p.y - min2.y) / h))
+        let floorVertices = pts2D.map { SCNVector3($0.x, floorY, -$0.y) }
+        let floorUVs = pts2D.map {
+            CGPoint(x: CGFloat(($0.x - min2.x) / w), y: CGFloat(1.0 - ($0.y - min2.y) / h))
         }
         let floorNormals = [SCNVector3](repeating: SCNVector3(0, 1, 0), count: pts2D.count)
         let floorGeo = buildPolygonGeometry(
@@ -579,24 +804,22 @@ enum TextureBaker {
             indices: indices
         )
         if let mat = floorGeo.firstMaterial {
-            mat.lightingModel = .constant
-            mat.isDoubleSided = false
-            mat.diffuse.contents = bakeTexture(
+            let img = bakeTexture(
                 transform: floorTransform,
                 width: w,
                 height: h,
                 texelsPerMeter: floorTexelsPerMeter,
+                maxDim: 384,
                 frames: frames,
                 occluders: occluders,
                 ignoringID: -1,
                 fallbackRGB: SIMD3(172, 162, 148)
             )
-            mat.diffuse.mipFilter = .linear
+            configureMaterial(mat, bakedImage: img, fallbackRGB: SIMD3(172, 162, 148), doubleSided: false, writer: writer)
         }
         let floorNode = SCNNode(geometry: floorGeo)
         floorNode.name = "floor_poly"
 
-        // Inferred ceiling node (same polygon at ceilingY, facing downward)
         let ceilAxisX = SIMD3<Float>(1, 0, 0)
         let ceilAxisY = SIMD3<Float>(0, 0, 1)
         let ceilNormal = SIMD3<Float>(0, -1, 0)
@@ -608,10 +831,7 @@ enum TextureBaker {
             SIMD4<Float>(ceilCenter, 1)
         ))
 
-        let ceilVertices = pts2D.map { p in
-            SCNVector3(p.x, ceilingY, -p.y)
-        }
-        // Reverse triangle winding so front face points down (-Y)
+        let ceilVertices = pts2D.map { SCNVector3($0.x, ceilingY, -$0.y) }
         var ceilIndices: [Int32] = []
         ceilIndices.reserveCapacity(indices.count)
         for i in stride(from: 0, to: indices.count, by: 3) {
@@ -619,10 +839,8 @@ enum TextureBaker {
             ceilIndices.append(indices[i + 2])
             ceilIndices.append(indices[i + 1])
         }
-        let ceilUVs = pts2D.map { p in
-            // In ceilTransform: localX = p.x - cx2, localY = (-p.y) - (-cy2) = cy2 - p.y
-            // So localY = +h/2 corresponds to p.y = min2.y (top of texture, v = 0)
-            CGPoint(x: CGFloat((p.x - min2.x) / w), y: CGFloat((p.y - min2.y) / h))
+        let ceilUVs = pts2D.map {
+            CGPoint(x: CGFloat(($0.x - min2.x) / w), y: CGFloat(($0.y - min2.y) / h))
         }
         let ceilNormals = [SCNVector3](repeating: SCNVector3(0, -1, 0), count: pts2D.count)
         let ceilGeo = buildPolygonGeometry(
@@ -632,32 +850,36 @@ enum TextureBaker {
             indices: ceilIndices
         )
         if let mat = ceilGeo.firstMaterial {
-            mat.lightingModel = .constant
-            mat.isDoubleSided = false
-            mat.diffuse.contents = bakeTexture(
+            let img = bakeTexture(
                 transform: ceilTransform,
                 width: w,
                 height: h,
                 texelsPerMeter: ceilingTexelsPerMeter,
+                maxDim: 256,
                 frames: frames,
                 occluders: occluders,
                 ignoringID: -1,
                 fallbackRGB: SIMD3(234, 234, 232)
             )
-            mat.diffuse.mipFilter = .linear
+            configureMaterial(mat, bakedImage: img, fallbackRGB: SIMD3(234, 234, 232), doubleSided: false, writer: writer)
         }
         let ceilNode = SCNNode(geometry: ceilGeo)
         ceilNode.name = "ceiling_poly"
 
-        return (floorNode, ceilNode)
+        let zone = FloorZone(
+            minX: minWorldX, maxX: maxWorldX,
+            minZ: minWorldZ, maxZ: maxWorldZ,
+            floorY: floorY, story: surface.story
+        )
+        return (floorNode, ceilNode, zone)
     }
 
     private static func makeFallbackFloorAndCeiling(
-        walls: [CapturedRoom.Surface],
         minP: SIMD3<Float>,
         maxP: SIMD3<Float>,
         frames: [DecodedKeyframe],
-        occluders: [OccluderBox]
+        occluders: [OccluderBox],
+        writer: TextureDiskWriter
     ) -> (SCNNode, SCNNode) {
         let center = (minP + maxP) * 0.5
         let w = max(1.0, maxP.x - minP.x)
@@ -674,12 +896,15 @@ enum TextureBaker {
             width: w,
             height: d,
             texelsPerMeter: floorTexelsPerMeter,
+            maxDim: 384,
             frames: frames,
             occluders: occluders,
             ignoringID: -1,
             doubleSided: false,
-            fallbackRGB: SIMD3(172, 162, 148)
+            fallbackRGB: SIMD3(172, 162, 148),
+            writer: writer
         )
+        floorNode.name = "floor_poly"
 
         let ceilTransform = simd_float4x4(columns: (
             SIMD4<Float>(1, 0, 0, 0),
@@ -692,12 +917,15 @@ enum TextureBaker {
             width: w,
             height: d,
             texelsPerMeter: ceilingTexelsPerMeter,
+            maxDim: 256,
             frames: frames,
             occluders: occluders,
             ignoringID: -1,
             doubleSided: false,
-            fallbackRGB: SIMD3(234, 234, 232)
+            fallbackRGB: SIMD3(234, 234, 232),
+            writer: writer
         )
+        ceilNode.name = "ceiling_poly"
 
         return (floorNode, ceilNode)
     }
@@ -706,7 +934,8 @@ enum TextureBaker {
         object: CapturedRoom.Object,
         ownerID: Int,
         frames: [DecodedKeyframe],
-        occluders: [OccluderBox]
+        occluders: [OccluderBox],
+        writer: TextureDiskWriter
     ) -> SCNNode {
         let dx = max(0.05, object.dimensions.x)
         let dy = max(0.05, object.dimensions.y)
@@ -722,17 +951,16 @@ enum TextureBaker {
 
         // SCNBox material order: [+Z, +X, -Z, -X, +Y, -Y]
         let faceSpecs: [(r: SIMD3<Float>, u: SIMD3<Float>, n: SIMD3<Float>, offset: SIMD3<Float>, w: Float, h: Float, bake: Bool)] = [
-            (right, up, fwd, fwd * (dz * 0.5), dx, dy, true),           // +Z front
-            (-fwd, up, right, right * (dx * 0.5), dz, dy, true),        // +X right
-            (-right, up, -fwd, -fwd * (dz * 0.5), dx, dy, true),        // -Z back
-            (fwd, up, -right, -right * (dx * 0.5), dz, dy, true),       // -X left
-            (right, -fwd, up, up * (dy * 0.5), dx, dz, true),           // +Y top
-            (right, fwd, -up, -up * (dy * 0.5), dx, dz, false)          // -Y bottom
+            (right, up, fwd, fwd * (dz * 0.5), dx, dy, true),
+            (-fwd, up, right, right * (dx * 0.5), dz, dy, true),
+            (-right, up, -fwd, -fwd * (dz * 0.5), dx, dy, true),
+            (fwd, up, -right, -right * (dx * 0.5), dz, dy, true),
+            (right, -fwd, up, up * (dy * 0.5), dx, dz, true),
+            (right, fwd, -up, -up * (dy * 0.5), dx, dz, false)
         ]
 
         box.materials = faceSpecs.map { spec in
             let mat = SCNMaterial()
-            mat.lightingModel = .constant
             if spec.bake {
                 let faceT = simd_float4x4(columns: (
                     SIMD4<Float>(spec.r, 0),
@@ -740,18 +968,20 @@ enum TextureBaker {
                     SIMD4<Float>(spec.n, 0),
                     SIMD4<Float>(center + spec.offset, 1)
                 ))
-                mat.diffuse.contents = bakeTexture(
+                let img = bakeTexture(
                     transform: faceT,
                     width: spec.w,
                     height: spec.h,
                     texelsPerMeter: objectTexelsPerMeter,
+                    maxDim: 256,
                     frames: frames,
                     occluders: occluders,
                     ignoringID: ownerID,
                     fallbackRGB: fallback
                 )
-                mat.diffuse.mipFilter = .linear
+                configureMaterial(mat, bakedImage: img, fallbackRGB: fallback, doubleSided: false, writer: writer)
             } else {
+                mat.lightingModel = .constant
                 mat.diffuse.contents = UIColor(
                     red: CGFloat(fallback.x / 255),
                     green: CGFloat(fallback.y / 255),
@@ -780,31 +1010,46 @@ enum TextureBaker {
         return SCNGeometry(sources: [vertexSource, normalSource, uvSource], elements: [element])
     }
 
-    // MARK: - Multi-Core Texture Baking & Inpainting
+    // MARK: - Multi-Core Feathered Texture Baking & Inpainting
 
     private static func hasClearViews(
-        center: SIMD3<Float>,
-        normal: SIMD3<Float>,
+        transform: simd_float4x4,
+        width: Float,
+        height: Float,
+        flipNormal: Bool,
         frames: [DecodedKeyframe],
         occluders: [OccluderBox],
         ignoringID: Int
     ) -> Bool {
-        for frame in frames {
-            let toCam = frame.position - center
-            let dist = simd_length(toCam)
-            guard dist > 0.15, dist < 12.0 else { continue }
-            let dir = toCam / dist
-            guard simd_dot(normal, dir) > 0.18 else { continue }
+        let right = xyz(transform.columns.0)
+        let up = xyz(transform.columns.1)
+        let normal = flipNormal ? -xyz(transform.columns.2) : xyz(transform.columns.2)
+        let center = xyz(transform.columns.3)
 
-            let camPt = frame.inverseTransform * SIMD4<Float>(center, 1)
-            let depth = -camPt.z
-            guard depth > 0.1 else { continue }
-            let u = frame.fx * (camPt.x / depth) + frame.cx
-            let v = frame.cy - frame.fy * (camPt.y / depth)
-            guard u >= 0, u < Float(frame.width), v >= 0, v < Float(frame.height) else { continue }
+        let offsets: [(Float, Float)] = [
+            (0, 0),
+            (-0.32, 0.25), (0.32, 0.25),
+            (-0.32, -0.25), (0.32, -0.25)
+        ]
 
-            if !occluders.contains(where: { $0.blocks(center, frame.position, ignoringID: ignoringID) }) {
-                return true
+        for (ox, oy) in offsets {
+            let pt = center + right * (ox * width) + up * (oy * height)
+            for frame in frames {
+                let toCam = frame.position - pt
+                let dist = simd_length(toCam)
+                guard dist > 0.15, dist < 12.0 else { continue }
+                guard simd_dot(normal, toCam / dist) > 0.18 else { continue }
+
+                let camPt = frame.inverseTransform * SIMD4<Float>(pt, 1)
+                let depth = -camPt.z
+                guard depth > 0.1 else { continue }
+                let u = frame.fx * (camPt.x / depth) + frame.cx
+                let v = frame.cy - frame.fy * (camPt.y / depth)
+                guard u >= 0, u < Float(frame.width), v >= 0, v < Float(frame.height) else { continue }
+
+                if !occluders.contains(where: { $0.blocks(pt, frame.position, ignoringID: ignoringID) }) {
+                    return true
+                }
             }
         }
         return false
@@ -815,27 +1060,32 @@ enum TextureBaker {
         width: Float,
         height: Float,
         texelsPerMeter: Float,
+        maxDim: Int,
         frames: [DecodedKeyframe],
         occluders: [OccluderBox],
         ignoringID: Int,
         fallbackRGB: SIMD3<Float>
     ) -> UIImage {
-        let texW = min(512, max(8, Int((width * texelsPerMeter).rounded())))
-        let texH = min(512, max(8, Int((height * texelsPerMeter).rounded())))
+        let texW = min(maxDim, max(8, Int((width * texelsPerMeter).rounded())))
+        let texH = min(maxDim, max(8, Int((height * texelsPerMeter).rounded())))
 
         let right = xyz(transform.columns.0)
         let up = xyz(transform.columns.1)
         let normal = xyz(transform.columns.2)
         let center = xyz(transform.columns.3)
 
-        // Pre-filter frames that face this surface and are within range
         let maxDiag = sqrt(width * width + height * height) * 0.5 + 10.0
-        let candidateFrames = frames.filter { frame in
+
+        let scoredFrames: [(frame: DecodedKeyframe, roughScore: Float)] = frames.compactMap { frame in
             let toCam = frame.position - center
             let dist = simd_length(toCam)
-            guard dist > 0.1, dist < maxDiag else { return false }
-            return simd_dot(normal, toCam / dist) > 0.05
-        }
+            guard dist > 0.1, dist < maxDiag else { return nil }
+            let cosA = simd_dot(normal, toCam / dist)
+            guard cosA > 0.05 else { return nil }
+            return (frame, cosA / (1.0 + dist * 0.25))
+        }.sorted { $0.roughScore > $1.roughScore }
+
+        let candidateFrames = Array(scoredFrames.prefix(48).map(\.frame))
 
         let count = texW * texH
         var rgb = [SIMD3<Float>](repeating: .zero, count: count)
@@ -853,7 +1103,9 @@ enum TextureBaker {
                             let worldPt = rowBase + right * localX
 
                             var bestScore: Float = 0
-                            var bestColor = SIMD3<Float>(repeating: 0)
+                            var accumColor = SIMD3<Float>.zero
+                            var accumWeight: Float = 0
+                            var usedViews = 0
 
                             for frame in candidateFrames {
                                 let toCam = frame.position - worldPt
@@ -861,7 +1113,7 @@ enum TextureBaker {
                                 guard distSq > 0.02 else { continue }
                                 let dist = sqrt(distSq)
                                 let cosA = simd_dot(normal, toCam / dist)
-                                guard cosA > 0.12 else { continue }
+                                guard cosA > 0.14 else { continue }
 
                                 let camPt = frame.inverseTransform * SIMD4<Float>(worldPt, 1)
                                 let depth = -camPt.z
@@ -869,24 +1121,33 @@ enum TextureBaker {
 
                                 let u = frame.fx * (camPt.x / depth) + frame.cx
                                 let v = frame.cy - frame.fy * (camPt.y / depth)
-                                guard u >= 1, u < Float(frame.width - 2),
-                                      v >= 1, v < Float(frame.height - 2) else { continue }
+                                let fw = Float(frame.width)
+                                let fh = Float(frame.height)
+                                guard u >= 2, u < fw - 3, v >= 2, v < fh - 3 else { continue }
 
-                                // Quick score check before running ray-occlusion test
-                                let score = cosA / (1.0 + dist * 0.25)
-                                guard score > bestScore else { continue }
+                                let edgeU = min(u, fw - 1 - u) / (fw * 0.15)
+                                let edgeV = min(v, fh - 1 - v) / (fh * 0.15)
+                                let edgeFade = min(1.0, min(edgeU, edgeV))
+
+                                let score = (cosA * edgeFade) / (1.0 + dist * 0.28)
+                                if bestScore > 0 && score < bestScore * 0.62 { continue }
 
                                 if occluders.contains(where: { $0.blocks(worldPt, frame.position, ignoringID: ignoringID) }) {
                                     continue
                                 }
 
-                                bestScore = score
-                                bestColor = sampleBilinear(frame: frame, u: u, v: v)
+                                let color = sampleBilinear(frame: frame, u: u, v: v)
+                                let w = score * score * score * score
+                                accumColor += color * w
+                                accumWeight += w
+                                if score > bestScore { bestScore = score }
+                                usedViews += 1
+                                if usedViews >= 3 { break }
                             }
 
                             let idx = py * texW + px
-                            if bestScore > 0 {
-                                rgbBuf[idx] = bestColor
+                            if accumWeight > 0 {
+                                rgbBuf[idx] = accumColor / accumWeight
                                 validBuf[idx] = true
                             }
                         }
@@ -895,22 +1156,29 @@ enum TextureBaker {
             }
         }
 
-        // Neighbor-dilation inpainting: smoothly fills unseen regions (e.g., behind furniture)
-        // from adjacent seen texels instead of leaving harsh dark-gray blotches.
-        inpaintMissingTexels(rgb: &rgb, valid: &valid, width: texW, height: texH, maxPasses: 24)
+        var avgSum = SIMD3<Float>.zero
+        var avgCount: Float = 0
+        for i in 0..<count where valid[i] {
+            avgSum += rgb[i]
+            avgCount += 1
+        }
+        let surfaceFallback = avgCount > 0 ? (avgSum / avgCount) : fallbackRGB
+
+        inpaintMissingTexels(rgb: &rgb, valid: &valid, width: texW, height: texH, maxPasses: 32)
 
         var rgba = [UInt8](repeating: 255, count: count * 4)
         for i in 0..<count {
-            let c = valid[i] ? rgb[i] : fallbackRGB
+            let c = valid[i] ? rgb[i] : surfaceFallback
             let base = i * 4
             rgba[base] = UInt8(min(255, max(0, Int(c.x.rounded()))))
             rgba[base + 1] = UInt8(min(255, max(0, Int(c.y.rounded()))))
             rgba[base + 2] = UInt8(min(255, max(0, Int(c.z.rounded()))))
         }
 
-        return makeUIImage(rgba: rgba, width: texW, height: texH) ?? UIColorImage(fallbackRGB)
+        return makeUIImage(rgba: rgba, width: texW, height: texH) ?? UIColorImage(surfaceFallback)
     }
 
+    @inline(__always)
     private static func sampleBilinear(frame: DecodedKeyframe, u: Float, v: Float) -> SIMD3<Float> {
         let x0 = Int(floor(u))
         let y0 = Int(floor(v))
@@ -919,6 +1187,7 @@ enum TextureBaker {
         let tx = u - Float(x0)
         let ty = v - Float(y0)
 
+        @inline(__always)
         func pixel(_ x: Int, _ y: Int) -> SIMD3<Float> {
             let i = (y * frame.width + x) * 4
             return SIMD3<Float>(
@@ -946,20 +1215,26 @@ enum TextureBaker {
         for _ in 0..<maxPasses {
             var anyFilled = false
             for y in 0..<height {
+                let rowStart = y * width
                 for x in 0..<width {
-                    let idx = y * width + x
-                    if valid[idx] { continue }
+                    let idx = rowStart + x
+                    if valid[idx] {
+                        nextRGB[idx] = rgb[idx]
+                        nextValid[idx] = true
+                        continue
+                    }
 
                     var sum = SIMD3<Float>.zero
                     var hits: Float = 0
                     for dy in -1...1 {
                         let ny = y + dy
                         if ny < 0 || ny >= height { continue }
+                        let nRow = ny * width
                         for dx in -1...1 {
                             if dx == 0 && dy == 0 { continue }
                             let nx = x + dx
                             if nx < 0 || nx >= width { continue }
-                            let nIdx = ny * width + nx
+                            let nIdx = nRow + nx
                             if valid[nIdx] {
                                 sum += rgb[nIdx]
                                 hits += 1
@@ -971,12 +1246,72 @@ enum TextureBaker {
                         nextRGB[idx] = sum / hits
                         nextValid[idx] = true
                         anyFilled = true
+                    } else {
+                        nextValid[idx] = false
                     }
                 }
             }
-            rgb = nextRGB
-            valid = nextValid
+            swap(&rgb, &nextRGB)
+            swap(&valid, &nextValid)
             if !anyFilled { break }
+        }
+    }
+
+    private static func renderFloorplanThumbnail(
+        wallSegments: [WallSegment2D],
+        waypoints: [RoomWaypoint],
+        to url: URL
+    ) {
+        let size = CGSize(width: 240, height: 240)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let img = renderer.image { ctx in
+            let cg = ctx.cgContext
+            UIColor(red: 0.11, green: 0.12, blue: 0.16, alpha: 1).setFill()
+            cg.fill(CGRect(origin: .zero, size: size))
+
+            guard !wallSegments.isEmpty else { return }
+            var minX: Float = .greatestFiniteMagnitude
+            var maxX: Float = -.greatestFiniteMagnitude
+            var minZ: Float = .greatestFiniteMagnitude
+            var maxZ: Float = -.greatestFiniteMagnitude
+            for s in wallSegments {
+                minX = min(minX, s.ax, s.bx)
+                maxX = max(maxX, s.ax, s.bx)
+                minZ = min(minZ, s.az, s.bz)
+                maxZ = max(maxZ, s.az, s.bz)
+            }
+            let span = max(maxX - minX, maxZ - minZ, 2.0)
+            let pad: CGFloat = 24
+            let scale = (size.width - pad * 2) / CGFloat(span)
+            let cx = (minX + maxX) * 0.5
+            let cz = (minZ + maxZ) * 0.5
+
+            func pt(_ x: Float, _ z: Float) -> CGPoint {
+                CGPoint(
+                    x: size.width * 0.5 + CGFloat(x - cx) * scale,
+                    y: size.height * 0.5 + CGFloat(z - cz) * scale
+                )
+            }
+
+            cg.setStrokeColor(UIColor.white.withAlphaComponent(0.92).cgColor)
+            cg.setLineWidth(3.0)
+            cg.setLineCap(.round)
+            for s in wallSegments {
+                let a = pt(s.ax, s.az)
+                let b = pt(s.bx, s.bz)
+                cg.move(to: a)
+                cg.addLine(to: b)
+            }
+            cg.strokePath()
+
+            UIColor.systemCyan.setFill()
+            for wp in waypoints {
+                let p = pt(wp.x, wp.z)
+                cg.fillEllipse(in: CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8))
+            }
+        }
+        if let jpeg = img.jpegData(compressionQuality: 0.85) {
+            try? jpeg.write(to: url, options: .atomic)
         }
     }
 
@@ -1051,7 +1386,6 @@ enum TextureBaker {
         return area * 0.5
     }
 
-    /// Ear-clipping triangulation for simple 2D floor polygons (CCW winding).
     private static func triangulatePolygon(_ pts: [SIMD2<Float>]) -> [Int32]? {
         let n = pts.count
         guard n >= 3 else { return nil }

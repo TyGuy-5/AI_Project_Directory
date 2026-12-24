@@ -2,20 +2,55 @@ import Foundation
 import simd
 import CoreGraphics
 
+/// Codable wrapper for a 4x4 float matrix (stored column-major as 16 Floats).
+struct CodableMatrix4: Codable, Sendable, Hashable {
+    let values: [Float]
+
+    init(_ m: simd_float4x4) {
+        self.values = [
+            m.columns.0.x, m.columns.0.y, m.columns.0.z, m.columns.0.w,
+            m.columns.1.x, m.columns.1.y, m.columns.1.z, m.columns.1.w,
+            m.columns.2.x, m.columns.2.y, m.columns.2.z, m.columns.2.w,
+            m.columns.3.x, m.columns.3.y, m.columns.3.z, m.columns.3.w
+        ]
+    }
+
+    var simd: simd_float4x4 {
+        guard values.count == 16 else { return matrix_identity_float4x4 }
+        return simd_float4x4(columns: (
+            SIMD4(values[0], values[1], values[2], values[3]),
+            SIMD4(values[4], values[5], values[6], values[7]),
+            SIMD4(values[8], values[9], values[10], values[11]),
+            SIMD4(values[12], values[13], values[14], values[15])
+        ))
+    }
+}
+
 /// Lightweight metadata for a captured camera frame whose JPEG image lives on disk.
-struct KeyframeRecord: Sendable {
-    let imageURL: URL
+struct KeyframeRecord: Codable, Sendable {
+    let imageFilename: String
     let width: Int
     let height: Int
-    let transform: simd_float4x4   // camera -> world
+    let encodedTransform: CodableMatrix4
     let fx: Float
     let fy: Float
     let cx: Float
     let cy: Float
 
+    var transform: simd_float4x4 { encodedTransform.simd }
+
     var position: SIMD3<Float> {
         let c = transform.columns.3
         return SIMD3(c.x, c.y, c.z)
+    }
+
+    var forward: SIMD3<Float> {
+        let c = transform.columns.2
+        return SIMD3(-c.x, -c.y, -c.z)
+    }
+
+    func imageURL(in folder: URL) -> URL {
+        folder.appendingPathComponent(imageFilename)
     }
 }
 
@@ -37,7 +72,7 @@ struct DecodedKeyframe: Sendable {
     }
 }
 
-/// 2D wall segment used for both the live minimap and first-person wall collision sliding.
+/// 2D wall segment used for live minimaps and first-person wall collision sliding.
 struct WallSegment2D: Codable, Sendable, Hashable {
     let ax: Float
     let az: Float
@@ -45,6 +80,21 @@ struct WallSegment2D: Codable, Sendable, Hashable {
     let bz: Float
     let minY: Float
     let maxY: Float
+}
+
+/// Walkable floor elevation zone used for multi-story or split-level eye-height adaptation.
+struct FloorZone: Codable, Sendable, Hashable {
+    let minX: Float
+    let maxX: Float
+    let minZ: Float
+    let maxZ: Float
+    let floorY: Float
+    let story: Int
+
+    func contains(x: Float, z: Float, margin: Float = 0.25) -> Bool {
+        x >= minX - margin && x <= maxX + margin &&
+        z >= minZ - margin && z <= maxZ + margin
+    }
 }
 
 /// Jumpable room location extracted from RoomPlan sections or scan start positions.
@@ -55,11 +105,33 @@ struct RoomWaypoint: Codable, Identifiable, Sendable, Hashable {
     let y: Float
     let z: Float
     let story: Int
+    let yaw: Float?
 
     var position: SIMD3<Float> { SIMD3(x, y, z) }
+
+    init(id: UUID, name: String, x: Float, y: Float, z: Float, story: Int, yaw: Float? = nil) {
+        self.id = id
+        self.name = name
+        self.x = x
+        self.y = y
+        self.z = z
+        self.story = story
+        self.yaw = yaw
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        x = try c.decode(Float.self, forKey: .x)
+        y = try c.decode(Float.self, forKey: .y)
+        z = try c.decode(Float.self, forKey: .z)
+        story = try c.decode(Int.self, forKey: .story)
+        yaw = try c.decodeIfPresent(Float.self, forKey: .yaw)
+    }
 }
 
-/// Metadata stored alongside each saved house scan.
+/// Metadata stored alongside each saved house scan (backward-compatible decoding).
 struct HouseMetadata: Codable, Identifiable, Sendable {
     let id: UUID
     var name: String
@@ -68,6 +140,7 @@ struct HouseMetadata: Codable, Identifiable, Sendable {
     let startX: Float
     let startY: Float
     let startZ: Float
+    let startYaw: Float
     let minX: Float
     let maxX: Float
     let minY: Float
@@ -76,6 +149,8 @@ struct HouseMetadata: Codable, Identifiable, Sendable {
     let maxZ: Float
     let waypoints: [RoomWaypoint]
     let wallSegments: [WallSegment2D]
+    let floorZones: [FloorZone]
+    let hasExternalTextures: Bool
 
     var startPosition: SIMD3<Float> { SIMD3(startX, startY, startZ) }
     var boundsCenter: SIMD3<Float> {
@@ -84,6 +159,102 @@ struct HouseMetadata: Codable, Identifiable, Sendable {
     var boundsRadius: Float {
         let dx = maxX - minX, dy = maxY - minY, dz = maxZ - minZ
         return max(2.0, sqrt(dx * dx + dy * dy + dz * dz) * 0.5)
+    }
+
+    var availableStories: [Int] {
+        let fromZones = Set(floorZones.map(\.story))
+        let fromWaypoints = Set(waypoints.map(\.story))
+        let merged = fromZones.union(fromWaypoints).sorted()
+        return merged.isEmpty ? [0] : merged
+    }
+
+    func storyForElevation(_ eyeY: Float) -> Int {
+        if let zone = floorZones.min(by: { abs(($0.floorY + 1.55) - eyeY) < abs(($1.floorY + 1.55) - eyeY) }) {
+            return zone.story
+        }
+        if let wp = waypoints.min(by: { abs($0.y - eyeY) < abs($1.y - eyeY) }) {
+            return wp.story
+        }
+        return availableStories.first ?? 0
+    }
+
+    func wallSegments(forStory story: Int) -> [WallSegment2D] {
+        let storyFloors = floorZones.filter { $0.story == story }
+        guard let avgFloorY = storyFloors.isEmpty
+            ? nil
+            : storyFloors.map(\.floorY).reduce(0, +) / Float(storyFloors.count) else {
+            return wallSegments
+        }
+        let targetEyeY = avgFloorY + 1.55
+        let filtered = wallSegments.filter { targetEyeY >= $0.minY - 0.6 && targetEyeY <= $0.maxY + 0.6 }
+        return filtered.isEmpty ? wallSegments : filtered
+    }
+
+    func nearestRoomName(to position: SIMD3<Float>) -> String? {
+        guard !waypoints.isEmpty else { return nil }
+        let best = waypoints.min { a, b in
+            let da = simd_length_squared(SIMD3(a.x - position.x, (a.y - position.y) * 2.5, a.z - position.z))
+            let db = simd_length_squared(SIMD3(b.x - position.x, (b.y - position.y) * 2.5, b.z - position.z))
+            return da < db
+        }
+        return best?.name
+    }
+
+    init(
+        id: UUID,
+        name: String,
+        createdAt: Date,
+        roomCount: Int,
+        startX: Float, startY: Float, startZ: Float,
+        startYaw: Float = 0,
+        minX: Float, maxX: Float,
+        minY: Float, maxY: Float,
+        minZ: Float, maxZ: Float,
+        waypoints: [RoomWaypoint],
+        wallSegments: [WallSegment2D],
+        floorZones: [FloorZone] = [],
+        hasExternalTextures: Bool = false
+    ) {
+        self.id = id
+        self.name = name
+        self.createdAt = createdAt
+        self.roomCount = roomCount
+        self.startX = startX
+        self.startY = startY
+        self.startZ = startZ
+        self.startYaw = startYaw
+        self.minX = minX
+        self.maxX = maxX
+        self.minY = minY
+        self.maxY = maxY
+        self.minZ = minZ
+        self.maxZ = maxZ
+        self.waypoints = waypoints
+        self.wallSegments = wallSegments
+        self.floorZones = floorZones
+        self.hasExternalTextures = hasExternalTextures
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
+        roomCount = try c.decode(Int.self, forKey: .roomCount)
+        startX = try c.decode(Float.self, forKey: .startX)
+        startY = try c.decode(Float.self, forKey: .startY)
+        startZ = try c.decode(Float.self, forKey: .startZ)
+        startYaw = try c.decodeIfPresent(Float.self, forKey: .startYaw) ?? 0
+        minX = try c.decode(Float.self, forKey: .minX)
+        maxX = try c.decode(Float.self, forKey: .maxX)
+        minY = try c.decode(Float.self, forKey: .minY)
+        maxY = try c.decode(Float.self, forKey: .maxY)
+        minZ = try c.decode(Float.self, forKey: .minZ)
+        maxZ = try c.decode(Float.self, forKey: .maxZ)
+        waypoints = try c.decode([RoomWaypoint].self, forKey: .waypoints)
+        wallSegments = try c.decode([WallSegment2D].self, forKey: .wallSegments)
+        floorZones = try c.decodeIfPresent([FloorZone].self, forKey: .floorZones) ?? []
+        hasExternalTextures = try c.decodeIfPresent(Bool.self, forKey: .hasExternalTextures) ?? false
     }
 }
 
@@ -107,6 +278,14 @@ final class HouseStore: ObservableObject {
 
     func sceneURL(for id: UUID) -> URL {
         folderURL(for: id).appendingPathComponent("house.scn")
+    }
+
+    func texturesFolderURL(for id: UUID) -> URL {
+        folderURL(for: id).appendingPathComponent("textures", isDirectory: true)
+    }
+
+    func thumbnailURL(for id: UUID) -> URL {
+        folderURL(for: id).appendingPathComponent("thumb.jpg")
     }
 
     func usdzURL(for id: UUID) -> URL {

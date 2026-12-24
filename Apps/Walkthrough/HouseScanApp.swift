@@ -1,5 +1,6 @@
 import SwiftUI
 import RoomPlan
+import UIKit
 
 @main
 struct HouseScanApp: App {
@@ -37,9 +38,15 @@ struct RootView: View {
         case .library:
             HouseLibraryView(
                 store: store,
+                scanner: scanner,
                 onStartNewScan: {
-                    scanner.resetSession()
+                    scanner.resetSession(clearSavedDraft: true, restartCamera: false)
                     route = .scanning
+                },
+                onResumeDraft: {
+                    if scanner.resumeSavedDraft() {
+                        route = .scanning
+                    }
                 },
                 onOpenHouse: { meta in
                     route = .walkthrough(meta)
@@ -63,6 +70,7 @@ struct RootView: View {
             WalkthroughView(
                 metadata: meta,
                 sceneURL: store.sceneURL(for: meta.id),
+                texturesFolderURL: store.texturesFolderURL(for: meta.id),
                 usdzURL: store.usdzURL(for: meta.id),
                 onClose: {
                     route = .library
@@ -76,7 +84,9 @@ struct RootView: View {
 
 struct HouseLibraryView: View {
     @ObservedObject var store: HouseStore
+    @ObservedObject var scanner: HouseScanner
     let onStartNewScan: () -> Void
+    let onResumeDraft: () -> Void
     let onOpenHouse: (HouseMetadata) -> Void
 
     @State private var renamingHouse: HouseMetadata?
@@ -85,27 +95,59 @@ struct HouseLibraryView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if store.houses.isEmpty {
-                    ContentUnavailableView {
-                        Label("No House Scans Yet", systemImage: "house.and.flag")
-                    } description: {
-                        Text(RoomCaptureSession.isSupported
-                             ? "Scan rooms one by one and walk through the merged 3D house."
-                             : "A LiDAR-equipped iPhone or iPad is required to scan rooms.")
-                    } actions: {
-                        if RoomCaptureSession.isSupported {
-                            Button("Start New Scan", action: onStartNewScan)
+            List {
+                if scanner.hasSavedDraft && RoomCaptureSession.isSupported {
+                    Section {
+                        HStack(spacing: 12) {
+                            Image(systemName: "arrow.clockwise.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(.orange)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Unfinished Scan Draft")
+                                    .font(.headline)
+                                Text("\(scanner.savedDraftRoomCount) \(scanner.savedDraftRoomCount == 1 ? "room" : "rooms") saved on disk")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button("Resume", action: onResumeDraft)
                                 .buttonStyle(.borderedProminent)
+                                .tint(.orange)
+                        }
+                        .padding(.vertical, 4)
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) {
+                                scanner.discardSavedDraft()
+                            } label: {
+                                Label("Discard", systemImage: "trash")
+                            }
+                        }
+                    }
+                }
+
+                if store.houses.isEmpty {
+                    Section {
+                        ContentUnavailableView {
+                            Label("No House Scans Yet", systemImage: "house.and.flag")
+                        } description: {
+                            Text(RoomCaptureSession.isSupported
+                                 ? "Scan rooms one by one and walk through the merged 3D house."
+                                 : "A LiDAR-equipped iPhone or iPad is required to scan rooms.")
+                        } actions: {
+                            if RoomCaptureSession.isSupported {
+                                Button("Start New Scan", action: onStartNewScan)
+                                    .buttonStyle(.borderedProminent)
+                            }
                         }
                     }
                 } else {
-                    List {
+                    Section("Saved Walkthroughs") {
                         ForEach(store.houses) { house in
                             Button {
                                 onOpenHouse(house)
                             } label: {
-                                HStack {
+                                HStack(spacing: 12) {
+                                    FloorplanThumbView(url: store.thumbnailURL(for: house.id))
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(house.name)
                                             .font(.headline)
@@ -178,6 +220,9 @@ struct HouseLibraryView: View {
                     .disabled(!RoomCaptureSession.isSupported)
                 }
             }
+            .onAppear {
+                scanner.refreshDraftStatus()
+            }
             .alert("Rename House", isPresented: Binding(
                 get: { renamingHouse != nil },
                 set: { if !$0 { renamingHouse = nil } }
@@ -205,6 +250,35 @@ struct HouseLibraryView: View {
     }
 }
 
+private struct FloorplanThumbView: View {
+    let url: URL
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                ZStack {
+                    Color.secondary.opacity(0.15)
+                    Image(systemName: "house")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(width: 56, height: 56)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .task(id: url) {
+            let loaded = await Task.detached(priority: .utility) {
+                UIImage(contentsOfFile: url.path)
+            }.value
+            self.image = loaded
+        }
+    }
+}
+
 // MARK: - Scanning HUD
 
 struct ScanFlowView: View {
@@ -215,33 +289,138 @@ struct ScanFlowView: View {
 
     @State private var showNamePrompt = false
     @State private var houseNameInput = ""
+    @State private var confirmCancel = false
+    @State private var confirmReset = false
+    @State private var renamingRoom: ScannedRoomEntry?
+    @State private var roomRenameInput = ""
 
     var body: some View {
         ZStack {
-            CaptureContainer(view: scanner.captureView)
-                .ignoresSafeArea()
+            if !scanner.cameraAuthorized {
+                VStack(spacing: 16) {
+                    Image(systemName: "camera.fill")
+                        .font(.largeTitle)
+                        .foregroundStyle(.secondary)
+                    Text("Camera Access Required")
+                        .font(.headline)
+                    Text("Enable Camera access in Settings to scan rooms with LiDAR.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    HStack(spacing: 12) {
+                        Button("Back", action: onCancel)
+                            .buttonStyle(.bordered)
+                        Button("Open Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+                .padding()
+            } else {
+                CaptureContainer(view: scanner.captureView)
+                    .ignoresSafeArea()
 
-            VStack(spacing: 12) {
-                topHUD
-                if let warning = scanner.warning {
-                    Text(warning)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.white)
+                VStack(spacing: 12) {
+                    topHUD
+
+                    if let warning = scanner.warning {
+                        HStack(spacing: 10) {
+                            Text(warning)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.white)
+                            if scanner.canRelocalize && !scanner.isScanning {
+                                Button("Relocalize") {
+                                    scanner.relocalizeFromCheckpoint()
+                                }
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(.white.opacity(0.22), in: Capsule())
+                                .foregroundStyle(.white)
+                            }
+                        }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
                         .background(.red.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
-                }
-                Spacer()
-                bottomHUD
-            }
-            .padding()
+                    } else if let hint = scanner.coachingHint {
+                        Label(hint, systemImage: "lightbulb.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(.orange.opacity(0.85), in: Capsule())
+                    }
 
-            if scanner.isBuildingHouse {
-                buildingOverlay
+                    Spacer()
+                    bottomHUD
+                }
+                .padding()
+
+                if scanner.isBuildingHouse {
+                    buildingOverlay
+                }
+            }
+        }
+        .task {
+            await scanner.checkCameraPermission()
+            scanner.onReadyToPromptBuild = {
+                houseNameInput = ""
+                showNamePrompt = true
+            }
+            if scanner.cameraAuthorized {
+                scanner.prepareCamera(resetTracking: scanner.scannedRooms.isEmpty)
             }
         }
         .onAppear {
-            scanner.prepareCamera(resetTracking: false)
+            UIApplication.shared.isIdleTimerDisabled = true
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            scanner.onReadyToPromptBuild = nil
+        }
+        .confirmationDialog(
+            "Leave Scanning?",
+            isPresented: $confirmCancel,
+            titleVisibility: .visible
+        ) {
+            Button("Save Draft & Exit") {
+                onCancel()
+            }
+            Button("Discard Scan", role: .destructive) {
+                scanner.resetSession(clearSavedDraft: true, restartCamera: false)
+                onCancel()
+            }
+            Button("Keep Scanning", role: .cancel) {}
+        } message: {
+            Text("You have \(scanner.scannedRooms.count) scanned \(scanner.scannedRooms.count == 1 ? "room" : "rooms"). Your draft is saved on disk if you want to resume later.")
+        }
+        .confirmationDialog(
+            "Reset Current Scan?",
+            isPresented: $confirmReset,
+            titleVisibility: .visible
+        ) {
+            Button("Reset All Rooms", role: .destructive) {
+                scanner.resetSession(clearSavedDraft: true, restartCamera: true)
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Rename Room", isPresented: Binding(
+            get: { renamingRoom != nil },
+            set: { if !$0 { renamingRoom = nil } }
+        )) {
+            TextField("Room name", text: $roomRenameInput)
+            Button("Save") {
+                if let room = renamingRoom {
+                    scanner.renameRoom(id: room.id, to: roomRenameInput)
+                }
+                renamingRoom = nil
+            }
+            Button("Cancel", role: .cancel) {
+                renamingRoom = nil
+            }
         }
         .alert("Name This House", isPresented: $showNamePrompt) {
             TextField("e.g. Main Floor", text: $houseNameInput)
@@ -261,41 +440,95 @@ struct ScanFlowView: View {
 
     private var topHUD: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Button("Cancel", action: onCancel)
+            HStack(alignment: .top) {
+                HStack(spacing: 8) {
+                    Button("Cancel") {
+                        if scanner.scannedRooms.isEmpty && !scanner.isScanning {
+                            onCancel()
+                        } else {
+                            confirmCancel = true
+                        }
+                    }
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
                     .background(.ultraThinMaterial, in: Capsule())
                     .disabled(scanner.isBuildingHouse)
 
-                Spacer()
+                    TrackingBadge(health: scanner.trackingHealth)
 
-                TrackingBadge(health: scanner.trackingHealth)
-
-                Spacer()
-
-                if !scanner.scannedRooms.isEmpty && !scanner.isScanning {
-                    Button("Reset") {
-                        scanner.resetSession()
+                    if !scanner.scannedRooms.isEmpty && !scanner.isScanning {
+                        Button("Reset") {
+                            confirmReset = true
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .foregroundStyle(.red)
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .foregroundStyle(.red)
+                }
+
+                Spacer()
+
+                if !scanner.allPreviewWallSegments.isEmpty || scanner.liveTrail.count > 1 {
+                    FloorplanCanvas(
+                        wallSegments: scanner.allPreviewWallSegments,
+                        waypoints: [],
+                        playerPosition: scanner.liveCameraPosition,
+                        playerYaw: scanner.liveCameraYaw,
+                        trail: scanner.liveTrail,
+                        showLabels: false
+                    )
+                    .frame(width: 88, height: 88)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(.white.opacity(0.22), lineWidth: 1)
+                    )
                 }
             }
 
-            if !scanner.scannedRooms.isEmpty {
+            if !scanner.scannedRooms.isEmpty || scanner.processingRoomCount > 0 {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(Array(scanner.scannedRooms.enumerated()), id: \.element.id) { idx, entry in
-                            Label("\(idx + 1). \(entry.displayName)", systemImage: "checkmark.circle.fill")
-                                .font(.caption.weight(.medium))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(.ultraThinMaterial, in: Capsule())
+                            HStack(spacing: 5) {
+                                Button {
+                                    renamingRoom = entry
+                                    roomRenameInput = entry.displayName
+                                } label: {
+                                    Label("\(idx + 1). \(entry.displayName)", systemImage: "checkmark.circle.fill")
+                                        .font(.caption.weight(.medium))
+                                }
+                                .buttonStyle(.plain)
+
+                                if !scanner.isScanning && !scanner.isBusyFinalizing {
+                                    Button {
+                                        scanner.deleteRoom(id: entry.id)
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(.ultraThinMaterial, in: Capsule())
+                        }
+
+                        if scanner.processingRoomCount > 0 {
+                            HStack(spacing: 6) {
+                                ProgressView()
+                                    .scaleEffect(0.75)
+                                Text("Saving room…")
+                                    .font(.caption.weight(.medium))
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(.ultraThinMaterial, in: Capsule())
                         }
                     }
                 }
@@ -319,19 +552,39 @@ struct ScanFlowView: View {
             .padding(.vertical, 9)
             .background(.ultraThinMaterial, in: Capsule())
 
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 if scanner.isScanning {
                     Button {
-                        scanner.finishRoom()
+                        scanner.finishRoom(then: .idle)
                     } label: {
-                        Label("Finish Room", systemImage: "checkmark")
-                            .font(.headline)
+                        Image(systemName: "pause.fill")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .accessibilityLabel("Pause after room")
+
+                    Button {
+                        scanner.finishRoom(then: .startNextRoom)
+                    } label: {
+                        Label("Next Room →", systemImage: "arrow.right.circle.fill")
+                            .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.green)
                     .controlSize(.large)
-                } else if scanner.isFinalizingRoom {
+
+                    Button {
+                        scanner.finishRoom(then: .promptBuild)
+                    } label: {
+                        Label("Finish", systemImage: "cube.transparent")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.indigo)
+                    .controlSize(.large)
+                } else if scanner.isAwaitingCaptureStop || (scanner.processingRoomCount > 0 && scanner.scannedRooms.isEmpty) {
                     ProgressView("Processing room…")
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
@@ -371,6 +624,7 @@ struct ScanFlowView: View {
                         .buttonStyle(.borderedProminent)
                         .tint(.indigo)
                         .controlSize(.large)
+                        .disabled(scanner.isBusyFinalizing)
                     }
                 }
             }
