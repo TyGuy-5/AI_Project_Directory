@@ -21,7 +21,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .sensorHub: "57 Hardware Instruments"
         case .jarvis:    "Offline AI Assistant"
         case .apogeeLab: "Rocket Builder & Flight Sim"
-        case .gameSim:   "60 Mini-Games & Labs"
+        case .gameSim:   "64 Mini-Games & 3D Labs"
         case .erasure:   "Data Broker Removal"
         case .walkView:  "LiDAR 3D House Walkthrough"
         }

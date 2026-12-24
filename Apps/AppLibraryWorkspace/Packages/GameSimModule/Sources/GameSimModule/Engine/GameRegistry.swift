@@ -12,6 +12,12 @@ enum GameCategory: String, CaseIterable, Identifiable {
 }
 
 enum MiniGame: String, CaseIterable, Identifiable, Hashable {
+    // 4 SceneKit 3D Neon Arcade Games
+    case turboDrift3D = "Turbo Drift 3D"
+    case starblazer3D = "Starblazer 3D"
+    case neonRunner3D = "Neon Runner 3D"
+    case cyberStack3D = "Cyber Stack 3D"
+
     // 5 Emergent Simulation Labs
     case alchemySandLab = "Alchemy Sand Lab"
     case polyRhythmOrbit = "PolyRhythm Orbit"
@@ -92,6 +98,10 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
 
     var subtitle: String {
         switch self {
+        case .turboDrift3D: "Open-city 3D stunt driving"
+        case .starblazer3D: "3D neon starfighter blitz"
+        case .neonRunner3D: "3-lane 3D obstacle dash"
+        case .cyberStack3D: "3D neon tower builder"
         case .alchemySandLab: "Cellular automata sandbox"
         case .polyRhythmOrbit: "Generative synth orbits"
         case .opticsPrismLab: "Ray-traced RGB prisms"
@@ -161,7 +171,8 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
             .simulations
         case .game2048, .minesweeper, .memory:
             .puzzle
-        case .snake, .speedTap, .colorMatch, .wordScramble, .numberRush, .quickMath,
+        case .turboDrift3D, .starblazer3D, .neonRunner3D, .cyberStack3D,
+             .snake, .speedTap, .colorMatch, .wordScramble, .numberRush, .quickMath,
              .oddOneOut, .patternPop, .dotConnect, .tileFlip, .shapeShift, .balloonPop,
              .reactionRace, .coinCollector, .laneSwitch, .pong, .brickBreaker, .airHockey,
              .targetPractice, .dodgeBall, .mazeRunner, .darts, .archery:
@@ -178,6 +189,10 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
 
     var icon: String {
         switch self {
+        case .turboDrift3D: "car.fill"
+        case .starblazer3D: "airplane"
+        case .neonRunner3D: "figure.run"
+        case .cyberStack3D: "square.stack.3d.up.fill"
         case .alchemySandLab: "flame.fill"
         case .polyRhythmOrbit: "waveform.circle.fill"
         case .opticsPrismLab: "prism.fill"
@@ -216,6 +231,10 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
 
     var gradient: [Color] {
         switch self {
+        case .turboDrift3D: [.cyan, .blue]
+        case .starblazer3D: [.pink, .purple]
+        case .neonRunner3D: [.green, .teal]
+        case .cyberStack3D: [.orange, .red]
         case .alchemySandLab: [Color(red: 0.92, green: 0.42, blue: 0.14), Color(red: 0.48, green: 0.18, blue: 0.08)]
         case .polyRhythmOrbit: [Color(red: 0.32, green: 0.22, blue: 0.85), Color(red: 0.78, green: 0.22, blue: 0.68)]
         case .opticsPrismLab: [Color(red: 0.08, green: 0.52, blue: 0.82), Color(red: 0.14, green: 0.12, blue: 0.36)]
@@ -253,6 +272,18 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
 
     func statText() -> String {
         switch self {
+        case .turboDrift3D:
+            let v = ScoreStore.integer(forKey: "hs_turboDrift")
+            return v > 0 ? "Best: \(v)" : "3D City Drive"
+        case .starblazer3D:
+            let v = ScoreStore.integer(forKey: "hs_starblazer")
+            return v > 0 ? "Best: \(v)" : "3D Space Shooter"
+        case .neonRunner3D:
+            let v = ScoreStore.integer(forKey: "hs_neonRunner")
+            return v > 0 ? "Best: \(v)" : "3D Endless Dash"
+        case .cyberStack3D:
+            let v = ScoreStore.integer(forKey: "hs_cyberStack")
+            return v > 0 ? "Best: \(v) floors" : "3D Tower Stacker"
         case .alchemySandLab:
             return "Interactive Sandbox"
         case .polyRhythmOrbit:
@@ -368,6 +399,10 @@ enum MiniGame: String, CaseIterable, Identifiable, Hashable {
     @ViewBuilder
     func makeDestinationView() -> some View {
         switch self {
+        case .turboDrift3D: TurboDrift3DView()
+        case .starblazer3D: Starblazer3DView()
+        case .neonRunner3D: NeonRunner3DView()
+        case .cyberStack3D: CyberStack3DView()
         case .alchemySandLab: AlchemySandLabView()
         case .polyRhythmOrbit: PolyRhythmOrbitView()
         case .opticsPrismLab: OpticsPrismLabView()
