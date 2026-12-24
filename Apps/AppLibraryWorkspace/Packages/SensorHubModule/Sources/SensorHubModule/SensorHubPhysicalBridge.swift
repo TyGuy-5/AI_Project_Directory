@@ -156,7 +156,10 @@ public final class SensorHubPhysicalBridge {
 
     private func samplePPG() async -> String {
         ppgHeartRate.start(context: context)
-        try? await Task.sleep(for: .milliseconds(1400))
+        for _ in 0..<22 {
+            try? await Task.sleep(for: .milliseconds(200))
+            if ppgHeartRate.bpm != nil && ppgHeartRate.rmssdMs != nil { break }
+        }
         let bpmText = ppgHeartRate.bpm.map { "\($0) BPM" } ?? "Measuring (place fingertip over rear camera & flash)"
         let hrvText = ppgHeartRate.rmssdMs.map { String(format: "RMSSD %.1f ms", $0) } ?? "HRV pending"
         let status = ppgHeartRate.statusText

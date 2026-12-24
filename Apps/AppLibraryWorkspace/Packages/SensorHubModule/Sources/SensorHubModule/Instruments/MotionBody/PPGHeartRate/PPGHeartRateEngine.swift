@@ -45,6 +45,12 @@ final class PPGHeartRatePlugin: NSObject, ObservableObject {
         isExposureLocked = false
         fingerStableSince = nil
         clipDurationStart = nil
+        bpm = nil
+        rmssdMs = nil
+        sdnnMs = nil
+        lastRRMs = nil
+        fingerDetected = false
+        waveform = Array(repeating: 0, count: 90)
         dsp.reset()
         tickLock.lock(); lastUITick = 0; tickLock.unlock()
 
@@ -83,6 +89,9 @@ final class PPGHeartRatePlugin: NSObject, ObservableObject {
             ses.inputs.forEach { ses.removeInput($0) }
             ses.outputs.forEach { ses.removeOutput($0) }
 
+            // .inputPriority prevents commitConfiguration/startRunning from overriding activeFormat
+            ses.sessionPreset = .inputPriority
+
             guard let cam = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
                   let input = try? AVCaptureDeviceInput(device: cam),
                   ses.canAddInput(input) else {
@@ -95,6 +104,13 @@ final class PPGHeartRatePlugin: NSObject, ObservableObject {
                 return
             }
             ses.addInput(input)
+
+            let out = AVCaptureVideoDataOutput()
+            out.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+            out.alwaysDiscardsLateVideoFrames = true
+            out.setSampleBufferDelegate(self, queue: self.videoQueue)
+            if ses.canAddOutput(out) { ses.addOutput(out) }
+            ses.commitConfiguration()
 
             // Choose smallest resolution supporting 60 fps (cuts HRV quantization in half vs 30 fps)
             var chosenFPS = 30
@@ -124,23 +140,14 @@ final class PPGHeartRatePlugin: NSObject, ObservableObject {
                 if cam.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
                     cam.whiteBalanceMode = .continuousAutoWhiteBalance
                 }
-                if cam.isFocusModeSupported(.locked) {
+                if cam.isLockingFocusWithCustomLensPositionSupported {
                     cam.setFocusModeLocked(lensPosition: 0.0, completionHandler: nil)
                 }
                 if cam.isLowLightBoostSupported {
                     cam.automaticallyEnablesLowLightBoostWhenAvailable = false
                 }
                 cam.unlockForConfiguration()
-            } else {
-                ses.sessionPreset = .cif352x288
             }
-
-            let out = AVCaptureVideoDataOutput()
-            out.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
-            out.alwaysDiscardsLateVideoFrames = true
-            out.setSampleBufferDelegate(self, queue: self.videoQueue)
-            if ses.canAddOutput(out) { ses.addOutput(out) }
-            ses.commitConfiguration()
 
             let finalFPS = chosenFPS
             Task { @MainActor [weak self] in
@@ -159,7 +166,20 @@ final class PPGHeartRatePlugin: NSObject, ObservableObject {
 
                 SharedCameraQueue.queue.async {
                     if !ses.isRunning { ses.startRunning() }
-                    _ = SharedTorchHelper.setTorch(on: true, level: 0.16, device: cam)
+                    // Torch level 0.45 penetrates fingertips reliably across multi-lens iPhones
+                    _ = SharedTorchHelper.setTorch(on: true, level: 0.45, device: cam)
+                }
+                // Re-assert torch after camera pipeline finishes spinning up
+                SharedCameraQueue.queue.asyncAfter(deadline: .now() + 0.18) { [weak self] in
+                    guard let self else { return }
+                    Task { @MainActor in
+                        guard self.sessionGeneration == gen, self.isWantingActive else { return }
+                        SharedCameraQueue.queue.async {
+                            if cam.torchMode != .on {
+                                _ = SharedTorchHelper.setTorch(on: true, level: 0.45, device: cam)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -218,6 +238,7 @@ private nonisolated final class PPGDSPState: @unchecked Sendable {
     private var prevTime: Double = 0
     private var prevPrevTime: Double = 0
     private var dcMean: Double = 0
+    private var missCount: Int = 0
 
     func reset() {
         lock.lock(); defer { lock.unlock() }
@@ -229,26 +250,37 @@ private nonisolated final class PPGDSPState: @unchecked Sendable {
         prevTime = 0
         prevPrevTime = 0
         dcMean = 0
+        missCount = 0
     }
 
     func process(
         redMean: Double,
         greenMean: Double,
+        blueMean: Double,
         time: Double
     ) -> (finger: Bool, redMean: Double, wave: [Double], bpm: Int?, rmssd: Double?, sdnn: Double?, lastRR: Double?) {
         lock.lock(); defer { lock.unlock() }
-        let finger = redMean > 95.0 && redMean > greenMean * 1.30
+
+        // Robust finger detection across dim, normal, and bright AE states
+        let finger = (redMean > 55.0 && redMean > greenMean * 1.25 && redMean > blueMean * 1.30)
+            || (redMean > 180.0 && (redMean - greenMean) > 35.0)
+
         guard finger else {
-            samples.removeAll()
-            rrIntervalsMs.removeAll()
-            lastPeakTime = 0
-            prevFiltered = 0
-            prevPrevFiltered = 0
-            prevTime = 0
-            prevPrevTime = 0
-            dcMean = 0
+            missCount += 1
+            // Allow brief <0.25s frame blips without wiping accumulated wave/RR history
+            if missCount > 15 {
+                samples.removeAll()
+                rrIntervalsMs.removeAll()
+                lastPeakTime = 0
+                prevFiltered = 0
+                prevPrevFiltered = 0
+                prevTime = 0
+                prevPrevTime = 0
+                dcMean = 0
+            }
             return (false, redMean, Array(repeating: 0, count: 90), nil, nil, nil, nil)
         }
+        missCount = 0
 
         let dtFrame = (prevTime > 0 && time > prevTime && time - prevTime < 0.2) ? (time - prevTime) : (1.0 / 60.0)
         // True dt-adaptive bandpass: DC high-pass (~0.65 Hz, tau=0.24s) + smoothing low-pass (~3.8 Hz, tau=0.042s)
@@ -263,13 +295,12 @@ private nonisolated final class PPGDSPState: @unchecked Sendable {
         samples.append((time, filtered))
         if samples.count > 360 { samples.removeFirst() }
 
-        if samples.count > 24 && prevTime > 0 && prevPrevTime > 0 {
+        if samples.count > 30 && prevTime > 0 && prevPrevTime > 0 {
             let windowCount = min(samples.count, 90)
             let recent = samples.suffix(windowCount).map { abs($0.v) }
             let rms = Darwin.sqrt(recent.reduce(0) { $0 + $1 * $1 } / Double(max(1, recent.count)))
 
             if prevFiltered > prevPrevFiltered && prevFiltered > filtered && prevFiltered > rms * 0.65 {
-                // Parabolic sub-frame interpolation across (prevPrev, prev, curr) for <2 ms peak timing
                 let denom = prevPrevFiltered - 2.0 * prevFiltered + filtered
                 let deltaSamples = abs(denom) > 1e-9
                     ? max(-0.5, min(0.5, 0.5 * (prevPrevFiltered - filtered) / denom))
@@ -278,10 +309,22 @@ private nonisolated final class PPGDSPState: @unchecked Sendable {
 
                 if lastPeakTime > 0 {
                     let rr = peakT - lastPeakTime
-                    if rr >= 0.35 && rr <= 1.65 {
-                        rrIntervalsMs.append(rr * 1000.0)
-                        if rrIntervalsMs.count > 24 { rrIntervalsMs.removeFirst() }
-                        lastPeakTime = peakT
+                    if rr >= 0.36 && rr <= 1.65 {
+                        let rrMs = rr * 1000.0
+                        // Reject single-beat dicrotic/motion outliers once baseline is established
+                        var accept = true
+                        if rrIntervalsMs.count >= 4 {
+                            let sorted = rrIntervalsMs.sorted()
+                            let median = sorted[sorted.count / 2]
+                            if abs(rrMs - median) > median * 0.45 {
+                                accept = false
+                            }
+                        }
+                        if accept {
+                            rrIntervalsMs.append(rrMs)
+                            if rrIntervalsMs.count > 24 { rrIntervalsMs.removeFirst() }
+                            lastPeakTime = peakT
+                        }
                     } else if rr > 1.65 {
                         lastPeakTime = peakT
                     }
@@ -310,8 +353,12 @@ private nonisolated final class PPGDSPState: @unchecked Sendable {
         var rmssdOut: Double? = nil
         var sdnnOut: Double? = nil
         if rrIntervalsMs.count >= 3 {
+            let recentRR = Array(rrIntervalsMs.suffix(12))
+            let sortedRR = recentRR.sorted()
+            let medianRR = sortedRR[sortedRR.count / 2]
+            bpmOut = Int((60000.0 / medianRR).rounded())
+
             let meanRR = rrIntervalsMs.reduce(0, +) / Double(rrIntervalsMs.count)
-            bpmOut = Int((60000.0 / meanRR).rounded())
             let variance = rrIntervalsMs.reduce(0) { $0 + pow($1 - meanRR, 2) } / Double(max(1, rrIntervalsMs.count - 1))
             sdnnOut = Darwin.sqrt(variance)
             var sqDiffSum = 0.0
@@ -338,11 +385,12 @@ extension PPGHeartRatePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
 
         let xStep = max(2, w / 64)
         let yStep = max(2, h / 64)
-        var rSum = 0.0, gSum = 0.0, count = 0
+        var rSum = 0.0, gSum = 0.0, bSum = 0.0, count = 0
         for y in stride(from: h / 4, to: (3 * h) / 4, by: yStep) {
             let row = base.advanced(by: y * strideBytes)
             for x in stride(from: w / 4, to: (3 * w) / 4, by: xStep) {
                 let off = x * 4
+                bSum += Double(row[off])
                 gSum += Double(row[off + 1])
                 rSum += Double(row[off + 2])
                 count += 1
@@ -350,9 +398,10 @@ extension PPGHeartRatePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
         }
         let rMean = rSum / Double(max(1, count))
         let gMean = gSum / Double(max(1, count))
+        let bMean = bSum / Double(max(1, count))
         let pts = CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
         let time = pts.isFinite && pts > 0 ? pts : CACurrentMediaTime()
-        let result = dsp.process(redMean: rMean, greenMean: gMean, time: time)
+        let result = dsp.process(redMean: rMean, greenMean: gMean, blueMean: bMean, time: time)
 
         tickLock.lock()
         let shouldPublish = (time - lastUITick >= 0.065 || lastUITick == 0)
@@ -375,9 +424,8 @@ extension PPGHeartRatePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
                 self.setExposureLock(false)
                 self.statusText = "Waiting for fingertip over lens & flash..."
             } else {
-                // Lock AE/AWB 1.0 s after stable unsaturated finger placement; unlock if clipping persists > 1 s
                 if !self.isExposureLocked {
-                    if result.redMean >= 110.0 && result.redMean <= 248.0 {
+                    if result.redMean >= 75.0 && result.redMean <= 248.0 {
                         if self.fingerStableSince == nil { self.fingerStableSince = time }
                         if let t0 = self.fingerStableSince, time - t0 >= 1.0 {
                             self.setExposureLock(true)
@@ -386,7 +434,7 @@ extension PPGHeartRatePlugin: AVCaptureVideoDataOutputSampleBufferDelegate {
                         self.fingerStableSince = nil
                     }
                 } else {
-                    if result.redMean > 253.0 || result.redMean < 95.0 {
+                    if result.redMean > 253.0 || result.redMean < 65.0 {
                         if self.clipDurationStart == nil { self.clipDurationStart = time }
                         if let c0 = self.clipDurationStart, time - c0 >= 1.0 {
                             self.fingerStableSince = nil
