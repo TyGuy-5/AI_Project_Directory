@@ -124,7 +124,7 @@ public final class SensorHubPhysicalBridge {
         ── Sensor Hub Live Telemetry ──
         • Battery: \(s.batteryPct)% | CPU: \(String(format: "%.1f%%", s.cpuPct)) | Display: \(Int(s.liveHz)) Hz
         • GNSS: \(locStr) | Barometer: \(baroStr)
-        • IMU: \(totalGStr) | Mag: \(magStr) | Local IP: \(env.cellular.localIPv4 ?? "--")
+        • IMU: \(totalGStr) | Mag: \(magStr) | Local IP: \(env.cellular.localIPv4)
         """
     }
 
@@ -141,17 +141,17 @@ public final class SensorHubPhysicalBridge {
 
     private func cellularSummary() -> String {
         let c = ensureEnv().cellular
-        return "── Network & Cellular ──\n• Local IPv4: \(c.localIPv4 ?? "--") | Interface: \(c.activeInterfaceName)"
+        return "── Network & Cellular ──\n• Local IPv4: \(c.localIPv4) | Interface: \(c.activeInterface)"
     }
 
     private func proximitySummary() -> String {
         let px = ensureEnv().proximity
-        return "── Optical Proximity ──\n• Near Face/Object: \(px.isNear ? "YES" : "NO") | Monitoring: \(px.isMonitoring ? "ACTIVE" : "IDLE")"
+        return "── Optical Proximity ──\n• Near Face/Object: \(px.isNear ? "YES" : "NO") | Monitoring: \(px.isEnabled ? "ACTIVE" : "IDLE")"
     }
 
     private func computeSummary() -> String {
         let cp = ensureEnv().compute
-        return String(format: "── Compute & ProMotion ──\n• CPU: %.1f%% | Refresh: %.0f Hz | Downlink: %.1f KB/s", cp.totalCPUPct, cp.liveRefreshHz, cp.netDownKBps)
+        return String(format: "── Compute & ProMotion ──\n• CPU: %.1f%% | Refresh: %d Hz | Downlink: %.1f KB/s", cp.totalCPUPct, cp.liveRefreshHz, cp.netDownKBps)
     }
 
     private func samplePPG() async -> String {
