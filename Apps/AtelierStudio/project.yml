@@ -37,7 +37,9 @@ targets:
         NSPhotoLibraryAddUsageDescription: "Atelier Studio needs photo library access to save exported artwork and photos."
     settings:
       base:
+        PRODUCT_NAME: AtelierStudio
         PRODUCT_BUNDLE_IDENTIFIER: com.atelierstudio.app
+        INFOPLIST_FILE: Info.plist
         SWIFT_VERSION: "5.9"
         CODE_SIGN_IDENTITY: ""
         CODE_SIGNING_REQUIRED: NO
