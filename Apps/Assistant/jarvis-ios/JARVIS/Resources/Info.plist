@@ -24,6 +24,11 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>J.A.R.V.I.S. scans nearby Bluetooth 5.3 peripherals and measures live RSSI signal strength.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>

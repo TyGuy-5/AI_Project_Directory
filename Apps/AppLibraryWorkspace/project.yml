@@ -13,6 +13,8 @@ packages:
     path: Packages/ApogeeLabModule
   GameSimModule:
     path: Packages/GameSimModule
+  ErasureModule:
+    path: Packages/ErasureModule
 targets:
   AppLibraryHost:
     type: application
@@ -101,3 +103,5 @@ targets:
         product: ApogeeLabModule
       - package: GameSimModule
         product: GameSimModule
+      - package: ErasureModule
+        product: ErasureModule

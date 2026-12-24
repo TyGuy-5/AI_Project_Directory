@@ -137,44 +137,132 @@ struct OperationsHubView: View {
         }
     }
 
-    // MARK: - British Vocal Synthesis
+    // MARK: - Voicebox & British Vocal Synthesis
 
     private var voiceSynthesisSection: some View {
-        let voice = engine.voiceService
+        @Bindable var voice = engine.voiceService
         let options = voice.availableBritishVoices
-        let qualityColor: Color = voice.activeVoiceQualityLabel == "PREMIUM"
+        let vbActive = voice.isVoiceboxConfigured && voice.lastEngineUsed == "VOICEBOX"
+        let badgeColor: Color = vbActive
             ? HUDTheme.emerald
-            : (voice.activeVoiceQualityLabel == "ENHANCED" ? HUDTheme.cyan : HUDTheme.amber)
+            : (voice.activeVoiceQualityLabel == "PREMIUM" ? HUDTheme.emerald : (voice.activeVoiceQualityLabel == "ENHANCED" ? HUDTheme.cyan : HUDTheme.amber))
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("BRITISH VOICE (EN-GB)", systemImage: "waveform.circle.fill")
+                Label("VOICEBOX + BRITISH TTS", systemImage: "waveform.circle.fill")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundStyle(HUDTheme.cyan)
                 Spacer()
-                Text("\(voice.activeVoiceDisplayName.uppercased()) • \(voice.activeVoiceQualityLabel)")
+                Text(vbActive ? "VOICEBOX LIVE" : "\(voice.activeVoiceDisplayName.uppercased()) • \(voice.activeVoiceQualityLabel)")
                     .font(.system(size: 9, weight: .bold, design: .monospaced))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
-                    .background(qualityColor.opacity(0.2))
-                    .foregroundStyle(qualityColor)
+                    .background(badgeColor.opacity(0.2))
+                    .foregroundStyle(badgeColor)
                     .clipShape(Capsule())
             }
 
-            if voice.needsEnhancedVoiceUpgrade {
-                Text("Only a Compact UK voice is installed (sounds robotic). Download Jamie (Premium), Arthur (Enhanced), Oliver (Enhanced), or Daniel (Enhanced) in iOS Settings → Accessibility → Read & Speak → Voices → English → English (UK).")
-                    .font(.system(size: 10, design: .monospaced))
+            // Voicebox LAN Server Card
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Toggle(isOn: $voice.voiceboxEnabled) {
+                        Text("USE VOICEBOX SERVER (LAN)")
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundStyle(.white)
+                    }
+                    .tint(HUDTheme.emerald)
+                }
+
+                if voice.voiceboxEnabled {
+                    TextField("Mac IP:17493 (e.g. 192.168.1.100:17493)", text: $voice.voiceboxHost)
+                        .font(.system(size: 11, design: .monospaced))
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .padding(8)
+                        .background(Color.black.opacity(0.48))
+                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 7))
+
+                    HStack(spacing: 6) {
+                        TextField("Voice or profile (e.g. kokoro:bm_george)", text: $voice.voiceboxVoice)
+                            .font(.system(size: 11, design: .monospaced))
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .padding(8)
+                            .background(Color.black.opacity(0.48))
+                            .clipShape(RoundedRectangle(cornerRadius: 7))
+
+                        Menu {
+                            Section("Kokoro UK Male Presets") {
+                                ForEach(VoiceService.builtInVoiceboxPresets, id: \.self) { preset in
+                                    Button(preset) { voice.voiceboxVoice = preset }
+                                }
+                            }
+                            if !voice.voiceboxVoices.isEmpty {
+                                Section("Server Voices (\(voice.voiceboxVoices.count))") {
+                                    ForEach(voice.voiceboxVoices) { opt in
+                                        Button(opt.displayLabel) { voice.voiceboxVoice = opt.id }
+                                    }
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.caption.bold())
+                                .padding(10)
+                                .background(HUDTheme.cyan.opacity(0.18))
+                                .foregroundStyle(HUDTheme.cyan)
+                                .clipShape(RoundedRectangle(cornerRadius: 7))
+                        }
+                    }
+
+                    HStack(spacing: 6) {
+                        TextField("Model (tts-1)", text: $voice.voiceboxModel)
+                            .font(.system(size: 10, design: .monospaced))
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .padding(7)
+                            .background(Color.black.opacity(0.45))
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                        Button {
+                            engine.triggerHaptic(.light)
+                            Task { _ = await voice.testVoiceboxConnection(speakPreview: true) }
+                        } label: {
+                            Label("CONNECT & TEST", systemImage: "antenna.radiowaves.left.and.right")
+                                .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 8)
+                                .background(HUDTheme.emerald.opacity(0.2))
+                                .overlay(RoundedRectangle(cornerRadius: 6).stroke(HUDTheme.emerald.opacity(0.45), lineWidth: 1))
+                                .foregroundStyle(HUDTheme.emerald)
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                        }
+                    }
+
+                    Text("Status: \(voice.voiceboxStatus) • Falls back instantaneously to iOS voice when unreachable.")
+                        .font(.system(size: 9.5, design: .monospaced))
+                        .foregroundStyle(HUDTheme.dimText)
+                }
+            }
+            .padding(10)
+            .background(Color.black.opacity(0.32))
+            .overlay(RoundedRectangle(cornerRadius: 9).stroke(HUDTheme.cyan.opacity(0.2), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 9))
+
+            if voice.needsEnhancedVoiceUpgrade && !vbActive {
+                Text("iOS Fallback tip: Only a Compact UK voice is installed. Download Jamie (Premium) or Arthur/Daniel (Enhanced) in iOS Settings → Accessibility → Read & Speak → Voices → English (UK).")
+                    .font(.system(size: 9.5, design: .monospaced))
                     .foregroundStyle(HUDTheme.amber)
-                    .padding(8)
+                    .padding(7)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(HUDTheme.amber.opacity(0.12))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(HUDTheme.amber.opacity(0.4), lineWidth: 1))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .background(HUDTheme.amber.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 7))
             }
 
             if !options.isEmpty {
                 Menu {
-                    Button("Auto (Best UK Male)") {
+                    Button("Auto (Best UK Male Fallback)") {
                         voice.selectVoice(identifier: "")
                         voice.speakSample()
                     }
@@ -187,8 +275,8 @@ struct OperationsHubView: View {
                     }
                 } label: {
                     HStack {
-                        Text(voice.selectedVoiceIdentifier.isEmpty ? "Auto: \(voice.activeVoiceDisplayName)" : voice.activeVoiceDisplayName)
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        Text("iOS Fallback: \(voice.selectedVoiceIdentifier.isEmpty ? "Auto (\(voice.activeVoiceDisplayName))" : voice.activeVoiceDisplayName)")
+                            .font(.system(size: 10.5, weight: .bold, design: .monospaced))
                         Spacer()
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.caption2)
@@ -203,7 +291,7 @@ struct OperationsHubView: View {
 
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(format: "CADENCE %.2fx", voice.speechRateMultiplier))
+                    Text(String(format: "SPEED %.2fx", voice.speechRateMultiplier))
                         .font(.system(size: 9, weight: .bold, design: .monospaced))
                         .foregroundStyle(HUDTheme.dimText)
                     Slider(
@@ -211,14 +299,14 @@ struct OperationsHubView: View {
                             get: { Double(voice.speechRateMultiplier) },
                             set: { voice.speechRateMultiplier = Float($0) }
                         ),
-                        in: 0.78...1.18,
+                        in: 0.80...1.45,
                         step: 0.02
                     )
                     .tint(HUDTheme.cyan)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(format: "PITCH %.2f", voice.speechPitch))
+                    Text(String(format: "iOS PITCH %.2f", voice.speechPitch))
                         .font(.system(size: 9, weight: .bold, design: .monospaced))
                         .foregroundStyle(HUDTheme.dimText)
                     Slider(
@@ -226,7 +314,7 @@ struct OperationsHubView: View {
                             get: { Double(voice.speechPitch) },
                             set: { voice.speechPitch = Float($0) }
                         ),
-                        in: 0.78...1.12,
+                        in: 0.78...1.15,
                         step: 0.01
                     )
                     .tint(HUDTheme.cyan)
@@ -251,7 +339,7 @@ struct OperationsHubView: View {
                 Button {
                     onExecuteInTerminal("/voice list")
                 } label: {
-                    Label("LIST INSTALLED", systemImage: "list.bullet")
+                    Label("LIST VOICES", systemImage: "list.bullet")
                         .font(.system(size: 10, weight: .bold, design: .monospaced))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)

@@ -14,8 +14,28 @@ struct BritishVoiceOption: Identifiable, Hashable {
     var id: String { identifier }
 }
 
+struct VoiceboxVoiceOption: Identifiable, Hashable, Decodable {
+    let id: String
+    let name: String
+    let language: String?
+    let engine: String?
+    let kind: String?
+    let source: String?
+
+    var displayLabel: String {
+        let eng = (engine ?? "").isEmpty ? "" : " • \(engine!.uppercased())"
+        let kindTag = (kind ?? "").isEmpty ? "" : " [\(kind!.uppercased())]"
+        return "\(name)\(eng)\(kindTag)"
+    }
+}
+
+private struct VoiceboxVoicesListResponse: Decodable {
+    let data: [VoiceboxVoiceOption]
+}
+
 /// Handles 100% offline Speech Recognition (on-device dictation)
-/// and refined British English vocal synthesis via AVSpeechSynthesizer.
+/// and low-latency British TTS via a local Voicebox server (OpenAI-compatible LAN API)
+/// with automatic zero-stall fallback to AVSpeechSynthesizer.
 @MainActor
 @Observable
 final class VoiceService: NSObject {
@@ -24,6 +44,33 @@ final class VoiceService: NSObject {
     var liveTranscript: String = ""
     var permissionError: String?
 
+    // Voicebox (https://github.com/jamiepine/voicebox) LAN settings
+    var voiceboxEnabled: Bool {
+        didSet { UserDefaults.standard.set(voiceboxEnabled, forKey: Self.vbEnabledKey) }
+    }
+    var voiceboxHost: String {
+        didSet {
+            UserDefaults.standard.set(voiceboxHost, forKey: Self.vbHostKey)
+            voiceboxCooldownUntil = .distantPast
+            if voiceboxHost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                voiceboxStatus = "Set Mac IP:17493"
+            }
+        }
+    }
+    var voiceboxVoice: String {
+        didSet { UserDefaults.standard.set(voiceboxVoice, forKey: Self.vbVoiceKey) }
+    }
+    var voiceboxModel: String {
+        didSet { UserDefaults.standard.set(voiceboxModel, forKey: Self.vbModelKey) }
+    }
+    var voiceboxInstructions: String {
+        didSet { UserDefaults.standard.set(voiceboxInstructions, forKey: Self.vbInstructionsKey) }
+    }
+    var voiceboxStatus: String = "Set Mac IP:17493"
+    var voiceboxVoices: [VoiceboxVoiceOption] = []
+    var lastEngineUsed: String = "IOS"
+
+    // On-device AVSpeechSynthesizer fallback settings
     var selectedVoiceIdentifier: String {
         didSet { UserDefaults.standard.set(selectedVoiceIdentifier, forKey: Self.voiceIDKey) }
     }
@@ -38,6 +85,13 @@ final class VoiceService: NSObject {
     var onSpeakingChanged: ((Bool) -> Void)?
 
     private let synthesizer = AVSpeechSynthesizer()
+    private var audioPlayer: AVAudioPlayer?
+    private var playbackContinuation: CheckedContinuation<Void, Never>?
+    private var voiceboxTask: Task<Void, Never>?
+    private var speechGeneration: Int = 0
+    private var voiceboxCooldownUntil: Date = .distantPast
+    private var activeSessionIsPlaybackOnly: Bool?
+
     private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
     private let audioEngine = AVAudioEngine()
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
@@ -48,6 +102,18 @@ final class VoiceService: NSObject {
     private static let voiceIDKey = "jarvis.voice.selectedIdentifier"
     private static let rateKey = "jarvis.voice.rateMultiplier"
     private static let pitchKey = "jarvis.voice.pitchMultiplier"
+    private static let vbEnabledKey = "jarvis.voicebox.enabled"
+    private static let vbHostKey = "jarvis.voicebox.host"
+    private static let vbVoiceKey = "jarvis.voicebox.voice"
+    private static let vbModelKey = "jarvis.voicebox.model"
+    private static let vbInstructionsKey = "jarvis.voicebox.instructions"
+
+    static let builtInVoiceboxPresets: [String] = [
+        "kokoro:bm_george",
+        "kokoro:bm_daniel",
+        "kokoro:bm_lewis",
+        "kokoro:bm_fable"
+    ]
 
     // Refined British male voice priority (Paul Bettany / classic butler cadence).
     private static let preferredMaleNames = ["jamie", "oliver", "arthur", "malcolm", "daniel", "gordon", "lee", "aaron"]
@@ -58,15 +124,209 @@ final class VoiceService: NSObject {
         "trinoids", "whisper", "wobble", "zarvox"
     ]
 
+    private let urlSession: URLSession = {
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.timeoutIntervalForRequest = 12
+        cfg.timeoutIntervalForResource = 20
+        cfg.waitsForConnectivity = false
+        return URLSession(configuration: cfg)
+    }()
+
     override init() {
         let defaults = UserDefaults.standard
+        if defaults.object(forKey: Self.vbEnabledKey) == nil {
+            self.voiceboxEnabled = true
+        } else {
+            self.voiceboxEnabled = defaults.bool(forKey: Self.vbEnabledKey)
+        }
+        let savedHost = defaults.string(forKey: Self.vbHostKey) ?? ""
+        self.voiceboxHost = savedHost
+        self.voiceboxVoice = defaults.string(forKey: Self.vbVoiceKey).flatMap { $0.isEmpty ? nil : $0 } ?? "kokoro:bm_george"
+        self.voiceboxModel = defaults.string(forKey: Self.vbModelKey).flatMap { $0.isEmpty ? nil : $0 } ?? "tts-1"
+        self.voiceboxInstructions = defaults.string(forKey: Self.vbInstructionsKey) ?? ""
         self.selectedVoiceIdentifier = defaults.string(forKey: Self.voiceIDKey) ?? ""
         let savedRate = defaults.float(forKey: Self.rateKey)
-        self.speechRateMultiplier = savedRate > 0.5 ? savedRate : 0.94
+        // Default 1.06x gives crisp butler cadence (previous 0.94x felt sluggish).
+        self.speechRateMultiplier = savedRate > 0.5 ? savedRate : 1.06
         let savedPitch = defaults.float(forKey: Self.pitchKey)
-        self.speechPitch = savedPitch > 0.5 ? savedPitch : 0.95
+        self.speechPitch = savedPitch > 0.5 ? savedPitch : 0.97
         super.init()
         synthesizer.delegate = self
+        if !savedHost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            self.voiceboxStatus = "Ready (\(savedHost))"
+        }
+    }
+
+    // MARK: - Voicebox LAN Client
+
+    var normalizedVoiceboxBaseURL: URL? {
+        var raw = voiceboxHost.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return nil }
+        while raw.hasSuffix("/") { raw.removeLast() }
+        if !raw.lowercased().hasPrefix("http://") && !raw.lowercased().hasPrefix("https://") {
+            raw = "http://\(raw)"
+        }
+        return URL(string: raw)
+    }
+
+    var isVoiceboxConfigured: Bool {
+        voiceboxEnabled && normalizedVoiceboxBaseURL != nil
+    }
+
+    var activeEngineLabel: String {
+        if lastEngineUsed == "VOICEBOX" && isVoiceboxConfigured {
+            return "VOICEBOX"
+        }
+        return isVoiceboxConfigured ? "VOICEBOX (STANDBY)" : "IOS FALLBACK"
+    }
+
+    func testVoiceboxConnection(speakPreview: Bool = true) async -> String {
+        voiceboxCooldownUntil = .distantPast
+        guard let baseURL = normalizedVoiceboxBaseURL else {
+            voiceboxStatus = "Set Mac IP:17493"
+            return "No Voicebox host configured. Set it in Ops Hub or run `/voice box <mac-ip>:17493`."
+        }
+        voiceboxStatus = "Connecting..."
+        do {
+            var healthReq = URLRequest(url: baseURL.appendingPathComponent("health"))
+            healthReq.timeoutInterval = 3.0
+            let (_, healthResp) = try await urlSession.data(for: healthReq)
+            guard let http = healthResp as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                voiceboxStatus = "Server rejected /health"
+                return "Voicebox at \(baseURL.absoluteString) did not return HTTP 200 on /health."
+            }
+            let voices = await fetchVoiceboxVoices()
+            voiceboxStatus = voices.isEmpty ? "Online" : "Online • \(voices.count) voices"
+            if speakPreview {
+                voiceboxEnabled = true
+                speakSample()
+            }
+            return "Voicebox online at \(baseURL.absoluteString) (\(voices.count) voices). Active voice: \(voiceboxVoice)."
+        } catch {
+            voiceboxCooldownUntil = Date().addingTimeInterval(20)
+            voiceboxStatus = "Unreachable — using iOS voice"
+            lastEngineUsed = "IOS"
+            return "Voicebox unreachable at \(baseURL.absoluteString): \(error.localizedDescription). Using iOS voice fallback."
+        }
+    }
+
+    @discardableResult
+    func fetchVoiceboxVoices() async -> [VoiceboxVoiceOption] {
+        guard let baseURL = normalizedVoiceboxBaseURL else { return [] }
+        do {
+            var req = URLRequest(url: baseURL.appendingPathComponent("v1/audio/voices"))
+            req.timeoutInterval = 4.0
+            req.setValue("Bearer voicebox", forHTTPHeaderField: "Authorization")
+            let (data, resp) = try await urlSession.data(for: req)
+            guard let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return [] }
+            let decoded = try JSONDecoder().decode(VoiceboxVoicesListResponse.self, from: data)
+            let sorted = decoded.data.sorted { a, b in
+                let ap = (a.source == "profile") ? 0 : 1
+                let bp = (b.source == "profile") ? 0 : 1
+                if ap != bp { return ap < bp }
+                return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
+            }
+            voiceboxVoices = sorted
+            return sorted
+        } catch {
+            return []
+        }
+    }
+
+    func voiceboxCatalogSummary() -> String {
+        var lines: [String] = []
+        let hostText = normalizedVoiceboxBaseURL?.absoluteString ?? "(not set)"
+        lines.append("Voicebox Status: \(voiceboxStatus)")
+        lines.append("Server: \(hostText) | Enabled: \(voiceboxEnabled ? "ON" : "OFF")")
+        lines.append("Voice: \(voiceboxVoice) | Model: \(voiceboxModel) | Speed: \(String(format: "%.2fx", speechRateMultiplier))")
+        if !voiceboxVoices.isEmpty {
+            lines.append("")
+            lines.append("Synced Voices (\(voiceboxVoices.count)):")
+            for v in voiceboxVoices.prefix(16) {
+                let mark = (v.id == voiceboxVoice || v.name.lowercased() == voiceboxVoice.lowercased()) ? "▸" : " "
+                lines.append("\(mark) \(v.id) — \(v.displayLabel)")
+            }
+        } else {
+            lines.append("Preset UK Male IDs: \(Self.builtInVoiceboxPresets.joined(separator: ", "))")
+        }
+        lines.append("Commands: /voice box <ip:17493> | /voice box voice <id> | /voice box model <name> | /voice box test | /voice box on|off | /voice speed <0.8-1.45>")
+        return lines.joined(separator: "\n")
+    }
+
+    private func synthesizeVoiceboxWAV(text: String, baseURL: URL) async throws -> Data {
+        var req = URLRequest(url: baseURL.appendingPathComponent("v1/audio/speech"))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 14.0
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("Bearer voicebox", forHTTPHeaderField: "Authorization")
+
+        var payload: [String: Any] = [
+            "model": voiceboxModel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "tts-1" : voiceboxModel,
+            "voice": voiceboxVoice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "kokoro:bm_george" : voiceboxVoice,
+            "input": text,
+            "response_format": "wav",
+            "speed": max(0.5, min(2.0, Double(speechRateMultiplier)))
+        ]
+        let inst = voiceboxInstructions.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !inst.isEmpty {
+            payload["instructions"] = inst
+        }
+        req.httpBody = try JSONSerialization.data(withJSONObject: payload)
+
+        let (data, resp) = try await urlSession.data(for: req)
+        guard let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode), !data.isEmpty else {
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? -1
+            throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"])
+        }
+        return data
+    }
+
+    private static func splitIntoSpeechChunks(_ text: String) -> [String] {
+        if text.count <= 130 { return [text] }
+        let pattern = #"(?<=[.!?])\s+"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [text] }
+        let range = NSRange(text.startIndex..., in: text)
+        var raw: [String] = []
+        var lastEnd = text.startIndex
+        for match in regex.matches(in: text, range: range) {
+            if let r = Range(match.range, in: text) {
+                let piece = text[lastEnd..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+                if !piece.isEmpty { raw.append(piece) }
+                lastEnd = r.upperBound
+            }
+        }
+        let tail = text[lastEnd...].trimmingCharacters(in: .whitespacesAndNewlines)
+        if !tail.isEmpty { raw.append(tail) }
+        guard !raw.isEmpty else { return [text] }
+
+        // Merge tiny fragments so chunk 1 starts fast without choppy micro-calls.
+        var merged: [String] = []
+        for s in raw {
+            if let last = merged.last, last.count < 16 {
+                merged[merged.count - 1] = "\(last) \(s)"
+            } else {
+                merged.append(s)
+            }
+        }
+        return merged
+    }
+
+    private func playWAVData(_ data: Data) async {
+        do {
+            let player = try AVAudioPlayer(data: data)
+            player.delegate = self
+            player.prepareToPlay()
+            self.audioPlayer = player
+            await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+                self.playbackContinuation = cont
+                if !player.play() {
+                    self.playbackContinuation = nil
+                    cont.resume()
+                }
+            }
+        } catch {
+            // Skip undecodable chunk cleanly
+        }
     }
 
     // MARK: - Voice Discovery & Ranking
@@ -208,32 +468,104 @@ final class VoiceService: NSObject {
             ?? AVSpeechSynthesisVoice(language: "en-US")
     }
 
-    // MARK: - British Text-to-Speech
+    // MARK: - Text-to-Speech (Voicebox LAN Streaming + Fast iOS Fallback)
 
     func speak(_ text: String) {
         let clean = sanitizeForSpeech(text)
         guard !clean.isEmpty else { return }
 
         // Keep spoken mobile alerts concise if output is long telemetry
-        let spokenSlice = clean.count > 420 ? String(clean.prefix(420)) + "." : clean
+        let spokenSlice = clean.count > 480 ? String(clean.prefix(480)) + "." : clean
+
+        stopSpeaking()
+        speechGeneration += 1
+        let gen = speechGeneration
 
         configureAudioSession(playbackOnly: !isListening)
-        if synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
+
+        if isVoiceboxConfigured, Date() >= voiceboxCooldownUntil, let baseURL = normalizedVoiceboxBaseURL {
+            let chunks = Self.splitIntoSpeechChunks(spokenSlice)
+            voiceboxTask = Task { @MainActor [weak self] in
+                guard let self else { return }
+                // Prefetch next chunk in parallel while current chunk plays for minimal latency.
+                var nextFetch: Task<Data?, Never>? = Task { [weak self] in
+                    guard let self else { return nil }
+                    return try? await self.synthesizeVoiceboxWAV(text: chunks[0], baseURL: baseURL)
+                }
+
+                for i in chunks.indices {
+                    guard !Task.isCancelled, gen == self.speechGeneration else {
+                        nextFetch?.cancel()
+                        return
+                    }
+                    let wavData = await nextFetch?.value
+                    guard !Task.isCancelled, gen == self.speechGeneration else { return }
+
+                    guard let wavData else {
+                        if i == 0 {
+                            self.voiceboxCooldownUntil = Date().addingTimeInterval(20)
+                            self.voiceboxStatus = "Unreachable — using iOS voice"
+                            self.lastEngineUsed = "IOS"
+                            self.speakWithSystemSynthesizer(spokenSlice)
+                        } else {
+                            self.finishVoiceboxPlayback()
+                        }
+                        return
+                    }
+
+                    if i == 0 {
+                        self.lastEngineUsed = "VOICEBOX"
+                        self.voiceboxStatus = "Streaming (\(self.voiceboxVoice))"
+                        self.isSpeaking = true
+                        self.onSpeakingChanged?(true)
+                    }
+
+                    if i + 1 < chunks.count {
+                        let nextText = chunks[i + 1]
+                        nextFetch = Task { [weak self] in
+                            guard let self else { return nil }
+                            return try? await self.synthesizeVoiceboxWAV(text: nextText, baseURL: baseURL)
+                        }
+                    } else {
+                        nextFetch = nil
+                    }
+
+                    await self.playWAVData(wavData)
+                }
+
+                if gen == self.speechGeneration {
+                    self.finishVoiceboxPlayback()
+                }
+            }
+            return
         }
 
+        lastEngineUsed = "IOS"
+        speakWithSystemSynthesizer(spokenSlice)
+    }
+
+    private func speakWithSystemSynthesizer(_ spokenSlice: String) {
         let utterance = AVSpeechUtterance(string: spokenSlice)
         let chosen = preferredBritishVoice()
         utterance.voice = chosen
 
-        // Slightly crisper, measured delivery; avoid overly heavy pitch shift on compact voices
+        // Crisp delivery without sluggish pre/post utterance pauses.
         let isHighQuality = chosen.map { Self.qualityRank($0.quality) >= 2 } ?? false
         let baseRate = AVSpeechUtteranceDefaultSpeechRate * speechRateMultiplier
         utterance.rate = max(AVSpeechUtteranceMinimumSpeechRate, min(AVSpeechUtteranceMaximumSpeechRate, baseRate))
         utterance.pitchMultiplier = isHighQuality ? speechPitch : max(0.96, speechPitch)
-        utterance.preUtteranceDelay = 0.04
-        utterance.postUtteranceDelay = 0.08
+        utterance.preUtteranceDelay = 0.0
+        utterance.postUtteranceDelay = 0.0
         synthesizer.speak(utterance)
+    }
+
+    private func finishVoiceboxPlayback() {
+        audioPlayer = nil
+        isSpeaking = false
+        onSpeakingChanged?(false)
+        if continuousMode && !isListening {
+            beginRecognitionSession()
+        }
     }
 
     private func sanitizeForSpeech(_ text: String) -> String {
@@ -252,8 +584,23 @@ final class VoiceService: NSObject {
     }
 
     func stopSpeaking() {
+        speechGeneration += 1
+        voiceboxTask?.cancel()
+        voiceboxTask = nil
+        if let player = audioPlayer {
+            player.stop()
+            audioPlayer = nil
+        }
+        if let cont = playbackContinuation {
+            playbackContinuation = nil
+            cont.resume()
+        }
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
+        }
+        if isSpeaking {
+            isSpeaking = false
+            onSpeakingChanged?(false)
         }
     }
 
@@ -404,6 +751,7 @@ final class VoiceService: NSObject {
     }
 
     private func configureAudioSession(playbackOnly: Bool) {
+        if activeSessionIsPlaybackOnly == playbackOnly { return }
         let session = AVAudioSession.sharedInstance()
         do {
             if playbackOnly {
@@ -412,8 +760,29 @@ final class VoiceService: NSObject {
                 try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetoothA2DP])
             }
             try session.setActive(true, options: .notifyOthersOnDeactivation)
+            activeSessionIsPlaybackOnly = playbackOnly
         } catch {
             // Non-fatal on simulator
+        }
+    }
+}
+
+extension VoiceService: AVAudioPlayerDelegate {
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in
+            if let cont = self.playbackContinuation {
+                self.playbackContinuation = nil
+                cont.resume()
+            }
+        }
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        Task { @MainActor in
+            if let cont = self.playbackContinuation {
+                self.playbackContinuation = nil
+                cont.resume()
+            }
         }
     }
 }

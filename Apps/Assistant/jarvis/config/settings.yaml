@@ -70,14 +70,21 @@ tools:
 
 # --- Voice & Audio Subsystem ---
 voice:
-  # Enable vocal speech synthesis (uses macOS 'say' with Daniel by default)
+  # Enable vocal speech synthesis (tries Voicebox first, falls back to macOS 'say')
   enabled: true
-  # TTS engine: "say" (macOS built-in, no install required) or "pyttsx3"
-  tts_engine: "say"
-  # Voice profile: "Daniel" provides British accent
+  # TTS engine: "voicebox" (local Voicebox server w/ fallback), "say", or "pyttsx3"
+  tts_engine: "voicebox"
+  # Local Voicebox server (https://github.com/jamiepine/voicebox)
+  voicebox_url: "http://127.0.0.1:17493"
+  # Built-in Kokoro British male voice ("kokoro:bm_george", "bm_daniel", "bm_lewis") or saved profile name
+  voicebox_voice: "kokoro:bm_george"
+  voicebox_model: "tts-1"
+  voicebox_speed: 1.08
+  voicebox_instructions: ""
+  # Fallback macOS voice profile: "Daniel" provides British accent
   tts_voice: "Daniel"
-  # Speech rate (0 for default system cadence)
-  tts_rate: 0
+  # Fallback speech rate (words per min; 195 is brisk vs sluggish default)
+  tts_rate: 195
   # Play system sound effects (boot chime, acknowledge pulses)
   sound_effects: true
   # Audio files repository: jarvis/voice/audio/

@@ -114,11 +114,35 @@ class Config:
 
     @property
     def tts_engine(self) -> str:
-        return self.get("voice.tts_engine", "say")
+        return self.get("voice.tts_engine", "voicebox")
 
     @property
     def tts_voice(self) -> str:
         return self.get("voice.tts_voice", "Daniel")
+
+    @property
+    def tts_rate(self) -> int:
+        return int(self.get("voice.tts_rate", 195))
+
+    @property
+    def voicebox_url(self) -> str:
+        return str(self.get("voice.voicebox_url", "http://127.0.0.1:17493"))
+
+    @property
+    def voicebox_voice(self) -> str:
+        return str(self.get("voice.voicebox_voice", "kokoro:bm_george"))
+
+    @property
+    def voicebox_model(self) -> str:
+        return str(self.get("voice.voicebox_model", "tts-1"))
+
+    @property
+    def voicebox_speed(self) -> float:
+        return float(self.get("voice.voicebox_speed", 1.08))
+
+    @property
+    def voicebox_instructions(self) -> str:
+        return str(self.get("voice.voicebox_instructions", ""))
 
     # --- internals ---
 

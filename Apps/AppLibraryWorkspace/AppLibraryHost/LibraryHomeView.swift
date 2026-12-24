@@ -151,7 +151,7 @@ private struct HostSystemStatusBar: View {
             Text("·")
             Label(thermalLabel, systemImage: "thermometer.medium")
             Spacer()
-            Text("4 Apps Loaded")
+            Text("\(EmbeddedApp.allCases.count) Apps Loaded")
                 .foregroundStyle(.secondary)
         }
         .font(.caption.monospacedDigit().weight(.medium))

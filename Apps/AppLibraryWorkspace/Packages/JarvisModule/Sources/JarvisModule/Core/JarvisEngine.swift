@@ -318,12 +318,56 @@ final class JarvisEngine {
                 voiceOutputEnabled = false
                 voiceService.stopSpeaking()
                 return "Vocal synthesis offline, \(contextStore.userTitle)."
+            } else if vLower.hasPrefix("box") {
+                let sub = String(vArg.dropFirst(3)).trimmingCharacters(in: .whitespacesAndNewlines)
+                let subLower = sub.lowercased()
+                if sub.isEmpty || subLower == "status" || subLower == "list" {
+                    if subLower == "list" {
+                        _ = await voiceService.fetchVoiceboxVoices()
+                    }
+                    return voiceService.voiceboxCatalogSummary()
+                } else if subLower == "on" {
+                    voiceService.voiceboxEnabled = true
+                    voiceOutputEnabled = true
+                    return "Voicebox engine enabled. \(voiceService.voiceboxStatus)"
+                } else if subLower == "off" {
+                    voiceService.voiceboxEnabled = false
+                    return "Voicebox disabled. Using on-device British voice (\(voiceService.activeVoiceDisplayName))."
+                } else if subLower == "test" {
+                    voiceOutputEnabled = true
+                    return await voiceService.testVoiceboxConnection(speakPreview: true)
+                } else if subLower.hasPrefix("voice ") {
+                    let vName = String(sub.dropFirst(6)).trimmingCharacters(in: .whitespacesAndNewlines)
+                    voiceService.voiceboxVoice = vName
+                    voiceService.voiceboxEnabled = true
+                    voiceOutputEnabled = true
+                    voiceService.speakSample()
+                    return "Voicebox voice set to `\(vName)`."
+                } else if subLower.hasPrefix("model ") {
+                    let mName = String(sub.dropFirst(6)).trimmingCharacters(in: .whitespacesAndNewlines)
+                    voiceService.voiceboxModel = mName
+                    return "Voicebox model set to `\(mName)`."
+                } else {
+                    voiceService.voiceboxHost = sub
+                    voiceService.voiceboxEnabled = true
+                    voiceOutputEnabled = true
+                    return await voiceService.testVoiceboxConnection(speakPreview: true)
+                }
+            } else if vLower.hasPrefix("speed ") {
+                let numStr = String(vArg.dropFirst(6)).trimmingCharacters(in: .whitespacesAndNewlines)
+                if let val = Float(numStr), val >= 0.7 && val <= 1.6 {
+                    voiceService.speechRateMultiplier = val
+                    voiceService.speakSample()
+                    return String(format: "Voice speed set to %.2fx.", val)
+                }
+                return "Usage: /voice speed <0.80–1.45>"
             } else if vLower == "list" {
-                return voiceService.voiceCatalogSummary()
+                return "\(voiceService.voiceboxCatalogSummary())\n\n\(voiceService.voiceCatalogSummary())"
             } else if vLower == "test" {
                 voiceOutputEnabled = true
                 voiceService.speakSample()
-                return "Testing British voice: \(voiceService.activeVoiceDisplayName) [\(voiceService.activeVoiceQualityLabel)]."
+                let label = voiceService.isVoiceboxConfigured ? "Voicebox (\(voiceService.voiceboxVoice))" : "\(voiceService.activeVoiceDisplayName) [\(voiceService.activeVoiceQualityLabel)]"
+                return "Testing British voice: \(label)."
             } else if vLower == "auto" || vLower == "best" {
                 _ = voiceService.selectVoice(matching: "auto")
                 voiceOutputEnabled = true
@@ -339,7 +383,7 @@ final class JarvisEngine {
             } else {
                 voiceOutputEnabled = true
                 audioService.playEffect(.notify)
-                return "Vocal synthesis online (\(voiceService.activeVoiceDisplayName) [\(voiceService.activeVoiceQualityLabel)]), \(contextStore.userTitle)."
+                return "Vocal synthesis online (\(voiceService.activeEngineLabel) — \(voiceService.activeVoiceDisplayName)), \(contextStore.userTitle)."
             }
         default:
             if let tool = tools.get(cmd) {

@@ -12,6 +12,7 @@
 		29B8FE92DFF91BE09E1FB065 /* LibraryHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */; };
 		327CB639C2953B488E0BA6CF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 36971F727D936717F62A99EB /* Assets.xcassets */; };
 		38156E664397106BFBFD97E0 /* ApogeeLabModule in Frameworks */ = {isa = PBXBuildFile; productRef = E05D92DA70BF43073F1AA3FD /* ApogeeLabModule */; };
+		3CA15F09F28CD222866ED5BE /* ErasureModule in Frameworks */ = {isa = PBXBuildFile; productRef = 0F3D29845E75C91058353D60 /* ErasureModule */; };
 		B992494B65B0BBC5C99524B9 /* SensorHubModule in Frameworks */ = {isa = PBXBuildFile; productRef = 02C647BDE54AFE3563F3A91E /* SensorHubModule */; };
 		E0D3FD5A9E267E75415BCA57 /* JarvisModule in Frameworks */ = {isa = PBXBuildFile; productRef = 65443F25C8806A8731FB6665 /* JarvisModule */; };
 		F75659FBEAC746D2E6B67459 /* MiniAppRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17AA688699F5AB737C8AA776 /* MiniAppRegistry.swift */; };
@@ -21,6 +22,7 @@
 		17AA688699F5AB737C8AA776 /* MiniAppRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniAppRegistry.swift; sourceTree = "<group>"; };
 		36971F727D936717F62A99EB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3F43A6B04FB35C78BB43A82F /* SensorHubModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SensorHubModule; path = Packages/SensorHubModule; sourceTree = SOURCE_ROOT; };
+		5A807338100640D51A88984A /* ErasureModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ErasureModule; path = Packages/ErasureModule; sourceTree = SOURCE_ROOT; };
 		6B19A6CCADCF25077474E23D /* GameSimModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GameSimModule; path = Packages/GameSimModule; sourceTree = SOURCE_ROOT; };
 		6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryHomeView.swift; sourceTree = "<group>"; };
 		8686A88873D213471C1B53D7 /* AppLibraryHost.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppLibraryHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -38,6 +40,7 @@
 				E0D3FD5A9E267E75415BCA57 /* JarvisModule in Frameworks */,
 				38156E664397106BFBFD97E0 /* ApogeeLabModule in Frameworks */,
 				187C2A6B5A43A5EBE63601E7 /* GameSimModule in Frameworks */,
+				3CA15F09F28CD222866ED5BE /* ErasureModule in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,6 +62,7 @@
 			isa = PBXGroup;
 			children = (
 				FF1041FA179F2385221F0CCD /* ApogeeLabModule */,
+				5A807338100640D51A88984A /* ErasureModule */,
 				6B19A6CCADCF25077474E23D /* GameSimModule */,
 				DA31781F43185E83CC832C26 /* JarvisModule */,
 				3F43A6B04FB35C78BB43A82F /* SensorHubModule */,
@@ -104,6 +108,7 @@
 				65443F25C8806A8731FB6665 /* JarvisModule */,
 				E05D92DA70BF43073F1AA3FD /* ApogeeLabModule */,
 				32F4877D071E7701B2CD10E4 /* GameSimModule */,
+				0F3D29845E75C91058353D60 /* ErasureModule */,
 			);
 			productName = AppLibraryHost;
 			productReference = 8686A88873D213471C1B53D7 /* AppLibraryHost.app */;
@@ -134,6 +139,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				E0665FC0753A9D99BF51E208 /* XCLocalSwiftPackageReference "Packages/ApogeeLabModule" */,
+				8AD401694629AC3CB7A3148F /* XCLocalSwiftPackageReference "Packages/ErasureModule" */,
 				8D6E31F7427E61C580EFDDCC /* XCLocalSwiftPackageReference "Packages/GameSimModule" */,
 				A24000A3E943A3CB40D11802 /* XCLocalSwiftPackageReference "Packages/JarvisModule" */,
 				5B756ACCC02A6D25D58E8887 /* XCLocalSwiftPackageReference "Packages/SensorHubModule" */,
@@ -255,6 +261,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/SensorHubModule;
 		};
+		8AD401694629AC3CB7A3148F /* XCLocalSwiftPackageReference "Packages/ErasureModule" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ErasureModule;
+		};
 		8D6E31F7427E61C580EFDDCC /* XCLocalSwiftPackageReference "Packages/GameSimModule" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/GameSimModule;
@@ -273,6 +283,10 @@
 		02C647BDE54AFE3563F3A91E /* SensorHubModule */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SensorHubModule;
+		};
+		0F3D29845E75C91058353D60 /* ErasureModule */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ErasureModule;
 		};
 		32F4877D071E7701B2CD10E4 /* GameSimModule */ = {
 			isa = XCSwiftPackageProductDependency;

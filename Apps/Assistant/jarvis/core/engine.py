@@ -190,6 +190,12 @@ class JarvisEngine:
                 self.voice = VoiceOutput(
                     engine_name=self.config.tts_engine,
                     voice=self.config.tts_voice,
+                    rate=self.config.tts_rate,
+                    voicebox_url=self.config.voicebox_url,
+                    voicebox_voice=self.config.voicebox_voice,
+                    voicebox_model=self.config.voicebox_model,
+                    voicebox_speed=self.config.voicebox_speed,
+                    voicebox_instructions=self.config.voicebox_instructions,
                 )
             except Exception:
                 self.voice = None
