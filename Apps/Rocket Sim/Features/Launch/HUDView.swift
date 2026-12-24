@@ -13,6 +13,11 @@ struct HUDView: View {
     let autopilotEnabled: Bool
     let timeWarp: Double
     let isRailWarp: Bool
+    let isMuted: Bool
+    let onToggleMute: () -> Void
+    let onSelectTargetBody: (CelestialBodyID?) -> Void
+    let onSelectStationTarget: () -> Void
+    let onResetTimeWarp: () -> Void
     let onRotateTap: (Double) -> Void
     let onRotateChanged: (Double) -> Void
     let onRCSTranslate: (Double, Double) -> Void
@@ -93,6 +98,12 @@ struct HUDView: View {
 
                 Spacer(minLength: 4)
 
+                if isLaunched, let sim = simulator, !isMapView {
+                    NavIndicatorView(simulator: sim)
+                }
+
+                Spacer(minLength: 4)
+
                 // Top-Right: Warp + Utility Buttons (Pause, Revert, Zoom -/+/Fit, Menu)
                 VStack(alignment: .trailing, spacing: 5) {
                     if isLaunched {
@@ -116,6 +127,7 @@ struct HUDView: View {
                         iconBtn("minus.magnifyingglass", size: 28, action: onZoomOut)
                         iconBtn("plus.magnifyingglass", size: 28, action: onZoomIn)
                         iconBtn("scope", size: 28, action: onResetZoom)
+                        iconBtn(isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", size: 28, tint: isMuted ? .gray : nil, action: onToggleMute)
                         iconBtn("line.3.horizontal", size: 28, action: onOpenMenu)
                     }
 
@@ -149,6 +161,11 @@ struct HUDView: View {
             .padding(.top, 8)
 
             Spacer()
+
+            if isMapView {
+                mapQuickBar
+                    .padding(.bottom, 6)
+            }
 
             // MARK: Mid-Flight Controls (HIDDEN Pre-Launch so Pad & Rocket stay crystal clear!)
             if isLaunched {
@@ -408,6 +425,94 @@ struct HUDView: View {
         if w < 1 { return String(format: "%.2gx", w) }
         if w >= 1000 { return "\(Int(w / 1000))kx" }
         return "\(Int(w))x"
+    }
+
+    private var mapQuickBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                chipToggle("Station", active: simulator?.targetVesselId != nil, activeColor: BlueprintTheme.comYellow, action: onSelectStationTarget)
+                chipToggle("Moon", active: simulator?.targetBodyId == .moon, activeColor: .cyan) {
+                    onSelectTargetBody(simulator?.targetBodyId == .moon ? nil : .moon)
+                }
+                chipToggle("Mars", active: simulator?.targetBodyId == .mars, activeColor: .orange) {
+                    onSelectTargetBody(simulator?.targetBodyId == .mars ? nil : .mars)
+                }
+                if simulator?.targetBodyId != nil || simulator?.targetVesselId != nil {
+                    chipToggle("Clear Tgt", active: false, activeColor: .gray) {
+                        onSelectTargetBody(nil)
+                    }
+                }
+                if isLaunched, let sim = simulator, !sim.hasPassedApogee {
+                    compactAction("Warp → Ap", icon: "forward.end.fill", color: BlueprintTheme.accentCyan, action: onSkipApogee)
+                }
+                if isLaunched && timeWarp != 1.0 {
+                    compactAction("1x", icon: "play.fill", color: .white, action: onResetTimeWarp)
+                }
+            }
+            .padding(.horizontal, 10)
+        }
+    }
+}
+
+/// Compact SFS-style attitude & velocity vector dial (Rocket heading, Prograde, Retrograde, and V/S).
+private struct NavIndicatorView: View {
+    let simulator: OrbitalSimulator
+
+    var body: some View {
+        let r = max(1.0, hypot(simulator.px, simulator.py))
+        let ux = simulator.px / r
+        let uy = simulator.py / r
+        let ex = uy
+        let ey = -ux
+        let vRad = simulator.vx * ux + simulator.vy * uy
+        let vTan = simulator.vx * ex + simulator.vy * ey
+        let speed = hypot(vRad, vTan)
+        let localVert = atan2(simulator.px, simulator.py)
+        let rocketPitchRad = simulator.angle - localVert
+        let progradeRad = atan2(vTan, vRad)
+
+        VStack(spacing: 2) {
+            ZStack {
+                Circle()
+                    .fill(BlueprintTheme.panel.opacity(0.90))
+                    .frame(width: 46, height: 46)
+                    .overlay(Circle().stroke(BlueprintTheme.panelBorder, lineWidth: 1.2))
+
+                // Horizon line
+                Rectangle()
+                    .fill(BlueprintTheme.textSecondary.opacity(0.35))
+                    .frame(width: 38, height: 1)
+
+                // Prograde & Retrograde markers when moving
+                if speed > 3.0 {
+                    Circle()
+                        .stroke(BlueprintTheme.okGreen, lineWidth: 1.8)
+                        .frame(width: 8, height: 8)
+                        .offset(y: -15)
+                        .rotationEffect(.radians(progradeRad))
+
+                    Image(systemName: "xmark")
+                        .font(.system(size: 7, weight: .black))
+                        .foregroundStyle(BlueprintTheme.warnAmber)
+                        .offset(y: -15)
+                        .rotationEffect(.radians(progradeRad + .pi))
+                }
+
+                // Rocket heading needle
+                Image(systemName: "location.north.fill")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(BlueprintTheme.accentCyan)
+                    .rotationEffect(.radians(rocketPitchRad))
+            }
+
+            Text(String(format: "V/S %+.0f", vRad))
+                .font(.system(size: 8.5, weight: .bold, design: .monospaced))
+                .foregroundStyle(vRad >= 0 ? BlueprintTheme.okGreen : BlueprintTheme.warnAmber)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 1.5)
+                .background(BlueprintTheme.panel.opacity(0.88))
+                .clipShape(Capsule())
+        }
     }
 }
 

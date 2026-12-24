@@ -476,6 +476,9 @@ final class FlightScene: SKScene {
             if !lastActiveParts.isEmpty && active != lastActiveParts {
                 spawnDebris(at: rocketNode.position, angle: rocketNode.zRotation)
             }
+            if simulator.fairingsJettisoned && !lastFairingJettisoned {
+                spawnFairingDebris(at: rocketNode.position, angle: rocketNode.zRotation)
+            }
             rebuildRocketVisual(
                 design: simulator.design,
                 activeIndices: active,
@@ -1257,6 +1260,29 @@ final class FlightScene: SKScene {
         d.position = position; d.zRotation = angle
         physicsRoot.addChild(d)
         d.run(SKAction.sequence([SKAction.group([SKAction.moveBy(x: CGFloat.random(in: -40...40), y: -140, duration: 1.5), SKAction.rotate(byAngle: 2.4, duration: 1.5), SKAction.fadeOut(withDuration: 1.5)]), .removeFromParent()]))
+    }
+
+    private func spawnFairingDebris(at position: CGPoint, angle: CGFloat) {
+        guard position.y > 20 else { return }
+        for side: CGFloat in [-1, 1] {
+            let shell = SKShapeNode(rectOf: CGSize(width: 10, height: 28), cornerRadius: 4)
+            shell.fillColor = .white
+            shell.strokeColor = .cyan
+            shell.lineWidth = 1.2
+            shell.position = CGPoint(x: position.x + side * 8, y: position.y + 12)
+            shell.zRotation = angle
+            physicsRoot.addChild(shell)
+            let dx = side * 65
+            let dy: CGFloat = -90
+            shell.run(SKAction.sequence([
+                SKAction.group([
+                    SKAction.moveBy(x: dx, y: dy, duration: 1.6),
+                    SKAction.rotate(byAngle: -side * 3.1, duration: 1.6),
+                    SKAction.fadeOut(withDuration: 1.6)
+                ]),
+                .removeFromParent()
+            ]))
+        }
     }
 
     // MARK: - Procedural Cylindrical Shading & Sky Textures

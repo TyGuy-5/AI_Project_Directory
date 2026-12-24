@@ -224,6 +224,21 @@ final class AppState {
         }
     }
 
+    func setPartStage(id: UUID, stage: Int?) {
+        mutateDesign { design in
+            guard let idx = design.parts.firstIndex(where: { $0.id == id }) else { return }
+            design.parts[idx].stageGroup = stage
+        }
+    }
+
+    func clearExplicitStages() {
+        mutateDesign { design in
+            for idx in design.parts.indices {
+                design.parts[idx].stageGroup = nil
+            }
+        }
+    }
+
     func nudgePartGridX(id: UUID, delta: Int) {
         mutateDesign { design in
             guard let idx = design.parts.firstIndex(where: { $0.id == id }) else { return }

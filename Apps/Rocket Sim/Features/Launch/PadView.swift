@@ -38,6 +38,7 @@ struct PadView: View {
     @State private var lastTick: Date = Date()
     @State private var tapPulseTask: Task<Void, Never>?
     @State private var announcedEventCount: Int = 0
+    @State private var isAudioMuted: Bool = FlightAudioEngine.shared.isMuted
 
     private let warpSteps: [Double] = [0.25, 0.5, 1, 2, 3, 5, 25, 100, 1_000, 10_000, 100_000]
     private let frameTimer = Timer.publish(every: 1.0 / 60.0, on: .main, in: .common).autoconnect()
@@ -93,6 +94,28 @@ struct PadView: View {
                 autopilotEnabled: autopilotConfig.enabled,
                 timeWarp: activeWarp,
                 isRailWarp: usingRailWarp,
+                isMuted: isAudioMuted,
+                onToggleMute: {
+                    isAudioMuted.toggle()
+                    FlightAudioEngine.shared.isMuted = isAudioMuted
+                },
+                onSelectTargetBody: { bodyId in
+                    appState.targetBodyId = bodyId
+                    if bodyId != nil { appState.targetVesselId = nil }
+                    simulator?.targetBodyId = appState.targetBodyId
+                    simulator?.targetVesselId = appState.targetVesselId
+                    if let sim = simulator { scene.render(simulator: sim) }
+                },
+                onSelectStationTarget: {
+                    if let first = appState.worldVessels.first(where: { !$0.isDebris }) {
+                        appState.targetVesselId = (appState.targetVesselId == first.id) ? nil : first.id
+                        if appState.targetVesselId != nil { appState.targetBodyId = nil }
+                        simulator?.targetVesselId = appState.targetVesselId
+                        simulator?.targetBodyId = appState.targetBodyId
+                        if let sim = simulator { scene.render(simulator: sim) }
+                    }
+                },
+                onResetTimeWarp: { timeWarpIndex = 2 },
                 onRotateTap: { dir in
                     if autopilotConfig.enabled { autopilotConfig.enabled = false }
                     if sasMode != .off { sasMode = .off; simulator?.setSASMode(.off) }
@@ -118,6 +141,9 @@ struct PadView: View {
                 onRCSTranslate: { rx, ry in
                     simulator?.controls.rcsTranslateX = rx
                     simulator?.controls.rcsTranslateY = ry
+                    if abs(rx) > 0.1 || abs(ry) > 0.1 {
+                        FlightAudioEngine.shared.pulseRCS()
+                    }
                 },
                 onRoverDrive: { dir in
                     simulator?.controls.roverDrive = dir
@@ -145,7 +171,11 @@ struct PadView: View {
                 onDeployChute: triggerChute,
                 onToggleLegs: { simulator?.toggleLandingLegs(); HapticsManager.partSnap() },
                 onToggleSolar: { simulator?.toggleSolarPanels(); HapticsManager.partSnap() },
-                onJettisonFairing: { simulator?.jettisonFairings(); HapticsManager.stageSeparation() },
+                onJettisonFairing: {
+                    simulator?.jettisonFairings()
+                    FlightAudioEngine.shared.playStageSeparation()
+                    HapticsManager.stageSeparation()
+                },
                 onTimeWarpDown: { timeWarpIndex = max(0, timeWarpIndex - 1) },
                 onTimeWarpUp: {
                     let maxAllowedIdx = (simulator?.canRailWarp ?? false) ? (warpSteps.count - 1) : 4
@@ -162,6 +192,9 @@ struct PadView: View {
         }
         .onAppear {
             if !isLaunched { preparePadSnapshot() }
+        }
+        .onDisappear {
+            FlightAudioEngine.shared.stopAll()
         }
         .onChange(of: isMapView) { _, enabled in
             scene.setMapView(enabled, zoom: mapZoom)
@@ -261,10 +294,12 @@ struct PadView: View {
         timeWarpIndex = 2
         accumulator = 0
         lastTick = Date()
+        FlightAudioEngine.shared.playIgnition()
         HapticsManager.ignition()
     }
 
     private func resetPad() {
+        FlightAudioEngine.shared.stopAll()
         isLaunched = false
         isPaused = false
         isMapView = false
@@ -282,6 +317,7 @@ struct PadView: View {
 
     private func stepSimulationFrame(now: Date) {
         guard isLaunched, !isPaused, let sim = simulator, !sim.isFinished else {
+            FlightAudioEngine.shared.stopAll()
             lastTick = now
             return
         }
@@ -314,6 +350,11 @@ struct PadView: View {
         }
 
         scene.render(simulator: sim)
+        let airRatio = sim.currentBody.baseAirDensity > 0
+            ? max(0, min(1, sim.currentDynamicPressure / 25_000.0))
+            : 0.0
+        let engineFiring = !usingRailWarp && sim.controls.engineOn && sim.controls.throttle > 0.01 && sim.activeStageFuelFraction > 0
+        FlightAudioEngine.shared.updateEngine(throttle: sim.controls.throttle, engineActive: engineFiring, airDensityRatio: airRatio)
         announceLatestEvent(for: sim)
 
         if sim.isFinished { finalizeFlight(sim) }
@@ -327,13 +368,23 @@ struct PadView: View {
 
     private func triggerStaging() {
         guard let sim = simulator else { return }
-        if sim.triggerStageSeparation() { HapticsManager.stageSeparation() } else { HapticsManager.warning() }
+        if sim.triggerStageSeparation() {
+            FlightAudioEngine.shared.playStageSeparation()
+            HapticsManager.stageSeparation()
+        } else {
+            HapticsManager.warning()
+        }
         announceLatestEvent(for: sim)
     }
 
     private func triggerChute() {
         guard let sim = simulator else { return }
-        if sim.deployParachute() { HapticsManager.chuteDeploy() } else { HapticsManager.crash() }
+        if sim.deployParachute() {
+            FlightAudioEngine.shared.playChuteDeploy()
+            HapticsManager.chuteDeploy()
+        } else {
+            HapticsManager.crash()
+        }
         announceLatestEvent(for: sim)
     }
 
@@ -361,6 +412,7 @@ struct PadView: View {
     }
 
     private func finalizeFlight(_ sim: OrbitalSimulator) {
+        FlightAudioEngine.shared.stopAll()
         isLaunched = false
         isPaused = false
         autopilotConfig.enabled = false

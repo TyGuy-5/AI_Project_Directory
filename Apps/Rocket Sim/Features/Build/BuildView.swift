@@ -12,6 +12,7 @@ struct BuildView: View {
     @State private var showStatsSheet = false
     @State private var showHangarSheet = false
     @State private var showClearConfirm = false
+    @State private var showStagingDrawer = false
     @State private var trayCategory: PartCategory = .engine
 
     var body: some View {
@@ -32,7 +33,16 @@ struct BuildView: View {
                     // iPhone: full canvas + non-blocking docked SFS Parts Strip (tap OR drag straight onto rocket!)
                     VStack(spacing: 0) {
                         ZStack(alignment: .bottom) {
-                            canvasView
+                            HStack(spacing: 0) {
+                                canvasView
+                                if showStagingDrawer {
+                                    StagingDrawerView(selectedPartId: $selectedPartId) {
+                                        withAnimation(.snappy) { showStagingDrawer = false }
+                                    }
+                                    .frame(width: 210)
+                                    .transition(.move(edge: .trailing))
+                                }
+                            }
 
                             VStack(spacing: 6) {
                                 SelectedPartInspectorBar(
@@ -77,6 +87,16 @@ struct BuildView: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 72)
+
+                    if sizeClass != .regular {
+                        Button {
+                            withAnimation(.snappy) { showStagingDrawer.toggle() }
+                        } label: {
+                            Image(systemName: "square.stack.3d.up.fill")
+                                .foregroundStyle(showStagingDrawer ? BlueprintTheme.comYellow : BlueprintTheme.accentCyan)
+                        }
+                        .accessibilityLabel("Toggle Staging Drawer")
+                    }
 
                     Button { showHangarSheet = true } label: {
                         Image(systemName: "folder")
