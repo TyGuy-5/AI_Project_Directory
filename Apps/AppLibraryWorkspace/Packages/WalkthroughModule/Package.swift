@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "WalkthroughModule",
     platforms: [
-        .iOS(.v18)
+        .iOS(.v17)
     ],
     products: [
         .library(name: "WalkthroughModule", targets: ["WalkthroughModule"])
