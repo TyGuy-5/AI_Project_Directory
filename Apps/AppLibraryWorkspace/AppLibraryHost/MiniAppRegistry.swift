@@ -4,6 +4,7 @@ import JarvisModule
 import ApogeeLabModule
 import GameSimModule
 import ErasureModule
+import WalkthroughModule
 
 enum EmbeddedApp: String, CaseIterable, Identifiable {
     case sensorHub = "Sensor Hub"
@@ -11,6 +12,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
     case apogeeLab = "Apogee Lab"
     case gameSim   = "GameSim"
     case erasure   = "Erasure"
+    case walkView  = "WalkView"
 
     var id: String { rawValue }
 
@@ -21,6 +23,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .apogeeLab: "Rocket Builder & Flight Sim"
         case .gameSim:   "60 Mini-Games & Labs"
         case .erasure:   "Data Broker Removal"
+        case .walkView:  "LiDAR 3D House Walkthrough"
         }
     }
 
@@ -31,6 +34,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .apogeeLab: "flame.fill"
         case .gameSim:   "gamecontroller.fill"
         case .erasure:   "eye.slash.fill"
+        case .walkView:  "view.3d"
         }
     }
 
@@ -41,6 +45,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .apogeeLab: .orange
         case .gameSim:   .purple
         case .erasure:   .indigo
+        case .walkView:  .mint
         }
     }
 
@@ -60,6 +65,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .apogeeLab: ApogeeLabEntryView()
         case .gameSim:   GameSimEntryView()
         case .erasure:   ErasureEntryView()
+        case .walkView:  WalkthroughEntryView()
         }
     }
 }

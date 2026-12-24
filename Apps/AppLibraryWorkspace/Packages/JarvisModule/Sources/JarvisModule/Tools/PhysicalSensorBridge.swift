@@ -18,8 +18,8 @@ public struct PhysicalSensorBridge: Sendable {
 @MainActor
 struct PhysicalSensorBridgeTool: JarvisTool {
     let name = "phys"
-    let description = "Query Sensor Hub's 5 physical sensors: edr, vib800, flicker, doppler, gamepad (/phys <sensor>)"
-    let usage = "/phys [edr|vib800|flicker|doppler|gamepad|all|stop]"
+    let description = "Query Sensor Hub's 57-instrument suite & physical sensors: edr, vib800, flicker, doppler, gamepad, ppg, snapshot, catalog (/phys <sensor>)"
+    let usage = "/phys [edr|vib800|flicker|doppler|gamepad|ppg|snapshot|catalog|power|atomic|cellular|proximity|compute|all|stop]"
 
     weak var engine: JarvisEngine?
 
@@ -36,11 +36,11 @@ struct PhysicalSensorBridgeTool: JarvisTool {
         let key = parts.first.map(String.init) ?? "all"
         let rest = parts.count > 1 ? String(parts[1]) : ""
 
-        // Pause Jarvis's local audio/vision sessions before duplex Doppler or camera Flicker runs.
+        // Pause Jarvis's local audio/vision sessions before duplex Doppler, Flicker, or PPG runs.
         if ["doppler", "radar", "velocity"].contains(key.lowercased()) {
             engine?.voiceService.stopListening()
             engine?.sensorSuite.audio.stop()
-        } else if ["flicker", "pwm", "optical"].contains(key.lowercased()) {
+        } else if ["flicker", "pwm", "optical", "ppg", "heart", "hr", "bpm"].contains(key.lowercased()) {
             engine?.visionManager.stop()
             engine?.sensorSuite.optical.setMode(.off)
         }

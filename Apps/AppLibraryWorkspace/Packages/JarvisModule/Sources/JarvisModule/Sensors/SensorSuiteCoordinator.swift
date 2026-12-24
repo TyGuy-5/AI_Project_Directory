@@ -94,7 +94,8 @@ extension SensorSuiteCoordinator {
         - Magnetometer: \(String(format: "%.1f µT", motion.magMagnitudeUT)) | Barometer: \(baroText)
         - Microphone SPL: \(audioText)
         - LiDAR Range: \(lidarText)
-        UNAVAILABLE HARDWARE (DO NOT INVENT): No air quality sensor, no ambient thermometer/hygrometer, no thermal imaging camera, no heart rate/blood pressure/skin temp sensor.
+        - Optical PPG Heart Rate: Available on-demand via /phys ppg (camera + flash)
+        UNAVAILABLE HARDWARE (DO NOT INVENT): No air quality sensor, no ambient thermometer/hygrometer, no thermal imaging camera, no blood pressure/skin temp sensor.
         """
     }
 }

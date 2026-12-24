@@ -461,7 +461,7 @@ final class HouseScanner: NSObject, ObservableObject {
         return "Room \(fallbackIndex)"
     }
 
-    static func formatCamelCase(_ text: String) -> String {
+    nonisolated static func formatCamelCase(_ text: String) -> String {
         let spaced = text.replacingOccurrences(
             of: "([a-z])([A-Z])",
             with: "$1 $2",

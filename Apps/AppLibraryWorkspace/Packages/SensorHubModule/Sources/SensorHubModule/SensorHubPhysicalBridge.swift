@@ -2,7 +2,7 @@ import Foundation
 import Darwin
 
 /// Public cross-module facade allowing AppLibraryHost (and J.A.R.V.I.S.) to sample
-/// SensorHubModule's 5 new physical sensors without exposing internal SensorHub types.
+/// SensorHubModule's full 57-instrument suite and physical sensor plugins without exposing internal SensorHub types.
 @MainActor
 public final class SensorHubPhysicalBridge {
     public static let shared = SensorHubPhysicalBridge()
@@ -13,9 +13,18 @@ public final class SensorHubPhysicalBridge {
     private let batchedFFT = BatchedVibrationFFTPlugin()
     private let dopplerRadar = DopplerVelocimeterPlugin()
     private let opticalFlicker = OpticalFlickerPlugin()
+    private let ppgHeartRate = PPGHeartRatePlugin()
+    private var appEnv: AppEnvironment?
 
     private init() {
         displayEDR.pause()
+    }
+
+    private func ensureEnv() -> AppEnvironment {
+        if let appEnv { return appEnv }
+        let created = AppEnvironment()
+        appEnv = created
+        return created
     }
 
     public func stopAll() {
@@ -24,6 +33,8 @@ public final class SensorHubPhysicalBridge {
         batchedFFT.pause()
         dopplerRadar.pause()
         opticalFlicker.pause()
+        ppgHeartRate.pause()
+        appEnv?.registry.pauseAll()
         context.releaseResources(matching: Set(HardwareResource.allCases))
     }
 
@@ -32,7 +43,7 @@ public final class SensorHubPhysicalBridge {
         let wantsStop = args.lowercased().contains("stop")
         if wantsStop || lower == "stop" {
             stopAll()
-            return "All 5 Sensor Hub physical sensor pipelines stopped and hardware leases released."
+            return "All Sensor Hub physical sensor pipelines stopped and hardware leases released."
         }
 
         switch lower {
@@ -46,18 +57,111 @@ public final class SensorHubPhysicalBridge {
             return await sampleDoppler()
         case "flicker", "pwm", "optical":
             return await sampleOpticalFlicker()
+        case "ppg", "heart", "hr", "bpm":
+            return await samplePPG()
+        case "catalog", "list", "instruments":
+            return catalogSummary()
+        case "snapshot", "telemetry":
+            return await liveTelemetrySnapshot()
+        case "power", "battery", "pmu":
+            return powerSummary()
+        case "atomic", "clock":
+            return atomicSummary()
+        case "cellular", "network", "ip":
+            return cellularSummary()
+        case "proximity":
+            return proximitySummary()
+        case "compute", "cpu", "promotion":
+            return computeSummary()
         default:
             let edr = await sampleEDR()
             let pad = await sampleGamepad()
             let vib = await sampleBatchedFFT()
+            let snap = await liveTelemetrySnapshot()
+            let count = ensureEnv().registry.descriptors.count
             return """
-            ── Sensor Hub Physical Bridge (5 New Sensors) ──
+            ── Sensor Hub Physical Bridge (\(count) Instruments) ──
+            \(snap)
             \(edr)
             \(pad)
             \(vib)
-            • Active duplex/camera sensors: run `/phys doppler` (19.5 kHz CW radar) or `/phys flicker` (camera PWM).
+            • Additional probes: `/phys doppler` (19.5 kHz CW radar), `/phys flicker` (camera PWM), `/phys ppg` (optical heart rate), `/phys catalog` (all \(count) instruments).
             """
         }
+    }
+
+    private func catalogSummary() -> String {
+        let descriptors = ensureEnv().registry.descriptors
+        var grouped: [InstrumentCategory: [InstrumentDescriptor]] = [:]
+        for d in descriptors {
+            grouped[d.category, default: []].append(d)
+        }
+        var lines: [String] = ["── Sensor Hub Catalog (\(descriptors.count) Instruments) ──"]
+        for cat in InstrumentCategory.allCases {
+            let items = grouped[cat] ?? []
+            guard !items.isEmpty else { continue }
+            let names = items.map(\.title).joined(separator: ", ")
+            lines.append("• \(cat.rawValue) (\(items.count)): \(names)")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private func liveTelemetrySnapshot() async -> String {
+        let env = ensureEnv()
+        env.motion.start()
+        try? await Task.sleep(for: .milliseconds(150))
+        let s = env.makeCurrentTelemetrySample()
+        let locStr: String
+        if let lat = s.lat, let lon = s.lon {
+            locStr = String(format: "%.5f, %.5f (Alt %.1f m)", lat, lon, s.altM ?? 0)
+        } else {
+            locStr = "No GNSS fix"
+        }
+        let baroStr = s.pressureHPa.map { String(format: "%.1f hPa", $0) } ?? "--"
+        let totalGStr = s.totalG.map { String(format: "%.2f g", $0) } ?? "--"
+        let magStr = s.magUT.map { String(format: "%.1f µT", $0) } ?? "--"
+        return """
+        ── Sensor Hub Live Telemetry ──
+        • Battery: \(s.batteryPct)% | CPU: \(String(format: "%.1f%%", s.cpuPct)) | Display: \(Int(s.liveHz)) Hz
+        • GNSS: \(locStr) | Barometer: \(baroStr)
+        • IMU: \(totalGStr) | Mag: \(magStr) | Local IP: \(env.cellular.localIPv4 ?? "--")
+        """
+    }
+
+    private func powerSummary() -> String {
+        let p = ensureEnv().power
+        let watts = p.netWatts.map { String(format: "%+.2f W", $0) } ?? "N/A"
+        return "── Power & Thermal ──\n• Battery: \(p.batteryPercent)% (\(p.batteryStateText)) | Thermal: \(p.thermalStateText) | Net: \(watts)"
+    }
+
+    private func atomicSummary() -> String {
+        let at = ensureEnv().atomicTime
+        return String(format: "── Atomic Clock ──\n• Sync: %@ | Offset: %+.1f ms | RTT: %.1f ms", at.syncStatus, at.offsetMs, at.roundTripMs)
+    }
+
+    private func cellularSummary() -> String {
+        let c = ensureEnv().cellular
+        return "── Network & Cellular ──\n• Local IPv4: \(c.localIPv4 ?? "--") | Interface: \(c.activeInterfaceName)"
+    }
+
+    private func proximitySummary() -> String {
+        let px = ensureEnv().proximity
+        return "── Optical Proximity ──\n• Near Face/Object: \(px.isNear ? "YES" : "NO") | Monitoring: \(px.isMonitoring ? "ACTIVE" : "IDLE")"
+    }
+
+    private func computeSummary() -> String {
+        let cp = ensureEnv().compute
+        return String(format: "── Compute & ProMotion ──\n• CPU: %.1f%% | Refresh: %.0f Hz | Downlink: %.1f KB/s", cp.totalCPUPct, cp.liveRefreshHz, cp.netDownKBps)
+    }
+
+    private func samplePPG() async -> String {
+        ppgHeartRate.start(context: context)
+        try? await Task.sleep(for: .milliseconds(1400))
+        let bpmText = ppgHeartRate.bpm.map { "\($0) BPM" } ?? "Measuring (place fingertip over rear camera & flash)"
+        let hrvText = ppgHeartRate.rmssdMs.map { String(format: "RMSSD %.1f ms", $0) } ?? "HRV pending"
+        let status = ppgHeartRate.statusText
+        ppgHeartRate.pause()
+        return "── Optical PPG Heart Rate ──\n• Status: \(status)\n• Heart Rate: \(bpmText) | \(hrvText)"
     }
 
     private func sampleEDR() async -> String {
