@@ -1,221 +1,490 @@
+import Foundation
 import RoomPlan
 import ARKit
 import SceneKit
 import CoreImage
+import UIKit
 import Combine
 
-/// One video frame plus where the camera was when it was taken.
-struct Keyframe {
-    let pixels: [UInt8]                 // RGBA, top row first
-    let width: Int, height: Int
-    let transform: simd_float4x4        // camera -> world
-    let fx, fy, cx, cy: Float
-    var position: SIMD3<Float> {
-        let c = transform.columns.3
-        return SIMD3(c.x, c.y, c.z)
+private struct UncheckedBox<T>: @unchecked Sendable {
+    let value: T
+}
+
+enum TrackingHealth: Equatable {
+    case good
+    case limited(String)
+    case lost(String)
+
+    var label: String {
+        switch self {
+        case .good: return "Tracking Ready"
+        case .limited(let msg): return msg
+        case .lost(let msg): return msg
+        }
     }
 }
 
+struct ScannedRoomEntry: Identifiable {
+    let id = UUID()
+    let room: CapturedRoom
+    let startPosition: SIMD3<Float>
+    let frameURLs: [URL]
+    let displayName: String
+}
+
 @MainActor
-final class Scanner: NSObject, ObservableObject, RoomCaptureViewDelegate {
-    @Published var scene: SCNScene?
-    @Published var status = "Point at a wall and tap Start"
+final class HouseScanner: NSObject, ObservableObject {
     @Published var isScanning = false
-    @Published var isBusy = false
-    @Published var roomCount = 0
+    @Published var isFinalizingRoom = false
+    @Published var isBuildingHouse = false
+    @Published var buildProgress: Double = 0
+    @Published var buildStage: String = ""
+    @Published var status = "Point at a wall and tap Start Room"
+    @Published var trackingHealth: TrackingHealth = .good
     @Published var warning: String?
-    private var lastTime: TimeInterval = 0
-    private var lastPosition: SIMD3<Float>?
-    private var stale = 0
-    private let hint = "1 finger: look · 2 fingers: walk"
+    @Published var scannedRooms: [ScannedRoomEntry] = []
+    @Published var liveFrameCount = 0
 
-    private var house = SCNScene()
-    private var start0 = SIMD3<Float>.zero
-    private let saveURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("house.scn")
-    var hasSaved: Bool { FileManager.default.fileExists(atPath: saveURL.path) }
-    // Rooms only line up if AR tracking carries on between scans (iOS 17+)
-    var canAddRoom: Bool {
-        if #available(iOS 17.0, *) { return true }
-        return roomCount == 0
-    }
+    let captureView: RoomCaptureView
 
-    let captureView = RoomCaptureView(frame: .zero)
-    private var frames: [Keyframe] = []
+    private let arSession = ARSession()
+    private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
+    private let captureQueue = DispatchQueue(label: "com.housescan.keyframe", qos: .utility)
+
     private var timer: Timer?
-    private let ciContext = CIContext()
+    private var sessionTempDir: URL
+    private var currentRoomFrames: [KeyframeRecord] = []
+    private var allFramesByRoom: [UUID: [KeyframeRecord]] = [:]
+    private var currentRoomStartPos: SIMD3<Float>?
+    private var isEncodingFrame = false
+    private var frameIndex = 0
+
+    // Tracking continuity & motion-blur guards
+    private var lastTimestamp: TimeInterval = 0
+    private var lastCameraPosition: SIMD3<Float>?
+    private var staleTicks = 0
+    private var hasStartedAROnce = false
+
+    private let maxFramesPerRoom = 120
+    private let targetFrameWidth = 640
 
     override init() {
+        self.captureView = RoomCaptureView(frame: .zero, arSession: arSession)
+        self.sessionTempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("HouseScanSession-\(UUID().uuidString)", isDirectory: true)
         super.init()
+
+        try? FileManager.default.createDirectory(at: sessionTempDir, withIntermediateDirectories: true)
         captureView.delegate = self
-        NotificationCenter.default.addObserver(self, selector: #selector(interrupted),
-            name: UIApplication.didEnterBackgroundNotification, object: nil)
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleBackground),
+            name: UIApplication.didEnterBackgroundNotification,
+            object: nil
+        )
     }
-    // RoomCaptureViewDelegate requires NSCoding
-    nonisolated required init?(coder: NSCoder) { return nil }
+
+    deinit {
+        timer?.invalidate()
+        NotificationCenter.default.removeObserver(self)
+        let dir = sessionTempDir
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    // Required by RoomCaptureViewDelegate : NSCoding
+    nonisolated required init?(coder: NSCoder) { nil }
     nonisolated func encode(with coder: NSCoder) {}
 
-    func start() {
-        frames = []
-        isScanning = true
-        status = "Move slowly and face every wall"
-        captureView.captureSession.run(configuration: RoomCaptureSession.Configuration())
-        if timer != nil { return }
-        timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.tick() }
+    // MARK: - Session Control
+
+    /// Starts or resets the live AR camera feed when entering the scan screen.
+    func prepareCamera(resetTracking: Bool) {
+        if resetTracking || !hasStartedAROnce {
+            let config = ARWorldTrackingConfiguration()
+            config.planeDetection = [.horizontal, .vertical]
+            let options: ARSession.RunOptions = resetTracking ? [.resetTracking, .removeExistingAnchors] : []
+            arSession.run(config, options: options)
+            hasStartedAROnce = true
         }
+        startMonitorTimer()
     }
 
-    func stop() {
-        isScanning = false
-        isBusy = true
-        status = "Processing room…"
-        if #available(iOS 17.0, *) {
-            captureView.captureSession.stop(pauseARSession: false)
+    func pauseCamera() {
+        stopMonitorTimer()
+        if isScanning {
+            captureView.captureSession.stop(pauseARSession: true)
+            isScanning = false
         } else {
-            captureView.captureSession.stop()
+            arSession.pause()
         }
     }
 
-    private func grabFrame() {
-        guard isScanning,
-              let frame = captureView.captureSession.arSession.currentFrame,
-              case .normal = frame.camera.trackingState else { return }
-        let t = frame.camera.transform
-        if let last = frames.last {
-            let moved = simd_distance(last.position, SIMD3(t.columns.3.x, t.columns.3.y, t.columns.3.z))
-            let a = last.transform.columns.2, b = t.columns.2
-            let turned = simd_dot(a, b) < cos(Float.pi / 12)   // 15 degrees
-            if moved < 0.25 && !turned { return }
-        }
+    func startRoom() {
+        guard !isScanning, !isFinalizingRoom, !isBuildingHouse else { return }
+        currentRoomFrames = []
+        currentRoomStartPos = nil
+        liveFrameCount = 0
+        isScanning = true
+        status = "Pan slowly across walls, doorways, and floor"
 
-        let image = CIImage(cvPixelBuffer: frame.capturedImage)
-        let s = 640 / image.extent.width
-        let small = image.transformed(by: CGAffineTransform(scaleX: s, y: s))
-        let w = 640, h = Int(image.extent.height * s)
-        var pixels = [UInt8](repeating: 0, count: w * h * 4)
-        ciContext.render(small, toBitmap: &pixels, rowBytes: w * 4,
-                         bounds: CGRect(x: 0, y: 0, width: w, height: h),
-                         format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
-        let k = frame.camera.intrinsics, f = Float(s)
-        frames.append(Keyframe(pixels: pixels, width: w, height: h, transform: t,
-                               fx: k[0][0] * f, fy: k[1][1] * f,
-                               cx: k[2][0] * f, cy: k[2][1] * f))
-        if frames.count > 150 { dropMostRedundantFrame() }
+        var config = RoomCaptureSession.Configuration()
+        config.isCoachingEnabled = true
+        captureView.captureSession.run(configuration: config)
+        startMonitorTimer()
     }
 
-    // Remove the frame whose viewpoint is most nearly duplicated by a later one
-    private func dropMostRedundantFrame() {
-        var best = Float.greatestFiniteMagnitude, index = 0
-        for i in frames.indices {
-            for j in (i + 1)..<frames.count {
-                let turn = 1 - simd_dot(frames[i].transform.columns.2, frames[j].transform.columns.2)
-                let gap = simd_distance(frames[i].position, frames[j].position) + 2 * turn
-                if gap < best { best = gap; index = i }
+    func finishRoom() {
+        guard isScanning else { return }
+        isScanning = false
+        isFinalizingRoom = true
+        status = "Finalizing room layout…"
+        // Keep ARSession running so the next room stays in the exact same coordinate space
+        captureView.captureSession.stop(pauseARSession: false)
+    }
+
+    func undoLastRoom() {
+        guard !isScanning, !isFinalizingRoom, !isBuildingHouse,
+              let removed = scannedRooms.popLast() else { return }
+        allFramesByRoom.removeValue(forKey: removed.id)
+        for url in removed.frameURLs {
+            try? FileManager.default.removeItem(at: url)
+        }
+        status = scannedRooms.isEmpty
+            ? "Point at a wall and tap Start Room"
+            : "\(scannedRooms.count) room(s) ready — walk to the next room or Build House"
+    }
+
+    func resetSession() {
+        stopMonitorTimer()
+        if isScanning {
+            captureView.captureSession.stop(pauseARSession: true)
+        }
+        isScanning = false
+        isFinalizingRoom = false
+        isBuildingHouse = false
+        buildProgress = 0
+        buildStage = ""
+        warning = nil
+        scannedRooms = []
+        currentRoomFrames = []
+        allFramesByRoom = [:]
+        liveFrameCount = 0
+        lastCameraPosition = nil
+        lastTimestamp = 0
+        staleTicks = 0
+
+        try? FileManager.default.removeItem(at: sessionTempDir)
+        sessionTempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("HouseScanSession-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: sessionTempDir, withIntermediateDirectories: true)
+
+        status = "Point at a wall and tap Start Room"
+        prepareCamera(resetTracking: true)
+    }
+
+    // MARK: - Final Merge & Texture Bake
+
+    func buildHouse(
+        name: String,
+        store: HouseStore
+    ) async -> HouseMetadata? {
+        guard !scannedRooms.isEmpty, !isScanning, !isFinalizingRoom, !isBuildingHouse else { return nil }
+
+        isBuildingHouse = true
+        buildProgress = 0.05
+        buildStage = "Merging rooms into one floorplan…"
+        stopMonitorTimer()
+        arSession.pause()
+
+        let rooms = scannedRooms.map(\.room)
+        let roomStarts = scannedRooms.map { ($0.displayName, $0.startPosition) }
+        let allRecords = scannedRooms.flatMap { allFramesByRoom[$0.id] ?? [] }
+        let houseID = UUID()
+        let folderURL = store.folderURL(for: houseID)
+        let scnURL = store.sceneURL(for: houseID)
+        let usdzURL = store.usdzURL(for: houseID)
+
+        do {
+            try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+
+            // 1. Merge rooms with StructureBuilder (deduplicates shared walls & aligns openings)
+            let mergedData: HouseGeometry
+            var mergedStructure: CapturedStructure? = nil
+
+            if rooms.count > 1 {
+                do {
+                    let builder = StructureBuilder(options: [.beautifyObjects])
+                    let structure = try await builder.capturedStructure(from: rooms)
+                    mergedStructure = structure
+                    mergedData = HouseGeometry(structure: structure)
+                } catch {
+                    // Graceful fallback if AR drift prevented automatic structure merging
+                    mergedData = HouseGeometry(combiningRooms: rooms)
+                }
+            } else {
+                mergedData = HouseGeometry(room: rooms[0])
             }
+
+            // Optional USDZ export for AirDrop / QuickLook / Blender
+            if let structure = mergedStructure {
+                try? structure.export(to: usdzURL)
+            } else {
+                try? rooms[0].export(to: usdzURL)
+            }
+
+            let progressUpdate: @Sendable (Double, String) -> Void = { [weak self] pct, stage in
+                Task { @MainActor [weak self] in
+                    self?.buildProgress = pct
+                    self?.buildStage = stage
+                }
+            }
+
+            // 2. Bake textures & write SceneKit file off the main thread
+            let houseName = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? "House Scan (\(rooms.count) \(rooms.count == 1 ? "room" : "rooms"))"
+                : name
+
+            let meta = try await Task.detached(priority: .userInitiated) { () throws -> HouseMetadata in
+                let baked = try TextureBaker.bakeAndSave(
+                    id: houseID,
+                    name: houseName,
+                    roomCount: rooms.count,
+                    geometry: mergedData,
+                    roomStarts: roomStarts,
+                    frameRecords: allRecords,
+                    sceneOutputURL: scnURL,
+                    onProgress: progressUpdate
+                )
+                return baked
+            }.value
+
+            try store.saveMetadata(meta)
+            isBuildingHouse = false
+            buildProgress = 1.0
+            buildStage = "Done"
+            return meta
+        } catch {
+            isBuildingHouse = false
+            warning = "Build failed: \(error.localizedDescription)"
+            prepareCamera(resetTracking: false)
+            return nil
         }
-        frames.remove(at: index)
     }
 
-    // Runs from the first scan until the house is finished
-    private func tick() {
-        guard let frame = captureView.captureSession.arSession.currentFrame else { return }
-        let c = frame.camera.transform.columns.3
-        let position = SIMD3<Float>(c.x, c.y, c.z)
-        stale = frame.timestamp == lastTime ? stale + 1 : 0
-        var lost = stale > 8    // no new camera frames for about 2 s
-        switch frame.camera.trackingState {
-        case .notAvailable, .limited(.relocalizing): lost = true
-        default: break
-        }
-        if stale == 0, let p = lastPosition, simd_distance(p, position) > 1.5 { lost = true }
-        lastTime = frame.timestamp
-        lastPosition = position
-        if lost { interrupted() }
-        grabFrame()
-    }
+    // MARK: - Monitoring & Keyframe Capture
 
-    @objc private func interrupted() {
-        if roomCount > 0 && canAddRoom {
-            warning = "Tracking was interrupted. The next room may not line up."
+    private func startMonitorTimer() {
+        guard timer == nil else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.monitorTick() }
         }
     }
 
-    private func stopMonitor() {
+    private func stopMonitorTimer() {
         timer?.invalidate()
         timer = nil
-        lastPosition = nil
-        warning = nil
     }
 
-    func captureView(shouldPresent roomDataForProcessing: CapturedRoomData, error: Error?) -> Bool {
-        isScanning = false
-        isBusy = true
-        status = "Processing room…"
-        return true
-    }
-
-    func captureView(didPresent processedResult: CapturedRoom, error: Error?) {
-        isScanning = false
-        guard error == nil, !processedResult.walls.isEmpty, !frames.isEmpty else {
-            isBusy = false
-            status = "Scan failed. Try again."
-            return
-        }
-        status = "Painting room. Stay where you are…"
-        let captured = frames
-        DispatchQueue.global(qos: .userInitiated).async {
-            let result = TextureBaker.node(room: processedResult, frames: captured)
-            DispatchQueue.main.async { self.add(result, first: captured[0].position) }
+    @objc private func handleBackground() {
+        if !scannedRooms.isEmpty {
+            warning = "App went to background — tracking may be misaligned for the next room."
         }
     }
 
-    private func add(_ result: (node: SCNNode, floorY: Float), first: SIMD3<Float>) {
-        if roomCount == 0 { start0 = SIMD3(first.x, result.floorY + 1.5, first.z) }
-        house.rootNode.addChildNode(result.node)
-        roomCount += 1
-        frames = []
-        isBusy = false
-        status = canAddRoom ? "Walk to the next room, then scan, or finish" : "Room ready"
-    }
+    private func monitorTick() {
+        guard let frame = arSession.currentFrame else { return }
 
-    func finishHouse() {
-        stopMonitor()
-        captureView.captureSession.arSession.pause()
-        house.background.contents = UIColor.black
-        let camera = SCNNode()
-        camera.name = "camera"
-        camera.camera = SCNCamera()
-        camera.camera?.fieldOfView = 75
-        camera.camera?.zNear = 0.05
-        camera.simdPosition = start0
-        house.rootNode.addChildNode(camera)
-        isBusy = true
-        status = "Saving house…"
-        let finished = house, url = saveURL
-        DispatchQueue.global(qos: .userInitiated).async {
-            let saved = finished.write(to: url, options: nil, delegate: nil, progressHandler: nil)
-            DispatchQueue.main.async {
-                self.isBusy = false
-                self.status = saved ? self.hint : "Not saved! This house is lost if you tap New scan."
-                self.scene = finished
+        let col3 = frame.camera.transform.columns.3
+        let pos = SIMD3<Float>(col3.x, col3.y, col3.z)
+        let dt = frame.timestamp - lastTimestamp
+
+        staleTicks = (frame.timestamp == lastTimestamp) ? (staleTicks + 1) : 0
+        var trackingLost = staleTicks > 10
+
+        switch frame.camera.trackingState {
+        case .normal:
+            trackingHealth = .good
+        case .limited(.excessiveMotion):
+            trackingHealth = .limited("Slow down")
+        case .limited(.insufficientFeatures):
+            trackingHealth = .limited("Point at textured surfaces")
+        case .limited(.initializing):
+            trackingHealth = .limited("Initializing…")
+        case .limited(.relocalizing):
+            trackingHealth = .lost("Relocalizing…")
+            trackingLost = true
+        case .limited:
+            trackingHealth = .limited("Limited tracking")
+        case .notAvailable:
+            trackingHealth = .lost("Tracking unavailable")
+            trackingLost = true
+        }
+
+        // Detect sudden world-origin jump (indicates tracking reset)
+        var speed: Float = 0
+        if staleTicks == 0, let prev = lastCameraPosition, dt > 0.01 {
+            let dist = simd_distance(prev, pos)
+            speed = dist / Float(dt)
+            if dist > 1.5 { trackingLost = true }
+        }
+
+        lastTimestamp = frame.timestamp
+        lastCameraPosition = pos
+
+        if trackingLost && !scannedRooms.isEmpty {
+            warning = "Tracking interrupted — step back into the doorway briefly to relocalize."
+        }
+
+        // Capture sharp keyframes only while scanning with good tracking and low motion blur
+        guard isScanning,
+              case .normal = frame.camera.trackingState,
+              speed < 1.2,
+              !isEncodingFrame,
+              currentRoomFrames.count < maxFramesPerRoom else { return }
+
+        let transform = frame.camera.transform
+        if currentRoomStartPos == nil {
+            currentRoomStartPos = pos
+        }
+
+        if let last = currentRoomFrames.last {
+            let moved = simd_distance(last.position, pos)
+            let prevFwd = SIMD3(last.transform.columns.2.x, last.transform.columns.2.y, last.transform.columns.2.z)
+            let currFwd = SIMD3(transform.columns.2.x, transform.columns.2.y, transform.columns.2.z)
+            let turned = simd_dot(prevFwd, currFwd) < cos(Float.pi / 15) // ~12 degrees
+            if moved < 0.22 && !turned { return }
+        }
+
+        // Copy lightweight values and encode JPEG on background queue (never hold ARFrame)
+        let pixelBox = UncheckedBox(value: frame.capturedImage)
+        let intrinsics = frame.camera.intrinsics
+        let idx = frameIndex
+        frameIndex += 1
+        let fileURL = sessionTempDir.appendingPathComponent(String(format: "f_%05d.jpg", idx))
+        let targetW = targetFrameWidth
+        let context = ciContext
+
+        isEncodingFrame = true
+        captureQueue.async { [weak self] in
+            let ciImage = CIImage(cvPixelBuffer: pixelBox.value)
+            let srcW = ciImage.extent.width
+            let srcH = ciImage.extent.height
+            let scale = CGFloat(targetW) / srcW
+            let outW = targetW
+            let outH = max(1, Int((srcH * scale).rounded()))
+            let sx = Float(outW) / Float(srcW)
+            let sy = Float(outH) / Float(srcH)
+
+            let scaled = ciImage.transformed(by: CGAffineTransform(scaleX: CGFloat(sx), y: CGFloat(sy)))
+            let rect = CGRect(x: 0, y: 0, width: outW, height: outH)
+
+            var record: KeyframeRecord? = nil
+            if let cgImage = context.createCGImage(scaled, from: rect),
+               let jpeg = UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.82) {
+                if (try? jpeg.write(to: fileURL, options: .atomic)) != nil {
+                    record = KeyframeRecord(
+                        imageURL: fileURL,
+                        width: outW,
+                        height: outH,
+                        transform: transform,
+                        fx: intrinsics[0][0] * sx,
+                        fy: intrinsics[1][1] * sy,
+                        cx: intrinsics[2][0] * sx,
+                        cy: intrinsics[2][1] * sy
+                    )
+                }
+            }
+
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.isEncodingFrame = false
+                if let record, self.isScanning {
+                    self.currentRoomFrames.append(record)
+                    self.liveFrameCount = self.currentRoomFrames.count
+                } else if let record {
+                    try? FileManager.default.removeItem(at: record.imageURL)
+                }
             }
         }
     }
 
-    func loadSaved() {
-        stopMonitor()
-        captureView.captureSession.arSession.pause()
-        scene = try? SCNScene(url: saveURL)
-        if scene != nil { status = hint }
-        if scene == nil { status = "Could not open the saved house" }
+    private func handleCapturedRoomData(_ data: CapturedRoomData?, error: Error?) {
+        guard error == nil, let data else {
+            isFinalizingRoom = false
+            status = "Room scan failed — try again."
+            return
+        }
+
+        let capturedFrames = currentRoomFrames
+        let startPos = currentRoomStartPos ?? lastCameraPosition ?? .zero
+        let nextIndex = scannedRooms.count + 1
+
+        Task {
+            do {
+                let builder = RoomBuilder(options: [.beautifyObjects])
+                let room = try await builder.capturedRoom(from: data)
+
+                guard !room.walls.isEmpty, !capturedFrames.isEmpty else {
+                    self.isFinalizingRoom = false
+                    self.status = "Not enough walls captured. Try scanning this room again."
+                    return
+                }
+
+                let labelName = Self.bestName(for: room, fallbackIndex: nextIndex)
+                let entry = ScannedRoomEntry(
+                    room: room,
+                    startPosition: startPos,
+                    frameURLs: capturedFrames.map(\.imageURL),
+                    displayName: labelName
+                )
+                self.scannedRooms.append(entry)
+                self.allFramesByRoom[entry.id] = capturedFrames
+                self.currentRoomFrames = []
+                self.liveFrameCount = 0
+                self.isFinalizingRoom = false
+                self.status = "Added \(labelName). Walk into the next room or tap Build House."
+            } catch {
+                self.isFinalizingRoom = false
+                self.status = "Couldn't process room: \(error.localizedDescription)"
+            }
+        }
     }
 
-    func reset() {
-        stopMonitor()
-        house = SCNScene()
-        roomCount = 0
-        scene = nil
-        status = "Point at a wall and tap Start"
+    static func bestName(for room: CapturedRoom, fallbackIndex: Int) -> String {
+        if let firstLabel = room.sections.first?.label {
+            let raw = firstLabel.rawValue
+            if raw != "undefined" && !raw.isEmpty {
+                return formatCamelCase(raw)
+            }
+        }
+        return "Room \(fallbackIndex)"
     }
+
+    static func formatCamelCase(_ text: String) -> String {
+        let spaced = text.replacingOccurrences(
+            of: "([a-z])([A-Z])",
+            with: "$1 $2",
+            options: .regularExpression
+        )
+        return spaced.prefix(1).uppercased() + spaced.dropFirst()
+    }
+}
+
+// MARK: - RoomCaptureViewDelegate
+
+extension HouseScanner: RoomCaptureViewDelegate {
+    /// Return `false` so RoomCaptureView never hijacks the screen with its modal 3D preview
+    /// while the user is walking from room to room.
+    nonisolated func captureView(
+        shouldPresent roomDataForProcessing: CapturedRoomData,
+        error: Error?
+    ) -> Bool {
+        Task { @MainActor [weak self] in
+            self?.handleCapturedRoomData(roomDataForProcessing, error: error)
+        }
+        return false
+    }
+
+    nonisolated func captureView(didPresent processedResult: CapturedRoom, error: Error?) {}
 }
