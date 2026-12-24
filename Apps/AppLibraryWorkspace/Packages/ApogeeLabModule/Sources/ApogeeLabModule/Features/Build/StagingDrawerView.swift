@@ -47,7 +47,7 @@ struct StagingDrawerView: View {
                     ForEach(0..<totalStages, id: \.self) { stageIdx in
                         let partIndices = stageIdx < groups.count ? groups[stageIdx] : []
                         let stageSpec = stageIdx < stats.stages.count ? stats.stages[stageIdx] : nil
-                        stageCard(stageIdx: stageIdx, partIndices: partIndices, deltaV: stageSpec?.deltaV, twr: stageSpec?.twr, design: design)
+                        stageCard(stageIdx: stageIdx, partIndices: partIndices, deltaV: stageSpec?.deltaV, twr: stageSpec?.initialTWR, design: design)
                     }
 
                     HStack(spacing: 8) {
