@@ -51,9 +51,19 @@ export function expandRange(rangeStr) {
   return cells;
 }
 
-export function getCellValue(cellId, cellsData) {
+export function getCellValue(cellId, cellsData, visited = new Set()) {
   const key = cellId.toUpperCase();
-  const val = cellsData[key]?.computed !== undefined ? cellsData[key].computed : cellsData[key]?.raw;
+  if (visited.has(key)) return '#CYCLE!';
+  const cell = cellsData[key];
+  if (!cell) return 0;
+  if (typeof cell.raw === 'string' && cell.raw.startsWith('=')) {
+    const nextVisited = new Set(visited);
+    nextVisited.add(key);
+    const evaluated = evaluateFormula(cell.raw, cellsData, nextVisited);
+    const num = Number(evaluated);
+    return evaluated === '' || isNaN(num) ? evaluated : num;
+  }
+  const val = cell.computed !== undefined ? cell.computed : cell.raw;
   if (val === undefined || val === null || val === '') return 0;
   const num = Number(val);
   return isNaN(num) ? val : num;
@@ -74,14 +84,16 @@ export function evaluateFormula(formulaStr, cellsData, visited = new Set()) {
       if (token.includes(':')) {
         const expanded = expandRange(token);
         for (const cellId of expanded) {
-          const val = getCellValue(cellId, cellsData);
+          const val = getCellValue(cellId, cellsData, visited);
+          if (val === '#CYCLE!') return ['#CYCLE!'];
           if (typeof val === 'number') values.push(val);
           else if (!isNaN(Number(val))) values.push(Number(val));
         }
       } else {
         const coord = parseCellCoord(token);
         if (coord) {
-          const val = getCellValue(token, cellsData);
+          const val = getCellValue(token, cellsData, visited);
+          if (val === '#CYCLE!') return ['#CYCLE!'];
           if (typeof val === 'number') values.push(val);
           else if (!isNaN(Number(val))) values.push(Number(val));
         } else {
@@ -102,34 +114,43 @@ export function evaluateFormula(formulaStr, cellsData, visited = new Set()) {
     switch (funcName) {
       case 'SUM': {
         const nums = getValues(argsContent);
+        if (nums.includes('#CYCLE!')) return '#CYCLE!';
         return nums.reduce((acc, n) => acc + n, 0);
       }
       case 'AVERAGE':
       case 'AVG': {
         const nums = getValues(argsContent);
+        if (nums.includes('#CYCLE!')) return '#CYCLE!';
         if (nums.length === 0) return 0;
-        return (nums.reduce((acc, n) => acc + n, 0) / nums.length).toFixed(2);
+        return Math.round((nums.reduce((acc, n) => acc + n, 0) / nums.length) * 100) / 100;
       }
       case 'MIN': {
         const nums = getValues(argsContent);
+        if (nums.includes('#CYCLE!')) return '#CYCLE!';
         return nums.length ? Math.min(...nums) : 0;
       }
       case 'MAX': {
         const nums = getValues(argsContent);
+        if (nums.includes('#CYCLE!')) return '#CYCLE!';
         return nums.length ? Math.max(...nums) : 0;
       }
       case 'COUNT': {
         const nums = getValues(argsContent);
+        if (nums.includes('#CYCLE!')) return '#CYCLE!';
         return nums.length;
       }
       case 'ROUND': {
         const [target, decimals = '0'] = argsContent.split(',').map(s => s.trim());
-        const val = Number(evaluateFormula(target.startsWith('=') ? target : `=${target}`, cellsData));
-        const dec = parseInt(decimals, 10);
+        const evaled = evaluateFormula(target.startsWith('=') ? target : `=${target}`, cellsData, visited);
+        if (evaled === '#CYCLE!') return '#CYCLE!';
+        const val = Number(evaled);
+        const dec = Math.max(0, Math.min(10, parseInt(decimals, 10) || 0));
         return isNaN(val) ? 0 : Number(val.toFixed(dec));
       }
       case 'ABS': {
-        const val = Number(evaluateFormula(`=${argsContent.trim()}`, cellsData));
+        const evaled = evaluateFormula(`=${argsContent.trim()}`, cellsData, visited);
+        if (evaled === '#CYCLE!') return '#CYCLE!';
+        const val = Number(evaled);
         return isNaN(val) ? 0 : Math.abs(val);
       }
       case 'CONCAT': {
@@ -170,18 +191,22 @@ export function evaluateFormula(formulaStr, cellsData, visited = new Set()) {
 
   // Basic arithmetic evaluation with cell substitutions: e.g. A1 + B2 * 10
   try {
+    let hasCycle = false;
     let sanitized = expr.replace(/\b([A-Z]+[0-9]+)\b/gi, (match) => {
-      const val = getCellValue(match, cellsData);
+      const val = getCellValue(match, cellsData, visited);
+      if (val === '#CYCLE!') { hasCycle = true; return '0'; }
       return typeof val === 'number' ? val : 0;
     });
+    if (hasCycle) return '#CYCLE!';
 
     // Only allow digits, decimals, basic operators, parens, and spaces
     if (/^[0-9+\-*/().\s^%]+$/.test(sanitized)) {
       sanitized = sanitized.replace(/\^/g, '**');
       // eslint-disable-next-line no-new-func
       const result = Function(`'use strict'; return (${sanitized})`)();
-      if (typeof result === 'number' && !isNaN(result)) {
-        return Math.round(result * 10000) / 10000;
+      if (typeof result === 'number') {
+        if (!isFinite(result)) return '#DIV/0!';
+        if (!isNaN(result)) return Math.round(result * 10000) / 10000;
       }
       return result;
     }

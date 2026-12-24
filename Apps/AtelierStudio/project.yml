@@ -1,0 +1,47 @@
+name: AtelierStudio
+options:
+  bundleIdPrefix: com.atelierstudio
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+
+packages:
+  AtelierModule:
+    path: ../AppLibraryWorkspace/Packages/AtelierModule
+
+targets:
+  AtelierStudio:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Sources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Atelier Studio
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSMicrophoneUsageDescription: "Atelier Audio needs microphone access to record voice memos and audio tracks."
+        NSPhotoLibraryUsageDescription: "Atelier Photo needs photo library access to import and edit images."
+        NSPhotoLibraryAddUsageDescription: "Atelier Studio needs photo library access to save exported artwork and photos."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.atelierstudio.app
+        SWIFT_VERSION: "5.9"
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGNING_ALLOWED: NO
+    dependencies:
+      - package: AtelierModule
+        product: AtelierModule

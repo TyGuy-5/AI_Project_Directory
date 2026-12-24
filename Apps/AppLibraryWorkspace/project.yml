@@ -17,6 +17,8 @@ packages:
     path: Packages/ErasureModule
   WalkthroughModule:
     path: Packages/WalkthroughModule
+  AtelierModule:
+    path: Packages/AtelierModule
 targets:
   AppLibraryHost:
     type: application
@@ -109,3 +111,5 @@ targets:
         product: ErasureModule
       - package: WalkthroughModule
         product: WalkthroughModule
+      - package: AtelierModule
+        product: AtelierModule

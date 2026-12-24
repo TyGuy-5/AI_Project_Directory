@@ -1,0 +1,212 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4F864E372DCE1C32E595EBF6 /* AtelierModule in Frameworks */ = {isa = PBXBuildFile; productRef = EEDDA9520C519AF6C77BB5E4 /* AtelierModule */; };
+		A404895A62C54F8E69CC63A0 /* AtelierStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AF409D295C376D0C1D3CD2A /* AtelierStudioApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0AF409D295C376D0C1D3CD2A /* AtelierStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtelierStudioApp.swift; sourceTree = "<group>"; };
+		1C64CEA9F5DD08205A0550B2 /* AtelierModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AtelierModule; path = ../AppLibraryWorkspace/Packages/AtelierModule; sourceTree = SOURCE_ROOT; };
+		7E4F317E3C2A9424E2B8F58B /* AtelierStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AtelierStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		95CFC7859B405B49D43A445D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4F864E372DCE1C32E595EBF6 /* AtelierModule in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		36FD5A73D0F1773627D7B229 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				0AF409D295C376D0C1D3CD2A /* AtelierStudioApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		525A42BFA5C27FAAEFFBEAD1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7E4F317E3C2A9424E2B8F58B /* AtelierStudio.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		993AABF0DF0FDACDDDB3D2D9 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				1C64CEA9F5DD08205A0550B2 /* AtelierModule */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		D5C7272263B4D65BDD19A579 = {
+			isa = PBXGroup;
+			children = (
+				993AABF0DF0FDACDDDB3D2D9 /* Packages */,
+				36FD5A73D0F1773627D7B229 /* Sources */,
+				525A42BFA5C27FAAEFFBEAD1 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		59674D760EE49A0C4F6FA077 /* AtelierStudio */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2F48DCE0AB5849DFB89CD254 /* Build configuration list for PBXNativeTarget "AtelierStudio" */;
+			buildPhases = (
+				77A4FC7DE00CCE39F3171D52 /* Sources */,
+				95CFC7859B405B49D43A445D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AtelierStudio;
+			packageProductDependencies = (
+				EEDDA9520C519AF6C77BB5E4 /* AtelierModule */,
+			);
+			productName = AtelierStudio;
+			productReference = 7E4F317E3C2A9424E2B8F58B /* AtelierStudio.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		91545E38ADA3376AEA1CDF3C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = CCE122079E11B91716C6ECA8 /* Build configuration list for PBXProject "AtelierStudio" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D5C7272263B4D65BDD19A579;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2470C04FC334875EA512517D /* XCLocalSwiftPackageReference "../AppLibraryWorkspace/Packages/AtelierModule" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 525A42BFA5C27FAAEFFBEAD1 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				59674D760EE49A0C4F6FA077 /* AtelierStudio */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		77A4FC7DE00CCE39F3171D52 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A404895A62C54F8E69CC63A0 /* AtelierStudioApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		80BE4ADAEE9EDF067540BCDA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
+		96742AC3624E10CA2FFFA43D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		D77F712186F1F54F234FF3F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.atelierstudio.app;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		DA00D618AC63F7251128543F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.atelierstudio.app;
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2F48DCE0AB5849DFB89CD254 /* Build configuration list for PBXNativeTarget "AtelierStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D77F712186F1F54F234FF3F2 /* Debug */,
+				DA00D618AC63F7251128543F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CCE122079E11B91716C6ECA8 /* Build configuration list for PBXProject "AtelierStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				96742AC3624E10CA2FFFA43D /* Debug */,
+				80BE4ADAEE9EDF067540BCDA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2470C04FC334875EA512517D /* XCLocalSwiftPackageReference "../AppLibraryWorkspace/Packages/AtelierModule" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../AppLibraryWorkspace/Packages/AtelierModule;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		EEDDA9520C519AF6C77BB5E4 /* AtelierModule */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AtelierModule;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 91545E38ADA3376AEA1CDF3C /* Project object */;
+}

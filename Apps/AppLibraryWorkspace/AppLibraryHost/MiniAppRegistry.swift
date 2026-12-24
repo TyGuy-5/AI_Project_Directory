@@ -5,6 +5,7 @@ import ApogeeLabModule
 import GameSimModule
 import ErasureModule
 import WalkthroughModule
+import AtelierModule
 
 enum EmbeddedApp: String, CaseIterable, Identifiable {
     case sensorHub = "Sensor Hub"
@@ -13,6 +14,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
     case gameSim   = "GameSim"
     case erasure   = "Erasure"
     case walkView  = "WalkView"
+    case atelier   = "Atelier Studio"
 
     var id: String { rawValue }
 
@@ -24,6 +26,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .gameSim:   "64 Mini-Games & 3D Labs"
         case .erasure:   "Data Broker Removal"
         case .walkView:  "LiDAR 3D House Walkthrough"
+        case .atelier:   "Office & Creative Suite"
         }
     }
 
@@ -35,6 +38,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .gameSim:   "gamecontroller.fill"
         case .erasure:   "eye.slash.fill"
         case .walkView:  "view.3d"
+        case .atelier:   "sparkles.rectangle.stack.fill"
         }
     }
 
@@ -46,6 +50,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .gameSim:   .purple
         case .erasure:   .indigo
         case .walkView:  .mint
+        case .atelier:   .pink
         }
     }
 
@@ -66,6 +71,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .gameSim:   GameSimEntryView()
         case .erasure:   ErasureEntryView()
         case .walkView:  WalkthroughEntryView()
+        case .atelier:   AtelierEntryView()
         }
     }
 }
