@@ -47,69 +47,7 @@ struct StagingDrawerView: View {
                     ForEach(0..<totalStages, id: \.self) { stageIdx in
                         let partIndices = stageIdx < groups.count ? groups[stageIdx] : []
                         let stageSpec = stageIdx < stats.stages.count ? stats.stages[stageIdx] : nil
-
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text("STAGE \(stageIdx + 1)")
-                                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                    .foregroundStyle(stageIdx == 0 ? BlueprintTheme.okGreen : BlueprintTheme.accentCyan)
-                                Spacer()
-                                if let s = stageSpec {
-                                    Text(String(format: "Δv %.0f • TWR %.2f", s.deltaV, s.twr))
-                                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                                        .foregroundStyle(BlueprintTheme.textSecondary)
-                                }
-                            }
-
-                            if partIndices.isEmpty {
-                                Text("Empty stage")
-                                    .font(.caption2)
-                                    .foregroundStyle(BlueprintTheme.textSecondary)
-                                    .italic()
-                            } else {
-                                ForEach(partIndices, id: \.self) { idx in
-                                    if idx < design.parts.count,
-                                       let def = appState.catalog.part(id: design.parts[idx].partId) {
-                                        let part = design.parts[idx]
-                                        let isSelected = part.id == selectedPartId
-                                        Button {
-                                            selectedPartId = part.id
-                                        } label: {
-                                            HStack(spacing: 6) {
-                                                Circle()
-                                                    .fill(isSelected ? BlueprintTheme.comYellow : BlueprintTheme.accentCyan.opacity(0.6))
-                                                    .frame(width: 6, height: 6)
-                                                Text(def.name)
-                                                    .font(.system(size: 11, weight: isSelected ? .bold : .medium))
-                                                    .foregroundStyle(isSelected ? BlueprintTheme.comYellow : BlueprintTheme.textPrimary)
-                                                    .lineLimit(1)
-                                                Spacer()
-                                                if part.stageGroup != nil {
-                                                    Text("CUSTOM")
-                                                        .font(.system(size: 8, weight: .bold, design: .monospaced))
-                                                        .foregroundStyle(BlueprintTheme.comYellow)
-                                                }
-                                            }
-                                            .padding(.vertical, 2)
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                }
-                            }
-                        }
-                        .padding(10)
-                        .background(BlueprintTheme.panel.opacity(0.95))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke(selectedPartId != nil ? BlueprintTheme.comYellow.opacity(0.45) : BlueprintTheme.panelBorder, lineWidth: 1)
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            if let selId = selectedPartId {
-                                appState.setPartStage(id: selId, stage: stageIdx)
-                            }
-                        }
+                        stageCard(stageIdx: stageIdx, partIndices: partIndices, deltaV: stageSpec?.deltaV, twr: stageSpec?.twr, design: design)
                     }
 
                     HStack(spacing: 8) {
@@ -139,5 +77,82 @@ struct StagingDrawerView: View {
         }
         .background(Color(red: 0.035, green: 0.07, blue: 0.13).opacity(0.97))
         .overlay(Rectangle().fill(BlueprintTheme.panelBorder).frame(width: 1), alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func stageCard(
+        stageIdx: Int,
+        partIndices: [Int],
+        deltaV: Double?,
+        twr: Double?,
+        design: RocketDesign
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("STAGE \(stageIdx + 1)")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(stageIdx == 0 ? BlueprintTheme.okGreen : BlueprintTheme.accentCyan)
+                Spacer()
+                if let deltaV, let twr {
+                    Text(String(format: "Δv %.0f • TWR %.2f", deltaV, twr))
+                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                        .foregroundStyle(BlueprintTheme.textSecondary)
+                }
+            }
+
+            if partIndices.isEmpty {
+                Text("Empty stage")
+                    .font(.caption2)
+                    .foregroundStyle(BlueprintTheme.textSecondary)
+                    .italic()
+            } else {
+                ForEach(partIndices, id: \.self) { idx in
+                    stagePartRow(idx: idx, design: design)
+                }
+            }
+        }
+        .padding(10)
+        .background(BlueprintTheme.panel.opacity(0.95))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(selectedPartId != nil ? BlueprintTheme.comYellow.opacity(0.45) : BlueprintTheme.panelBorder, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if let selId = selectedPartId {
+                appState.setPartStage(id: selId, stage: stageIdx)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func stagePartRow(idx: Int, design: RocketDesign) -> some View {
+        if idx < design.parts.count,
+           let def = appState.catalog.part(id: design.parts[idx].partId) {
+            let part = design.parts[idx]
+            let isSelected = part.id == selectedPartId
+            Button {
+                selectedPartId = part.id
+            } label: {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(isSelected ? BlueprintTheme.comYellow : BlueprintTheme.accentCyan.opacity(0.6))
+                        .frame(width: 6, height: 6)
+                    Text(def.name)
+                        .font(.system(size: 11, weight: isSelected ? .bold : .medium))
+                        .foregroundStyle(isSelected ? BlueprintTheme.comYellow : BlueprintTheme.textPrimary)
+                        .lineLimit(1)
+                    Spacer()
+                    if part.stageGroup != nil {
+                        Text("CUSTOM")
+                            .font(.system(size: 8, weight: .bold, design: .monospaced))
+                            .foregroundStyle(BlueprintTheme.comYellow)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .buttonStyle(.plain)
+        }
     }
 }
