@@ -29,7 +29,7 @@ public struct AtelierEntryView: View {
                 .padding()
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Atelier Studio")
+            .navigationTitle("Office Apps")
             .searchable(text: $searchText, prompt: "Search Office & Creative tools")
             .navigationDestination(for: AtelierTool.self) { tool in
                 destination(for: tool)

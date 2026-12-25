@@ -19,7 +19,7 @@ final class GNSSGlobeInstrument: InstrumentPlugin {
         isPassiveSafe: true,
         infoOverview: "Dual-frequency GNSS receiver (L1+L5) with interactive 3D orthographic wireframe globe, True/Magnetic heading, and solar azimuth alignment.",
         hardwareSource: "LocationHub (CoreLocation) | Magnetometer | SwiftUI Canvas",
-        usageTips: "Unlocks automatically on outdoor sky view; drag the globe to inspect arbitrary coordinates."
+        usageTips: "Drag with 1 finger to orbit. Swipe with 2 fingers for polar spin/tilt (or roll/tilt), twist to roll, pinch to zoom, and double-tap to reset."
     )
 
     init(location: LocationHub) {

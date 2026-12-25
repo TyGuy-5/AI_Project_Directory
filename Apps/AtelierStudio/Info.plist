@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Atelier Studio</string>
+	<string>Office Apps</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,7 +23,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Atelier Audio needs microphone access to record voice memos and audio tracks.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Atelier Studio needs photo library access to save exported artwork and photos.</string>
+	<string>Office Apps needs photo library access to save exported artwork and photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Atelier Photo needs photo library access to import and edit images.</string>
 	<key>UILaunchScreen</key>

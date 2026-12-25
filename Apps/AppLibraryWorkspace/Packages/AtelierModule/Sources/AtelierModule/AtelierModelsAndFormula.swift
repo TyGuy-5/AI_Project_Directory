@@ -124,14 +124,14 @@ final class AtelierStore: ObservableObject {
         self.docs = [
             AtelierDoc(
                 title: "Project Brief",
-                body: "# Atelier Studio\n\nWelcome to Atelier Docs. Write, edit, and export clean documents offline.\n\n- Native iOS performance\n- Instant word & reading-time stats\n- One-tap share & export"
+                body: "# Office Apps\n\nWelcome to Atelier Docs. Write, edit, and export clean documents offline.\n\n- Native iOS performance\n- Instant word & reading-time stats\n- One-tap share & export"
             )
         ]
         self.notes = [
             AtelierNote(title: "Quick Checklist", body: "- Review budget sheet\n- Export vector logo\n- Record voiceover", pinned: true)
         ]
         self.slides = [
-            AtelierSlide(title: "Atelier Studio", body: "Native Office & Creative Suite for iOS", themeIndex: 0),
+            AtelierSlide(title: "Office Apps", body: "Native Office & Creative Suite for iOS", themeIndex: 0),
             AtelierSlide(title: "Key Highlights", body: "• Offline-first documents & sheets\n• Real-time CoreImage photo lab\n• Vector canvas & PDF inspector", themeIndex: 1)
         ]
         self.sheetCells = [

@@ -19,7 +19,7 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: Atelier Studio
+        CFBundleDisplayName: Office Apps
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
         UILaunchScreen: {}
@@ -34,7 +34,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         NSMicrophoneUsageDescription: "Atelier Audio needs microphone access to record voice memos and audio tracks."
         NSPhotoLibraryUsageDescription: "Atelier Photo needs photo library access to import and edit images."
-        NSPhotoLibraryAddUsageDescription: "Atelier Studio needs photo library access to save exported artwork and photos."
+        NSPhotoLibraryAddUsageDescription: "Office Apps needs photo library access to save exported artwork and photos."
     settings:
       base:
         PRODUCT_NAME: AtelierStudio

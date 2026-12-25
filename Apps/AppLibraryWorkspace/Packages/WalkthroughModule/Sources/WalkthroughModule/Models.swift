@@ -26,11 +26,14 @@ struct CodableMatrix4: Codable, Sendable, Hashable {
     }
 }
 
-/// Lightweight metadata for a captured camera frame whose JPEG image lives on disk.
+/// Lightweight metadata for a captured camera frame + optional LiDAR depth map on disk.
 struct KeyframeRecord: Codable, Sendable {
     let imageFilename: String
+    let depthFilename: String?
     let width: Int
     let height: Int
+    let depthWidth: Int
+    let depthHeight: Int
     let encodedTransform: CodableMatrix4
     let fx: Float
     let fy: Float
@@ -52,13 +55,78 @@ struct KeyframeRecord: Codable, Sendable {
     func imageURL(in folder: URL) -> URL {
         folder.appendingPathComponent(imageFilename)
     }
+
+    func depthURL(in folder: URL) -> URL? {
+        guard let depthFilename else { return nil }
+        return folder.appendingPathComponent(depthFilename)
+    }
+
+    func withTransform(_ newTransform: simd_float4x4) -> KeyframeRecord {
+        KeyframeRecord(
+            imageFilename: imageFilename,
+            depthFilename: depthFilename,
+            width: width,
+            height: height,
+            depthWidth: depthWidth,
+            depthHeight: depthHeight,
+            encodedTransform: CodableMatrix4(newTransform),
+            fx: fx,
+            fy: fy,
+            cx: cx,
+            cy: cy
+        )
+    }
+
+    init(
+        imageFilename: String,
+        depthFilename: String? = nil,
+        width: Int,
+        height: Int,
+        depthWidth: Int = 0,
+        depthHeight: Int = 0,
+        encodedTransform: CodableMatrix4,
+        fx: Float,
+        fy: Float,
+        cx: Float,
+        cy: Float
+    ) {
+        self.imageFilename = imageFilename
+        self.depthFilename = depthFilename
+        self.width = width
+        self.height = height
+        self.depthWidth = depthWidth
+        self.depthHeight = depthHeight
+        self.encodedTransform = encodedTransform
+        self.fx = fx
+        self.fy = fy
+        self.cx = cx
+        self.cy = cy
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        imageFilename = try c.decode(String.self, forKey: .imageFilename)
+        depthFilename = try c.decodeIfPresent(String.self, forKey: .depthFilename)
+        width = try c.decode(Int.self, forKey: .width)
+        height = try c.decode(Int.self, forKey: .height)
+        depthWidth = try c.decodeIfPresent(Int.self, forKey: .depthWidth) ?? 0
+        depthHeight = try c.decodeIfPresent(Int.self, forKey: .depthHeight) ?? 0
+        encodedTransform = try c.decode(CodableMatrix4.self, forKey: .encodedTransform)
+        fx = try c.decode(Float.self, forKey: .fx)
+        fy = try c.decode(Float.self, forKey: .fy)
+        cx = try c.decode(Float.self, forKey: .cx)
+        cy = try c.decode(Float.self, forKey: .cy)
+    }
 }
 
-/// Decoded RGBA bitmap used temporarily during texture baking.
+/// Decoded RGBA bitmap + optional quantized LiDAR depth map (millimeters) used during texture baking.
 struct DecodedKeyframe: Sendable {
     let pixels: [UInt8]            // RGBA8, top-left origin
     let width: Int
     let height: Int
+    let depthMM: [UInt16]?         // Row-major top-left depth in mm (0 = invalid)
+    let depthWidth: Int
+    let depthHeight: Int
     let transform: simd_float4x4
     let inverseTransform: simd_float4x4
     let fx: Float
@@ -69,6 +137,30 @@ struct DecodedKeyframe: Sendable {
     var position: SIMD3<Float> {
         let c = transform.columns.3
         return SIMD3(c.x, c.y, c.z)
+    }
+
+    /// Samples LiDAR depth (meters) at RGB pixel (u, v), returning center depth and 3x3 minimum
+    /// to catch thin foreground edges (chair backs, lamps, door jambs) before they project onto walls.
+    @inline(__always)
+    func sampleDepthMeters(u: Float, v: Float) -> (center: Float, minNeighbor: Float)? {
+        guard let depthMM, depthWidth > 0, depthHeight > 0 else { return nil }
+        let dx = min(depthWidth - 1, max(0, Int((u * Float(depthWidth) / Float(width)).rounded(.down))))
+        let dy = min(depthHeight - 1, max(0, Int((v * Float(depthHeight) / Float(height)).rounded(.down))))
+
+        let centerRaw = depthMM[dy * depthWidth + dx]
+        guard centerRaw > 0 else { return nil }
+
+        var minRaw = centerRaw
+        let y0 = max(0, dy - 1), y1 = min(depthHeight - 1, dy + 1)
+        let x0 = max(0, dx - 1), x1 = min(depthWidth - 1, dx + 1)
+        for ny in y0...y1 {
+            let row = ny * depthWidth
+            for nx in x0...x1 {
+                let val = depthMM[row + nx]
+                if val > 0 && val < minRaw { minRaw = val }
+            }
+        }
+        return (Float(centerRaw) * 0.001, Float(minRaw) * 0.001)
     }
 }
 

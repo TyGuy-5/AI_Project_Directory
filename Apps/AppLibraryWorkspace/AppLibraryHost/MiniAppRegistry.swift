@@ -14,7 +14,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
     case gameSim   = "GameSim"
     case erasure   = "Erasure"
     case walkView  = "WalkView"
-    case atelier   = "Atelier Studio"
+    case atelier   = "Office Apps"
 
     var id: String { rawValue }
 
