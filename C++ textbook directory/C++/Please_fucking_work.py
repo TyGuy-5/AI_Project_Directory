@@ -14,7 +14,7 @@ except ImportError:
 # ==============================================================================
 # 1. AUTHENTICATION & MISSION METRICS
 # ==============================================================================
-API_KEY = "AIzaSyDC0HQmHS3CvhJjd5TfB41aHgUem3KTC-Y"
+API_KEY = os.environ["GEMINI_API_KEY"]
 client = genai.Client(api_key=API_KEY)
 MODEL_ID = "gemini-2.5-flash"
 

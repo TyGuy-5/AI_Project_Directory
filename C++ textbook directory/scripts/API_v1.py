@@ -5,7 +5,7 @@ import os
 # ==============================================================================
 # 1. API & STABLE MODEL CONFIGURATION
 # ==============================================================================
-API_KEY = "AIzaSyDC0HQmHS3CvhJjd5TfB41aHgUem3KTC-Y"
+API_KEY = os.environ["GEMINI_API_KEY"]
 genai.configure(api_key=API_KEY)
 
 # Use 'gemini-1.5-pro' or 'gemini-1.5-flash' for high-volume generation
