@@ -15,6 +15,7 @@
 		327CB639C2953B488E0BA6CF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 36971F727D936717F62A99EB /* Assets.xcassets */; };
 		38156E664397106BFBFD97E0 /* ApogeeLabModule in Frameworks */ = {isa = PBXBuildFile; productRef = E05D92DA70BF43073F1AA3FD /* ApogeeLabModule */; };
 		3CA15F09F28CD222866ED5BE /* ErasureModule in Frameworks */ = {isa = PBXBuildFile; productRef = 0F3D29845E75C91058353D60 /* ErasureModule */; };
+		58048C91E26E604DEC507253 /* ToolVaultModule in Frameworks */ = {isa = PBXBuildFile; productRef = FDE66E427424F43D2CD19652 /* ToolVaultModule */; };
 		B992494B65B0BBC5C99524B9 /* SensorHubModule in Frameworks */ = {isa = PBXBuildFile; productRef = 02C647BDE54AFE3563F3A91E /* SensorHubModule */; };
 		E0D3FD5A9E267E75415BCA57 /* JarvisModule in Frameworks */ = {isa = PBXBuildFile; productRef = 65443F25C8806A8731FB6665 /* JarvisModule */; };
 		F75659FBEAC746D2E6B67459 /* MiniAppRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17AA688699F5AB737C8AA776 /* MiniAppRegistry.swift */; };
@@ -30,6 +31,7 @@
 		6B19A6CCADCF25077474E23D /* GameSimModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GameSimModule; path = Packages/GameSimModule; sourceTree = SOURCE_ROOT; };
 		6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryHomeView.swift; sourceTree = "<group>"; };
 		8686A88873D213471C1B53D7 /* AppLibraryHost.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppLibraryHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		86AD4906E0D6E62355324DDE /* ToolVaultModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ToolVaultModule; path = Packages/ToolVaultModule; sourceTree = SOURCE_ROOT; };
 		DA31781F43185E83CC832C26 /* JarvisModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JarvisModule; path = Packages/JarvisModule; sourceTree = SOURCE_ROOT; };
 		EEF23E6F97F0CD940F1ECDE9 /* AppLibraryHostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLibraryHostApp.swift; sourceTree = "<group>"; };
 		FF1041FA179F2385221F0CCD /* ApogeeLabModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ApogeeLabModule; path = Packages/ApogeeLabModule; sourceTree = SOURCE_ROOT; };
@@ -47,6 +49,7 @@
 				3CA15F09F28CD222866ED5BE /* ErasureModule in Frameworks */,
 				0A235339A12355F113D01FEF /* WalkthroughModule in Frameworks */,
 				319AE722CB6EA32BF8A9D135 /* AtelierModule in Frameworks */,
+				58048C91E26E604DEC507253 /* ToolVaultModule in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -73,6 +76,7 @@
 				6B19A6CCADCF25077474E23D /* GameSimModule */,
 				DA31781F43185E83CC832C26 /* JarvisModule */,
 				3F43A6B04FB35C78BB43A82F /* SensorHubModule */,
+				86AD4906E0D6E62355324DDE /* ToolVaultModule */,
 				171CD534A1F978E627C56068 /* WalkthroughModule */,
 			);
 			path = Packages;
@@ -119,6 +123,7 @@
 				0F3D29845E75C91058353D60 /* ErasureModule */,
 				C17F42888DE526CDF3AA4013 /* WalkthroughModule */,
 				FB857CB085C2DCD6DE041BB7 /* AtelierModule */,
+				FDE66E427424F43D2CD19652 /* ToolVaultModule */,
 			);
 			productName = AppLibraryHost;
 			productReference = 8686A88873D213471C1B53D7 /* AppLibraryHost.app */;
@@ -154,6 +159,7 @@
 				8D6E31F7427E61C580EFDDCC /* XCLocalSwiftPackageReference "Packages/GameSimModule" */,
 				A24000A3E943A3CB40D11802 /* XCLocalSwiftPackageReference "Packages/JarvisModule" */,
 				5B756ACCC02A6D25D58E8887 /* XCLocalSwiftPackageReference "Packages/SensorHubModule" */,
+				0002799676570F95FBBBD9A1 /* XCLocalSwiftPackageReference "Packages/ToolVaultModule" */,
 				65AC7F3BD80D4FFF38074164 /* XCLocalSwiftPackageReference "Packages/WalkthroughModule" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -269,6 +275,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		0002799676570F95FBBBD9A1 /* XCLocalSwiftPackageReference "Packages/ToolVaultModule" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ToolVaultModule;
+		};
 		5B756ACCC02A6D25D58E8887 /* XCLocalSwiftPackageReference "Packages/SensorHubModule" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/SensorHubModule;
@@ -327,6 +337,10 @@
 		FB857CB085C2DCD6DE041BB7 /* AtelierModule */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AtelierModule;
+		};
+		FDE66E427424F43D2CD19652 /* ToolVaultModule */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ToolVaultModule;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

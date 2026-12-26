@@ -27,7 +27,7 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NFCReaderUsageDescription</key>
-	<string>Reads and writes 13.56 MHz NFC and HF RFID tags in Sensor Hub and J.A.R.V.I.S.</string>
+	<string>Reads and writes NFC tags on tool cases, storage bins, and HF RFID tags in Sensor Hub, J.A.R.V.I.S., and ToolVault.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
@@ -70,6 +70,8 @@
 	<string>Measures centimeter-level UWB distance and 3D direction to nearby UWB devices.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Saves captured Manual Camera, ProRAW, and long-exposure photos to your library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Imports tool and equipment photos into ToolVault.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Processes vocal directives offline using on-device Apple Speech Recognition.</string>
 	<key>NSSupportsLiveActivities</key>

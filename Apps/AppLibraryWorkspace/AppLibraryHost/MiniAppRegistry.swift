@@ -6,6 +6,7 @@ import GameSimModule
 import ErasureModule
 import WalkthroughModule
 import AtelierModule
+import ToolVaultModule
 
 enum EmbeddedApp: String, CaseIterable, Identifiable {
     case sensorHub = "Sensor Hub"
@@ -15,6 +16,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
     case erasure   = "Erasure"
     case walkView  = "WalkView"
     case atelier   = "Office Apps"
+    case toolVault = "ToolVault"
 
     var id: String { rawValue }
 
@@ -27,6 +29,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .erasure:   "Data Broker Removal"
         case .walkView:  "LiDAR 3D House Walkthrough"
         case .atelier:   "Office & Creative Suite"
+        case .toolVault: "3D Tool Inventory, Manuals & NFC"
         }
     }
 
@@ -39,6 +42,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .erasure:   "eye.slash.fill"
         case .walkView:  "view.3d"
         case .atelier:   "sparkles.rectangle.stack.fill"
+        case .toolVault: "wrench.and.screwdriver.fill"
         }
     }
 
@@ -51,6 +55,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .erasure:   .indigo
         case .walkView:  .mint
         case .atelier:   .pink
+        case .toolVault: .yellow
         }
     }
 
@@ -72,6 +77,7 @@ enum EmbeddedApp: String, CaseIterable, Identifiable {
         case .erasure:   ErasureEntryView()
         case .walkView:  WalkthroughEntryView()
         case .atelier:   AtelierEntryView()
+        case .toolVault: ToolVaultEntryView()
         }
     }
 }

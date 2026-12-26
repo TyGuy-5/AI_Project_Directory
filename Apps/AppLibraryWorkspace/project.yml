@@ -19,6 +19,8 @@ packages:
     path: Packages/WalkthroughModule
   AtelierModule:
     path: Packages/AtelierModule
+  ToolVaultModule:
+    path: Packages/ToolVaultModule
 targets:
   AppLibraryHost:
     type: application
@@ -62,9 +64,10 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         NSNearbyInteractionUsageDescription: "Measures centimeter-level UWB distance and 3D direction to nearby UWB devices."
+        NSPhotoLibraryUsageDescription: "Imports tool and equipment photos into ToolVault."
         NSPhotoLibraryAddUsageDescription: "Saves captured Manual Camera, ProRAW, and long-exposure photos to your library."
         NSFaceIDUsageDescription: "Uses Face ID to authenticate operator access and biometric security checks."
-        NFCReaderUsageDescription: "Reads and writes 13.56 MHz NFC and HF RFID tags in Sensor Hub and J.A.R.V.I.S."
+        NFCReaderUsageDescription: "Reads and writes NFC tags on tool cases, storage bins, and HF RFID tags in Sensor Hub, J.A.R.V.I.S., and ToolVault."
         NSHealthShareUsageDescription: "Reads HealthKit mobility, gait, audio exposure, and heart-rate metrics when enabled."
         NSBonjourServices:
           - _sensorhub-uwb._tcp
@@ -113,3 +116,5 @@ targets:
         product: WalkthroughModule
       - package: AtelierModule
         product: AtelierModule
+      - package: ToolVaultModule
+        product: ToolVaultModule
