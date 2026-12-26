@@ -12,7 +12,7 @@ final class ManualCameraInstrument: InstrumentPlugin {
         subtitle: "ISO/shutter, Photonic Engine, Apple Log & HDR",
         symbol: "camera.aperture",
         accentHex: 0x38475E,
-        category: .opticsImaging,
+        category: .optics3D,
         tags: [.optics, .imaging, .camera],
         resources: [.camera],
         permissions: [.camera, .photosAdd],

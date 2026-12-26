@@ -173,7 +173,7 @@ enum SensorTheoryStore {
         case "plugin.physicsLab":             return [1, 2]
         case "plugin.healthKit":              return [5, 15]
         case "plugin.ppgHeartRate":           return [15, 10]
-        // Optics & Imaging
+        // Optics & 3D (Imaging)
         case "instrument.manualCamera":       return [10]
         case "instrument.proRAW":             return [10]
         case "instrument.macroBracket":       return [10]
@@ -181,7 +181,7 @@ enum SensorTheoryStore {
         case "instrument.torchStrobe":        return [14]
         case "plugin.scopesColor":            return [11, 10]
         case "plugin.visionOCR":              return [10]
-        // 3D & Spatial
+        // Optics & 3D (Spatial & Depth)
         case "instrument.lidarDepth":         return [12]
         case "instrument.trueDepth":          return [13]
         case "plugin.lidarARMeasure":         return [12]

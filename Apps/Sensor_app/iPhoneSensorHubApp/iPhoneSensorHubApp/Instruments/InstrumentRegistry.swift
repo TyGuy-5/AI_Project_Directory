@@ -114,7 +114,7 @@ final class InstrumentRegistry: ObservableObject {
             subtitle: "Manual cam, ProRAW, Macro, Light Meter, Scopes & Vision",
             symbol: "camera.aperture",
             accentHex: 0x38475E,
-            category: .opticsImaging,
+            category: .optics3D,
             tabIDs: [
                 "instrument.manualCamera",
                 "instrument.proRAW",
@@ -140,7 +140,7 @@ final class InstrumentRegistry: ObservableObject {
             subtitle: "LiDAR depth, AR caliper, TrueDepth, RoomPlan & UWB",
             symbol: "cube.transparent",
             accentHex: 0x0A7D85,
-            category: .spatial3D,
+            category: .optics3D,
             tabIDs: [
                 "instrument.lidarDepth",
                 "plugin.lidarARMeasure",
@@ -197,7 +197,7 @@ final class InstrumentRegistry: ObservableObject {
             subtitle: "Audio DTMF/Morse/FSK modem & Torch/Strobe/Morse light",
             symbol: "flashlight.on.fill",
             accentHex: 0x1459C7,
-            category: .opticsImaging,
+            category: .optics3D,
             tabIDs: ["plugin.dtmfModem", "instrument.torchStrobe"],
             tabLabels: [
                 "plugin.dtmfModem": "Morse Audio / Modem",

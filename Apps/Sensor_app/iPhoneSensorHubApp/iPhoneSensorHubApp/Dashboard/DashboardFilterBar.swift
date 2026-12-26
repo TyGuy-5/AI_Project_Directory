@@ -5,8 +5,7 @@ enum DashboardFilter: String, CaseIterable, Identifiable {
     case active = "Live"
     case navigationSky = "Nav & Sky"
     case motionBody = "Motion & Body"
-    case opticsImaging = "Optics"
-    case spatial3D = "3D & Spatial"
+    case optics3D = "Optics & 3D"
     case audioAcoustics = "Audio"
     case wirelessNetwork = "Wireless"
     case siliconSystem = "System"
@@ -19,8 +18,7 @@ enum DashboardFilter: String, CaseIterable, Identifiable {
         case .all, .active:    return nil
         case .navigationSky:   return .navigationSky
         case .motionBody:      return .motionBody
-        case .opticsImaging:   return .opticsImaging
-        case .spatial3D:       return .spatial3D
+        case .optics3D:        return .optics3D
         case .audioAcoustics:  return .audioAcoustics
         case .wirelessNetwork: return .wirelessNetwork
         case .siliconSystem:   return .siliconSystem

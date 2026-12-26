@@ -11,7 +11,7 @@ final class LiDARDepthInstrument: InstrumentPlugin {
         subtitle: "Depth heatmap & .ply/.xyz/.asc/.pts export",
         symbol: "camera.metering.matrix",
         accentHex: 0x1F3B85,
-        category: .spatial3D,
+        category: .optics3D,
         tags: [.spatial, .optics, .field],
         resources: [.arSession],
         permissions: [.camera],

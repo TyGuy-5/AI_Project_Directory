@@ -4,8 +4,7 @@ import Foundation
 enum InstrumentCategory: String, CaseIterable, Identifiable, Sendable {
     case navigationSky   = "Navigation & Sky"
     case motionBody      = "Motion & Body"
-    case opticsImaging   = "Optics & Imaging"
-    case spatial3D       = "3D & Spatial"
+    case optics3D        = "Optics & 3D"
     case audioAcoustics  = "Audio & Acoustics"
     case wirelessNetwork = "Wireless & Network"
     case siliconSystem   = "Silicon & System"
@@ -17,8 +16,7 @@ enum InstrumentCategory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .navigationSky:   return "Nav & Sky"
         case .motionBody:      return "Motion"
-        case .opticsImaging:   return "Optics"
-        case .spatial3D:       return "3D & Spatial"
+        case .optics3D:        return "Optics & 3D"
         case .audioAcoustics:  return "Audio"
         case .wirelessNetwork: return "Wireless"
         case .siliconSystem:   return "System"
@@ -30,8 +28,7 @@ enum InstrumentCategory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .navigationSky:   return "globe"
         case .motionBody:      return "gyroscope"
-        case .opticsImaging:   return "camera.aperture"
-        case .spatial3D:       return "arkit"
+        case .optics3D:        return "camera.aperture"
         case .audioAcoustics:  return "waveform"
         case .wirelessNetwork: return "dot.radiowaves.left.and.right"
         case .siliconSystem:   return "cpu"
@@ -43,8 +40,7 @@ enum InstrumentCategory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .navigationSky:   return 0x1459C7 // cobalt
         case .motionBody:      return 0xB84517 // copper
-        case .opticsImaging:   return 0x0A7D85 // teal
-        case .spatial3D:       return 0x1F3B85 // navy
+        case .optics3D:        return 0x0A7D85 // teal
         case .audioAcoustics:  return 0xBF2126 // crimson
         case .wirelessNetwork: return 0x1459C7 // cobalt
         case .siliconSystem:   return 0x38475E // slate

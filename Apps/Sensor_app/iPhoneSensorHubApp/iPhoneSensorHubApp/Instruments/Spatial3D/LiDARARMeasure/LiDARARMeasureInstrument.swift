@@ -9,7 +9,7 @@ extension LiDARARMeasurePlugin: InstrumentPlugin {
             subtitle: "3D Room Mesh (.obj/.stl/.usdz) & 3D Measure",
             symbol: "cube.transparent",
             accentHex: 0x1F3B85,
-            category: .spatial3D,
+            category: .optics3D,
             tags: [.spatial, .optics],
             resources: [.arSession],
             permissions: [.camera],

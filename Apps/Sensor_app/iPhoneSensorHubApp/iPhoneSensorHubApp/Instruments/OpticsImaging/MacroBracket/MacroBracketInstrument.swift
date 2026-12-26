@@ -11,7 +11,7 @@ final class MacroBracketInstrument: InstrumentPlugin {
         subtitle: "Automated lens-position focus stack sequence",
         symbol: "camera.macro",
         accentHex: 0x0A7D85,
-        category: .opticsImaging,
+        category: .optics3D,
         tags: [.optics, .imaging, .camera],
         resources: [.camera],
         permissions: [.camera, .photosAdd],

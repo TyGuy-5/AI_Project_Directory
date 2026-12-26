@@ -11,7 +11,7 @@ final class LightMeterInstrument: InstrumentPlugin {
         subtitle: "Lux, EV100, Kelvin, Mireds & Av/Tv/ISO solver",
         symbol: "light.max",
         accentHex: 0x0A7D85,
-        category: .opticsImaging,
+        category: .optics3D,
         tags: [.optics, .imaging, .camera, .field],
         resources: [.camera],
         permissions: [.camera],

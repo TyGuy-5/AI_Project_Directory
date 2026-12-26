@@ -82,7 +82,7 @@ final class AppEnvironment: ObservableObject {
             taptic?.recordChassisVibration(vibG)
         }
 
-        // Assemble unified registry across all 8 domains
+        // Assemble unified registry across all 7 domain tabs
         var allInstruments: [any InstrumentPlugin] = [
             // Navigation & Sky
             AtomicTimeInstrument(atomicTime: atomicTime, location: location, motion: motion),
@@ -106,7 +106,7 @@ final class AppEnvironment: ObservableObject {
             PhysicsLabPlugin(),
             PPGHeartRatePlugin(),
 
-            // Optics & Imaging
+            // Optics & 3D
             ManualCameraInstrument(manualCam: manualCam, location: location),
             ProRAWInstrument(cameraExtras: cameraExtras),
             MacroBracketInstrument(cameraExtras: cameraExtras),
@@ -116,7 +116,7 @@ final class AppEnvironment: ObservableObject {
             CameraScopesColorPlugin(),
             VisionOCRBarcodePlugin(),
 
-            // 3D & Spatial
+            // 3D Depth & Spatial (grouped under Optics & 3D)
             LiDARDepthInstrument(optical: optical),
             TrueDepthInstrument(optical: optical),
             LiDARARMeasurePlugin(),

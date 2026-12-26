@@ -9,7 +9,7 @@ extension CameraScopesColorPlugin: InstrumentPlugin {
             subtitle: "RGB Parade, Waveform, Vectorscope, Peaking & CIE Lab",
             symbol: "camera.filters",
             accentHex: 0x0A7D85,
-            category: .opticsImaging,
+            category: .optics3D,
             tags: [.optics, .imaging, .camera],
             resources: [.camera],
             permissions: [.camera],

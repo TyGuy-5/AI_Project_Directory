@@ -9,7 +9,7 @@ extension UWBRadarPlugin: InstrumentPlugin {
             subtitle: "Centimeter ranging & 3D azimuth/elevation via Ultra Wideband",
             symbol: "scope",
             accentHex: 0x1F3B85,
-            category: .spatial3D,
+            category: .optics3D,
             tags: [.spatial, .wireless, .field],
             resources: [],
             permissions: [.nearbyInteraction, .localNetwork],

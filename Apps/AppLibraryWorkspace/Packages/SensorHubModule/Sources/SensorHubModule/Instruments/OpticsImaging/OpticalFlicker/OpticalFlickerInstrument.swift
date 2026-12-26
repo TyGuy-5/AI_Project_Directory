@@ -9,7 +9,7 @@ extension OpticalFlickerPlugin: InstrumentPlugin {
             subtitle: "Rolling-shutter scanline FFT (100 Hz – 10 kHz) & IEEE 1789",
             symbol: "lightbulb.max",
             accentHex: 0xBD610A,
-            category: .opticsImaging,
+            category: .optics3D,
             tags: [.optics, .camera, .dsp],
             resources: [.camera],
             permissions: [.camera],

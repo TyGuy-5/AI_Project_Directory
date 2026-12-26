@@ -11,7 +11,7 @@ final class TrueDepthInstrument: InstrumentPlugin {
         subtitle: "Front depth distance, gaze vector & blendshapes",
         symbol: "face.dashed",
         accentHex: 0x1F3B85,
-        category: .spatial3D,
+        category: .optics3D,
         tags: [.spatial, .body],
         resources: [.arSession],
         permissions: [.camera],

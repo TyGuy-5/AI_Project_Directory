@@ -11,7 +11,7 @@ final class ProRAWInstrument: InstrumentPlugin {
         subtitle: "Apple ProRAW / Bayer DNG capture & EXIF tags",
         symbol: "camera.badge.ellipsis",
         accentHex: 0x1F3B85,
-        category: .opticsImaging,
+        category: .optics3D,
         tags: [.optics, .imaging, .camera],
         resources: [.camera],
         permissions: [.camera, .photosAdd],

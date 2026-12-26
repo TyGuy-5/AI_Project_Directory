@@ -9,7 +9,7 @@ extension SpatialCapturePlugin: InstrumentPlugin {
             subtitle: "Stereo .mov, parametric floor plans & USDZ capture",
             symbol: "arkit",
             accentHex: 0x0A7D85,
-            category: .spatial3D,
+            category: .optics3D,
             tags: [.spatial, .optics, .camera],
             resources: [.arSession, .camera],
             permissions: [.camera, .photosAdd],

@@ -214,7 +214,7 @@ struct SensorHubTestsRunner {
             )
             let camDesc = InstrumentDescriptor(
                 id: "t.cam", title: "Cam", subtitle: "", symbol: "camera", accentHex: 0,
-                category: .opticsImaging, tags: [.optics, .camera], resources: [.camera], permissions: [.camera],
+                category: .optics3D, tags: [.optics, .camera], resources: [.camera], permissions: [.camera],
                 requirements: [], isPassiveSafe: false, infoOverview: "", hardwareSource: "", usageTips: ""
             )
             assertTrue(DashboardPreset.allSensors.matches(skyDesc))

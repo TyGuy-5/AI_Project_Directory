@@ -51,7 +51,7 @@ iPhoneSensorHubApp/
    - `DashboardPreset` must remain tag queries against `InstrumentDescriptor.tags` — never hardcode instrument ID lists.
    - Master Pause resume must rely strictly on `InstrumentDescriptor.isPassiveSafe` — never hardcode instrument names.
 8. **Adding a new instrument.**
-   - Place `<Name>Engine.swift`, `<Name>Instrument.swift`, and `<Name>View.swift` under the matching one of the 8 domains (`NavigationSky`, `MotionBody`, `OpticsImaging`, `Spatial3D`, `AudioAcoustics`, `WirelessNetwork`, `SiliconSystem`, `DataTools`).
+   - Place `<Name>Engine.swift`, `<Name>Instrument.swift`, and `<Name>View.swift` under the matching domain folder (`NavigationSky`, `MotionBody`, `OpticsImaging`, `Spatial3D`, `AudioAcoustics`, `WirelessNetwork`, `SiliconSystem`, `DataTools`). Both `OpticsImaging` and `Spatial3D` instruments use the combined `.optics3D` ("Optics & 3D") category tab.
    - Assign an explicit `InstrumentDescriptor` with stable `id` (`instrument.*` or `plugin.*`), `tags`, `resources`, `permissions`, `requirements`, and `isPassiveSafe`.
    - Register it in `App/AppEnvironment.swift` (`allInstruments`) and, if it belongs in a tabbed card, list its ID in `InstrumentRegistry.defaultSuites`.
    - Add an explicit `import` for every framework used (`SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`).

@@ -11,7 +11,7 @@ final class TorchStrobeInstrument: InstrumentPlugin {
         subtitle: "Dimmer, 1–60 Hz strobe, Morse TX & Lightbox",
         symbol: "flashlight.on.fill",
         accentHex: 0xBD610A,
-        category: .opticsImaging,
+        category: .optics3D,
         tags: [.optics, .torch, .field],
         resources: [.torch],
         permissions: [.camera],

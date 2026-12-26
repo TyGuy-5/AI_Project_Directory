@@ -9,7 +9,7 @@ extension VisionOCRBarcodePlugin: InstrumentPlugin {
             subtitle: "Barcodes, live text OCR, 2D body & hand skeletons",
             symbol: "figure.stand.line.dotted.figure.stand",
             accentHex: 0x0A7D85,
-            category: .opticsImaging,
+            category: .optics3D,
             tags: [.optics, .imaging, .camera],
             resources: [.camera],
             permissions: [.camera],
