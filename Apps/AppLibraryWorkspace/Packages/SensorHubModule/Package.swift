@@ -27,7 +27,8 @@ let package = Package(
                 .process("Assets.xcassets"),
                 .process("Resources/instrument_design_guide.json"),
                 .process("Resources/sensor_theory_reference.json"),
-                .process("Resources/star_catalog.json")
+                .process("Resources/star_catalog.json"),
+                .process("Resources/world_countries.json")
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v5),

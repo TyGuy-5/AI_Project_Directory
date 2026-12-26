@@ -45,7 +45,12 @@ enum WorldGeoCatalog {
     }
 
     private static func loadCountries() -> [WorldCountryGeometry] {
-        guard let url = Bundle.main.url(forResource: "world_countries", withExtension: "json"),
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
+        let bundle = Bundle.main
+        #endif
+        guard let url = bundle.url(forResource: "world_countries", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let payload = try? JSONDecoder().decode(WorldCountriesPayload.self, from: data) else {
             return fallbackContinents

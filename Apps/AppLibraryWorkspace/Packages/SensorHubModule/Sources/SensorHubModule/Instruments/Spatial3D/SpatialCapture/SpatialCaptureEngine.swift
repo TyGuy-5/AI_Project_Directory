@@ -41,6 +41,7 @@ final class SpatialCapturePlugin: NSObject, ObservableObject, AVCaptureFileOutpu
     @Published var isObjectCaptureSupported: Bool = false
     @Published var isObjectCapturePresented: Bool = false
     @Published var lastObjectCaptureNote: String = "No object captured yet"
+    @Published var lastObjectUSDZURL: URL? = nil
 
     let previewSession = AVCaptureSession()
     private var movieOutput: AVCaptureMovieFileOutput?
@@ -202,7 +203,7 @@ final class SpatialCapturePlugin: NSObject, ObservableObject, AVCaptureFileOutpu
     func openRoomPlan(context: SharedSensorContext) {
         boundContext = context
         stopSpatialSession()
-        context.acquireResources([.arSession], ownerID: id, label: "RoomPlan") { [weak self] in
+        context.acquireResources([.arSession, .camera], ownerID: id, label: "RoomPlan") { [weak self] in
             self?.pause()
         }
         isRoomPlanPresented = true
@@ -212,7 +213,7 @@ final class SpatialCapturePlugin: NSObject, ObservableObject, AVCaptureFileOutpu
     func openObjectCapture(context: SharedSensorContext) {
         boundContext = context
         stopSpatialSession()
-        context.acquireResources([.arSession], ownerID: id, label: "Object Capture") { [weak self] in
+        context.acquireResources([.arSession, .camera], ownerID: id, label: "Object Capture") { [weak self] in
             self?.pause()
         }
         isObjectCapturePresented = true

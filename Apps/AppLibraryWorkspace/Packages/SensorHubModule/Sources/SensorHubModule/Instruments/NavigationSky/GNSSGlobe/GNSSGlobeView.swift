@@ -26,9 +26,10 @@ struct GNSSGlobeView: View {
                         lockToGPS: $globeLockToGPS,
                         gpsLatDeg: location.latitude,
                         gpsLonDeg: location.longitude,
-                        headingDeg: location.trueHeadingDeg ?? location.magneticHeadingDeg
+                        headingDeg: location.trueHeadingDeg ?? location.magneticHeadingDeg,
+                        horizontalAccuracyM: location.horizontalAccuracyM
                     )
-                    .frame(height: 190)
+                    .frame(height: 270)
 
                     Button {
                         withAnimation(.snappy) {
