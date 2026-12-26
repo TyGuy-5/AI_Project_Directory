@@ -110,6 +110,8 @@ class OllamaClient:
             raise OllamaError(f"Ollama API error: {e.response.status_code}")
         except httpx.ConnectError:
             raise OllamaError("Lost connection to Ollama server.")
+        except httpx.HTTPError as e:
+            raise OllamaError(f"Ollama HTTP error: {e}")
 
     def chat_stream(self, messages: list[dict[str, str]]) -> Generator[str, None, None]:
         """
@@ -138,8 +140,12 @@ class OllamaClient:
                         continue
         except httpx.TimeoutException:
             raise OllamaError("Streaming timed out. The model may be loading.")
+        except httpx.HTTPStatusError as e:
+            raise OllamaError(f"Ollama streaming API error: {e.response.status_code}")
         except httpx.ConnectError:
             raise OllamaError("Lost connection to Ollama server.")
+        except httpx.HTTPError as e:
+            raise OllamaError(f"Ollama streaming HTTP error: {e}")
 
     # ── Internal ───────────────────────────────────────────────
 

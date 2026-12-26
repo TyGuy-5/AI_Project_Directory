@@ -45,15 +45,40 @@ struct ListNotesTool: JarvisTool {
 @MainActor
 struct DeleteNoteTool: JarvisTool {
     let name = "delnote"
-    let description = "Delete a note by numeric ID (/delnote 1)"
+    let description = "Delete a note by numeric ID with safety confirmation (/delnote 1)"
     let usage = "/delnote <id>"
 
     let memoryStore: MemoryStore
+    var safetyGuard: SafetyGuard? = nil
 
     func execute(args: String) async -> ToolResult {
         guard let id = Int(args.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             return ToolResult(success: false, output: "", error: "Usage: /delnote <numeric id>")
         }
+        guard let target = memoryStore.notes.first(where: { $0.id == id }) else {
+            return ToolResult(success: false, output: "", error: "Note #\(id) not found.")
+        }
+
+        if let safetyGuard {
+            let preview = String(target.text.prefix(80))
+            let store = memoryStore
+            let pending = safetyGuard.requestConfirmation(
+                actionType: "delete_note",
+                summary: "Delete note #\(id): \"\(preview)\"",
+                toolName: "delnote",
+                args: "\(id)"
+            ) { @MainActor in
+                if store.deleteNote(id: id) {
+                    return "Note #\(id) purged from offline archive."
+                }
+                return "Note #\(id) was already removed."
+            }
+            return ToolResult(
+                success: true,
+                output: "⚠ Confirmation required [\(pending.tokenID)]: Delete note #\(id) (\"\(preview)\"). Reply `yes` or `/confirm` within 120s to proceed, or `no` / `/cancel` to abort."
+            )
+        }
+
         if memoryStore.deleteNote(id: id) {
             return ToolResult(success: true, output: "Note #\(id) purged from offline archive.")
         }

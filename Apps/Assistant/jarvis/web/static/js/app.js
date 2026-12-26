@@ -1,7 +1,8 @@
 /**
  * J.A.R.V.I.S. — Neural Interface Client
- * Manages SSE streaming, telemetry polling, tactical computer vision HUD,
- * optical motion tracking, facial recognition reticles, and hands-free voice protocol.
+ * Manages SSE streaming, telemetry polling, provider routing, Sentinel presence,
+ * safety confirmation gate, Ops Matrix drawer (skills, scheduler, traces, audit,
+ * companion pairing, dossier), tactical vision HUD, and hands-free voice protocol.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,7 +14,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const sendBtn = document.getElementById("sendBtn");
   const typingIndicator = document.getElementById("typingIndicator");
   const statusCore = document.getElementById("statusCore");
+  const healthBadge = document.getElementById("healthBadge");
   const statusModel = document.getElementById("statusModel");
+  const providerSelect = document.getElementById("providerSelect");
   const statusMemory = document.getElementById("statusMemory");
   const statusFacts = document.getElementById("statusFacts");
   const voiceToggleBtn = document.getElementById("voiceToggleBtn");
@@ -22,12 +25,59 @@ document.addEventListener("DOMContentLoaded", () => {
   const micBtn = document.getElementById("micBtn");
   const pillBtns = document.querySelectorAll(".pill-btn");
 
+  // Sentinel Presence Elements
+  const arcReactor = document.getElementById("arcReactor");
+  const presenceLookBtn = document.getElementById("presenceLookBtn");
+  const presenceStateBadge = document.getElementById("presenceStateBadge");
+
+  // Confirmation Banner Elements
+  const confirmBanner = document.getElementById("confirmBanner");
+  const confirmTokenTag = document.getElementById("confirmTokenTag");
+  const confirmSummary = document.getElementById("confirmSummary");
+  const confirmApproveBtn = document.getElementById("confirmApproveBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+
+  // Ops Drawer Elements
+  const opsToggleBtn = document.getElementById("opsToggleBtn");
+  const opsDrawer = document.getElementById("opsDrawer");
+  const opsCloseBtn = document.getElementById("opsCloseBtn");
+  const opsTabs = document.querySelectorAll(".ops-tab");
+  const skillsList = document.getElementById("skillsList");
+  const refreshSkillsBtn = document.getElementById("refreshSkillsBtn");
+  const scheduleForm = document.getElementById("scheduleForm");
+  const schedulePrompt = document.getElementById("schedulePrompt");
+  const scheduleType = document.getElementById("scheduleType");
+  const scheduleValue = document.getElementById("scheduleValue");
+  const scheduleList = document.getElementById("scheduleList");
+  const traceSearchForm = document.getElementById("traceSearchForm");
+  const traceSearchInput = document.getElementById("traceSearchInput");
+  const traceResetBtn = document.getElementById("traceResetBtn");
+  const tracesList = document.getElementById("tracesList");
+  const auditList = document.getElementById("auditList");
+  const refreshAuditBtn = document.getElementById("refreshAuditBtn");
+  const pairStatusBadge = document.getElementById("pairStatusBadge");
+  const pairCreateBtn = document.getElementById("pairCreateBtn");
+  const pairDeleteBtn = document.getElementById("pairDeleteBtn");
+  const pairTokenBox = document.getElementById("pairTokenBox");
+  const pairHeaderName = document.getElementById("pairHeaderName");
+  const pairTokenValue = document.getElementById("pairTokenValue");
+  const pairCopyBtn = document.getElementById("pairCopyBtn");
+  const noteForm = document.getElementById("noteForm");
+  const noteInput = document.getElementById("noteInput");
+  const notesList = document.getElementById("notesList");
+  const factForm = document.getElementById("factForm");
+  const factKeyInput = document.getElementById("factKeyInput");
+  const factValInput = document.getElementById("factValInput");
+  const factsList = document.getElementById("factsList");
+  const contextTextarea = document.getElementById("contextTextarea");
+  const contextRefreshBtn = document.getElementById("contextRefreshBtn");
+  const contextSaveBtn = document.getElementById("contextSaveBtn");
+
   // Tactical Sensor Elements
   const sensorToggleBtn = document.getElementById("sensorToggleBtn");
   const sensorHudPanel = document.getElementById("sensorHudPanel");
   const sensorVideo = document.getElementById("sensorVideo");
   const sensorOverlay = document.getElementById("sensorOverlay");
-  const bioStatusBadge = document.getElementById("bioStatusBadge");
   const motionStatusBadge = document.getElementById("motionStatusBadge");
   const cameraStatusBadge = document.getElementById("cameraStatusBadge");
   const scanSectorBtn = document.getElementById("scanSectorBtn");
@@ -46,6 +96,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let cameraStream = null;
   let visionLoopId = null;
   let prevFrameData = null;
+  let currentPresence = { look: "orb", state: "idle" };
+  let activeConfirmTokenId = null;
+  let activeOpsTab = "skills";
 
   // ── Auto-Resize Input ─────────────────────────────────────
   userInput.addEventListener("input", () => {
@@ -62,21 +115,192 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // ── Telemetry & Status ────────────────────────────────────
+  // ── Presence Helpers ──────────────────────────────────────
+  function applyPresenceUI(presence) {
+    if (!presence) return;
+    const look = presence.look === "humanoid" ? "humanoid" : "orb";
+    const state = presence.state || "idle";
+    currentPresence = { look, state };
+
+    if (arcReactor) {
+      arcReactor.classList.remove("look-orb", "look-humanoid", "state-idle", "state-listening", "state-thinking", "state-speaking", "state-paused");
+      arcReactor.classList.add(`look-${look}`, `state-${state}`);
+    }
+    if (presenceLookBtn) {
+      presenceLookBtn.textContent = look.toUpperCase();
+    }
+    if (presenceStateBadge) {
+      presenceStateBadge.textContent = state.toUpperCase();
+      presenceStateBadge.className = `stat-badge ${state === "listening" ? "green" : "cyan"}`;
+    }
+  }
+
+  async function updatePresence(patch) {
+    try {
+      const res = await fetch("/api/presence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        applyPresenceUI(data);
+      }
+    } catch (err) {}
+  }
+
+  if (presenceLookBtn) {
+    presenceLookBtn.addEventListener("click", () => {
+      const nextLook = currentPresence.look === "orb" ? "humanoid" : "orb";
+      updatePresence({ look: nextLook });
+    });
+  }
+  if (arcReactor) {
+    arcReactor.addEventListener("click", () => {
+      const nextLook = currentPresence.look === "orb" ? "humanoid" : "orb";
+      updatePresence({ look: nextLook });
+    });
+  }
+
+  // ── Telemetry, Health & Providers ─────────────────────────
+  async function refreshHealth() {
+    if (!healthBadge) return;
+    try {
+      const res = await fetch("/api/health");
+      if (!res.ok) throw new Error("health check failed");
+      const data = await res.json();
+      if (data.degraded_mode) {
+        healthBadge.textContent = `DEGRADED v${data.version || "0.1.0"}`;
+        healthBadge.className = "health-badge degraded";
+      } else {
+        healthBadge.textContent = `OK v${data.version || "0.1.0"}`;
+        healthBadge.className = "health-badge";
+      }
+    } catch (err) {
+      healthBadge.textContent = "OFFLINE";
+      healthBadge.className = "health-badge offline";
+    }
+  }
+
+  async function refreshProviders() {
+    if (!providerSelect) return;
+    try {
+      const res = await fetch("/api/providers");
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = data.providers || [];
+      providerSelect.innerHTML = "";
+      list.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.name;
+        opt.textContent = p.configured ? `${p.name} ✓` : `${p.name} (no key)`;
+        opt.selected = Boolean(p.active);
+        providerSelect.appendChild(opt);
+      });
+    } catch (err) {}
+  }
+
+  if (providerSelect) {
+    providerSelect.addEventListener("change", async () => {
+      const selected = providerSelect.value;
+      try {
+        const res = await fetch("/api/providers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: selected }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          appendMessage("assistant", `⚠ Provider switch failed: ${data.error || res.status}`);
+          return;
+        }
+        statusModel.textContent = data.active_model || data.model || "--";
+        refreshHealth();
+      } catch (err) {
+        appendMessage("assistant", `⚠ Provider switch failed: ${err.message}`);
+      }
+    });
+  }
+
+  async function refreshPendingConfirmations(explicitList = null) {
+    let pending = explicitList;
+    if (pending === null) {
+      try {
+        const res = await fetch("/api/confirm");
+        if (res.ok) {
+          const data = await res.json();
+          pending = data.pending || [];
+        }
+      } catch (err) {
+        pending = [];
+      }
+    }
+    if (!confirmBanner) return;
+    if (!pending || pending.length === 0) {
+      activeConfirmTokenId = null;
+      confirmBanner.classList.add("hidden");
+      return;
+    }
+    const first = pending[0];
+    activeConfirmTokenId = first.token_id;
+    const extra = pending.length > 1 ? ` (+${pending.length - 1} queued)` : "";
+    confirmTokenTag.textContent = `CONFIRMATION REQUIRED [${first.token_id}]${extra}`;
+    confirmSummary.textContent = `${first.tool_name}: ${first.summary}`;
+    confirmBanner.classList.remove("hidden");
+  }
+
+  async function sendConfirmationDecision(decision) {
+    if (!activeConfirmTokenId) return;
+    try {
+      const res = await fetch("/api/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision, token_id: activeConfirmTokenId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        appendMessage("command", data.output || `Action ${decision} processed.`);
+      } else {
+        appendMessage("command", `⚠ ${data.error || "Confirmation failed"}`);
+      }
+    } catch (err) {
+      appendMessage("command", `⚠ Confirmation error: ${err.message}`);
+    } finally {
+      await refreshPendingConfirmations();
+      refreshStatus();
+    }
+  }
+
+  if (confirmApproveBtn) {
+    confirmApproveBtn.addEventListener("click", () => sendConfirmationDecision("yes"));
+  }
+  if (confirmCancelBtn) {
+    confirmCancelBtn.addEventListener("click", () => sendConfirmationDecision("no"));
+  }
+
   async function refreshStatus() {
     try {
       const res = await fetch("/api/status");
       if (!res.ok) throw new Error("Status unreachable");
       const data = await res.json();
-      
-      statusCore.textContent = data.ollama_connected ? "ONLINE" : "STANDBY";
+
+      statusCore.textContent = data.ollama_connected
+        ? "ONLINE"
+        : (data.degraded_mode ? "FALLBACK" : "STANDBY");
       statusCore.style.color = data.ollama_connected ? "var(--cyan-primary)" : "#ffb86c";
       statusModel.textContent = data.model || "--";
       statusMemory.textContent = `${data.memory_turns} TURNS`;
       statusFacts.textContent = `${data.facts_count} STORED`;
-      
+
       if (data.user_title) userTitle = data.user_title;
       if (data.model) activeModel = data.model;
+      if (data.presence) applyPresenceUI(data.presence);
+
+      if (typeof data.pending_confirmations === "number" && data.pending_confirmations > 0) {
+        refreshPendingConfirmations();
+      } else if (confirmBanner && !confirmBanner.classList.contains("hidden")) {
+        refreshPendingConfirmations([]);
+      }
     } catch (err) {
       statusCore.textContent = "OFFLINE";
       statusCore.style.color = "#ff6b6b";
@@ -85,7 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function logSensor(msg) {
     if (!sensorLog) return;
-    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     const p = document.createElement("div");
     p.textContent = `[${time}] ${msg}`;
     sensorLog.prepend(p);
@@ -93,8 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Initial greeting
   function renderInitialGreeting() {
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const greetingText = `Good ${getTimeOfDay()}, ${userTitle}. Telemetry systems online. Optical sensor matrix, autonomous tool resolution, and code diagnostics stand ready. How may I assist you?`;
+    const greetingText = `Good ${getTimeOfDay()}, ${userTitle}. Telemetry systems online. Optical sensor matrix, autonomous tool resolution, and operations matrix stand ready. How may I assist you?`;
     appendMessage("assistant", greetingText);
     if (voiceEnabled) speakText(greetingText);
   }
@@ -106,21 +329,382 @@ document.addEventListener("DOMContentLoaded", () => {
     return "evening";
   }
 
+  // ── Ops Matrix Drawer ─────────────────────────────────────
+  function switchOpsTab(tabName) {
+    activeOpsTab = tabName;
+    opsTabs.forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+    });
+    document.querySelectorAll(".ops-panel").forEach((panel) => {
+      panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`);
+    });
+    loadActiveOpsTab();
+  }
+
+  function loadActiveOpsTab() {
+    if (activeOpsTab === "skills") loadSkills();
+    else if (activeOpsTab === "schedule") loadSchedule();
+    else if (activeOpsTab === "traces") loadTraces(traceSearchInput ? traceSearchInput.value.trim() : "");
+    else if (activeOpsTab === "audit") loadAudit();
+    else if (activeOpsTab === "pair") loadPairStatus();
+    else if (activeOpsTab === "dossier") loadDossier();
+  }
+
+  if (opsToggleBtn && opsDrawer) {
+    opsToggleBtn.addEventListener("click", () => {
+      const isHidden = opsDrawer.classList.toggle("hidden");
+      opsToggleBtn.classList.toggle("active-pulse", !isHidden);
+      if (!isHidden) loadActiveOpsTab();
+    });
+  }
+  if (opsCloseBtn && opsDrawer) {
+    opsCloseBtn.addEventListener("click", () => {
+      opsDrawer.classList.add("hidden");
+      if (opsToggleBtn) opsToggleBtn.classList.remove("active-pulse");
+    });
+  }
+  opsTabs.forEach((tab) => {
+    tab.addEventListener("click", () => switchOpsTab(tab.getAttribute("data-tab")));
+  });
+
+  async function loadSkills() {
+    if (!skillsList) return;
+    try {
+      const res = await fetch("/api/skills");
+      const data = await res.json();
+      const skills = data.skills || [];
+      if (!skills.length) {
+        skillsList.innerHTML = `<div class="ops-desc">No skills discovered.</div>`;
+        return;
+      }
+      skillsList.innerHTML = "";
+      skills.forEach((sk) => {
+        const row = document.createElement("div");
+        row.className = "ops-item";
+        const main = document.createElement("div");
+        main.className = "ops-item-main";
+        const title = document.createElement("span");
+        title.className = "ops-item-title";
+        title.textContent = `${sk.name} (v${sk.version || "1.0"})`;
+        const meta = document.createElement("span");
+        meta.className = "ops-item-meta";
+        meta.textContent = sk.description || "No description";
+        main.appendChild(title);
+        main.appendChild(meta);
+        const btn = document.createElement("button");
+        btn.className = "hud-btn-mini";
+        btn.textContent = "USE";
+        btn.addEventListener("click", () => {
+          userInput.value = `/skill run ${sk.name} `;
+          userInput.focus();
+        });
+        row.appendChild(main);
+        row.appendChild(btn);
+        skillsList.appendChild(row);
+      });
+    } catch (err) {
+      skillsList.innerHTML = `<div class="ops-desc">Failed to load skills.</div>`;
+    }
+  }
+  if (refreshSkillsBtn) refreshSkillsBtn.addEventListener("click", loadSkills);
+
+  async function loadSchedule() {
+    if (!scheduleList) return;
+    try {
+      const res = await fetch("/api/schedule");
+      const data = await res.json();
+      const tasks = data.tasks || [];
+      if (!tasks.length) {
+        scheduleList.innerHTML = `<div class="ops-desc">No scheduled tasks configured.</div>`;
+        return;
+      }
+      scheduleList.innerHTML = "";
+      tasks.forEach((t) => {
+        const row = document.createElement("div");
+        row.className = "ops-item";
+        const main = document.createElement("div");
+        main.className = "ops-item-main";
+        const title = document.createElement("span");
+        title.className = "ops-item-title";
+        title.textContent = `[${t.id}] ${t.prompt}`;
+        const meta = document.createElement("span");
+        meta.className = "ops-item-meta";
+        meta.textContent = `${t.schedule_type}: ${t.schedule_value} | status=${t.status} | next=${t.next_run || "--"}`;
+        main.appendChild(title);
+        main.appendChild(meta);
+        const delBtn = document.createElement("button");
+        delBtn.className = "hud-btn-mini danger";
+        delBtn.textContent = "DELETE";
+        delBtn.addEventListener("click", async () => {
+          await fetch(`/api/schedule/${encodeURIComponent(t.id)}`, { method: "DELETE" });
+          loadSchedule();
+        });
+        row.appendChild(main);
+        row.appendChild(delBtn);
+        scheduleList.appendChild(row);
+      });
+    } catch (err) {
+      scheduleList.innerHTML = `<div class="ops-desc">Failed to load schedule.</div>`;
+    }
+  }
+
+  if (scheduleForm) {
+    scheduleForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prompt = schedulePrompt.value.trim();
+      const stype = scheduleType.value;
+      const svalue = scheduleValue.value.trim();
+      if (!prompt || !svalue) return;
+      const res = await fetch("/api/schedule", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, schedule_type: stype, schedule_value: svalue }),
+      });
+      if (res.ok) {
+        schedulePrompt.value = "";
+        scheduleValue.value = "";
+        loadSchedule();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || "Failed to create schedule");
+      }
+    });
+  }
+
+  async function loadTraces(query = "") {
+    if (!tracesList) return;
+    try {
+      const qs = query ? `?q=${encodeURIComponent(query)}` : "";
+      const res = await fetch(`/api/traces${qs}`);
+      const data = await res.json();
+      const traces = data.traces || [];
+      if (!traces.length) {
+        tracesList.innerHTML = `<div class="ops-desc">No matching traces recorded.</div>`;
+        return;
+      }
+      tracesList.innerHTML = "";
+      traces.forEach((tr) => {
+        const row = document.createElement("div");
+        row.className = "ops-item";
+        const main = document.createElement("div");
+        main.className = "ops-item-main";
+        const title = document.createElement("span");
+        title.className = "ops-item-title";
+        title.textContent = `${tr.query || "(empty)"} [${tr.outcome || "ok"}]`;
+        const meta = document.createElement("span");
+        meta.className = "ops-item-meta";
+        const preview = (tr.result || "").slice(0, 140);
+        meta.textContent = `${tr.engine || "jarvis"} (${tr.model || "--"}): ${preview}`;
+        main.appendChild(title);
+        main.appendChild(meta);
+        row.appendChild(main);
+        tracesList.appendChild(row);
+      });
+    } catch (err) {
+      tracesList.innerHTML = `<div class="ops-desc">Failed to load traces.</div>`;
+    }
+  }
+
+  if (traceSearchForm) {
+    traceSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      loadTraces(traceSearchInput.value.trim());
+    });
+  }
+  if (traceResetBtn) {
+    traceResetBtn.addEventListener("click", () => {
+      if (traceSearchInput) traceSearchInput.value = "";
+      loadTraces("");
+    });
+  }
+
+  async function loadAudit() {
+    if (!auditList) return;
+    try {
+      const res = await fetch("/api/audit?limit=40");
+      const data = await res.json();
+      const entries = data.entries || [];
+      if (!entries.length) {
+        auditList.innerHTML = `<div class="ops-desc">No audit entries logged yet.</div>`;
+        return;
+      }
+      auditList.innerHTML = "";
+      entries.forEach((e) => {
+        const row = document.createElement("div");
+        row.className = "ops-item";
+        const main = document.createElement("div");
+        main.className = "ops-item-main";
+        const title = document.createElement("span");
+        title.className = "ops-item-title";
+        title.textContent = `[${e.channel}] /${e.tool} ${e.args || ""}`;
+        const meta = document.createElement("span");
+        meta.className = "ops-item-meta";
+        meta.textContent = `${e.ts || ""} → ${(e.result || "").slice(0, 140)}`;
+        main.appendChild(title);
+        main.appendChild(meta);
+        row.appendChild(main);
+        auditList.appendChild(row);
+      });
+    } catch (err) {
+      auditList.innerHTML = `<div class="ops-desc">Failed to load audit log.</div>`;
+    }
+  }
+  if (refreshAuditBtn) refreshAuditBtn.addEventListener("click", loadAudit);
+
+  async function loadPairStatus() {
+    if (!pairStatusBadge) return;
+    try {
+      const res = await fetch("/api/pair");
+      const data = await res.json();
+      if (!res.ok) {
+        pairStatusBadge.textContent = data.error || "RESTRICTED";
+        pairStatusBadge.className = "stat-badge";
+        return;
+      }
+      pairStatusBadge.textContent = data.paired ? "PAIRED" : "NOT PAIRED";
+      pairStatusBadge.className = `stat-badge ${data.paired ? "green" : ""}`;
+      if (!data.paired && pairTokenBox) pairTokenBox.classList.add("hidden");
+    } catch (err) {
+      pairStatusBadge.textContent = "UNAVAILABLE";
+    }
+  }
+
+  if (pairCreateBtn) {
+    pairCreateBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/pair", { method: "POST" });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        pairHeaderName.textContent = data.header || "X-Jarvis-Phone";
+        pairTokenValue.textContent = data.token;
+        pairTokenBox.classList.remove("hidden");
+        loadPairStatus();
+      } else {
+        alert(data.error || "Pairing is restricted to localhost");
+      }
+    });
+  }
+
+  if (pairDeleteBtn) {
+    pairDeleteBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/pair", { method: "DELETE" });
+      if (res.ok) {
+        pairTokenBox.classList.add("hidden");
+        pairTokenValue.textContent = "--";
+        loadPairStatus();
+      }
+    });
+  }
+
+  if (pairCopyBtn) {
+    pairCopyBtn.addEventListener("click", () => {
+      if (navigator.clipboard && pairTokenValue.textContent) {
+        navigator.clipboard.writeText(pairTokenValue.textContent).catch(() => {});
+      }
+    });
+  }
+
+  async function loadDossier() {
+    try {
+      const [notesRes, factsRes, ctxRes] = await Promise.all([
+        fetch("/api/notes"),
+        fetch("/api/facts"),
+        fetch("/api/context"),
+      ]);
+      if (notesRes.ok && notesList) {
+        const nd = await notesRes.json();
+        notesList.innerHTML = "";
+        (nd.notes || []).slice(-10).reverse().forEach((n) => {
+          const item = document.createElement("div");
+          item.className = "ops-item";
+          item.textContent = `[#${n.id}] ${n.content}`;
+          notesList.appendChild(item);
+        });
+      }
+      if (factsRes.ok && factsList) {
+        const fd = await factsRes.json();
+        factsList.innerHTML = "";
+        Object.entries(fd.facts || {}).forEach(([k, v]) => {
+          const item = document.createElement("div");
+          item.className = "ops-item";
+          item.textContent = `${k}: ${v}`;
+          factsList.appendChild(item);
+        });
+      }
+      if (ctxRes.ok && contextTextarea) {
+        const cd = await ctxRes.json();
+        contextTextarea.value = cd.context || "";
+      }
+    } catch (err) {}
+  }
+
+  if (noteForm) {
+    noteForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const content = noteInput.value.trim();
+      if (!content) return;
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content }),
+      });
+      if (res.ok) {
+        noteInput.value = "";
+        loadDossier();
+      }
+    });
+  }
+
+  if (factForm) {
+    factForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const key = factKeyInput.value.trim();
+      const value = factValInput.value.trim();
+      if (!key || !value) return;
+      const res = await fetch("/api/facts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key, value }),
+      });
+      if (res.ok) {
+        factKeyInput.value = "";
+        factValInput.value = "";
+        loadDossier();
+        refreshStatus();
+      }
+    });
+  }
+
+  if (contextRefreshBtn) contextRefreshBtn.addEventListener("click", loadDossier);
+  if (contextSaveBtn && contextTextarea) {
+    contextSaveBtn.addEventListener("click", async () => {
+      const entry = contextTextarea.value.trim();
+      if (!entry) return;
+      await fetch("/api/context", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entry, replace: true }),
+      });
+      loadDossier();
+    });
+  }
+
   // ── Voice Output (SpeechSynthesis) ────────────────────────
   function speakText(text) {
     if (!voiceEnabled || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
-    
+
     const clean = text.replace(/[*_#`]/g, "").replace(/\[.*?\]/g, "");
     const utterance = new SpeechSynthesisUtterance(clean);
-    
+
     const voices = window.speechSynthesis.getVoices();
-    const britishVoice = voices.find(v => v.lang.includes("en-GB") || v.name.includes("Daniel") || v.name.includes("Oliver"));
+    const britishVoice = voices.find((v) => v.lang.includes("en-GB") || v.name.includes("Daniel") || v.name.includes("Oliver"));
     if (britishVoice) {
       utterance.voice = britishVoice;
     }
     utterance.rate = 1.0;
     utterance.pitch = 0.95;
+    utterance.onstart = () => updatePresence({ state: "speaking" });
+    utterance.onend = () => updatePresence({ state: isListening ? "listening" : "idle" });
     window.speechSynthesis.speak(utterance);
   }
 
@@ -148,6 +732,7 @@ document.addEventListener("DOMContentLoaded", () => {
       isListening = true;
       if (micBtn) micBtn.classList.add("recording");
       userInput.placeholder = "Listening to vocal directive...";
+      updatePresence({ state: "listening" });
     };
 
     recognition.onresult = (event) => {
@@ -163,7 +748,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (finalTranscript.trim()) {
         let clean = finalTranscript.trim();
-        // Wake word detection
         if (clean.toLowerCase().startsWith("jarvis") || clean.toLowerCase().startsWith("hey jarvis")) {
           clean = clean.replace(/^(?:hey\s+)?jarvis[,;]?\s*/i, "");
         }
@@ -184,7 +768,7 @@ document.addEventListener("DOMContentLoaded", () => {
     recognition.onend = () => {
       if (handsFreeActive) {
         try {
-          recognition.start(); // Auto-restart in hands-free mode
+          recognition.start();
         } catch (e) {}
       } else {
         stopListening();
@@ -196,6 +780,7 @@ document.addEventListener("DOMContentLoaded", () => {
     isListening = false;
     if (micBtn) micBtn.classList.remove("recording");
     userInput.placeholder = "Address J.A.R.V.I.S. naturally or execute /command...";
+    updatePresence({ state: "idle" });
   }
 
   if (micBtn) {
@@ -222,7 +807,7 @@ document.addEventListener("DOMContentLoaded", () => {
       handsFreeActive = !handsFreeActive;
       handsFreeLabel.textContent = handsFreeActive ? "HANDS-FREE ON" : "HANDS-FREE OFF";
       handsFreeBtn.classList.toggle("active-pulse", handsFreeActive);
-      
+
       if (handsFreeActive) {
         try { recognition.start(); } catch (e) {}
         logSensor("Vocal Subsystem: Hands-Free Continuous Listening Mode Engaged.");
@@ -272,7 +857,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function stopCameraVision() {
     if (visionLoopId) cancelAnimationFrame(visionLoopId);
     if (cameraStream) {
-      cameraStream.getTracks().forEach(t => t.stop());
+      cameraStream.getTracks().forEach((t) => t.stop());
       cameraStream = null;
     }
     const ctx = sensorOverlay.getContext("2d");
@@ -280,14 +865,12 @@ document.addEventListener("DOMContentLoaded", () => {
     logSensor("Optical Hardware: Visual feed suspended.");
   }
 
-  // Real-time Canvas Motion Tracking & Facial Reticle Loop
   let reticleAngle = 0;
   function startVisionTrackingLoop() {
     const ctx = sensorOverlay.getContext("2d");
     const width = sensorOverlay.width;
     const height = sensorOverlay.height;
 
-    // Small processing canvas for microsecond optical difference
     const procCanvas = document.createElement("canvas");
     procCanvas.width = 160;
     procCanvas.height = 120;
@@ -297,11 +880,11 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.clearRect(0, 0, width, height);
       reticleAngle += 0.03;
 
-      // Draw Motion Differencing
       procCtx.drawImage(sensorVideo, 0, 0, 160, 120);
       const currentData = procCtx.getImageData(0, 0, 160, 120);
       let motionPixels = 0;
-      let sumX = 0, sumY = 0;
+      let sumX = 0;
+      let sumY = 0;
 
       if (prevFrameData) {
         const cur = currentData.data;
@@ -312,7 +895,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (Math.abs(lumCur - lumPrev) > 30) {
             motionPixels++;
             const pixelIndex = i / 4;
-            sumX += (pixelIndex % 160);
+            sumX += pixelIndex % 160;
             sumY += Math.floor(pixelIndex / 160);
           }
         }
@@ -327,7 +910,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const normX = (sumX / motionPixels) / 160 * width;
         const normY = (sumY / motionPixels) / 160 * height;
 
-        // Draw HUD Motion Tracking Brackets
         ctx.strokeStyle = "rgba(0, 247, 255, 0.85)";
         ctx.lineWidth = 2;
         const bSize = 80;
@@ -340,15 +922,12 @@ document.addEventListener("DOMContentLoaded", () => {
         motionStatusBadge.className = "stat-badge green";
       }
 
-      // Draw Stark Biometric Facial Reticle (Center Tracking)
       const faceX = width / 2;
       const faceY = height / 2 - 20;
       const radius = 65;
 
       ctx.save();
       ctx.translate(faceX, faceY);
-
-      // Rotating Outer Ring
       ctx.rotate(reticleAngle);
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, Math.PI * 1.5);
@@ -356,17 +935,14 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Counter-rotating Inner Ring
       ctx.rotate(-reticleAngle * 2);
       ctx.beginPath();
       ctx.arc(0, 0, radius - 15, Math.PI * 0.5, Math.PI * 1.8);
       ctx.strokeStyle = "rgba(24, 119, 242, 0.8)";
       ctx.lineWidth = 1;
       ctx.stroke();
-
       ctx.restore();
 
-      // Biometric Tagging
       ctx.fillStyle = "rgba(0, 247, 255, 0.95)";
       ctx.font = "11px Orbitron, sans-serif";
       ctx.fillText("BIOMETRIC LOCK: TYLER CELOTTA", faceX - 95, faceY + radius + 22);
@@ -380,12 +956,10 @@ document.addEventListener("DOMContentLoaded", () => {
     visionLoopId = requestAnimationFrame(renderFrame);
   }
 
-  // Sector Object Scan Button
   scanSectorBtn.addEventListener("click", async () => {
     logSensor("Directing Sector Scan to neural vision model...");
     scanSectorBtn.disabled = true;
 
-    // Grab frame from video
     const canvas = document.createElement("canvas");
     canvas.width = 640;
     canvas.height = 480;
@@ -400,7 +974,8 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({ image: b64, prompt: "List prominent objects in workspace." }),
       });
       const data = await res.json();
-      logSensor(`Objects Cataloged: ${data.objects.map(o => o.label).join(", ")}`);
+      if (!res.ok) throw new Error(data.error || "Scan failed");
+      logSensor(`Objects Cataloged: ${(data.objects || []).map((o) => o.label).join(", ")}`);
       appendMessage("assistant", `Sector scan verified, ${userTitle}. Telemetry:\n\n${data.analysis}`);
       if (voiceEnabled) speakText("Sector scan verified. Objects cataloged and synchronized.");
     } catch (err) {
@@ -410,7 +985,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Enroll Biometric Button
   enrollBioBtn.addEventListener("click", async () => {
     logSensor("Capturing biometric portrait for Tyler Celotta...");
     const canvas = document.createElement("canvas");
@@ -427,6 +1001,7 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({ image: b64 }),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Enroll failed");
       logSensor(`Biometric profile updated: Ref ${data.enrolled_id}. Total vectors: ${data.total_references}`);
       alert(`Biometric portrait enrolled successfully for Tyler Celotta (Total references: ${data.total_references}).`);
     } catch (err) {
@@ -434,7 +1009,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Display Screen Scan Button
   screenScanBtn.addEventListener("click", async () => {
     logSensor("Analyzing macOS display screen...");
     try {
@@ -444,6 +1018,7 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({ prompt: "Analyze display screen content and highlight notable code or errors." }),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Screen scan failed");
       appendMessage("assistant", `Display analysis ready, ${userTitle}:\n\n${data.analysis}`);
       if (voiceEnabled) speakText("Display analysis complete.");
     } catch (err) {
@@ -489,6 +1064,7 @@ document.addEventListener("DOMContentLoaded", () => {
     userInput.style.height = "auto";
     sendBtn.disabled = true;
     typingIndicator.classList.remove("hidden");
+    updatePresence({ state: "thinking" });
 
     appendMessage("user", text);
     scrollToBottom();
@@ -509,7 +1085,8 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       if (!response.ok) {
-        throw new Error(`Server returned status ${response.status}`);
+        const errBody = await response.json().catch(() => ({}));
+        throw new Error(errBody.error || `Server returned status ${response.status}`);
       }
 
       const reader = response.body.getReader();
@@ -536,6 +1113,9 @@ document.addEventListener("DOMContentLoaded", () => {
               if (data.error) {
                 bodyElem.textContent = `⚠ ${data.error}`;
               }
+              if (Array.isArray(data.pending_confirmations)) {
+                await refreshPendingConfirmations(data.pending_confirmations);
+              }
             } catch (jsonErr) {}
           }
         }
@@ -543,9 +1123,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (voiceEnabled && fullResponse) {
         speakText(fullResponse);
+      } else {
+        updatePresence({ state: isListening ? "listening" : "idle" });
       }
     } catch (err) {
       bodyElem.textContent = `⚠ Communication failure: ${err.message}`;
+      updatePresence({ state: "idle" });
     } finally {
       isProcessing = false;
       sendBtn.disabled = false;
@@ -570,7 +1153,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const timestamp = document.createElement("span");
     timestamp.className = "timestamp";
-    timestamp.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    timestamp.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
     header.appendChild(sender);
     header.appendChild(timestamp);
@@ -597,7 +1180,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ── Boot Sequence ─────────────────────────────────────────
-  refreshStatus().then(() => {
+  Promise.all([refreshStatus(), refreshHealth(), refreshProviders(), refreshPendingConfirmations()]).then(() => {
     renderInitialGreeting();
   });
 });

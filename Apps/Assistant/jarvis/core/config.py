@@ -1,13 +1,18 @@
 """
 Configuration loader for J.A.R.V.I.S.
-Loads settings from YAML and provides typed access.
+Loads settings from YAML and provides typed access while honoring
+env-aware Jarvis home isolation (JARVIS_HOME / OPENJARVIS_HOME / XDG_DATA_HOME).
 """
 
+from __future__ import annotations
+
 import os
-import yaml
 from pathlib import Path
 from typing import Any
 
+import yaml
+
+from .paths import get_config_dir, get_config_path
 
 # Default config path relative to the jarvis package
 _PACKAGE_DIR = Path(__file__).resolve().parent.parent
@@ -21,10 +26,11 @@ class Config:
     def __init__(self, config_path: str | Path | None = None):
         self._data: dict[str, Any] = {}
         self._load_defaults()
+        user_cfg = get_config_path()
         if config_path:
             self._merge(self._read_yaml(Path(config_path)))
-        elif _USER_CONFIG.exists():
-            self._merge(self._read_yaml(_USER_CONFIG))
+        elif user_cfg.exists():
+            self._merge(self._read_yaml(user_cfg))
 
     # --- public accessors ---
 
@@ -80,8 +86,21 @@ class Config:
         return self.get("persona.system_prompt", "You are a helpful AI assistant.")
 
     @property
+    def bundled_context_file(self) -> Path:
+        return _PACKAGE_DIR / "config" / "context.md"
+
+    @property
+    def user_context_file(self) -> Path:
+        return get_config_dir() / "context.md"
+
+    @property
     def context_file(self) -> Path:
         raw = self.get("context.file", "config/context.md")
+        if raw == "config/context.md":
+            user_ctx = self.user_context_file
+            if user_ctx.exists():
+                return user_ctx
+            return self.bundled_context_file
         path = Path(os.path.expanduser(raw))
         if not path.is_absolute():
             path = _PACKAGE_DIR / path
@@ -90,6 +109,8 @@ class Config:
     @property
     def memory_dir(self) -> Path:
         raw = self.get("memory.directory", "~/.jarvis/memory")
+        if not raw or raw == "~/.jarvis/memory":
+            return get_config_dir() / "memory"
         return Path(os.path.expanduser(raw))
 
     @property
@@ -144,6 +165,65 @@ class Config:
     def voicebox_instructions(self) -> str:
         return str(self.get("voice.voicebox_instructions", ""))
 
+    # --- provider / security / agent / skills / scheduler ---
+
+    @property
+    def active_provider(self) -> str:
+        return str(self.get("provider.active", "ollama"))
+
+    @property
+    def provider_fallback(self) -> str:
+        return str(self.get("provider.fallback", "ollama"))
+
+    @property
+    def cloud_keys_file(self) -> Path:
+        raw = str(self.get("provider.keys_file", "cloud-keys.env"))
+        path = Path(os.path.expanduser(raw))
+        if not path.is_absolute():
+            path = get_config_dir() / path
+        return path
+
+    @property
+    def omniroute_url(self) -> str:
+        return str(self.get("provider.omniroute_url", "http://127.0.0.1:20128"))
+
+    @property
+    def omniroute_model(self) -> str:
+        return str(self.get("provider.omniroute_model", "ultron-free"))
+
+    @property
+    def security_settings(self) -> dict[str, Any]:
+        return dict(self.get("security", {}) or {})
+
+    @property
+    def agent_enabled(self) -> bool:
+        return bool(self.get("agent.enabled", False))
+
+    @property
+    def agent_max_steps(self) -> int:
+        return int(self.get("agent.max_steps", 8))
+
+    @property
+    def skills_directories(self) -> list[Path]:
+        raw_list = self.get("skills.directories", ["skills/builtin", "~/.jarvis/skills"])
+        dirs: list[Path] = []
+        for entry in raw_list or []:
+            s = str(entry)
+            if s.startswith("~/.jarvis/"):
+                dirs.append(get_config_dir() / s[len("~/.jarvis/"):])
+            elif s == "~/.jarvis":
+                dirs.append(get_config_dir())
+            else:
+                p = Path(os.path.expanduser(s))
+                if not p.is_absolute():
+                    p = _PACKAGE_DIR / p
+                dirs.append(p)
+        return dirs
+
+    @property
+    def scheduler_poll_interval(self) -> int:
+        return int(self.get("scheduler.poll_interval_seconds", 30))
+
     # --- internals ---
 
     def _load_defaults(self):
@@ -152,7 +232,7 @@ class Config:
 
     @staticmethod
     def _read_yaml(path: Path) -> dict:
-        with open(path, "r") as f:
+        with open(path, "r", encoding="utf-8") as f:
             return yaml.safe_load(f) or {}
 
     def _merge(self, overrides: dict, base: dict | None = None):

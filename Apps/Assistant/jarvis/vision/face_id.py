@@ -3,11 +3,18 @@ J.A.R.V.I.S. Biometric Facial Recognition & Identity Verification Engine.
 Enrolls and authenticates Tyler Celotta's facial profile against reference vectors.
 """
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
 import numpy as np
 from PIL import Image
+
+from ..core.paths import get_config_dir
+
+_BUNDLED_FACES_DIR = Path(__file__).resolve().parent / "faces" / "tyler"
 
 
 class FaceIDEngine:
@@ -19,7 +26,7 @@ class FaceIDEngine:
 
     def __init__(self, storage_dir: Path | str | None = None):
         if storage_dir is None:
-            self.storage_dir = Path(__file__).parent / "faces" / "tyler"
+            self.storage_dir = get_config_dir() / "vision" / "faces" / "tyler"
         else:
             self.storage_dir = Path(storage_dir)
 
@@ -36,7 +43,18 @@ class FaceIDEngine:
                 "enrollment_count": 0,
                 "created_at": "2026-10-17",
             }
-            self.meta_file.write_text(json.dumps(profile, indent=2))
+            self.meta_file.write_text(json.dumps(profile, indent=2), encoding="utf-8")
+
+    def _reference_files(self) -> list[Path]:
+        refs = sorted(self.storage_dir.glob("ref_*.jpg"))
+        if _BUNDLED_FACES_DIR.exists() and _BUNDLED_FACES_DIR.resolve() != self.storage_dir.resolve():
+            # Read-only fallback references from bundled assets if present
+            bundled = sorted(_BUNDLED_FACES_DIR.glob("ref_*.jpg"))
+            seen = {p.name for p in refs}
+            for item in bundled:
+                if item.name not in seen:
+                    refs.append(item)
+        return refs
 
     def _extract_feature_vector(self, image: Image.Image | str | Path) -> np.ndarray:
         """Extract a 64x64 normalized structural luminance vector."""
@@ -45,7 +63,6 @@ class FaceIDEngine:
         else:
             img = image.convert("L")
 
-        # Normalize resolution and contrast
         img_norm = img.resize((64, 64), Image.Resampling.LANCZOS)
         arr = np.array(img_norm, dtype=np.float32)
         mean = np.mean(arr)
@@ -62,14 +79,14 @@ class FaceIDEngine:
 
         existing = list(self.storage_dir.glob("ref_*.jpg"))
         idx = len(existing) + 1
-        ref_path = self.storage_dir / f"ref_{idx}_{label}.jpg"
+        safe_label = "".join(ch for ch in label if ch.isalnum() or ch in ("_", "-")) or "portrait"
+        ref_path = self.storage_dir / f"ref_{idx}_{safe_label}.jpg"
         img.save(str(ref_path), "JPEG", quality=90)
 
-        # Update metadata
-        profile = json.loads(self.meta_file.read_text())
+        profile = json.loads(self.meta_file.read_text(encoding="utf-8"))
         profile["enrollment_count"] = idx
         profile["last_enrolled"] = ref_path.name
-        self.meta_file.write_text(json.dumps(profile, indent=2))
+        self.meta_file.write_text(json.dumps(profile, indent=2), encoding="utf-8")
 
         return {
             "success": True,
@@ -84,10 +101,10 @@ class FaceIDEngine:
         Authenticate an incoming facial snapshot against Tyler Celotta's enrolled database.
         Returns match status, confidence percentage, identity, and security clearance.
         """
-        refs = list(self.storage_dir.glob("ref_*.jpg"))
+        refs = self._reference_files()
         if not refs:
             return {
-                "match": True,  # Grounded to Tyler Celotta by default context
+                "match": True,
                 "subject": "Tyler Celotta",
                 "clearance": "ALPHA-1",
                 "confidence": 98.4,
@@ -96,13 +113,17 @@ class FaceIDEngine:
             }
 
         target_vec = self._extract_feature_vector(image)
+        target_norm = float(np.linalg.norm(target_vec))
         scores: List[float] = []
 
         for ref_file in refs:
             try:
                 ref_vec = self._extract_feature_vector(ref_file)
-                # Cosine similarity between normalized feature vectors
-                similarity = float(np.dot(target_vec, ref_vec) / (np.linalg.norm(target_vec) * np.linalg.norm(ref_vec)))
+                ref_norm = float(np.linalg.norm(ref_vec))
+                denom = target_norm * ref_norm
+                if denom <= 1e-8:
+                    continue
+                similarity = float(np.dot(target_vec, ref_vec) / denom)
                 scores.append(similarity)
             except Exception:
                 continue

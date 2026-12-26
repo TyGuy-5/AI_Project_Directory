@@ -16,4 +16,6 @@ DerivedData/
 Apps/Sensor_app/.DerivedData/
 xcuserdata/
 *.xcuserstate
+__pycache__/
+*.py[cod]
 

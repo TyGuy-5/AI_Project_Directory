@@ -77,6 +77,10 @@
 		C1B2C3D40010000000000020 /* VideoScopesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000020 /* VideoScopesPlugin.swift */; };
 		C1B2C3D40010000000000021 /* VisionOCRBarcodePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000021 /* VisionOCRBarcodePlugin.swift */; };
 		C1B2C3D40010000000000022 /* WaterfallSpectrogramPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2C3D40020000000000022 /* WaterfallSpectrogramPlugin.swift */; };
+		D1B2C3D40001000000000001 /* SafetyGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B2C3D40002000000000001 /* SafetyGuard.swift */; };
+		D1B2C3D40001000000000002 /* CompanionLinkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B2C3D40002000000000002 /* CompanionLinkService.swift */; };
+		D1B2C3D40001000000000003 /* RoutineScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B2C3D40002000000000003 /* RoutineScheduler.swift */; };
+		D1B2C3D40001000000000004 /* SkillCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B2C3D40002000000000004 /* SkillCatalog.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -150,6 +154,10 @@
 		C1B2C3D40020000000000020 /* VideoScopesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoScopesPlugin.swift; sourceTree = "<group>"; };
 		C1B2C3D40020000000000021 /* VisionOCRBarcodePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionOCRBarcodePlugin.swift; sourceTree = "<group>"; };
 		C1B2C3D40020000000000022 /* WaterfallSpectrogramPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterfallSpectrogramPlugin.swift; sourceTree = "<group>"; };
+		D1B2C3D40002000000000001 /* SafetyGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyGuard.swift; sourceTree = "<group>"; };
+		D1B2C3D40002000000000002 /* CompanionLinkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionLinkService.swift; sourceTree = "<group>"; };
+		D1B2C3D40002000000000003 /* RoutineScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineScheduler.swift; sourceTree = "<group>"; };
+		D1B2C3D40002000000000004 /* SkillCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillCatalog.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -179,6 +187,10 @@
 				00FA02D6461B7BBD5FFD1A6B /* Models.swift */,
 				BFCDC777CEC2EC3C4C175846 /* ContextStore.swift */,
 				8DFAF3547B5CEB51E06FC583 /* MemoryStore.swift */,
+				D1B2C3D40002000000000001 /* SafetyGuard.swift */,
+				D1B2C3D40002000000000002 /* CompanionLinkService.swift */,
+				D1B2C3D40002000000000003 /* RoutineScheduler.swift */,
+				D1B2C3D40002000000000004 /* SkillCatalog.swift */,
 				4975D23180647C61B98577CC /* DirectiveDispatcher.swift */,
 				F54ADE62170554A1C6EE0ACA /* OfflineBrain.swift */,
 				B1B2C3D40000000000000202 /* LocalLLMService.swift */,
@@ -472,6 +484,10 @@
 				C1B2C3D40010000000000020 /* VideoScopesPlugin.swift in Sources */,
 				C1B2C3D40010000000000021 /* VisionOCRBarcodePlugin.swift in Sources */,
 				C1B2C3D40010000000000022 /* WaterfallSpectrogramPlugin.swift in Sources */,
+				D1B2C3D40001000000000001 /* SafetyGuard.swift in Sources */,
+				D1B2C3D40001000000000002 /* CompanionLinkService.swift in Sources */,
+				D1B2C3D40001000000000003 /* RoutineScheduler.swift in Sources */,
+				D1B2C3D40001000000000004 /* SkillCatalog.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

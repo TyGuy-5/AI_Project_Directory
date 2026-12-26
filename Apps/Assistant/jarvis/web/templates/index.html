@@ -14,25 +14,44 @@
     <!-- Top HUD Navigation / Telemetry Bar -->
     <header class="hud-header">
       <div class="hud-brand">
-        <div class="arc-reactor" id="arcReactor" title="Arc Reactor Core Status">
+        <div class="arc-reactor look-orb state-idle" id="arcReactor" title="Sentinel Presence Core (Click to toggle Orb/Humanoid)">
           <div class="arc-core"></div>
           <div class="arc-ring ring-1"></div>
           <div class="arc-ring ring-2"></div>
+          <div class="humanoid-visor" aria-hidden="true">
+            <span class="visor-eye left"></span>
+            <span class="visor-eye right"></span>
+          </div>
         </div>
         <div class="brand-text">
           <h1>J.A.R.V.I.S.</h1>
-          <span class="subtext">MARK I // LOCAL PROTOCOL</span>
+          <span class="subtext" id="brandSubtext">MARK I // LOCAL PROTOCOL</span>
         </div>
       </div>
 
       <div class="hud-telemetry">
         <div class="telemetry-item">
-          <span class="label">CORE:</span>
-          <span class="value" id="statusCore">INITIALIZING...</span>
+          <span class="label">CORE / HEALTH:</span>
+          <div class="telemetry-inline">
+            <span class="value" id="statusCore">INITIALIZING...</span>
+            <span class="health-badge" id="healthBadge">--</span>
+          </div>
         </div>
         <div class="telemetry-item">
-          <span class="label">MODEL:</span>
-          <span class="value cyan" id="statusModel">--</span>
+          <span class="label">PROVIDER / MODEL:</span>
+          <div class="telemetry-inline">
+            <select id="providerSelect" class="hud-select" title="Switch Active LLM Provider">
+              <option value="ollama">ollama</option>
+            </select>
+            <span class="value cyan" id="statusModel">--</span>
+          </div>
+        </div>
+        <div class="telemetry-item">
+          <span class="label">SENTINEL PRESENCE:</span>
+          <div class="telemetry-inline">
+            <button id="presenceLookBtn" class="hud-btn-mini" title="Toggle Sentinel Look (Orb vs Humanoid)">ORB</button>
+            <span class="stat-badge cyan" id="presenceStateBadge">IDLE</span>
+          </div>
         </div>
         <div class="telemetry-item">
           <span class="label">MEMORY:</span>
@@ -43,6 +62,9 @@
           <span class="value" id="statusFacts">0 STORED</span>
         </div>
         <div class="telemetry-actions">
+          <button id="opsToggleBtn" class="hud-btn" title="Toggle Operations Matrix (Skills, Scheduler, Traces, Audit, Pairing, Dossier)">
+            <span class="icon">⌘</span> OPS MATRIX
+          </button>
           <button id="sensorToggleBtn" class="hud-btn cyan" title="Toggle Tactical Vision & Motion Sensor HUD">
             <span class="icon">👁️</span> SENSOR HUD
           </button>
@@ -59,12 +81,136 @@
       </div>
     </header>
 
+    <!-- Pending Safety Confirmation Banner -->
+    <section class="confirm-banner hidden" id="confirmBanner" role="alert">
+      <div class="confirm-info">
+        <span class="confirm-tag" id="confirmTokenTag">CONFIRMATION REQUIRED</span>
+        <span class="confirm-summary" id="confirmSummary">Awaiting operator authorization...</span>
+      </div>
+      <div class="confirm-actions">
+        <button id="confirmApproveBtn" class="hud-btn cyan">✓ CONFIRM</button>
+        <button id="confirmCancelBtn" class="hud-btn danger">✕ CANCEL</button>
+      </div>
+    </section>
+
+    <!-- Compact Tabbed Operations Matrix Drawer (Collapsible) -->
+    <section class="ops-drawer hidden" id="opsDrawer">
+      <div class="ops-drawer-header">
+        <div class="ops-tabs" role="tablist">
+          <button class="ops-tab active" data-tab="skills">SKILLS</button>
+          <button class="ops-tab" data-tab="schedule">SCHEDULER</button>
+          <button class="ops-tab" data-tab="traces">TRACES</button>
+          <button class="ops-tab" data-tab="audit">SAFETY AUDIT</button>
+          <button class="ops-tab" data-tab="pair">COMPANION PAIR</button>
+          <button class="ops-tab" data-tab="dossier">DOSSIER</button>
+        </div>
+        <button id="opsCloseBtn" class="hud-btn-mini" title="Close Operations Matrix">✕ CLOSE</button>
+      </div>
+
+      <div class="ops-drawer-body">
+        <!-- Skills Tab -->
+        <div class="ops-panel" id="tab-skills">
+          <div class="ops-toolbar">
+            <span class="ops-desc">Discovered `SKILL.md` capabilities</span>
+            <button id="refreshSkillsBtn" class="hud-btn-mini">↻ REFRESH</button>
+          </div>
+          <div class="ops-list" id="skillsList">Loading skills...</div>
+        </div>
+
+        <!-- Scheduler Tab -->
+        <div class="ops-panel hidden" id="tab-schedule">
+          <form class="ops-form" id="scheduleForm">
+            <input type="text" id="schedulePrompt" class="hud-input" placeholder="Prompt or /command (e.g. /briefing)" required>
+            <select id="scheduleType" class="hud-select">
+              <option value="cron">cron</option>
+              <option value="interval">interval (s)</option>
+              <option value="once">once (ISO)</option>
+            </select>
+            <input type="text" id="scheduleValue" class="hud-input small" placeholder="0 8 * * * / 300" required>
+            <button type="submit" class="hud-btn cyan">+ SCHEDULE</button>
+          </form>
+          <div class="ops-list" id="scheduleList">Loading scheduled tasks...</div>
+        </div>
+
+        <!-- Traces Tab -->
+        <div class="ops-panel hidden" id="tab-traces">
+          <form class="ops-form" id="traceSearchForm">
+            <input type="text" id="traceSearchInput" class="hud-input" placeholder="Full-text search execution traces...">
+            <button type="submit" class="hud-btn cyan">SEARCH</button>
+            <button type="button" id="traceResetBtn" class="hud-btn-mini">RECENT</button>
+          </form>
+          <div class="ops-list" id="tracesList">Loading traces...</div>
+        </div>
+
+        <!-- Safety Audit Tab -->
+        <div class="ops-panel hidden" id="tab-audit">
+          <div class="ops-toolbar">
+            <span class="ops-desc">Redacted tool &amp; safety gate audit trail</span>
+            <button id="refreshAuditBtn" class="hud-btn-mini">↻ REFRESH</button>
+          </div>
+          <div class="ops-list" id="auditList">Loading audit log...</div>
+        </div>
+
+        <!-- Companion Pairing Tab -->
+        <div class="ops-panel hidden" id="tab-pair">
+          <div class="ops-toolbar">
+            <div class="telemetry-inline">
+              <span class="ops-desc">Localhost Companion Device Pairing:</span>
+              <span class="stat-badge" id="pairStatusBadge">CHECKING...</span>
+            </div>
+            <div class="telemetry-inline">
+              <button id="pairCreateBtn" class="hud-btn cyan">🔑 PAIR / GET TOKEN</button>
+              <button id="pairDeleteBtn" class="hud-btn danger">UNPAIR</button>
+            </div>
+          </div>
+          <div class="pair-token-box hidden" id="pairTokenBox">
+            <div class="pair-label">Header: <code id="pairHeaderName">X-Jarvis-Phone</code></div>
+            <div class="pair-value-row">
+              <code id="pairTokenValue">--</code>
+              <button id="pairCopyBtn" class="hud-btn-mini">COPY</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dossier Tab (Notes, Facts, Context) -->
+        <div class="ops-panel hidden" id="tab-dossier">
+          <div class="dossier-grid">
+            <div class="dossier-col">
+              <h4>NOTES</h4>
+              <form class="ops-form" id="noteForm">
+                <input type="text" id="noteInput" class="hud-input" placeholder="Add persistent note..." required>
+                <button type="submit" class="hud-btn-mini">ADD</button>
+              </form>
+              <div class="ops-list compact" id="notesList"></div>
+            </div>
+            <div class="dossier-col">
+              <h4>FACTS</h4>
+              <form class="ops-form" id="factForm">
+                <input type="text" id="factKeyInput" class="hud-input small" placeholder="key" required>
+                <input type="text" id="factValInput" class="hud-input" placeholder="value" required>
+                <button type="submit" class="hud-btn-mini">SAVE</button>
+              </form>
+              <div class="ops-list compact" id="factsList"></div>
+            </div>
+            <div class="dossier-col">
+              <h4>RUNNING CONTEXT</h4>
+              <textarea id="contextTextarea" class="hud-textarea" rows="4" placeholder="Global running context dossier..."></textarea>
+              <div class="ops-toolbar">
+                <button id="contextRefreshBtn" class="hud-btn-mini">↻ RELOAD</button>
+                <button id="contextSaveBtn" class="hud-btn cyan">SAVE CONTEXT</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Tactical Sensor & Vision Matrix Panel (Collapsible) -->
     <section class="sensor-hud-panel hidden" id="sensorHudPanel">
       <div class="sensor-hud-header">
         <div class="sensor-title">
           <span class="sensor-pulse"></span>
-          <span>TACTICAL SENSOR MATRIX // OPTICAL TRACKING & BIOMETRICS</span>
+          <span>TACTICAL SENSOR MATRIX // OPTICAL TRACKING &amp; BIOMETRICS</span>
         </div>
         <div class="sensor-stats">
           <span class="stat-badge cyan" id="bioStatusBadge">BIOMETRIC LOCK: TYLER CELOTTA</span>
@@ -112,6 +258,10 @@
       <button class="pill-btn" data-cmd="/music">/music</button>
       <button class="pill-btn" data-cmd="/web ">/web</button>
       <button class="pill-btn" data-cmd="/fetch ">/fetch</button>
+      <button class="pill-btn" data-cmd="/skill list">/skill</button>
+      <button class="pill-btn" data-cmd="/schedule list">/schedule</button>
+      <button class="pill-btn" data-cmd="/traces recent">/traces</button>
+      <button class="pill-btn" data-cmd="/audit">/audit</button>
       <button class="pill-btn" data-cmd="/timer 5m Focus Interval">/timer</button>
       <button class="pill-btn" data-cmd="/volume 75">/volume</button>
       <button class="pill-btn" data-cmd="/debug ">/debug</button>

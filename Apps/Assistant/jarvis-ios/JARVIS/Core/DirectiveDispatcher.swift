@@ -237,6 +237,30 @@ final class DirectiveDispatcher {
             await run("vorssaint")
         }
 
+        // 13c. Routines, Skills, Safety Audit & Companion Link
+        if let routineTarget = extractAfter(lower: lower, original: trimmed, prefixes: ["run routine ", "execute routine "]) {
+            await run("routine", args: "run \(routineTarget)")
+        } else if let toggleTarget = extractAfter(lower: lower, original: trimmed, prefixes: ["toggle routine "]) {
+            await run("routine", args: "toggle \(toggleTarget)")
+        } else if containsAny(lower, ["list routines", "show routines", "my routines", "scheduled routines"]) {
+            await run("routine", args: "list")
+        }
+
+        if let skillTarget = extractAfter(lower: lower, original: trimmed, prefixes: ["run skill ", "use skill "]) {
+            await run("skill", args: "run \(skillTarget)")
+        } else if let showSkill = extractAfter(lower: lower, original: trimmed, prefixes: ["show skill ", "inspect skill "]) {
+            await run("skill", args: "show \(showSkill)")
+        } else if containsAny(lower, ["list skills", "show skills", "available skills", "skill catalog"]) {
+            await run("skill", args: "list")
+        }
+
+        if containsAny(lower, ["safety audit", "audit log", "security log"]) {
+            await run("audit")
+        }
+        if containsAny(lower, ["companion status", "mac companion", "companion link"]) {
+            await run("companion", args: "status")
+        }
+
         // 14. Semantic fallback via Apple NaturalLanguage when no explicit rule matched
         if results.isEmpty, let emb = embedding {
             let semanticIntents: [(tool: String, anchor: String)] = [

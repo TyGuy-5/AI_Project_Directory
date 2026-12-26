@@ -8,22 +8,49 @@ and local AI agent session monitoring.
 
 from __future__ import annotations
 
+import atexit
 import json
 import os
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Callable, Iterator
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+from ..core.paths import get_config_dir
 from .base import Tool, ToolResult
 
+if sys.platform != "win32":
+    import fcntl
 
-_JARVIS_DIR = Path.home() / ".jarvis"
-_VORSSAINT_DIR = _JARVIS_DIR / "vorssaint"
+
+def _vorssaint_dir() -> Path:
+    return get_config_dir() / "vorssaint"
+
+
+@contextmanager
+def _vorssaint_lock(base_dir: Path | None = None) -> Iterator[None]:
+    root = base_dir or _vorssaint_dir()
+    root.mkdir(parents=True, exist_ok=True)
+    lock_path = root / ".vorssaint.lock"
+    handle = open(lock_path, "a+b")
+    try:
+        if sys.platform != "win32":
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if sys.platform != "win32":
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    finally:
+        handle.close()
 
 
 def _run_cmd(cmd: list[str], timeout: int = 15) -> tuple[int, str, str]:
@@ -51,7 +78,7 @@ def _pbcopy(text: str) -> bool:
         return False
 
 
-def _load_json(path: Path, default):
+def _load_json(path: Path, default: Any) -> Any:
     if not path.exists():
         return default
     try:
@@ -60,16 +87,51 @@ def _load_json(path: Path, default):
         return default
 
 
-def _save_json(path: Path, data) -> None:
+def _write_atomic_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        dir=str(path.parent),
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def _save_json(path: Path, data: Any) -> None:
+    _write_atomic_text(path, json.dumps(data, indent=2, ensure_ascii=False))
+
+
+def _mutate_json(path: Path, default: Any, mutator: Callable[[Any], tuple[Any, Any]]) -> Any:
+    """Lock, reload JSON from disk, apply *mutator(data) -> (new_data, return_val)*, and write atomically."""
+    with _vorssaint_lock(path.parent):
+        current = _load_json(path, default)
+        new_data, result = mutator(current)
+        if new_data is not None:
+            _save_json(path, new_data)
+        return result
 
 
 # ── 1. Clipboard History & Auto-Clear (/cliphist) ───────────────────────────
 
 class ClipHistoryTool(Tool):
-    _FILE = _VORSSAINT_DIR / "clipboard_history.json"
     _clear_timer: threading.Timer | None = None
+
+    @staticmethod
+    def _file() -> Path:
+        return _vorssaint_dir() / "clipboard_history.json"
 
     @property
     def name(self) -> str:
@@ -87,17 +149,64 @@ class ClipHistoryTool(Tool):
         parts = args.strip().split(maxsplit=1)
         sub = parts[0].lower() if parts else "list"
         rest = parts[1].strip() if len(parts) > 1 else ""
-        entries: list[dict] = _load_json(self._FILE, [])
+        file_path = self._file()
 
         if sub == "save":
             text = rest or _pbpaste()
             if not text:
                 return ToolResult(False, "", "Clipboard is empty.")
-            entries = [e for e in entries if e.get("text") != text]
-            entries.insert(0, {"text": text, "pinned": False, "ts": datetime.now().isoformat(timespec="seconds")})
-            entries = entries[:100]
-            _save_json(self._FILE, entries)
-            return ToolResult(True, f"Saved to clipboard history ({len(text)} chars).")
+
+            def _do_save(entries: list[dict]):
+                updated = [e for e in entries if e.get("text") != text]
+                updated.insert(
+                    0,
+                    {"text": text, "pinned": False, "ts": datetime.now().isoformat(timespec="seconds")},
+                )
+                return updated[:100], len(text)
+
+            char_len = _mutate_json(file_path, [], _do_save)
+            return ToolResult(True, f"Saved to clipboard history ({char_len} chars).")
+
+        if sub == "pin":
+            if not rest.isdigit():
+                return ToolResult(False, "", "Invalid entry index.")
+            idx = int(rest) - 1
+
+            def _do_pin(entries: list[dict]):
+                if not (0 <= idx < len(entries)):
+                    return None, None
+                entries[idx]["pinned"] = not entries[idx].get("pinned", False)
+                return entries, entries[idx]["pinned"]
+
+            pinned = _mutate_json(file_path, [], _do_pin)
+            if pinned is None:
+                return ToolResult(False, "", "Invalid entry index.")
+            state = "pinned" if pinned else "unpinned"
+            return ToolResult(True, f"Entry [{rest}] {state}.")
+
+        if sub == "clear":
+            def _do_clear(entries: list[dict]):
+                pinned = [e for e in entries if e.get("pinned")]
+                return pinned, len(pinned)
+
+            kept = _mutate_json(file_path, [], _do_clear)
+            _pbcopy("")
+            return ToolResult(True, f"Cleared system clipboard and unpinned history ({kept} pinned kept).")
+
+        if sub == "autoclear":
+            if not rest.isdigit() or int(rest) <= 0:
+                return ToolResult(False, "", "Usage: /cliphist autoclear <seconds>")
+            sec = int(rest)
+            if ClipHistoryTool._clear_timer:
+                ClipHistoryTool._clear_timer.cancel()
+            t = threading.Timer(sec, lambda: _pbcopy(""))
+            t.daemon = True
+            t.start()
+            ClipHistoryTool._clear_timer = t
+            return ToolResult(True, f"System clipboard will auto-clear in {sec}s (saved history preserved).")
+
+        with _vorssaint_lock(file_path.parent):
+            entries: list[dict] = _load_json(file_path, [])
 
         if sub == "search":
             if not rest:
@@ -112,39 +221,12 @@ class ClipHistoryTool(Tool):
                 lines.append(f"  [{idx}] {pin}{preview}")
             return ToolResult(True, "\n".join(lines))
 
-        if sub == "pin":
-            if not rest.isdigit() or not (1 <= int(rest) <= len(entries)):
-                return ToolResult(False, "", "Invalid entry index.")
-            idx = int(rest) - 1
-            entries[idx]["pinned"] = not entries[idx].get("pinned", False)
-            _save_json(self._FILE, entries)
-            state = "pinned" if entries[idx]["pinned"] else "unpinned"
-            return ToolResult(True, f"Entry [{rest}] {state}.")
-
         if sub == "paste":
             if not rest.isdigit() or not (1 <= int(rest) <= len(entries)):
                 return ToolResult(False, "", "Invalid entry index.")
             text = entries[int(rest) - 1]["text"]
             _pbcopy(text)
             return ToolResult(True, f"Copied entry [{rest}] to system clipboard:\n{text[:200]}")
-
-        if sub == "clear":
-            pinned = [e for e in entries if e.get("pinned")]
-            _save_json(self._FILE, pinned)
-            _pbcopy("")
-            return ToolResult(True, f"Cleared system clipboard and unpinned history ({len(pinned)} pinned kept).")
-
-        if sub == "autoclear":
-            if not rest.isdigit() or int(rest) <= 0:
-                return ToolResult(False, "", "Usage: /cliphist autoclear <seconds>")
-            sec = int(rest)
-            if ClipHistoryTool._clear_timer:
-                ClipHistoryTool._clear_timer.cancel()
-            t = threading.Timer(sec, lambda: _pbcopy(""))
-            t.daemon = True
-            t.start()
-            ClipHistoryTool._clear_timer = t
-            return ToolResult(True, f"System clipboard will auto-clear in {sec}s (saved history preserved).")
 
         if not entries:
             return ToolResult(True, "Clipboard history is empty. Use `/cliphist save` to capture current clipboard.")
@@ -159,7 +241,9 @@ class ClipHistoryTool(Tool):
 # ── 2. Text Snippets (/snippet) ─────────────────────────────────────────────
 
 class SnippetTool(Tool):
-    _FILE = _VORSSAINT_DIR / "snippets.json"
+    @staticmethod
+    def _file() -> Path:
+        return _vorssaint_dir() / "snippets.json"
 
     @property
     def name(self) -> str:
@@ -186,23 +270,36 @@ class SnippetTool(Tool):
         parts = args.strip().split(maxsplit=1)
         sub = parts[0].lower() if parts else "list"
         rest = parts[1].strip() if len(parts) > 1 else ""
-        snippets: dict[str, str] = _load_json(self._FILE, {})
+        file_path = self._file()
 
         if sub == "add":
             if "=" not in rest:
                 return ToolResult(False, "", "Usage: /snippet add <trigger>=<expansion>")
             trig, val = rest.split("=", 1)
             trig = trig.strip()
-            snippets[trig] = val.strip()
-            _save_json(self._FILE, snippets)
+            val = val.strip()
+
+            def _do_add(snippets: dict[str, str]):
+                snippets[trig] = val
+                return snippets, True
+
+            _mutate_json(file_path, {}, _do_add)
             return ToolResult(True, f"Snippet '{trig}' saved.")
 
         if sub == "del":
-            if rest not in snippets:
+            def _do_del(snippets: dict[str, str]):
+                if rest not in snippets:
+                    return None, False
+                del snippets[rest]
+                return snippets, True
+
+            removed = _mutate_json(file_path, {}, _do_del)
+            if not removed:
                 return ToolResult(False, "", f"Snippet '{rest}' not found.")
-            del snippets[rest]
-            _save_json(self._FILE, snippets)
             return ToolResult(True, f"Snippet '{rest}' deleted.")
+
+        with _vorssaint_lock(file_path.parent):
+            snippets: dict[str, str] = _load_json(file_path, {})
 
         if sub == "expand":
             if rest not in snippets:
@@ -262,7 +359,9 @@ class CleanURLTool(Tool):
 # ── 4. File & Link Shelf (/shelf) ───────────────────────────────────────────
 
 class ShelfTool(Tool):
-    _FILE = _VORSSAINT_DIR / "shelf.json"
+    @staticmethod
+    def _file() -> Path:
+        return _vorssaint_dir() / "shelf.json"
 
     @property
     def name(self) -> str:
@@ -280,26 +379,42 @@ class ShelfTool(Tool):
         parts = args.strip().split(maxsplit=1)
         sub = parts[0].lower() if parts else "list"
         rest = parts[1].strip() if len(parts) > 1 else ""
-        items: list[dict] = _load_json(self._FILE, [])
+        file_path = self._file()
 
         if sub == "add":
             if not rest:
                 return ToolResult(False, "", "Usage: /shelf add <file_path_or_text>")
             kind = "file" if Path(os.path.expanduser(rest)).exists() else ("link" if rest.startswith(("http://", "https://")) else "text")
-            items.append({"item": rest, "kind": kind, "ts": datetime.now().isoformat(timespec="seconds")})
-            _save_json(self._FILE, items)
-            return ToolResult(True, f"Parked {kind} on shelf (#{len(items)}).")
+
+            def _do_add(items: list[dict]):
+                items.append({"item": rest, "kind": kind, "ts": datetime.now().isoformat(timespec="seconds")})
+                return items, len(items)
+
+            idx = _mutate_json(file_path, [], _do_add)
+            return ToolResult(True, f"Parked {kind} on shelf (#{idx}).")
 
         if sub == "remove":
-            if not rest.isdigit() or not (1 <= int(rest) <= len(items)):
+            if not rest.isdigit():
                 return ToolResult(False, "", "Invalid shelf index.")
-            removed = items.pop(int(rest) - 1)
-            _save_json(self._FILE, items)
+            pos = int(rest) - 1
+
+            def _do_remove(items: list[dict]):
+                if not (0 <= pos < len(items)):
+                    return None, None
+                removed = items.pop(pos)
+                return items, removed
+
+            removed = _mutate_json(file_path, [], _do_remove)
+            if removed is None:
+                return ToolResult(False, "", "Invalid shelf index.")
             return ToolResult(True, f"Removed from shelf: {removed['item']}")
 
         if sub == "clear":
-            _save_json(self._FILE, [])
+            _mutate_json(file_path, [], lambda _items: ([], True))
             return ToolResult(True, "Shelf cleared.")
+
+        with _vorssaint_lock(file_path.parent):
+            items: list[dict] = _load_json(file_path, [])
 
         if not items:
             return ToolResult(True, "Shelf is empty. Park items with `/shelf add <path|url|text>`.")
@@ -312,7 +427,9 @@ class ShelfTool(Tool):
 # ── 5. Scratchpad (/scratch) ────────────────────────────────────────────────
 
 class ScratchpadTool(Tool):
-    _DIR = _VORSSAINT_DIR / "scratchpad"
+    @staticmethod
+    def _dir() -> Path:
+        return _vorssaint_dir() / "scratchpad"
 
     @property
     def name(self) -> str:
@@ -327,12 +444,13 @@ class ScratchpadTool(Tool):
         return "/scratch [list|read <tab>|write <tab> <text>|del <tab>]"
 
     def execute(self, args: str) -> ToolResult:
-        self._DIR.mkdir(parents=True, exist_ok=True)
+        scratch_dir = self._dir()
+        scratch_dir.mkdir(parents=True, exist_ok=True)
         parts = args.strip().split(maxsplit=2)
         sub = parts[0].lower() if parts else "list"
 
         if sub == "list":
-            tabs = sorted(p.stem for p in self._DIR.glob("*.md"))
+            tabs = sorted(p.stem for p in scratch_dir.glob("*.md"))
             if not tabs:
                 return ToolResult(True, "No scratchpad tabs yet. Create one with `/scratch write main Hello`.")
             return ToolResult(True, "Scratchpad Tabs:\n" + "\n".join(f"• {t}" for t in tabs))
@@ -340,24 +458,28 @@ class ScratchpadTool(Tool):
         if len(parts) < 2:
             return ToolResult(False, "", f"Usage: {self.usage}")
         tab = re.sub(r"[^a-zA-Z0-9_-]", "_", parts[1])
-        path = self._DIR / f"{tab}.md"
+        path = scratch_dir / f"{tab}.md"
 
         if sub == "read":
-            if not path.exists():
-                return ToolResult(False, "", f"Tab '{tab}' not found.")
-            return ToolResult(True, f"── Scratchpad: {tab} ──\n{path.read_text(encoding='utf-8')}")
+            with _vorssaint_lock(scratch_dir):
+                if not path.exists():
+                    return ToolResult(False, "", f"Tab '{tab}' not found.")
+                content = path.read_text(encoding="utf-8")
+            return ToolResult(True, f"── Scratchpad: {tab} ──\n{content}")
 
         if sub == "write":
             if len(parts) < 3:
                 return ToolResult(False, "", "Usage: /scratch write <tab> <text>")
-            existing = path.read_text(encoding="utf-8") + "\n" if path.exists() else ""
-            path.write_text(existing + parts[2], encoding="utf-8")
+            with _vorssaint_lock(scratch_dir):
+                existing = path.read_text(encoding="utf-8") + "\n" if path.exists() else ""
+                _write_atomic_text(path, existing + parts[2])
             return ToolResult(True, f"Saved to scratchpad tab '{tab}'.")
 
         if sub == "del":
-            if path.exists():
-                path.unlink()
-                return ToolResult(True, f"Deleted scratchpad tab '{tab}'.")
+            with _vorssaint_lock(scratch_dir):
+                if path.exists():
+                    path.unlink()
+                    return ToolResult(True, f"Deleted scratchpad tab '{tab}'.")
             return ToolResult(False, "", f"Tab '{tab}' not found.")
 
         return ToolResult(False, "", f"Usage: {self.usage}")
@@ -366,16 +488,12 @@ class ScratchpadTool(Tool):
 # ── 6. Unit Converter (/convert) ────────────────────────────────────────────
 
 _UNIT_FACTORS = {
-    # Length (base: meter)
     "m": ("len", 1.0), "km": ("len", 1000.0), "cm": ("len", 0.01), "mm": ("len", 0.001),
     "mi": ("len", 1609.344), "yd": ("len", 0.9144), "ft": ("len", 0.3048), "in": ("len", 0.0254),
-    # Mass (base: kg)
     "kg": ("mass", 1.0), "g": ("mass", 0.001), "mg": ("mass", 1e-6),
     "lb": ("mass", 0.45359237), "oz": ("mass", 0.0283495231),
-    # Data (base: byte)
     "b": ("data", 1.0), "kb": ("data", 1024.0), "mb": ("data", 1024.0**2),
     "gb": ("data", 1024.0**3), "tb": ("data", 1024.0**4),
-    # Time (base: sec)
     "s": ("time", 1.0), "ms": ("time", 0.001), "min": ("time", 60.0),
     "h": ("time", 3600.0), "hr": ("time", 3600.0), "d": ("time", 86400.0),
 }
@@ -671,9 +789,12 @@ class UninstallerTool(Tool):
         found = [p for p in candidates if p.exists()]
         for d in search_dirs:
             if d.exists():
-                for child in d.iterdir():
-                    if app_name.lower() in child.name.lower():
-                        found.append(child)
+                try:
+                    for child in d.iterdir():
+                        if app_name.lower() in child.name.lower():
+                            found.append(child)
+                except OSError:
+                    pass
 
         if not found:
             return ToolResult(True, f"No app or leftovers found matching '{app_name}'.")
@@ -686,13 +807,33 @@ class UninstallerTool(Tool):
                 moved.append(str(p))
             return ToolResult(True, "Moved to Trash:\n" + "\n".join(f"• {m}" for m in moved))
 
-        return ToolResult(True, f"Found {len(found)} items for '{app_name}' (re-run with `--trash` to move to Trash):\n" + "\n".join(f"• {p}" for p in found[:25]))
+        return ToolResult(
+            True,
+            f"Found {len(found)} items for '{app_name}' (re-run with `--trash` to move to Trash):\n"
+            + "\n".join(f"• {p}" for p in found[:25]),
+        )
 
 
 # ── 14. Keep Awake (/awake) ─────────────────────────────────────────────────
 
 class KeepAwakeTool(Tool):
     _proc: subprocess.Popen | None = None
+    _lock = threading.Lock()
+
+    @classmethod
+    def cleanup(cls) -> None:
+        with cls._lock:
+            proc = cls._proc
+            cls._proc = None
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=2)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
 
     @property
     def name(self) -> str:
@@ -711,15 +852,18 @@ class KeepAwakeTool(Tool):
         sub = parts[0] if parts else "status"
 
         if sub == "off":
-            if KeepAwakeTool._proc and KeepAwakeTool._proc.poll() is None:
-                KeepAwakeTool._proc.terminate()
-                KeepAwakeTool._proc = None
+            with KeepAwakeTool._lock:
+                proc = KeepAwakeTool._proc
+                was_active = proc is not None and proc.poll() is None
+            if was_active:
+                KeepAwakeTool.cleanup()
                 return ToolResult(True, "Keep-awake disabled (caffeinate stopped).")
             return ToolResult(True, "Keep-awake is not active.")
 
         if sub == "on":
-            if KeepAwakeTool._proc and KeepAwakeTool._proc.poll() is None:
-                KeepAwakeTool._proc.terminate()
+            if not shutil.which("caffeinate"):
+                return ToolResult(False, "", "`caffeinate` is not available on this system.")
+            KeepAwakeTool.cleanup()
             cmd = ["caffeinate", "-dims"]
             if len(parts) > 1 and parts[1].isdigit():
                 secs = int(parts[1]) * 60
@@ -727,11 +871,20 @@ class KeepAwakeTool(Tool):
                 msg = f"Keep-awake enabled for {parts[1]} minutes."
             else:
                 msg = "Keep-awake enabled indefinitely. Use `/awake off` to stop."
-            KeepAwakeTool._proc = subprocess.Popen(cmd)
+            with KeepAwakeTool._lock:
+                KeepAwakeTool._proc = subprocess.Popen(
+                    cmd,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
             return ToolResult(True, msg)
 
-        active = KeepAwakeTool._proc is not None and KeepAwakeTool._proc.poll() is None
+        with KeepAwakeTool._lock:
+            active = KeepAwakeTool._proc is not None and KeepAwakeTool._proc.poll() is None
         return ToolResult(True, f"Keep-awake status: {'ACTIVE' if active else 'INACTIVE'}")
+
+
+atexit.register(KeepAwakeTool.cleanup)
 
 
 # ── 15. Quick Toggles (/toggle) ─────────────────────────────────────────────
@@ -809,7 +962,8 @@ class QuitAppsTool(Tool):
             rc, _, err = _run_cmd(["osascript", "-e", script], timeout=20)
             return ToolResult(rc == 0, "Quit all other non-Finder applications.", err or None)
 
-        rc, _, err = _run_cmd(["osascript", "-e", f'tell application "{arg}" to quit'])
+        safe_arg = arg.replace('"', '\\"')
+        rc, _, err = _run_cmd(["osascript", "-e", f'tell application "{safe_arg}" to quit'])
         return ToolResult(rc == 0, f"Sent quit signal to {arg}.", err or None)
 
 
@@ -835,7 +989,7 @@ class SystemAlertsTool(Tool):
         if free_gb < 15:
             alerts.append(f"⚠ Low disk space: {free_gb:.1f} GB free")
 
-        load1, load5, _ = os.getloadavg()
+        load1, load5, _ = os.getloadavg() if hasattr(os, "getloadavg") else (0.0, 0.0, 0.0)
         cores = os.cpu_count() or 1
         if load1 > cores * 0.85:
             alerts.append(f"⚠ High CPU load average: {load1:.2f} ({cores} cores)")
@@ -878,7 +1032,7 @@ class MediaTools(Tool):
 
         if sub == "convert" and shutil.which("sips"):
             fmt = Path(dst).suffix.lstrip(".").lower() or "png"
-            rc, out, err = _run_cmd(["sips", "-s", "format", fmt, src, "--out", dst], timeout=30)
+            rc, _out, err = _run_cmd(["sips", "-s", "format", fmt, src, "--out", dst], timeout=30)
             return ToolResult(rc == 0, f"Converted image to {dst}", err or None)
 
         if not shutil.which("ffmpeg"):
@@ -936,3 +1090,26 @@ class AIAgentsTool(Tool):
             lines.append("• Cursor: not detected")
 
         return ToolResult(True, "\n".join(lines))
+
+
+ALL_VORSSAINT_TOOLS = (
+    ClipHistoryTool,
+    SnippetTool,
+    CleanURLTool,
+    ShelfTool,
+    ScratchpadTool,
+    UnitConvertTool,
+    ColorTool,
+    MicControlTool,
+    OutputAudioTool,
+    PortManagerTool,
+    HomebrewTool,
+    CleanerTool,
+    UninstallerTool,
+    KeepAwakeTool,
+    QuickTogglesTool,
+    QuitAppsTool,
+    SystemAlertsTool,
+    MediaTools,
+    AIAgentsTool,
+)

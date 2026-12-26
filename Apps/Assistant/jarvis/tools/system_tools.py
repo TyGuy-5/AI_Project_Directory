@@ -2,12 +2,17 @@
 Built-in system tools for J.A.R.V.I.S.
 """
 
+from __future__ import annotations
+
 import os
 import platform
+import shutil
 import subprocess
-import shlex
 from datetime import datetime
+from pathlib import Path
 
+from ..core.paths import get_config_dir
+from ..security.safety import is_hard_blocked_shell
 from .base import Tool, ToolResult
 
 
@@ -18,26 +23,26 @@ class ShellTool(Tool):
     description = "Run a shell command (use with caution)"
     usage = "/shell <command>"
 
-    # Commands that are never allowed
-    _BLOCKED = {"rm -rf /", "mkfs", "dd if=", ":(){:|:&};:"}
-
     def execute(self, args: str) -> ToolResult:
-        if not args.strip():
+        cmd = args.strip()
+        if not cmd:
             return ToolResult(False, "", "No command provided.")
 
-        # Basic safety check
-        for blocked in self._BLOCKED:
-            if blocked in args:
-                return ToolResult(False, "", f"Blocked dangerous command: {blocked}")
+        blocked_reason = is_hard_blocked_shell(cmd)
+        if blocked_reason:
+            return ToolResult(False, "", f"Blocked dangerous command: {blocked_reason}")
+
+        home_dir = os.path.expanduser("~")
+        cwd = home_dir if os.path.isdir(home_dir) else str(Path.cwd())
 
         try:
             result = subprocess.run(
-                args,
+                cmd,
                 shell=True,
                 capture_output=True,
                 text=True,
                 timeout=30,
-                cwd=os.path.expanduser("~"),
+                cwd=cwd,
             )
             output = result.stdout.strip()
             if result.returncode != 0 and result.stderr:
@@ -67,6 +72,7 @@ class SystemInfoTool(Tool):
             f"Python:    {platform.python_version()}",
             f"User:      {os.getenv('USER', 'unknown')}",
             f"Home:      {os.path.expanduser('~')}",
+            f"JarvisDir: {get_config_dir()}",
             f"Time:      {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
         ]
         return ToolResult(True, "\n".join(info_lines))
@@ -79,7 +85,6 @@ class CalculatorTool(Tool):
     description = "Evaluate a math expression (e.g., /calc 2**10 + 3.14)"
     usage = "/calc <expression>"
 
-    # Whitelist of allowed names in eval
     _SAFE_NAMES = {
         "abs": abs, "round": round, "min": min, "max": max,
         "pow": pow, "sum": sum, "len": len,
@@ -90,11 +95,10 @@ class CalculatorTool(Tool):
         if not args.strip():
             return ToolResult(False, "", "No expression provided.")
         try:
-            # Import math functions into the safe namespace
             import math
             safe_ns = {k: getattr(math, k) for k in dir(math) if not k.startswith("_")}
             safe_ns.update(self._SAFE_NAMES)
-            safe_ns["__builtins__"] = {}  # block builtins
+            safe_ns["__builtins__"] = {}
             result = eval(args.strip(), safe_ns)
             return ToolResult(True, str(result))
         except Exception as e:
@@ -109,7 +113,7 @@ class DateTimeTool(Tool):
 
     def execute(self, args: str) -> ToolResult:
         now = datetime.now()
-        return ToolResult(True, now.strftime("%A, %B %d, %Y — %I:%M:%S %p"))
+        return ToolResult(True, now.strftime("%A, %B %d, %Y — %I:%M %p"))
 
 
 class ContextTool(Tool):
@@ -125,28 +129,37 @@ class ContextTool(Tool):
     def execute(self, args: str) -> ToolResult:
         subcmd = args.strip()
         engine = self._engine_ref() if callable(self._engine_ref) else self._engine_ref
-        context_file = engine.config.context_file
+        user_context = get_config_dir() / "context.md"
+        bundled_context = engine.config.bundled_context_file
+        active_file = user_context if user_context.exists() else engine.config.context_file
 
         if not subcmd:
-            if not context_file.exists():
-                return ToolResult(True, f"Running context file does not exist yet at: {context_file}")
-            content = context_file.read_text(errors="replace").strip()
-            return ToolResult(True, f"── Running Context Dossier ({context_file.name}) ──\n{content}")
+            if not active_file.exists():
+                return ToolResult(True, f"Running context file does not exist yet at: {active_file}")
+            content = active_file.read_text(encoding="utf-8", errors="replace").strip()
+            return ToolResult(True, f"── Running Context Dossier ({active_file.name}) ──\n{content}")
 
         if subcmd.lower() == "reload":
             engine.reload_context()
-            return ToolResult(True, f"Running context successfully reloaded from {context_file.name}. Active prompt updated.")
+            return ToolResult(True, f"Running context successfully reloaded from {active_file.name}. Active prompt updated.")
 
         if subcmd.lower().startswith("add "):
             new_entry = subcmd[4:].strip()
             if not new_entry:
                 return ToolResult(False, "", "Please provide information to append.")
 
-            context_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(context_file, "a") as f:
-                f.write(f"\n- {new_entry}")
+            user_context.parent.mkdir(parents=True, exist_ok=True)
+            if not user_context.exists() and bundled_context.exists():
+                shutil.copy2(bundled_context, user_context)
+
+            existing = user_context.read_text(encoding="utf-8", errors="replace") if user_context.exists() else ""
+            sep = "" if (not existing or existing.endswith("\n")) else "\n"
+            user_context.write_text(f"{existing}{sep}- {new_entry}\n", encoding="utf-8")
             engine.reload_context()
-            return ToolResult(True, f"Appended to {context_file.name} and refreshed active systems:\n- {new_entry}")
+            return ToolResult(
+                True,
+                f"Appended to {user_context} and refreshed active systems:\n- {new_entry}",
+            )
 
         return ToolResult(False, "", f"Unrecognised option '{subcmd}'. Usage: /context, /context reload, or /context add <info>")
 
@@ -181,7 +194,8 @@ class AudioTool(Tool):
         self._audio_ref = audio_manager_ref
 
     def execute(self, args: str) -> ToolResult:
-        from ..voice.audio_manager import AudioManager, AUDIO_ROOT, CLIPS_DIR
+        from ..voice.audio_manager import AudioManager
+
         audio = self._audio_ref() if callable(self._audio_ref) else self._audio_ref
         if not audio:
             audio = AudioManager()
@@ -189,27 +203,27 @@ class AudioTool(Tool):
         subcmd = args.strip()
         if not subcmd or subcmd == "list":
             catalog = audio.list_audio()
-            lines = [f"── J.A.R.V.I.S. Audio Repository: {AUDIO_ROOT} ──"]
-            lines.append("\n📁 Custom Voice Clips (audio/clips/):")
+            lines = [f"── J.A.R.V.I.S. Audio Repository: {audio.audio_root} ──"]
+            lines.append("\n📁 Custom Voice Clips (clips/):")
             if catalog["clips"]:
                 for c in catalog["clips"]:
                     lines.append(f"   • {c}")
             else:
                 lines.append("   (Empty. Drop .wav or .mp3 voice lines here)")
 
-            lines.append("\n🔊 System Sound Effects (audio/effects/):")
+            lines.append("\n🔊 System Sound Effects (effects/):")
             for e in catalog["effects"]:
                 lines.append(f"   • {e}")
 
-            lines.append("\n🎙️ Voice Cloning References (audio/reference/):")
+            lines.append("\n🎙️ Voice Cloning References (reference/):")
             if catalog["reference"]:
                 for r in catalog["reference"]:
                     lines.append(f"   • {r}")
             else:
                 lines.append("   (Empty. Drop reference voice .wav samples here)")
 
-            lines.append(f"\n💡 Audition any sound with: /audio play <name>")
-            lines.append(f"💡 Reveal audio folder with: /audio dir")
+            lines.append("\n💡 Audition any sound with: /audio play <name>")
+            lines.append("💡 Reveal audio folder with: /audio dir")
             return ToolResult(True, "\n".join(lines))
 
         if subcmd.startswith("play "):
@@ -222,12 +236,10 @@ class AudioTool(Tool):
             return ToolResult(
                 True,
                 f"Audio repository location:\n"
-                f"  Base:  {AUDIO_ROOT}\n"
-                f"  Clips: {CLIPS_DIR}\n\n"
-                f"Drop any .wav or .mp3 voice clips into the 'clips' directory."
+                f"  Runtime Base: {audio.audio_root}\n"
+                f"  User Clips:   {audio.user_clips_dir}\n"
+                f"  Bundled Clips:{audio.bundled_clips_dir}\n\n"
+                f"Drop any .wav or .mp3 voice clips into the user clips directory.",
             )
 
         return ToolResult(False, "", f"Unrecognised option '{subcmd}'. Usage: /audio, /audio play <name>, /audio dir")
-
-
-

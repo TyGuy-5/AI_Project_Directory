@@ -101,3 +101,41 @@ ui:
   # Greeting on startup
   startup_greeting: true
 
+# --- Multi-Provider LLM Router ---
+provider:
+  # Active provider: "ollama" (default), "omniroute", "openai", "gemini", "claude", "openrouter", "nvidia", "deepseek", "custom"
+  active: "ollama"
+  # Automatic fallback provider when active fails or lacks credentials
+  fallback: "ollama"
+  # Keys file relative to Jarvis home directory
+  keys_file: "cloud-keys.env"
+  # OmniRoute OpenAI-compatible gateway URL and model combo
+  omniroute_url: "http://127.0.0.1:20128"
+  omniroute_model: "ultron-free"
+
+# --- Security & Safety ---
+security:
+  redact_cloud_inputs: true
+  ssrf_protection: true
+  injection_scanning: true
+  require_confirmation: true
+  confirm_destructive_memory: false
+  confirmation_ttl_seconds: 120
+  audit_log_enabled: true
+
+# --- Agentic Multi-Step Loop ---
+agent:
+  # Default single-turn + directive dispatcher; set true or use /agent / --agent for multi-step loop
+  enabled: false
+  max_steps: 8
+
+# --- Skills ---
+skills:
+  directories:
+    - "skills/builtin"
+    - "~/.jarvis/skills"
+
+# --- Scheduler & Daemon ---
+scheduler:
+  poll_interval_seconds: 30
+

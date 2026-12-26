@@ -11,6 +11,10 @@ final class JarvisEngine {
     let workspaceRoot: URL
     let contextStore: ContextStore
     let memoryStore: MemoryStore
+    let safetyGuard: SafetyGuard
+    let companionLink: CompanionLinkService
+    let routineScheduler: RoutineScheduler
+    let skillCatalog: SkillCatalog
     let tools: ToolRegistry
     let dispatcher: DirectiveDispatcher
     let brain: OfflineBrain
@@ -50,9 +54,13 @@ final class JarvisEngine {
 
         self.contextStore = ContextStore(workspaceRoot: workspaceRoot)
         self.memoryStore = MemoryStore(workspaceRoot: workspaceRoot)
+        self.safetyGuard = SafetyGuard(workspaceRoot: workspaceRoot)
+        self.companionLink = CompanionLinkService(safetyGuard: safetyGuard)
+        self.skillCatalog = SkillCatalog(workspaceRoot: workspaceRoot)
+        self.routineScheduler = RoutineScheduler(workspaceRoot: workspaceRoot)
         self.tools = ToolRegistry()
         self.dispatcher = DirectiveDispatcher(registry: tools)
-        self.brain = OfflineBrain(contextStore: contextStore, memoryStore: memoryStore)
+        self.brain = OfflineBrain(contextStore: contextStore, memoryStore: memoryStore, skillCatalog: skillCatalog)
         self.localLLM = LocalLLMService()
 
         self.voiceService = VoiceService()
@@ -94,6 +102,7 @@ final class JarvisEngine {
 
         registerTools()
         wireVoiceCallbacks()
+        wireRoutineExecutor()
     }
 
     func startup() {
@@ -106,6 +115,12 @@ final class JarvisEngine {
         if localLLM.autoLoadEnabled && !localLLM.isReady {
             Task {
                 await localLLM.loadModel(systemInstructions: activeSystemInstructions())
+            }
+        }
+        routineScheduler.startMonitoring()
+        if companionLink.companionEnabled && companionLink.isPaired {
+            Task {
+                await companionLink.syncAll()
             }
         }
     }
@@ -150,9 +165,20 @@ final class JarvisEngine {
         tools.register(CodeDebugTool(workspaceRoot: workspaceRoot))
         tools.register(AddNoteTool(memoryStore: memoryStore))
         tools.register(ListNotesTool(memoryStore: memoryStore))
-        tools.register(DeleteNoteTool(memoryStore: memoryStore))
+        tools.register(DeleteNoteTool(memoryStore: memoryStore, safetyGuard: safetyGuard))
         tools.register(RememberTool(memoryStore: memoryStore))
         tools.register(RecallTool(memoryStore: memoryStore))
+
+        // Safety, Companion, Routine Scheduler & Skill Catalog
+        tools.register(ConfirmTool(safetyGuard: safetyGuard))
+        tools.register(CancelTool(safetyGuard: safetyGuard))
+        tools.register(AuditTool(safetyGuard: safetyGuard))
+        tools.register(CompanionTool(service: companionLink))
+        tools.register(RoutineTool(scheduler: routineScheduler))
+        tools.register(SkillTool(catalog: skillCatalog) { [weak self] skill, input in
+            guard let self else { return "Skill engine unavailable." }
+            return await self.brain.executeSkill(skill, input: input, localLLM: self.localLLM, tools: self.tools)
+        })
 
         // Full Sensor Hub Suite (18 Hardware, Optical, RF & Telemetry Instruments)
         tools.register(AtomicTimeTool(suite: sensorSuite))
@@ -247,6 +273,48 @@ final class JarvisEngine {
         triggerHaptic(.light)
     }
 
+    private func wireRoutineExecutor() {
+        routineScheduler.onExecuteRoutine = { [weak self] routine in
+            guard let self else { return "Engine unavailable." }
+            return await self.executeScheduledRoutine(routine)
+        }
+    }
+
+    private func executeScheduledRoutine(_ routine: RoutineItem) async -> String {
+        let cmd = routine.command.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cmd.isEmpty else { return "Empty routine command." }
+
+        let hadPendingBefore = safetyGuard.hasActivePendingConfirmation()
+        let output: String
+        if cmd.hasPrefix("/") {
+            output = await handleSlashCommand(cmd, channel: "routine")
+        } else {
+            let dispatched = await dispatcher.analyzeAndDispatch(cmd)
+            output = await brain.generateResponse(
+                userInput: cmd,
+                dispatched: dispatched,
+                history: messages,
+                localLLM: localLLM
+            )
+        }
+
+        // Fail-closed unattended safety policy: routines never leave interactive confirmations hanging
+        if !hadPendingBefore, safetyGuard.hasActivePendingConfirmation() {
+            _ = safetyGuard.cancelPending(channel: "routine")
+            let blocked = "Blocked: confirmation required in unattended routine '\(routine.name)'."
+            safetyGuard.recordAction(channel: "routine", tool: routine.slug, args: cmd, result: blocked, outcome: "blocked")
+            messages.append(ChatMessage(role: .system, content: "⚠ \(blocked)", subsystemTag: "ROUTINE"))
+            memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
+            return blocked
+        }
+
+        safetyGuard.recordAction(channel: "routine", tool: routine.slug, args: cmd, result: output, outcome: "executed")
+        messages.append(ChatMessage(role: .system, content: "⏱ Routine **\(routine.name)**:\n\(output)", subsystemTag: "ROUTINE"))
+        memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
+        audioService.playEffect(.pulse)
+        return output
+    }
+
     // MARK: - Input Handling
 
     func submitInput(_ rawInput: String) async {
@@ -257,8 +325,32 @@ final class JarvisEngine {
         messages.append(ChatMessage(role: .user, content: trimmed))
         reactorState = .analyzing
 
+        // Intercept natural-language confirmation replies before dispatcher/LLM when a confirmation is active
+        if !trimmed.hasPrefix("/"), safetyGuard.hasActivePendingConfirmation() {
+            if safetyGuard.isAffirmativeReply(trimmed) {
+                let res = await safetyGuard.confirmPending(channel: "terminal")
+                let reply = res.confirmed ? res.message : "⚠ \(res.message)"
+                messages.append(ChatMessage(role: .command, content: reply, subsystemTag: "SAFETY GATE"))
+                memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
+                reactorState = handsFreeEnabled ? .listening : .standby
+                if voiceOutputEnabled {
+                    voiceService.speak(reply)
+                }
+                return
+            } else if safetyGuard.isNegativeReply(trimmed) {
+                let res = safetyGuard.cancelPending(channel: "terminal")
+                messages.append(ChatMessage(role: .command, content: res.message, subsystemTag: "SAFETY GATE"))
+                memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
+                reactorState = handsFreeEnabled ? .listening : .standby
+                if voiceOutputEnabled {
+                    voiceService.speak(res.message)
+                }
+                return
+            }
+        }
+
         if trimmed.hasPrefix("/") {
-            let reply = await handleSlashCommand(trimmed)
+            let reply = await handleSlashCommand(trimmed, channel: "terminal")
             messages.append(ChatMessage(role: .command, content: reply, subsystemTag: "DIRECTIVE"))
             memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
             reactorState = handsFreeEnabled ? .listening : .standby
@@ -269,6 +361,28 @@ final class JarvisEngine {
         }
 
         let dispatched = await dispatcher.analyzeAndDispatch(trimmed)
+        for exec in dispatched {
+            safetyGuard.recordAction(
+                channel: "dispatcher",
+                tool: exec.toolName,
+                args: exec.arguments,
+                result: exec.result.success ? exec.result.output : (exec.result.error ?? exec.result.output),
+                outcome: exec.result.success ? "executed" : "error"
+            )
+        }
+
+        if dispatched.isEmpty && companionLink.companionEnabled && companionLink.isPaired && companionLink.preferCompanionForChat {
+            if let companionReply = await companionLink.sendChat(trimmed) {
+                messages.append(ChatMessage(role: .assistant, content: companionReply, subsystemTag: "MAC COMPANION"))
+                memoryStore.updateThreadMessages(threadID: activeThreadID, messages: messages)
+                reactorState = handsFreeEnabled ? .listening : .standby
+                if voiceOutputEnabled {
+                    voiceService.speak(companionReply)
+                }
+                return
+            }
+        }
+
         let responseText = await brain.generateResponse(
             userInput: trimmed,
             dispatched: dispatched,
@@ -291,7 +405,7 @@ final class JarvisEngine {
         }
     }
 
-    private func handleSlashCommand(_ raw: String) async -> String {
+    private func handleSlashCommand(_ raw: String, channel: String = "terminal") async -> String {
         let withoutSlash = String(raw.dropFirst()).trimmingCharacters(in: .whitespaces)
         let parts = withoutSlash.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
         guard let cmdSub = parts.first else {
@@ -386,7 +500,17 @@ final class JarvisEngine {
         default:
             if let tool = tools.get(cmd) {
                 let res = await tool.execute(args: args)
-                return res.success ? res.output : "⚠ \(res.error ?? res.output)"
+                let output = res.success ? res.output : "⚠ \(res.error ?? res.output)"
+                if !["confirm", "cancel", "audit", "delnote"].contains(cmd) {
+                    safetyGuard.recordAction(
+                        channel: channel,
+                        tool: cmd,
+                        args: args,
+                        result: output,
+                        outcome: res.success ? "executed" : "error"
+                    )
+                }
+                return output
             }
             return "I'm afraid I don't recognize directive `/\(cmd)`, \(contextStore.userTitle). Use `/help` for the subsystem catalog."
         }

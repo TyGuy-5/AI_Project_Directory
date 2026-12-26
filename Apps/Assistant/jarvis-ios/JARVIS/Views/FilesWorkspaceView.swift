@@ -73,6 +73,53 @@ struct FilesWorkspaceView: View {
             scopeAndActionsBar
             breadcrumbAndSearchBar
 
+            if let pending = engine.safetyGuard.pendingConfirmation, !pending.isExpired {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.shield.fill")
+                        .foregroundStyle(HUDTheme.amber)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("CONFIRMATION REQUIRED [\(pending.tokenID)]")
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundStyle(HUDTheme.amber)
+                        Text(pending.summary)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(.white)
+                            .lineLimit(2)
+                    }
+                    Spacer()
+                    Button("CANCEL") {
+                        let res = engine.safetyGuard.cancelPending(channel: "files_ui")
+                        statusBanner = res.message
+                    }
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(Color.black.opacity(0.45))
+                    .foregroundStyle(HUDTheme.dimText)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                    Button("CONFIRM") {
+                        Task {
+                            let res = await engine.safetyGuard.confirmPending(channel: "files_ui")
+                            statusBanner = res.message
+                            reloadEntries()
+                            if scope == .sensorLogs {
+                                engine.sensorSuite.logLibrary.refreshFiles()
+                            }
+                        }
+                    }
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(HUDTheme.crimson.opacity(0.28))
+                    .foregroundStyle(HUDTheme.crimson)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(HUDTheme.amber.opacity(0.14))
+            }
+
             if let banner = statusBanner {
                 HStack(spacing: 8) {
                     Image(systemName: "info.circle.fill")
@@ -542,11 +589,29 @@ struct FilesWorkspaceView: View {
     }
 
     private func deleteEntry(_ entry: WorkspaceEntry) {
-        try? FileManager.default.removeItem(at: entry.url)
-        reloadEntries()
-        if scope == .sensorLogs {
-            engine.sensorSuite.logLibrary.refreshFiles()
+        let targetURL = entry.url
+        let entryName = entry.name
+        let kindLabel = entry.isDirectory ? "folder" : "file"
+        let currentScope = scope
+        let suite = engine.sensorSuite
+        let pending = engine.safetyGuard.requestConfirmation(
+            actionType: "delete_file",
+            summary: "Delete \(kindLabel) \"\(entryName)\" from \(currentScope.rawValue)",
+            toolName: "files_delete",
+            args: targetURL.lastPathComponent
+        ) { @MainActor in
+            do {
+                try FileManager.default.removeItem(at: targetURL)
+                if currentScope == .sensorLogs {
+                    suite.logLibrary.refreshFiles()
+                }
+                return "Deleted \(kindLabel) \"\(entryName)\"."
+            } catch {
+                return "Delete failed for \"\(entryName)\": \(error.localizedDescription)"
+            }
         }
+        statusBanner = "Confirm deletion of \"\(entryName)\" [\(pending.tokenID)] above or in OPS/Terminal."
+        engine.triggerHaptic(.medium)
     }
 
     private func importExternalFiles(_ result: Result<[URL], Error>) {

@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis-assistant"
+version = "0.2.0"
+description = "J.A.R.V.I.S. — Cross-form personal AI assistant (CLI, Web HUD, Scheduler Daemon, Desktop Companion, and iOS Companion Server)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Personal / Private Project" }
+authors = [{ name = "Tyler Celotta" }]
+dependencies = [
+    "httpx>=0.24.0",
+    "pyyaml>=6.0",
+    "flask>=3.0",
+    "ddgs>=9.0",
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+macos-desktop = [
+    "pyobjc-core>=10.0",
+    "pyobjc-framework-Cocoa>=10.0",
+    "pyobjc-framework-Quartz>=10.0",
+]
+voice = [
+    "pyttsx3>=2.90",
+    "SpeechRecognition>=3.10",
+]
+
+[project.scripts]
+jarvis = "jarvis.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jarvis*"]
+exclude = ["jarvis.tests*"]
+
+[tool.setuptools.package-data]
+jarvis = [
+    "config/*.yaml",
+    "config/*.md",
+    "skills/builtin/*/SKILL.md",
+    "workflow/builtin/*.yaml",
+    "web/templates/*.html",
+    "web/static/css/*.css",
+    "web/static/js/*.js",
+    "vision/*.swift",
+    "vision/faces/tyler/*.json",
+    "voice/audio/README.md",
+    "voice/audio/effects/*.wav",
+    "voice/audio/clips/*",
+]

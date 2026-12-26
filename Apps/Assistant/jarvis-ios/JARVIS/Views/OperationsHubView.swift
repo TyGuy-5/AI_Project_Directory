@@ -11,6 +11,13 @@ struct OperationsHubView: View {
     @State private var latestDiagnosticReport: String = ""
     @State private var isRunningDiag: Bool = false
 
+    @State private var newRoutineName: String = ""
+    @State private var newRoutineKind: RoutineKind = .interval
+    @State private var newRoutineSpec: String = "30m"
+    @State private var newRoutineCommand: String = "/diag"
+    @State private var routineError: String? = nil
+    @State private var confirmationFeedback: String? = nil
+
     private var filteredTools: [any JarvisTool] {
         let q = commandSearch.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let all = engine.tools.listTools()
@@ -23,16 +30,161 @@ struct OperationsHubView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                pendingConfirmationSection
                 vitalsDeck
+                companionLinkSection
                 quickActionsGrid
+                routinesSection
                 voiceSynthesisSection
                 timersSection
+                safetyAuditSection
                 diagnosticsSection
                 commandDirectorySection
             }
             .padding(14)
         }
         .background(HUDTheme.obsidian)
+    }
+
+    // MARK: - Pending Safety Confirmation Banner
+
+    @ViewBuilder
+    private var pendingConfirmationSection: some View {
+        if let pending = engine.safetyGuard.pendingConfirmation, !pending.isExpired {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Label("SAFETY CONFIRMATION REQUIRED [\(pending.tokenID)]", systemImage: "exclamationmark.shield.fill")
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .foregroundStyle(HUDTheme.amber)
+                    Spacer()
+                    Text("\(pending.remainingSeconds)s TTL")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundStyle(HUDTheme.amber)
+                }
+
+                Text(pending.summary)
+                    .font(.system(size: 12, design: .monospaced))
+                    .foregroundStyle(.white)
+
+                HStack(spacing: 10) {
+                    Button {
+                        Task {
+                            let res = await engine.safetyGuard.confirmPending(channel: "ops_hub")
+                            confirmationFeedback = res.message
+                            engine.triggerHaptic(.medium)
+                        }
+                    } label: {
+                        Label("CONFIRM ACTION", systemImage: "checkmark.shield.fill")
+                            .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(HUDTheme.crimson.opacity(0.24))
+                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(HUDTheme.crimson.opacity(0.6), lineWidth: 1))
+                            .foregroundStyle(HUDTheme.crimson)
+                            .clipShape(RoundedRectangle(cornerRadius: 7))
+                    }
+
+                    Button {
+                        let res = engine.safetyGuard.cancelPending(channel: "ops_hub")
+                        confirmationFeedback = res.message
+                        engine.triggerHaptic(.light)
+                    } label: {
+                        Label("CANCEL", systemImage: "xmark.shield")
+                            .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(Color.black.opacity(0.45))
+                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+                            .foregroundStyle(HUDTheme.dimText)
+                            .clipShape(RoundedRectangle(cornerRadius: 7))
+                    }
+                }
+            }
+            .padding(12)
+            .background(HUDTheme.amber.opacity(0.14))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDTheme.amber.opacity(0.55), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        } else if let feedback = confirmationFeedback {
+            HStack {
+                Text(feedback)
+                    .font(.system(size: 10.5, design: .monospaced))
+                    .foregroundStyle(HUDTheme.emerald)
+                Spacer()
+                Button {
+                    confirmationFeedback = nil
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption2)
+                        .foregroundStyle(HUDTheme.dimText)
+                }
+            }
+            .padding(10)
+            .background(HUDTheme.panel)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+    }
+
+    // MARK: - macOS Companion Link Status & Sync
+
+    private var companionLinkSection: some View {
+        let link = engine.companionLink
+        let badgeColor: Color = switch link.connectionState {
+        case .connected: HUDTheme.emerald
+        case .connecting: HUDTheme.cyan
+        case .atsBlocked: HUDTheme.crimson
+        case .offlineFallback, .unpaired: HUDTheme.amber
+        }
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("MACOS COMPANION LINK", systemImage: "laptopcomputer.and.iphone")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(HUDTheme.cyan)
+                Spacer()
+                Text(link.connectionState.label)
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(badgeColor.opacity(0.2))
+                    .foregroundStyle(badgeColor)
+                    .clipShape(Capsule())
+            }
+
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(link.hostURL.isEmpty ? "No server configured (configure in DOSSIER)" : link.hostURL)
+                        .font(.system(size: 10.5, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .lineLimit(1)
+                    Text("Provider: \(link.health?.provider ?? "offline") • Remote Tools: \(link.remoteTools.count) • Schedules: \(link.remoteSchedules.count)")
+                        .font(.system(size: 9.5, design: .monospaced))
+                        .foregroundStyle(HUDTheme.dimText)
+                }
+                Spacer()
+                Button {
+                    Task { _ = await link.syncAll() }
+                } label: {
+                    Label("SYNC", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(HUDTheme.cyan.opacity(0.18))
+                        .foregroundStyle(HUDTheme.cyan)
+                        .clipShape(RoundedRectangle(cornerRadius: 7))
+                }
+                .disabled(!link.isPaired)
+            }
+
+            if let err = link.lastError {
+                Text(err)
+                    .font(.system(size: 9.5, design: .monospaced))
+                    .foregroundStyle(HUDTheme.amber)
+            }
+        }
+        .padding(12)
+        .background(HUDTheme.panel)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     // MARK: - Live System Vitals
@@ -135,6 +287,161 @@ struct OperationsHubView: View {
             .foregroundStyle(color)
             .clipShape(RoundedRectangle(cornerRadius: 8))
         }
+    }
+
+    // MARK: - Offline Routine Scheduler
+
+    private var routinesSection: some View {
+        let scheduler = engine.routineScheduler
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("OFFLINE ROUTINE SCHEDULER (\(scheduler.routines.count))", systemImage: "calendar.badge.clock")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(HUDTheme.cyan)
+                Spacer()
+                Button("LIST") {
+                    onExecuteInTerminal("/routine list")
+                }
+                .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(HUDTheme.starkBlue.opacity(0.22))
+                .foregroundStyle(HUDTheme.cyan)
+                .clipShape(Capsule())
+            }
+
+            VStack(spacing: 6) {
+                HStack(spacing: 6) {
+                    TextField("Routine name", text: $newRoutineName)
+                        .font(.system(size: 11, design: .monospaced))
+                        .padding(7)
+                        .background(Color.black.opacity(0.45))
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                    Picker("Kind", selection: $newRoutineKind) {
+                        ForEach(RoutineKind.allCases, id: \.self) { k in
+                            Text(k.displayLabel).tag(k)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(HUDTheme.cyan)
+                }
+
+                HStack(spacing: 6) {
+                    TextField(newRoutineKind == .daily ? "HH:mm (08:00)" : "15m / 30s", text: $newRoutineSpec)
+                        .font(.system(size: 11, design: .monospaced))
+                        .frame(width: 98)
+                        .padding(7)
+                        .background(Color.black.opacity(0.45))
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                    TextField("Command (e.g. /briefing)", text: $newRoutineCommand)
+                        .font(.system(size: 11, design: .monospaced))
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .padding(7)
+                        .background(Color.black.opacity(0.45))
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                    Button("ADD") {
+                        switch scheduler.addRoutine(
+                            name: newRoutineName,
+                            kind: newRoutineKind,
+                            scheduleSpec: newRoutineSpec,
+                            command: newRoutineCommand
+                        ) {
+                        case .success:
+                            newRoutineName = ""
+                            routineError = nil
+                            engine.triggerHaptic(.light)
+                        case .failure(let err):
+                            routineError = err.localizedDescription
+                        }
+                    }
+                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(HUDTheme.emerald.opacity(0.22))
+                    .foregroundStyle(HUDTheme.emerald)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
+
+                if let routineError {
+                    Text(routineError)
+                        .font(.system(size: 9.5, design: .monospaced))
+                        .foregroundStyle(HUDTheme.crimson)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(8)
+            .background(Color.black.opacity(0.32))
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+            ForEach(scheduler.routines) { routine in
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Text(routine.name)
+                                .font(.system(size: 11.5, weight: .bold, design: .monospaced))
+                                .foregroundStyle(.white)
+                            Text("\(routine.kind.displayLabel) \(routine.scheduleSpec)")
+                                .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 2)
+                                .background(HUDTheme.cyan.opacity(0.15))
+                                .foregroundStyle(HUDTheme.cyan)
+                                .clipShape(Capsule())
+                        }
+                        Text(routine.command)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(HUDTheme.dimText)
+                            .lineLimit(1)
+                        if let next = routine.nextRunAt, routine.isEnabled {
+                            Text("Next: \(next, style: .relative)")
+                                .font(.system(size: 9, design: .monospaced))
+                                .foregroundStyle(HUDTheme.emerald)
+                        }
+                    }
+
+                    Spacer()
+
+                    Button {
+                        Task { await scheduler.runRoutine(id: routine.id) }
+                    } label: {
+                        Text("RUN")
+                            .font(.system(size: 9, weight: .bold, design: .monospaced))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 5)
+                            .background(HUDTheme.emerald.opacity(0.2))
+                            .foregroundStyle(HUDTheme.emerald)
+                            .clipShape(RoundedRectangle(cornerRadius: 5))
+                    }
+
+                    Toggle("", isOn: Binding(
+                        get: { routine.isEnabled },
+                        set: { _ in scheduler.toggleRoutine(id: routine.id) }
+                    ))
+                    .labelsHidden()
+                    .tint(HUDTheme.emerald)
+
+                    Button {
+                        scheduler.removeRoutine(id: routine.id)
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.caption)
+                            .foregroundStyle(HUDTheme.crimson)
+                    }
+                }
+                .padding(8)
+                .background(Color.black.opacity(0.38))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+        }
+        .padding(12)
+        .background(HUDTheme.panel)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     // MARK: - Voicebox & British Vocal Synthesis
@@ -453,6 +760,70 @@ struct OperationsHubView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                         }
                     }
+                }
+            }
+        }
+        .padding(12)
+        .background(HUDTheme.panel)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    // MARK: - Safety Audit Log Viewer
+
+    private var safetyAuditSection: some View {
+        let entries = Array(engine.safetyGuard.auditLog.prefix(12))
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("SAFETY AUDIT LOG (\(engine.safetyGuard.auditLog.count))", systemImage: "lock.shield.fill")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(HUDTheme.cyan)
+                Spacer()
+                if !engine.safetyGuard.auditLog.isEmpty {
+                    Button("CLEAR") {
+                        engine.safetyGuard.clearAuditLog()
+                    }
+                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(HUDTheme.crimson.opacity(0.18))
+                    .foregroundStyle(HUDTheme.crimson)
+                    .clipShape(Capsule())
+                }
+            }
+
+            if entries.isEmpty {
+                Text("No audited actions recorded yet. Secrets, OTPs, and Luhn-valid cards are automatically redacted before persistence.")
+                    .font(.system(size: 10.5, design: .monospaced))
+                    .foregroundStyle(HUDTheme.dimText)
+            } else {
+                ForEach(entries) { entry in
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack {
+                            Text("\(entry.tool.uppercased()) • \(entry.outcome.uppercased())")
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                .foregroundStyle(entry.outcome == "blocked" || entry.outcome == "cancelled" ? HUDTheme.crimson : (entry.outcome == "pending" ? HUDTheme.amber : HUDTheme.emerald))
+                            Spacer()
+                            Text(entry.timestamp, style: .time)
+                                .font(.system(size: 9, design: .monospaced))
+                                .foregroundStyle(HUDTheme.dimText)
+                        }
+                        if !entry.args.isEmpty {
+                            Text("Args: \(entry.args)")
+                                .font(.system(size: 9.5, design: .monospaced))
+                                .foregroundStyle(HUDTheme.cyan.opacity(0.85))
+                                .lineLimit(1)
+                        }
+                        Text(entry.result)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .lineLimit(2)
+                    }
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.black.opacity(0.38))
+                    .clipShape(RoundedRectangle(cornerRadius: 7))
                 }
             }
         }

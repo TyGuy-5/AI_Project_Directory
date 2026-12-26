@@ -1,0 +1,11 @@
+name: daily-check
+description: Run non-destructive system diagnostics and timestamp check in unattended mode.
+steps:
+  - id: timestamp
+    tool: time
+    args: ""
+  - id: diag
+    tool: diagnostics
+    args: ""
+  - id: summary
+    transform: passthrough

@@ -1,12 +1,20 @@
-# J.A.R.V.I.S. — Dependencies
-# Core (required)
+# J.A.R.V.I.S. — Runtime Dependencies
+# Core (unconditionally imported across CLI, Engine, Web HUD, Tools, Vision, Memory)
 httpx>=0.24.0
 pyyaml>=6.0
 flask>=3.0
 ddgs>=9.0
+numpy>=1.24
+pillow>=10.0
+psutil>=5.9
 
-# Voice (optional — uncomment to enable)
-# pyttsx3>=2.90          # Cross-platform TTS
-# openai-whisper>=20230314  # Speech-to-text
-# sounddevice>=0.4       # Microphone input
+# Optional — macOS Desktop Menu-Bar Companion GUI (falls back cleanly to headless mode if absent)
+# pyobjc-core>=10.0
+# pyobjc-framework-Cocoa>=10.0
+# pyobjc-framework-Quartz>=10.0
 
+# Optional — Extended Voice I/O (macOS `say` & Voicebox work out-of-the-box without these)
+# pyttsx3>=2.90            # Cross-platform offline TTS fallback
+# SpeechRecognition>=3.10  # Microphone speech recognition
+# openai-whisper>=20230314 # Local Whisper transcription
+# sounddevice>=0.4         # Low-level audio input capture

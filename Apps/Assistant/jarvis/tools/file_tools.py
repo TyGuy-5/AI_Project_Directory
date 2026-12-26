@@ -48,12 +48,24 @@ class WriteFileTool(Tool):
     usage = "/write <filepath> <content>"
 
     def execute(self, args: str) -> ToolResult:
-        parts = args.strip().split(None, 1)
-        if not parts:
+        raw = args.strip()
+        if not raw:
             return ToolResult(False, "", "Usage: /write <filepath> [content]")
 
-        filepath = parts[0]
+        parts = raw.split(None, 1)
+        if parts[0] == "--force":
+            if len(parts) < 2 or not parts[1].strip():
+                return ToolResult(False, "", "Usage: /write [--force] <filepath> [content]")
+            parts = parts[1].strip().split(None, 1)
+
+        filepath = parts[0].strip("\"'")
         content = parts[1] if len(parts) > 1 else ""
+        if content == "--force":
+            content = ""
+        elif content.startswith("--force "):
+            content = content[len("--force "):]
+        elif content.endswith(" --force"):
+            content = content[:-len(" --force")]
 
         path = Path(os.path.expanduser(filepath))
         try:
