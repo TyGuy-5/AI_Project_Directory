@@ -94,7 +94,7 @@ final class SafetyGuard {
 
         // 2. Known API key & JWT prefixes
         let prefixPatterns: [(String, String)] = [
-            (#"\bsk-(?:proj-|ant-|svcacct-)?[A-Za-z0-9_-]{12,}\b"#, "[REDACTED_API_KEY]"),
+            (#"\b(?:sk|rk|pk)[-_](?:live_|test_|proj-|ant-|svcacct-)?[A-Za-z0-9_-]{12,}\b"#, "[REDACTED_API_KEY]"),
             (#"\bnvapi-[A-Za-z0-9_-]{10,}\b"#, "[REDACTED_API_KEY]"),
             (#"\bghp_[A-Za-z0-9]{10,}\b"#, "[REDACTED_GITHUB_TOKEN]"),
             (#"\bAIza[A-Za-z0-9_-]{15,}\b"#, "[REDACTED_GOOGLE_KEY]"),
@@ -123,7 +123,7 @@ final class SafetyGuard {
         // 5. OTPs / verification codes
         output = replacingMatches(
             in: output,
-            pattern: #"(?i)\b((?:otp|verification\s*code|2fa\s*code|auth(?:entication)?\s*code|one-time\s*(?:code|password)|passcode)\s*(?:is|:|=|-)?\s*)(\d{4,8})\b"#,
+            pattern: #"(?i)\b((?:otp|verification\s*code|2fa(?:\s*code)?|two[- ]factor(?:\s*code)?|auth(?:entication)?\s*code|one-time\s*(?:code|password)|passcode)\s*(?:is|:|=|-)?\s*)(\d{4,8})\b"#,
             template: "$1[REDACTED_OTP]"
         )
 

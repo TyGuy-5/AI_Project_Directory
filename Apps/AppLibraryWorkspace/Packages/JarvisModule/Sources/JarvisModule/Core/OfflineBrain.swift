@@ -9,11 +9,13 @@ import NaturalLanguage
 final class OfflineBrain {
     private let contextStore: ContextStore
     private let memoryStore: MemoryStore
+    private let skillCatalog: SkillCatalog?
     private lazy var embedding: NLEmbedding? = NLEmbedding.sentenceEmbedding(for: .english)
 
-    init(contextStore: ContextStore, memoryStore: MemoryStore) {
+    init(contextStore: ContextStore, memoryStore: MemoryStore, skillCatalog: SkillCatalog? = nil) {
         self.contextStore = contextStore
         self.memoryStore = memoryStore
+        self.skillCatalog = skillCatalog
     }
 
     func generateGreeting() -> String {
@@ -33,6 +35,13 @@ final class OfflineBrain {
             \(project.summary.isEmpty ? "" : "Summary: \(project.summary)\n")\(project.workspaceFolder.isEmpty ? "" : "Workspace Folder: \(project.workspaceFolder)\n")\(project.customInstructions.isEmpty ? "" : "Project Directives: \(project.customInstructions)\n")
             """
         }
+        var skillSection = ""
+        if let catalog = skillCatalog {
+            let snippet = catalog.systemPromptSnippet()
+            if !snippet.isEmpty {
+                skillSection = "\n\n\(snippet)"
+            }
+        }
         return """
         You are J.A.R.V.I.S. (Just A Rather Very Intelligent System), the sophisticated and articulate digital counterpart. Address your user unfailingly as "\(title)".
         - Polished British formality, understated warmth, dry subtle wit, and calm composure.
@@ -41,8 +50,61 @@ final class OfflineBrain {
         - You are running 100% locally on Tyler Celotta's iPhone 15 Pro (iOS 18.6) via Apple MLX.
 
         Operator Context:
-        \(contextStore.content)\(projectSection)
+        \(contextStore.content)\(projectSection)\(skillSection)
         """
+    }
+
+    func executeSkill(
+        _ skill: SkillDefinition,
+        input: String,
+        localLLM: LocalLLMService,
+        tools: ToolRegistry
+    ) async -> String {
+        var dependencyOutputs: [String] = []
+        for dep in skill.depends {
+            if let tool = tools.get(dep) {
+                let res = await tool.execute(args: input)
+                if !res.output.isEmpty {
+                    dependencyOutputs.append("[\(dep.uppercased())]\n\(res.output)")
+                } else if let err = res.error {
+                    dependencyOutputs.append("[\(dep.uppercased()) ERROR]\n\(err)")
+                }
+            }
+        }
+
+        let depContext = dependencyOutputs.isEmpty ? "" : "\n\nSubsystem Telemetry:\n" + dependencyOutputs.joined(separator: "\n\n")
+        if localLLM.isReady {
+            let prompt = """
+            Apply the skill "\(skill.name)" (\(skill.description)):
+
+            Skill Instructions:
+            \(skill.instructions)
+
+            User Input: \(input.isEmpty ? "(none — run standard protocol)" : input)\(depContext)
+
+            Respond concisely in J.A.R.V.I.S. character with concrete findings.
+            """
+            if let generated = try? await localLLM.generateReply(prompt: prompt), !generated.isEmpty {
+                return generated
+            }
+        }
+
+        let title = contextStore.userTitle
+        var lines = [
+            "Skill **\(skill.name)** executed, \(title).",
+            "• Objective: \(skill.description)"
+        ]
+        if !input.isEmpty {
+            lines.append("• Input:     \(input)")
+        }
+        if !dependencyOutputs.isEmpty {
+            lines.append("")
+            lines.append(dependencyOutputs.joined(separator: "\n\n"))
+        }
+        lines.append("")
+        lines.append("Protocol Checklist:")
+        lines.append(skill.instructions)
+        return lines.joined(separator: "\n")
     }
 
     func generateResponse(

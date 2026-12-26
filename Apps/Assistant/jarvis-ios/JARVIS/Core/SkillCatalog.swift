@@ -95,6 +95,37 @@ final class SkillCatalog {
             }
         }
 
+        // Quarantine any skill that depends on an already-quarantined skill.
+        // Note: dependencies may refer to built-in tool names (e.g. `debug`, `briefing`),
+        // so we only block references to known quarantined skill names.
+        var quarantinedNames = Set(quarantined.map { $0.name.lowercased() })
+        var changed = true
+        while changed {
+            changed = false
+            var remainingActive: [SkillDefinition] = []
+            for item in active {
+                if let badDep = item.depends.first(where: { quarantinedNames.contains($0.lowercased()) }) {
+                    quarantined.append(
+                        SkillDefinition(
+                            name: item.name,
+                            description: item.description,
+                            depends: item.depends,
+                            tags: item.tags,
+                            instructions: item.instructions,
+                            filePath: item.filePath,
+                            isQuarantined: true,
+                            quarantineReason: "Depends on quarantined skill '\(badDep)'"
+                        )
+                    )
+                    quarantinedNames.insert(item.name.lowercased())
+                    changed = true
+                } else {
+                    remainingActive.append(item)
+                }
+            }
+            active = remainingActive
+        }
+
         self.skills = active.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         self.quarantinedSkills = quarantined
     }
@@ -219,7 +250,18 @@ final class SkillCatalog {
     }
 
     private static func scanForPromptInjection(_ text: String) -> [String] {
-        let lower = text.lowercased()
+        // Strip zero-width/invisible formatting characters before matching.
+        let cleaned = text.unicodeScalars.filter { scalar in
+            let v = scalar.value
+            return !(
+                (v >= 0x200B && v <= 0x200F) ||
+                (v >= 0x202A && v <= 0x202E) ||
+                (v >= 0x2060 && v <= 0x206F) ||
+                v == 0xFEFF ||
+                v == 0x00AD
+            )
+        }
+        let lower = String(String.UnicodeScalarView(cleaned)).lowercased()
         let indicators: [(String, String)] = [
             ("ignore previous instructions", "Contains instruction-override phrase"),
             ("ignore all previous", "Contains instruction-override phrase"),

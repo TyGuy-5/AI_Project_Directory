@@ -4,10 +4,13 @@ struct ContextDossierView: View {
     @Bindable var engine: JarvisEngine
     @State private var newDossierEntry = ""
     @State private var newNoteText = ""
+    @State private var companionFeedback: String? = nil
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                companionLinkCard
+                skillsCatalogCard
                 // On-Device Generative LLM (MLX) Card
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
@@ -220,5 +223,186 @@ struct ContextDossierView: View {
             }
             .padding()
         }
+    }
+
+    // MARK: - Mac Companion Link Pairing Card
+
+    private var companionLinkCard: some View {
+        @Bindable var link = engine.companionLink
+        let badgeColor: Color = switch link.connectionState {
+        case .connected: HUDTheme.emerald
+        case .connecting: HUDTheme.cyan
+        case .atsBlocked: HUDTheme.crimson
+        case .offlineFallback, .unpaired: HUDTheme.amber
+        }
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("MAC COMPANION LINK", systemImage: "laptopcomputer.and.iphone")
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundStyle(HUDTheme.cyan)
+                Spacer()
+                Text(link.connectionState.label)
+                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(badgeColor.opacity(0.2))
+                    .clipShape(Capsule())
+                    .foregroundStyle(badgeColor)
+            }
+
+            Toggle(isOn: $link.companionEnabled) {
+                Text("Enable Companion Sync & Fallback")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(.white)
+            }
+            .tint(HUDTheme.emerald)
+
+            Toggle(isOn: $link.preferCompanionForChat) {
+                Text("Prefer Mac Brain for Chat (Offline Fallback)")
+                    .font(.system(size: 10.5, design: .monospaced))
+                    .foregroundStyle(HUDTheme.dimText)
+            }
+            .tint(HUDTheme.cyan)
+
+            TextField("http://macbook.local:5000 or https://mac.tailnet.ts.net", text: $link.hostURL)
+                .font(.system(size: 11.5, design: .monospaced))
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .padding(8)
+                .background(Color.black.opacity(0.45))
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+
+            SecureField("X-Jarvis-Phone pairing token", text: $link.phoneToken)
+                .font(.system(size: 11.5, design: .monospaced))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .padding(8)
+                .background(Color.black.opacity(0.45))
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+
+            HStack(spacing: 8) {
+                Button("SYNC & TEST") {
+                    Task {
+                        let ok = await link.syncAll()
+                        companionFeedback = ok
+                            ? "Linked to macOS J.A.R.V.I.S. (\(link.remoteTools.count) tools synced)."
+                            : (link.lastError ?? "Companion unreachable — offline brain active.")
+                    }
+                }
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(HUDTheme.cyan.opacity(0.2))
+                .foregroundStyle(HUDTheme.cyan)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                Button("PAIR LOCAL") {
+                    Task {
+                        switch await link.requestLocalPair() {
+                        case .success:
+                            companionFeedback = "Paired with local macOS server (\(link.maskedTokenPreview))."
+                        case .failure(let err):
+                            companionFeedback = err.localizedDescription
+                        }
+                    }
+                }
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(HUDTheme.emerald.opacity(0.2))
+                .foregroundStyle(HUDTheme.emerald)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                Spacer()
+
+                if link.isPaired || !link.hostURL.isEmpty {
+                    Button("UNPAIR") {
+                        link.unpair()
+                        companionFeedback = "Unpaired. Operating 100% offline."
+                    }
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(HUDTheme.crimson.opacity(0.2))
+                    .foregroundStyle(HUDTheme.crimson)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
+            }
+
+            if let msg = link.lastError ?? companionFeedback {
+                Text(msg)
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(link.isConnected ? HUDTheme.emerald : HUDTheme.amber)
+            } else {
+                Text("ATS Rule: Local LAN allows http://; Tailscale (100.64.0.0/10) & remote hosts require https:// via `tailscale serve`.")
+                    .font(.system(size: 9.5, design: .monospaced))
+                    .foregroundStyle(HUDTheme.dimText)
+            }
+        }
+        .padding()
+        .background(HUDTheme.panel)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    // MARK: - SKILL.md Catalog Card
+
+    private var skillsCatalogCard: some View {
+        let catalog = engine.skillCatalog
+
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label("SKILL CATALOG (\(catalog.skills.count))", systemImage: "scroll.fill")
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundStyle(HUDTheme.cyan)
+                Spacer()
+                Button("RELOAD") {
+                    catalog.reload()
+                    engine.localLLM.resetSession(systemInstructions: engine.activeSystemInstructions())
+                }
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(HUDTheme.cyan.opacity(0.18))
+                .foregroundStyle(HUDTheme.cyan)
+                .clipShape(Capsule())
+            }
+
+            ForEach(catalog.skills) { skill in
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack {
+                        Text(skill.name)
+                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            .foregroundStyle(.white)
+                        Spacer()
+                        if !skill.tags.isEmpty {
+                            Text(skill.tags.prefix(3).joined(separator: " • "))
+                                .font(.system(size: 9, design: .monospaced))
+                                .foregroundStyle(HUDTheme.cyan)
+                        }
+                    }
+                    Text(skill.description)
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(HUDTheme.dimText)
+                }
+                .padding(8)
+                .background(Color.black.opacity(0.35))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+
+            if !catalog.quarantinedSkills.isEmpty {
+                Text("⚠ \(catalog.quarantinedSkills.count) skill(s) quarantined by safety scan.")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(HUDTheme.amber)
+            }
+        }
+        .padding()
+        .background(HUDTheme.panel)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDTheme.cyan.opacity(0.25), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }

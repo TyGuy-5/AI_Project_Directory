@@ -215,21 +215,6 @@ final class DirectiveDispatcher {
         if containsAny(lower, ["dead reckoning", "indoor pdr", "indoor path"]) {
             await run("plugin", args: lower.contains("stop") ? "pdr stop" : "pdr start")
         }
-        if containsAny(lower, ["edr headroom", "display headroom", "xdr headroom", "hdr headroom"]) {
-            await run("phys", args: "edr")
-        }
-        if containsAny(lower, ["800 hz", "batched fft", "bearing vibration"]) {
-            await run("phys", args: "vib800")
-        }
-        if containsAny(lower, ["optical flicker", "pwm flicker", "light flicker", "led flicker"]) {
-            await run("phys", args: "flicker")
-        }
-        if containsAny(lower, ["doppler", "acoustic radar", "measure velocity"]) {
-            await run("phys", args: "doppler")
-        }
-        if containsAny(lower, ["gamepad imu", "dualsense imu", "controller imu", "controller motion"]) {
-            await run("phys", args: "gamepad")
-        }
 
         // 13b. Vorssaint Utility Suite Directives
         if containsAny(lower, ["clipboard history", "recent clips", "pinned clips"]) {
@@ -250,6 +235,30 @@ final class DirectiveDispatcher {
         }
         if containsAny(lower, ["vorssaint", "utility suite"]) {
             await run("vorssaint")
+        }
+
+        // 13c. Routines, Skills, Safety Audit & Companion Link
+        if let routineTarget = extractAfter(lower: lower, original: trimmed, prefixes: ["run routine ", "execute routine "]) {
+            await run("routine", args: "run \(routineTarget)")
+        } else if let toggleTarget = extractAfter(lower: lower, original: trimmed, prefixes: ["toggle routine "]) {
+            await run("routine", args: "toggle \(toggleTarget)")
+        } else if containsAny(lower, ["list routines", "show routines", "my routines", "scheduled routines"]) {
+            await run("routine", args: "list")
+        }
+
+        if let skillTarget = extractAfter(lower: lower, original: trimmed, prefixes: ["run skill ", "use skill "]) {
+            await run("skill", args: "run \(skillTarget)")
+        } else if let showSkill = extractAfter(lower: lower, original: trimmed, prefixes: ["show skill ", "inspect skill "]) {
+            await run("skill", args: "show \(showSkill)")
+        } else if containsAny(lower, ["list skills", "show skills", "available skills", "skill catalog"]) {
+            await run("skill", args: "list")
+        }
+
+        if containsAny(lower, ["safety audit", "audit log", "security log"]) {
+            await run("audit")
+        }
+        if containsAny(lower, ["companion status", "mac companion", "companion link"]) {
+            await run("companion", args: "status")
         }
 
         // 14. Semantic fallback via Apple NaturalLanguage when no explicit rule matched

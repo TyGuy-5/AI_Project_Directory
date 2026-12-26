@@ -37,7 +37,6 @@ struct ContentView: View {
         ("/briefing", "/briefing", true),
         ("/diag", "/diag", true),
         ("/instruments", "/instruments", true),
-        ("/phys", "/phys all", true),
         ("/plugin", "/plugin metal start", true),
         ("/sysinfo", "/sysinfo", true),
         ("/gps", "/gps", true),
@@ -61,6 +60,10 @@ struct ContentView: View {
         ("/clip", "/clip", true),
         ("/ls", "/ls", true),
         ("/timer", "/timer 5m Focus", false),
+        ("/routine", "/routine list", true),
+        ("/skill", "/skill list", true),
+        ("/companion", "/companion status", true),
+        ("/audit", "/audit", true),
         ("/calc", "/calc ", false),
         ("/debug", "/debug ", false),
         ("/help", "/help", true),
@@ -302,6 +305,15 @@ struct ContentView: View {
                         .background(HUDTheme.emerald.opacity(0.2))
                         .foregroundStyle(HUDTheme.emerald)
                         .clipShape(Capsule())
+                    if engine.companionLink.isConnected {
+                        Text("MAC LINK")
+                            .font(.system(size: 8.5, weight: .bold, design: .monospaced))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(HUDTheme.cyan.opacity(0.2))
+                            .foregroundStyle(HUDTheme.cyan)
+                            .clipShape(Capsule())
+                    }
                 }
                 Text("\(engine.reactorState.rawValue) // iOS 18.6")
                     .font(.system(size: 10, design: .monospaced))
@@ -432,6 +444,40 @@ struct ContentView: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 5)
                 .background(Color.red.opacity(0.12))
+            }
+
+            if let pending = engine.safetyGuard.pendingConfirmation, !pending.isExpired {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.shield.fill")
+                        .foregroundStyle(HUDTheme.amber)
+                    Text("CONFIRM [\(pending.tokenID)]: \(pending.summary)")
+                        .font(.system(size: 10.5, design: .monospaced))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                    Spacer()
+                    Button("NO") {
+                        Task { await engine.submitInput("/cancel \(pending.tokenID)") }
+                    }
+                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 4)
+                    .background(Color.black.opacity(0.45))
+                    .foregroundStyle(HUDTheme.dimText)
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+
+                    Button("YES") {
+                        Task { await engine.submitInput("/confirm \(pending.tokenID)") }
+                    }
+                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 4)
+                    .background(HUDTheme.crimson.opacity(0.28))
+                    .foregroundStyle(HUDTheme.crimson)
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background(HUDTheme.amber.opacity(0.14))
             }
 
             // Quick Command Pills
