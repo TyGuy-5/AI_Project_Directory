@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CIA to MP4 Converter</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">3DS→MP4</div>
+        <div>
+          <h1>CIA to MP4 Converter</h1>
+          <p class="subtitle">Extract &amp; transcode Nintendo 3DS movie archives (<code>.cia</code>, <code>.moflex</code>, <code>.mods</code>) locally with FFmpeg</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="ffmpeg-badge" class="badge badge-muted">Checking FFmpeg…</span>
+        <button id="open-output-btn" class="btn btn-secondary" type="button">Open Output Folder</button>
+      </div>
+    </header>
+
+    <div id="alert-box" class="alert hidden" role="alert"></div>
+
+    <!-- Step 1: Import -->
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Import Movie File</h2>
+        <span class="hint">Decrypted <code>.cia</code>, <code>.moflex</code>, <code>.mods</code>, or video files</span>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop a .cia or video file here">
+        <input id="file-input" type="file" accept=".cia,.moflex,.mods,.mp4,.m4v,.avi,.mov,.mkv,.webm,.mpg,.mpeg,.wmv" hidden />
+        <div class="dropzone-icon" aria-hidden="true">🎬</div>
+        <p class="dropzone-title">Drag &amp; drop a <code>.cia</code> movie file here</p>
+        <p class="dropzone-sub">or pick one from your Mac — works completely offline</p>
+        <div class="dropzone-buttons">
+          <button id="upload-btn" class="btn btn-primary" type="button">Upload File</button>
+          <button id="pick-local-btn" class="btn btn-secondary hidden" type="button">Choose Local File (No Copy)…</button>
+        </div>
+        <div id="upload-progress" class="upload-progress hidden">
+          <div class="progress-track">
+            <div id="upload-progress-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="upload-progress-text" class="progress-label">Uploading…</span>
+        </div>
+      </div>
+
+      <form id="path-form" class="path-row">
+        <input
+          id="path-input"
+          type="text"
+          class="input"
+          placeholder="For huge 1–4 GB movies: paste local path (e.g. ~/Downloads/movie.cia)"
+          autocomplete="off"
+        />
+        <button class="btn btn-secondary" type="submit">Inspect Path</button>
+      </form>
+    </section>
+
+    <!-- Step 2: Inspect & Convert -->
+    <section id="inspect-card" class="card hidden">
+      <div class="card-header">
+        <h2>2. Select Streams &amp; Convert</h2>
+        <button id="clear-source-btn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+      </div>
+
+      <div class="source-summary">
+        <img id="source-icon" class="smdh-icon hidden" alt="3DS Title Icon" />
+        <div class="source-meta">
+          <div class="source-title-row">
+            <h3 id="source-title">Movie Title</h3>
+            <span id="source-kind-pill" class="pill">CIA</span>
+          </div>
+          <p id="source-details" class="muted"></p>
+          <div id="source-warnings" class="warnings hidden"></div>
+        </div>
+      </div>
+
+      <div id="video-list-wrap" class="section-block">
+        <div class="label-row">
+          <span class="field-label">Video files found</span>
+          <button id="toggle-all-btn" class="btn btn-ghost btn-sm" type="button">Select All</button>
+        </div>
+        <div id="video-list" class="video-list"></div>
+      </div>
+
+      <div id="no-video-msg" class="empty-inline hidden">
+        No video files were detected by extension inside this <code>.cia</code>. Check the RomFS contents below.
+      </div>
+
+      <details id="other-files-details" class="other-files hidden">
+        <summary id="other-files-summary">Other RomFS files</summary>
+        <ul id="other-files-list"></ul>
+      </details>
+
+      <div class="options-grid">
+        <label class="field">
+          <span class="field-label">Quality</span>
+          <select id="quality-select" class="input">
+            <option value="balanced">Balanced (CRF 20)</option>
+            <option value="high">High Quality (CRF 16)</option>
+            <option value="compact">Compact (CRF 26)</option>
+            <option value="copy">Direct Copy (if MP4/H.264)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">3D / View Mode</span>
+          <select id="stereo-select" class="input">
+            <option value="auto">Keep Original Layout</option>
+            <option value="2d_left">2D (Left Eye)</option>
+            <option value="2d_right">2D (Right Eye)</option>
+            <option value="sbs">Side-by-Side 3D</option>
+          </select>
+        </label>
+
+        <label id="audio-track-field" class="field hidden">
+          <span class="field-label">Audio Track</span>
+          <select id="audio-track-select" class="input"></select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Output Name (optional)</span>
+          <input id="output-name-input" type="text" class="input" placeholder="Auto from movie title" />
+        </label>
+      </div>
+
+      <div class="convert-actions">
+        <button id="convert-btn" class="btn btn-primary btn-lg" type="button">Convert to MP4</button>
+      </div>
+    </section>
+
+    <!-- Step 3: Jobs -->
+    <section id="jobs-card" class="card hidden">
+      <div class="card-header">
+        <h2>Conversion Queue</h2>
+      </div>
+      <div id="jobs-list" class="jobs-list"></div>
+    </section>
+
+    <!-- Step 4: Output Library -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Converted MP4 Files</h2>
+        <span id="output-dir-label" class="hint mono"></span>
+      </div>
+      <div id="outputs-list" class="outputs-list">
+        <p class="muted empty-state">Converted movies will appear here.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Inline video preview modal -->
+  <div id="preview-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="preview-title">Preview</h3>
+        <button id="close-modal-btn" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <video id="preview-video" controls playsinline></video>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
