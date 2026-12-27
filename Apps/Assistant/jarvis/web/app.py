@@ -803,6 +803,34 @@ def vision_verify():
         temp_path.unlink(missing_ok=True)
 
 
+@app.route("/api/godseye", methods=["GET"])
+def godseye_status():
+    """Return status metadata for the local God's Eye View 3D globe integration."""
+    from jarvis.tools.godseye_tools import get_godseye_status
+
+    return jsonify(get_godseye_status())
+
+
+@app.route("/api/godseye/start", methods=["POST"])
+def godseye_start():
+    """Start the local God's Eye View server in keyless/configured mode."""
+    from jarvis.tools.godseye_tools import GodsEyeTool
+
+    res = GodsEyeTool().execute("start")
+    code = 200 if res.success else 500
+    return jsonify({"success": res.success, "output": res.output, "error": res.error}), code
+
+
+@app.route("/api/godseye/stop", methods=["POST"])
+def godseye_stop():
+    """Stop the managed local God's Eye View process."""
+    from jarvis.tools.godseye_tools import GodsEyeTool
+
+    res = GodsEyeTool().execute("stop")
+    code = 200 if res.success else 500
+    return jsonify({"success": res.success, "output": res.output, "error": res.error}), code
+
+
 # ── Main Entrypoint ─────────────────────────────────────────
 
 

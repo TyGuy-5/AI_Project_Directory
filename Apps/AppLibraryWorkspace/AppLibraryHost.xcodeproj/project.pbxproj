@@ -30,7 +30,7 @@
 		5A807338100640D51A88984A /* ErasureModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ErasureModule; path = Packages/ErasureModule; sourceTree = SOURCE_ROOT; };
 		6B19A6CCADCF25077474E23D /* GameSimModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GameSimModule; path = Packages/GameSimModule; sourceTree = SOURCE_ROOT; };
 		6F0C0A227AD035BDE2C3D486 /* LibraryHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryHomeView.swift; sourceTree = "<group>"; };
-		8686A88873D213471C1B53D7 /* AppLibraryHost.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppLibraryHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8686A88873D213471C1B53D7 /* AppLibraryHost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AppLibraryHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		86AD4906E0D6E62355324DDE /* ToolVaultModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ToolVaultModule; path = Packages/ToolVaultModule; sourceTree = SOURCE_ROOT; };
 		DA31781F43185E83CC832C26 /* JarvisModule */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JarvisModule; path = Packages/JarvisModule; sourceTree = SOURCE_ROOT; };
 		EEF23E6F97F0CD940F1ECDE9 /* AppLibraryHostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLibraryHostApp.swift; sourceTree = "<group>"; };
@@ -203,6 +203,7 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4SDWZ7D38A;
 				EXECUTABLE_NAME = AppLibraryHost;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AppLibraryHost/Info.plist;
@@ -222,6 +223,7 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 4SDWZ7D38A;
 				EXECUTABLE_NAME = AppLibraryHost;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AppLibraryHost/Info.plist;

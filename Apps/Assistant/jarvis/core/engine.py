@@ -35,6 +35,7 @@ from ..tools.file_tools import (
     WriteFileTool,
 )
 from ..tools.git_tools import GitTool
+from ..tools.godseye_tools import GodsEyeTool
 from ..tools.governance_tools import (
     AuditTool,
     CancelTool,
@@ -199,6 +200,7 @@ class JarvisEngine:
         self.tools.register(ConfirmTool(lambda: self))
         self.tools.register(CancelTool(lambda: self))
         self.tools.register(PilotTool())
+        self.tools.register(GodsEyeTool())
 
     def _setup_client(self):
         self.client = OllamaClient(
