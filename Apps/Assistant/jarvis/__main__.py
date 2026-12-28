@@ -192,6 +192,13 @@ def _build_subcommand_parser() -> argparse.ArgumentParser:
     p_pair = sub.add_parser("pair", help="Manage companion phone-link pairing key")
     p_pair.add_argument("pair_action", nargs="?", default="status", choices=["status", "create", "unpair"])
 
+    p_deflock = sub.add_parser("deflock", help="Search, update, and map DeFlock ALPR cameras")
+    p_deflock.add_argument(
+        "deflock_args",
+        nargs=argparse.REMAINDER,
+        help="[status|search <q>|near <lat,lon>|show <id>|update|import <file>|export <file>|map]",
+    )
+
     return parser
 
 
@@ -497,6 +504,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if cmd == "pair":
         return _run_pair(args.pair_action)
+
+    if cmd == "deflock":
+        d_args = list(args.deflock_args or ["status"])
+        sub_args = " ".join(shlex.quote(a) if (" " in a or "," in a) else a for a in d_args)
+        return _run_ask(config, f"/deflock {sub_args}", strict=args.strict)
 
     # Default or explicit `chat`: interactive REPL
     return _run_repl(config, args)

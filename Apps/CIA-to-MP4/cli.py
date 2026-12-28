@@ -16,6 +16,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from cia_decrypt import detect_decryption_environment
 from cia_parser import (
     CIAEncryptedError,
     CIAParseError,
@@ -51,13 +52,41 @@ def fmt_duration(seconds: float) -> str:
     return f"{m}:{s:02d}"
 
 
+def cmd_keys(_args: argparse.Namespace) -> int:
+    env = detect_decryption_environment()
+    kr = env["keyring"]
+    print(f"Local keys dir:  {env['keys_dir']}")
+    print(f"aes_keys.txt:    {kr['source_path'] or 'Not found'}")
+    if kr["loaded"]:
+        print(f"  Generator:     {'yes' if kr['has_generator'] else 'MISSING'}")
+        print(f"  KeyX slots:    {', '.join(kr['slots_key_x']) or 'none'}")
+        print(f"  Common keys:   {', '.join(str(i) for i in kr['common_keys_available']) or 'none'}")
+        print(f"  CIA decrypt:   {'ready' if kr['can_decrypt_cia'] else 'missing common key'}")
+        print(f"  NCCH decrypt:  {'ready' if kr['can_decrypt_ncch'] else 'missing slot0x2CKeyX/generator'}")
+    print(f"seeddb.bin:      {kr['seeddb_path'] or 'Not found'} ({kr['seed_count']} seeds)")
+    print(f"ctrtool on PATH: {'yes' if env['ctrtool_installed'] else 'no'}")
+    if env["emulators"]:
+        print("Emulators found:")
+        for emu in env["emulators"]:
+            print(
+                f"  - {emu['name']}: app={'yes' if emu['app_installed'] else 'no'}, "
+                f"aes_keys={'yes' if emu['has_aes_keys'] else 'no'}, "
+                f"seeddb={'yes' if emu['has_seeddb'] else 'no'}"
+            )
+    else:
+        print("Emulators found: none (Azahar, Citra, Lime3DS)")
+    return 0
+
+
 def cmd_inspect(args: argparse.Namespace) -> int:
     src = Path(args.input).expanduser().resolve()
     if src.suffix.lower() == ".cia":
-        info = inspect_cia(src)
+        info = inspect_cia(src, keys_path=args.keys, seeddb_path=args.seeddb)
         print(f"File:       {info.path}")
         print(f"Size:       {fmt_bytes(info.file_size)}")
         print(f"Title ID:   {info.title_id or 'unknown'}")
+        if info.decrypted_on_the_fly:
+            print(f"Crypto:     Decrypted on the fly ({info.key_source})")
         if info.short_title:
             print(f"Title:      {info.short_title}")
         if info.long_title and info.long_title != info.short_title:
@@ -115,7 +144,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
     out_dir = Path(args.output or ".").expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    info = inspect_cia(src)
+    info = inspect_cia(src, keys_path=args.keys, seeddb_path=args.seeddb)
     targets = info.videos if not args.all_files else info.files
     if not targets:
         print("No matching files found inside the .cia archive.", file=sys.stderr)
@@ -151,7 +180,7 @@ def cmd_convert(args: argparse.Namespace) -> int:
         print(f"\nDone: {dst}")
         return 0
 
-    info = inspect_cia(src)
+    info = inspect_cia(src, keys_path=args.keys, seeddb_path=args.seeddb)
     if not info.videos:
         print("No video files found inside this .cia archive.", file=sys.stderr)
         if info.files:
@@ -225,17 +254,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_ins = sub.add_parser("inspect", help="Inspect a .cia or video file")
     p_ins.add_argument("input", help="Path to .cia, .moflex, or video file")
     p_ins.add_argument("--all-files", action="store_true", help="List every RomFS file inside the .cia")
+    p_ins.add_argument("--keys", help="Path to user-supplied aes_keys.txt (Citra/Azahar format)")
+    p_ins.add_argument("--seeddb", help="Path to optional seeddb.bin (for 9.6+ seed-crypto titles)")
     p_ins.set_defaults(func=cmd_inspect)
 
     p_ext = sub.add_parser("extract", help="Extract raw video files (or all RomFS files) from a .cia")
-    p_ext.add_argument("input", help="Path to decrypted .cia file")
+    p_ext.add_argument("input", help="Path to .cia file (auto-decrypts if aes_keys.txt is provided/found)")
     p_ext.add_argument("-o", "--output", help="Output directory (default: current directory)")
     p_ext.add_argument("--all-files", action="store_true", help="Extract all RomFS files, not just videos")
+    p_ext.add_argument("--keys", help="Path to user-supplied aes_keys.txt (Citra/Azahar format)")
+    p_ext.add_argument("--seeddb", help="Path to optional seeddb.bin (for 9.6+ seed-crypto titles)")
     p_ext.set_defaults(func=cmd_extract)
 
     p_conv = sub.add_parser("convert", help="Convert a .cia movie (or .moflex) to .mp4")
-    p_conv.add_argument("input", help="Path to decrypted .cia or video file")
+    p_conv.add_argument("input", help="Path to .cia or video file (auto-decrypts if aes_keys.txt is found)")
     p_conv.add_argument("-o", "--output", help="Output .mp4 path or directory")
+    p_conv.add_argument("--keys", help="Path to user-supplied aes_keys.txt (Citra/Azahar format)")
+    p_conv.add_argument("--seeddb", help="Path to optional seeddb.bin (for 9.6+ seed-crypto titles)")
     p_conv.add_argument(
         "--quality",
         choices=list(QUALITY_PRESETS.keys()),
@@ -253,6 +288,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_conv.add_argument("--all", action="store_true", help="Convert all video files found inside the .cia")
     p_conv.add_argument("--overwrite", action="store_true", help="Overwrite existing output MP4 if present")
     p_conv.set_defaults(func=cmd_convert)
+
+    p_keys = sub.add_parser("keys", help="Check detected aes_keys.txt, seeddb.bin, and 3DS emulators")
+    p_keys.set_defaults(func=cmd_keys)
 
     return parser
 

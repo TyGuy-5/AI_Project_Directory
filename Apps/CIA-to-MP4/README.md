@@ -52,9 +52,35 @@ python3 cli.py convert clip.moflex -o clip.mp4
 python3 cli.py extract movie.cia -o ./extracted
 ```
 
-## Notes on Encrypted `.cia` Files
+## Encrypted `.cia` Support (Using Emulator Keys)
 
-Retail Nintendo 3DS `.cia` dumps use AES encryption. This tool does **not** include or download Nintendo encryption keys. If you import an encrypted `.cia`, it will detect the encryption and notify you. Decrypt the file first (for example on a 3DS with **GodMode9**: select the `.cia` → *CIA image options* → *Decrypt file*, or with a desktop decryptor such as `batch-cia-3ds-decryptor`), then import the decrypted `.cia` (or extracted `.moflex`).
+Retail Nintendo 3DS `.cia` files use AES-128-CBC (content/ticket layer) and AES-128-CTR (NCCH RomFS layer). Emulators like **Azahar**, **Citra**, and **Lime3DS** don't ship a built-in CLI decryptor — instead, they read a user-dumped `aes_keys.txt` (and optional `seeddb.bin`) from their `sysdata/` folder.
+
+This app uses the **exact same format** ([cia_decrypt.py](file:///Users/tylercelotta/Desktop/AI_Project_Directory/Apps/CIA-to-MP4/cia_decrypt.py)) to **stream-decrypt encrypted `.cia` files on the fly** without modifying the original file or writing a decrypted multi-GB copy to disk. It does **not** include or download any Nintendo encryption keys.
+
+### Auto-detected key locations
+1. `Apps/CIA-to-MP4/keys/aes_keys.txt` (and optional `seeddb.bin`) — gitignored
+2. `~/Library/Application Support/Azahar/sysdata/aes_keys.txt`
+3. `~/Library/Application Support/Citra/sysdata/aes_keys.txt`
+4. `~/Library/Application Support/Lime3DS/sysdata/aes_keys.txt`
+5. `~/.local/share/azahar-emu/sysdata/` and `~/.local/share/citra-emu/sysdata/`
+6. `CIA_AES_KEYS` / `CIA_SEEDDB` environment variables, or `--keys` / `--seeddb` CLI flags
+
+You can also click **Import aes_keys.txt** directly in the **Decryption Setup** panel inside the web UI (and it will auto-open if you drop an encrypted `.cia` before keys are set up).
+
+Check what is detected at any time with:
+
+```bash
+python3 cli.py keys
+```
+
+Or pass keys explicitly:
+
+```bash
+python3 cli.py convert encrypted_movie.cia --keys /path/to/aes_keys.txt --seeddb /path/to/seeddb.bin
+```
+
+*(Alternatively, you can decrypt `.cia` files directly on a 3DS with **GodMode9**: select the `.cia` → *CIA image options* → *Decrypt file*.)*
 
 ## Tests
 
@@ -62,4 +88,4 @@ Retail Nintendo 3DS `.cia` dumps use AES encryption. This tool does **not** incl
 python3 test_converter.py
 ```
 
-The test suite generates spec-accurate synthetic `.cia` archives (valid CIA header, TMD, NCCH, IVFC RomFS, and SMDH metadata + 48×48 Morton-tiled icon) containing real FFmpeg-generated video streams, verifies encrypted `.cia` detection, tests extraction and 2D left-eye cropping, and checks both the CLI and Flask API end-to-end.
+The test suite generates spec-accurate synthetic `.cia` archives (valid CIA header, TMD, NCCH, IVFC RomFS, and SMDH metadata + 48×48 Morton-tiled icon) containing real FFmpeg-generated video streams, verifies encrypted `.cia` detection, runs a full double-encrypted (AES-128-CBC + 9.6+ seed-crypto AES-128-CTR) roundtrip using purely random synthetic test keys, tests extraction and 2D left-eye cropping, and checks both the CLI and Flask API end-to-end.

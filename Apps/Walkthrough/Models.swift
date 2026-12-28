@@ -39,6 +39,10 @@ struct KeyframeRecord: Codable, Sendable {
     let fy: Float
     let cx: Float
     let cy: Float
+    /// Normalized image sharpness score (Laplacian variance proxy, higher = sharper).
+    let sharpness: Float
+    /// Camera shutter exposure duration in seconds (shorter = less motion blur).
+    let exposureDuration: Double
 
     var transform: simd_float4x4 { encodedTransform.simd }
 
@@ -73,7 +77,9 @@ struct KeyframeRecord: Codable, Sendable {
             fx: fx,
             fy: fy,
             cx: cx,
-            cy: cy
+            cy: cy,
+            sharpness: sharpness,
+            exposureDuration: exposureDuration
         )
     }
 
@@ -88,7 +94,9 @@ struct KeyframeRecord: Codable, Sendable {
         fx: Float,
         fy: Float,
         cx: Float,
-        cy: Float
+        cy: Float,
+        sharpness: Float = 1.0,
+        exposureDuration: Double = 0.016
     ) {
         self.imageFilename = imageFilename
         self.depthFilename = depthFilename
@@ -101,6 +109,8 @@ struct KeyframeRecord: Codable, Sendable {
         self.fy = fy
         self.cx = cx
         self.cy = cy
+        self.sharpness = sharpness
+        self.exposureDuration = exposureDuration
     }
 
     init(from decoder: Decoder) throws {
@@ -116,6 +126,176 @@ struct KeyframeRecord: Codable, Sendable {
         fy = try c.decode(Float.self, forKey: .fy)
         cx = try c.decode(Float.self, forKey: .cx)
         cy = try c.decode(Float.self, forKey: .cy)
+        sharpness = try c.decodeIfPresent(Float.self, forKey: .sharpness) ?? 1.0
+        exposureDuration = try c.decodeIfPresent(Double.self, forKey: .exposureDuration) ?? 0.016
+    }
+}
+
+/// Snapshot of one ARKit `ARMeshAnchor` saved to disk for reconstructing real furniture geometry.
+struct CapturedMeshChunk: Codable, Sendable {
+    let id: UUID
+    let encodedTransform: CodableMatrix4
+    let vertexCount: Int
+    let faceCount: Int
+    let hasClassifications: Bool
+    /// Binary file containing packed float3 vertices, float3 normals, uint32 indices, and optional uint8 face classifications.
+    let dataFilename: String
+
+    var transform: simd_float4x4 { encodedTransform.simd }
+
+    func withTransform(_ newTransform: simd_float4x4) -> CapturedMeshChunk {
+        CapturedMeshChunk(
+            id: id,
+            encodedTransform: CodableMatrix4(newTransform),
+            vertexCount: vertexCount,
+            faceCount: faceCount,
+            hasClassifications: hasClassifications,
+            dataFilename: dataFilename
+        )
+    }
+
+    func fileURL(in folder: URL) -> URL {
+        folder.appendingPathComponent(dataFilename)
+    }
+}
+
+/// Per-direction (45° azimuth sector) coverage quality measured during live scanning.
+struct ScanSectorStatus: Equatable, Sendable {
+    /// Number of crisp, steady, depth-valid keyframes aimed into this sector.
+    var sharpFrames: Int = 0
+    /// Cumulative seconds the camera lingered steadily (low motion/rotation) on this sector.
+    var steadySeconds: Double = 0
+    /// Best sharpness score observed in this sector.
+    var bestSharpness: Float = 0
+
+    /// 0 = unseen, 1 = needs more/steadier scan, 2 = solid coverage.
+    var level: Int {
+        if sharpFrames >= 2 && steadySeconds >= 0.8 { return 2 }
+        if sharpFrames >= 1 || steadySeconds >= 0.35 { return 1 }
+        return 0
+    }
+
+    var progress: Double {
+        let framePart = min(1.0, Double(sharpFrames) / 2.0)
+        let timePart = min(1.0, steadySeconds / 0.8)
+        return framePart * 0.65 + timePart * 0.35
+    }
+}
+
+/// Live in-app scan readiness report for the current room.
+struct RoomScanQuality: Equatable, Sendable {
+    static let sectorCount = 8
+    static let requiredGreenSectors = 6
+    static let requiredCoveredSectors = 7
+    static let requiredSharpFrames = 14
+    static let requiredSteadySeconds: Double = 8.0
+
+    var sectors: [ScanSectorStatus] = Array(repeating: ScanSectorStatus(), count: sectorCount)
+    var activeSectorIndex: Int? = nil
+    var hasFloorView = false
+    var hasCeilingOrUpperView = false
+    var sharpFrames = 0
+    var skippedBlurFrames = 0
+    var skippedMotionFrames = 0
+    var steadyDwellSeconds: Double = 0
+    var currentHoldSeconds: Double = 0
+    var isHoldingStill = false
+    var needsHoldPrompt = false
+    var meanSharpness: Float = 0
+
+    var coveredSectorCount: Int {
+        sectors.filter { $0.level >= 1 }.count
+    }
+
+    var greenSectorCount: Int {
+        sectors.filter { $0.level >= 2 }.count
+    }
+
+    /// 0.0...1.0 aggregate quality score for the current room.
+    var score: Double {
+        let sectorAvg = sectors.map(\.progress).reduce(0, +) / Double(Self.sectorCount)
+        let frameScore = min(1.0, Double(sharpFrames) / Double(Self.requiredSharpFrames))
+        let timeScore = min(1.0, steadyDwellSeconds / Self.requiredSteadySeconds)
+        let tiltBonus = (hasFloorView ? 0.5 : 0.0) + (hasCeilingOrUpperView ? 0.5 : 0.0)
+        return min(1.0, sectorAvg * 0.50 + frameScore * 0.22 + timeScore * 0.18 + tiltBonus * 0.10)
+    }
+
+    var isReady: Bool {
+        greenSectorCount >= Self.requiredGreenSectors &&
+        coveredSectorCount >= Self.requiredCoveredSectors &&
+        sharpFrames >= Self.requiredSharpFrames &&
+        steadyDwellSeconds >= Self.requiredSteadySeconds &&
+        hasFloorView
+    }
+
+    /// Human-readable missing items displayed in the live pill and pre-save check sheet.
+    var issues: [String] {
+        var list: [String] = []
+        if coveredSectorCount < Self.requiredCoveredSectors || greenSectorCount < Self.requiredGreenSectors {
+            let weakDirs = Self.directionNames(for: sectors.enumerated().filter { $0.element.level < 2 }.map(\.offset))
+            if weakDirs.isEmpty {
+                list.append("Coverage: \(greenSectorCount)/\(Self.sectorCount) directions fully sharp")
+            } else {
+                list.append("Scan more of: \(weakDirs.prefix(3).joined(separator: ", "))")
+            }
+        }
+        if sharpFrames < Self.requiredSharpFrames {
+            list.append("Sharp frames: \(sharpFrames)/\(Self.requiredSharpFrames) captured")
+        }
+        if steadyDwellSeconds < Self.requiredSteadySeconds {
+            list.append(String(format: "Steady scan time: %.0fs / %.0fs needed", steadyDwellSeconds, Self.requiredSteadySeconds))
+        }
+        if !hasFloorView {
+            list.append("Tilt down slightly to capture the floor & baseboards")
+        }
+        if !hasCeilingOrUpperView {
+            list.append("Tilt up briefly to capture upper walls / ceiling")
+        }
+        if skippedBlurFrames >= 6 && skippedBlurFrames > sharpFrames / 2 {
+            list.append("Motion blur detected (\(skippedBlurFrames) blurry frames skipped) — hold steadier")
+        }
+        return list
+    }
+
+    var nextDirectionHint: String? {
+        guard !isReady else { return nil }
+        if needsHoldPrompt {
+            return "Hold still ~1s to sharpen this wall"
+        }
+        if let firstEmpty = sectors.firstIndex(where: { $0.level == 0 }) {
+            return "Turn to \(Self.sectorLabel(firstEmpty))"
+        }
+        if let firstWeak = sectors.firstIndex(where: { $0.level == 1 }) {
+            return "Rescan \(Self.sectorLabel(firstWeak)) slowly"
+        }
+        if !hasFloorView {
+            return "Tilt down for the floor"
+        }
+        if !hasCeilingOrUpperView {
+            return "Tilt up for upper walls"
+        }
+        if steadyDwellSeconds < Self.requiredSteadySeconds {
+            return "Hold steady a bit longer"
+        }
+        return nil
+    }
+
+    static func sectorLabel(_ index: Int) -> String {
+        switch ((index % sectorCount) + sectorCount) % sectorCount {
+        case 0: return "Front"
+        case 1: return "Front-Right"
+        case 2: return "Right"
+        case 3: return "Back-Right"
+        case 4: return "Back"
+        case 5: return "Back-Left"
+        case 6: return "Left"
+        case 7: return "Front-Left"
+        default: return "Around"
+        }
+    }
+
+    static func directionNames(for indices: [Int]) -> [String] {
+        indices.map { sectorLabel($0) }
     }
 }
 
@@ -133,10 +313,17 @@ struct DecodedKeyframe: Sendable {
     let fy: Float
     let cx: Float
     let cy: Float
+    let sharpness: Float
+    let exposureDuration: Double
 
     var position: SIMD3<Float> {
         let c = transform.columns.3
         return SIMD3(c.x, c.y, c.z)
+    }
+
+    var forward: SIMD3<Float> {
+        let c = transform.columns.2
+        return SIMD3(-c.x, -c.y, -c.z)
     }
 
     /// Samples LiDAR depth (meters) at RGB pixel (u, v), returning center depth and 3x3 minimum

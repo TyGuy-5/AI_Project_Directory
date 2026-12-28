@@ -37,6 +37,7 @@ struct ScannedRoomEntry: Identifiable {
     let startPosition: SIMD3<Float>
     let startYaw: Float
     let frames: [KeyframeRecord]
+    let meshChunks: [CapturedMeshChunk]
     var displayName: String
     let previewSegments: [WallSegment2D]
 }
@@ -52,6 +53,29 @@ private struct SavedDraftManifest: Codable {
         let startZ: Float
         let startYaw: Float
         let frames: [KeyframeRecord]
+        let meshChunks: [CapturedMeshChunk]?
+
+        init(
+            id: UUID,
+            displayName: String,
+            roomFilename: String,
+            startX: Float,
+            startY: Float,
+            startZ: Float,
+            startYaw: Float,
+            frames: [KeyframeRecord],
+            meshChunks: [CapturedMeshChunk]
+        ) {
+            self.id = id
+            self.displayName = displayName
+            self.roomFilename = roomFilename
+            self.startX = startX
+            self.startY = startY
+            self.startZ = startZ
+            self.startYaw = startYaw
+            self.frames = frames
+            self.meshChunks = meshChunks
+        }
     }
     let updatedAt: Date
     let rooms: [RoomItem]
@@ -75,8 +99,11 @@ final class HouseScanner: NSObject, ObservableObject {
     @Published var hasSavedDraft = false
     @Published var savedDraftRoomCount = 0
     @Published var cameraAuthorized: Bool
+    @Published var roomQuality = RoomScanQuality()
+    @Published var pendingQualityCheckAction: PostFinishAction? = nil
+    @Published var liveSharpnessOK = true
 
-    // Live scanner minimap pose & breadcrumb trail (updated at ~5 Hz)
+    // Live scanner minimap pose & breadcrumb trail (updated at ~10 Hz)
     @Published var liveCameraPosition: SIMD3<Float> = .zero
     @Published var liveCameraYaw: Float = 0
     @Published var liveTrail: [SIMD2<Float>] = []
@@ -91,15 +118,18 @@ final class HouseScanner: NSObject, ObservableObject {
     private var timer: Timer?
     private let draftRootDir: URL
     private let framesDir: URL
+    private let meshesDir: URL
     private var currentRoomFrames: [KeyframeRecord] = []
     private var currentRoomStartPos: SIMD3<Float>?
     private var currentRoomStartYaw: Float?
     private var isEncodingFrame = false
     private var frameIndex = 0
     private var nextRoomNumber = 1
+    private var recentSharpnessWindow: [Float] = []
 
     // Snapshot captured at finishRoom() to prevent cross-room frame races
     private var pendingStopFrames: [KeyframeRecord] = []
+    private var pendingStopMeshChunks: [CapturedMeshChunk] = []
     private var pendingStopStartPos: SIMD3<Float> = .zero
     private var pendingStopStartYaw: Float = 0
     private var pendingAutoAction: PostFinishAction = .idle
@@ -115,8 +145,9 @@ final class HouseScanner: NSObject, ObservableObject {
     private var consecutiveGoodTicks = 0
     private var trackingWarningActive = false
     private var lastWorldMap: ARWorldMap?
+    private var lastTickWallTime: TimeInterval = 0
 
-    private let maxFramesPerRoom = 200
+    private let maxFramesPerRoom = 260
     private let targetFrameWidth = 960
 
     private let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
@@ -145,9 +176,11 @@ final class HouseScanner: NSObject, ObservableObject {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         self.draftRootDir = appSupport.appendingPathComponent("HouseScanDraft", isDirectory: true)
         self.framesDir = draftRootDir.appendingPathComponent("frames", isDirectory: true)
+        self.meshesDir = draftRootDir.appendingPathComponent("meshes", isDirectory: true)
         super.init()
 
         try? FileManager.default.createDirectory(at: framesDir, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: meshesDir, withIntermediateDirectories: true)
         captureView.delegate = self
         refreshDraftStatus()
 
@@ -195,6 +228,11 @@ final class HouseScanner: NSObject, ObservableObject {
             } else if ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) {
                 config.frameSemantics.insert(.sceneDepth)
             }
+            if ARWorldTrackingConfiguration.supportsSceneReconstruction(.meshWithClassification) {
+                config.sceneReconstruction = .meshWithClassification
+            } else if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
+                config.sceneReconstruction = .mesh
+            }
             config.initialWorldMap = initialWorldMap
             var options: ARSession.RunOptions = []
             if resetTracking || initialWorldMap != nil {
@@ -230,19 +268,41 @@ final class HouseScanner: NSObject, ObservableObject {
         currentRoomFrames = []
         currentRoomStartPos = nil
         currentRoomStartYaw = nil
+        recentSharpnessWindow = []
+        roomQuality = RoomScanQuality()
+        pendingQualityCheckAction = nil
+        liveSharpnessOK = true
+        lastTickWallTime = 0
         liveFrameCount = 0
         liveTrail = []
         isScanning = true
         isARRunning = true
         pendingAutoAction = .idle
         shouldPromptBuildWhenDone = false
-        status = "Pan slowly across walls, doorways & floor"
+        status = "Pan slowly — turn full 360° & hold still on each wall"
         impactFeedback.impactOccurred()
 
         var config = RoomCaptureSession.Configuration()
         config.isCoachingEnabled = true
         captureView.captureSession.run(configuration: config)
         startMonitorTimer()
+    }
+
+    /// Checks live room scan quality before stopping. If gaps/blur exist and `force == false`,
+    /// sets `pendingQualityCheckAction` so the UI offers a "Keep Scanning" vs "Save Anyway" check.
+    func requestFinishRoom(then action: PostFinishAction = .idle, force: Bool = false) {
+        guard isScanning else { return }
+        if !force && action != .idle && !roomQuality.isReady {
+            pendingQualityCheckAction = action
+            notifyFeedback.notificationOccurred(.warning)
+            return
+        }
+        pendingQualityCheckAction = nil
+        finishRoom(then: action)
+    }
+
+    func dismissQualityCheck() {
+        pendingQualityCheckAction = nil
     }
 
     /// Stops scanning the current room while keeping the shared ARSession running so
@@ -252,10 +312,12 @@ final class HouseScanner: NSObject, ObservableObject {
         isScanning = false
         isAwaitingCaptureStop = true
         pendingAutoAction = action
+        pendingQualityCheckAction = nil
         if action == .promptBuild {
             shouldPromptBuildWhenDone = true
         }
         pendingStopFrames = currentRoomFrames
+        pendingStopMeshChunks = snapshotCurrentMeshAnchors()
         pendingStopStartPos = currentRoomStartPos ?? lastCameraPosition ?? .zero
         pendingStopStartYaw = currentRoomStartYaw ?? liveCameraYaw
         currentRoomFrames = []
@@ -275,6 +337,20 @@ final class HouseScanner: NSObject, ObservableObject {
 
         // Keep ARSession alive so the next room shares the exact same coordinate origin
         captureView.captureSession.stop(pauseARSession: false)
+    }
+
+    /// Saves any live ARKit `ARMeshAnchor`s currently available on the session for real furniture geometry.
+    private func snapshotCurrentMeshAnchors() -> [CapturedMeshChunk] {
+        guard let anchors = arSession.currentFrame?.anchors else { return [] }
+        let meshAnchors = anchors.compactMap { $0 as? ARMeshAnchor }
+        guard !meshAnchors.isEmpty else { return [] }
+        var chunks: [CapturedMeshChunk] = []
+        for anchor in meshAnchors {
+            if let saved = MeshChunkIO.saveAnchor(anchor, to: meshesDir) {
+                chunks.append(saved)
+            }
+        }
+        return chunks
     }
 
     func relocalizeFromCheckpoint() {
@@ -303,6 +379,9 @@ final class HouseScanner: NSObject, ObservableObject {
         let removed = scannedRooms.remove(at: idx)
         for rec in removed.frames {
             removeFrameFiles(for: rec)
+        }
+        for chunk in removed.meshChunks {
+            try? FileManager.default.removeItem(at: chunk.fileURL(in: meshesDir))
         }
         let roomFile = draftRootDir.appendingPathComponent("room_\(removed.id.uuidString).json")
         try? FileManager.default.removeItem(at: roomFile)
@@ -338,8 +417,13 @@ final class HouseScanner: NSObject, ObservableObject {
         scannedRooms = []
         currentRoomFrames = []
         pendingStopFrames = []
+        pendingStopMeshChunks = []
         pendingAutoAction = .idle
+        pendingQualityCheckAction = nil
         shouldPromptBuildWhenDone = false
+        recentSharpnessWindow = []
+        roomQuality = RoomScanQuality()
+        liveSharpnessOK = true
         liveFrameCount = 0
         liveTrail = []
         nextRoomNumber = 1
@@ -413,6 +497,9 @@ final class HouseScanner: NSObject, ObservableObject {
                 startPosition: SIMD3(item.startX, item.startY, item.startZ),
                 startYaw: item.startYaw,
                 frames: validFrames,
+                meshChunks: (item.meshChunks ?? []).filter {
+                    FileManager.default.fileExists(atPath: $0.fileURL(in: meshesDir).path)
+                },
                 displayName: item.displayName,
                 previewSegments: Self.extractPreviewSegments(from: room)
             ))
@@ -441,6 +528,7 @@ final class HouseScanner: NSObject, ObservableObject {
     private func clearDraftOnDisk() {
         try? FileManager.default.removeItem(at: draftRootDir)
         try? FileManager.default.createDirectory(at: framesDir, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: meshesDir, withIntermediateDirectories: true)
         hasSavedDraft = false
         savedDraftRoomCount = 0
     }
@@ -469,7 +557,8 @@ final class HouseScanner: NSObject, ObservableObject {
                 startY: entry.startPosition.y,
                 startZ: entry.startPosition.z,
                 startYaw: entry.startYaw,
-                frames: entry.frames
+                frames: entry.frames,
+                meshChunks: entry.meshChunks
             )
         }
         let manifest = SavedDraftManifest(updatedAt: Date(), rooms: items)
@@ -524,6 +613,7 @@ final class HouseScanner: NSObject, ObservableObject {
         let entries = scannedRooms
         let rooms = entries.map(\.room)
         let framesFolder = framesDir
+        let meshesFolder = meshesDir
         let houseID = UUID()
         let folderURL = store.folderURL(for: houseID)
         let scnURL = store.sceneURL(for: houseID)
@@ -552,22 +642,26 @@ final class HouseScanner: NSObject, ObservableObject {
                 mergedData = HouseGeometry(room: rooms[0])
             }
 
-            // 2. Transform each room's camera keyframes & start pose into the merged StructureBuilder frame
+            // 2. Transform each room's camera keyframes, mesh chunks & start pose into the merged StructureBuilder frame
             var alignedRecords: [KeyframeRecord] = []
+            var alignedMeshChunks: [CapturedMeshChunk] = []
             var alignedRoomStarts: [(String, SIMD3<Float>, Float)] = []
             for entry in entries {
                 if mergedStructure != nil {
-                    let (alignedFrames, alignedPos, alignedYaw) = Self.alignRoomToMerged(
+                    let (alignedFrames, alignedMeshes, alignedPos, alignedYaw) = Self.alignRoomToMerged(
                         room: entry.room,
                         merged: mergedData,
                         frames: entry.frames,
+                        meshChunks: entry.meshChunks,
                         startPos: entry.startPosition,
                         startYaw: entry.startYaw
                     )
                     alignedRecords.append(contentsOf: alignedFrames)
+                    alignedMeshChunks.append(contentsOf: alignedMeshes)
                     alignedRoomStarts.append((entry.displayName, alignedPos, alignedYaw))
                 } else {
                     alignedRecords.append(contentsOf: entry.frames)
+                    alignedMeshChunks.append(contentsOf: entry.meshChunks)
                     alignedRoomStarts.append((entry.displayName, entry.startPosition, entry.startYaw))
                 }
             }
@@ -590,7 +684,7 @@ final class HouseScanner: NSObject, ObservableObject {
                 ? "House Scan (\(rooms.count) \(rooms.count == 1 ? "room" : "rooms"))"
                 : name
 
-            // 3. Bake textures, save external JPEGs + thumbnail + SceneKit file off main thread
+            // 3. Bake textures, reconstruct real furniture meshes, save external JPEGs + thumbnail + SceneKit file
             let meta = try await Task.detached(priority: .userInitiated) { () throws -> HouseMetadata in
                 try TextureBaker.bakeAndSave(
                     id: houseID,
@@ -600,6 +694,8 @@ final class HouseScanner: NSObject, ObservableObject {
                     roomStarts: alignedRoomStarts,
                     frameRecords: alignedRecords,
                     framesFolder: framesFolder,
+                    meshChunks: alignedMeshChunks,
+                    meshesFolder: meshesFolder,
                     sceneOutputURL: scnURL,
                     texturesOutputFolder: texturesURL,
                     thumbnailOutputURL: thumbURL,
@@ -626,14 +722,15 @@ final class HouseScanner: NSObject, ObservableObject {
     }
 
     /// Computes the rigid Y-up transform (yaw + 3D translation) that StructureBuilder applied to a room
-    /// by matching unchanged elements (windows, doors, openings, objects, and un-resized walls) by UUID.
+    /// using outlier-trimmed element matching so one resized wall cannot skew or break alignment.
     private static func alignRoomToMerged(
         room: CapturedRoom,
         merged: HouseGeometry,
         frames: [KeyframeRecord],
+        meshChunks: [CapturedMeshChunk],
         startPos: SIMD3<Float>,
         startYaw: Float
-    ) -> ([KeyframeRecord], SIMD3<Float>, Float) {
+    ) -> ([KeyframeRecord], [CapturedMeshChunk], SIMD3<Float>, Float) {
         struct RigidPair {
             let oldT: simd_float4x4
             let newT: simd_float4x4
@@ -650,8 +747,7 @@ final class HouseScanner: NSObject, ObservableObject {
             let byID = Dictionary(uniqueKeysWithValues: newList.map { ($0.identifier, $0) })
             for o in oldList {
                 guard let n = byID[o.identifier] else { continue }
-                // Skip walls that StructureBuilder lengthened/trimmed during merge so their shifted center doesn't skew translation
-                if abs(o.dimensions.x - n.dimensions.x) > 0.12 || abs(o.dimensions.y - n.dimensions.y) > 0.12 {
+                if abs(o.dimensions.x - n.dimensions.x) > 0.14 || abs(o.dimensions.y - n.dimensions.y) > 0.14 {
                     continue
                 }
                 let areaWeight = max(0.3, min(4.0, o.dimensions.x * o.dimensions.y))
@@ -660,24 +756,23 @@ final class HouseScanner: NSObject, ObservableObject {
         }
 
         collectSurfacePairs(room.walls, merged.walls, baseWeight: 1.0)
-        collectSurfacePairs(room.doors, merged.doors, baseWeight: 1.5)
-        collectSurfacePairs(room.windows, merged.windows, baseWeight: 1.5)
-        collectSurfacePairs(room.openings, merged.openings, baseWeight: 1.5)
+        collectSurfacePairs(room.doors, merged.doors, baseWeight: 1.6)
+        collectSurfacePairs(room.windows, merged.windows, baseWeight: 1.6)
+        collectSurfacePairs(room.openings, merged.openings, baseWeight: 1.6)
 
         let mergedObjByID = Dictionary(uniqueKeysWithValues: merged.objects.map { ($0.identifier, $0) })
         for o in room.objects {
             guard let n = mergedObjByID[o.identifier] else { continue }
-            pairs.append(RigidPair(oldT: o.transform, newT: n.transform, weight: 1.2))
+            pairs.append(RigidPair(oldT: o.transform, newT: n.transform, weight: 1.3))
         }
 
-        guard !pairs.isEmpty else { return (frames, startPos, startYaw) }
+        guard !pairs.isEmpty else { return (frames, meshChunks, startPos, startYaw) }
 
-        let delta: simd_float4x4
-        if pairs.count >= 2 {
+        func fitRigidYaw(subset: [RigidPair]) -> (simd_float4x4, Float) {
             var wSum: Float = 0
             var meanOld = SIMD3<Float>.zero
             var meanNew = SIMD3<Float>.zero
-            for p in pairs {
+            for p in subset {
                 meanOld += pos(p.oldT) * p.weight
                 meanNew += pos(p.newT) * p.weight
                 wSum += p.weight
@@ -687,7 +782,7 @@ final class HouseScanner: NSObject, ObservableObject {
 
             var cosSum: Float = 0
             var sinSum: Float = 0
-            for p in pairs {
+            for p in subset {
                 let ao = pos(p.oldT) - meanOld
                 let bn = pos(p.newT) - meanNew
                 cosSum += p.weight * (ao.x * bn.x + ao.z * bn.z)
@@ -710,15 +805,36 @@ final class HouseScanner: NSObject, ObservableObject {
                 1
             )
 
-            // Guard against corrupted fits
             var rmsErrSq: Float = 0
-            for p in pairs {
+            for p in subset {
                 let mapped = rot * SIMD4<Float>(pos(p.oldT), 1)
                 rmsErrSq += simd_length_squared(SIMD3(mapped.x, mapped.y, mapped.z) - pos(p.newT))
             }
-            let rms = sqrt(rmsErrSq / Float(pairs.count))
-            guard rms < 0.30 else { return (frames, startPos, startYaw) }
-            delta = rot
+            return (rot, sqrt(rmsErrSq / Float(subset.count)))
+        }
+
+        let delta: simd_float4x4
+        if pairs.count >= 2 {
+            var (bestRot, bestRMS) = fitRigidYaw(subset: pairs)
+            // One outlier-trimming pass rejects any single shifted wall/object from spoiling room alignment
+            if bestRMS > 0.08 && pairs.count >= 4 {
+                let errors = pairs.map { p -> Float in
+                    let mapped = bestRot * SIMD4<Float>(pos(p.oldT), 1)
+                    return simd_distance(SIMD3(mapped.x, mapped.y, mapped.z), pos(p.newT))
+                }
+                let sortedErrs = errors.sorted()
+                let cutoff = max(0.08, sortedErrs[sortedErrs.count * 3 / 4] * 1.4)
+                let inliers = zip(pairs, errors).filter { $0.1 <= cutoff }.map(\.0)
+                if inliers.count >= 2 {
+                    let (trimmedRot, trimmedRMS) = fitRigidYaw(subset: inliers)
+                    if trimmedRMS < bestRMS {
+                        bestRot = trimmedRot
+                        bestRMS = trimmedRMS
+                    }
+                }
+            }
+            guard bestRMS < 0.30 else { return (frames, meshChunks, startPos, startYaw) }
+            delta = bestRot
         } else {
             let p = pairs[0]
             var newT = p.newT
@@ -732,18 +848,20 @@ final class HouseScanner: NSObject, ObservableObject {
         }
 
         let alignedFrames = frames.map { $0.withTransform(delta * $0.transform) }
+        let alignedMeshes = meshChunks.map { $0.withTransform(delta * $0.transform) }
         let sp = delta * SIMD4<Float>(startPos, 1)
         let oldFwd = SIMD4<Float>(-sin(startYaw), 0, -cos(startYaw), 0)
         let newFwd = delta * oldFwd
         let alignedYaw = atan2(-newFwd.x, -newFwd.z)
-        return (alignedFrames, SIMD3(sp.x, sp.y, sp.z), alignedYaw)
+        return (alignedFrames, alignedMeshes, SIMD3(sp.x, sp.y, sp.z), alignedYaw)
     }
 
     // MARK: - Monitoring & Smart Keyframe Capture
 
     private func startMonitorTimer() {
         guard timer == nil else { return }
-        timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+        lastTickWallTime = CACurrentMediaTime()
+        timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in self?.monitorTick() }
         }
     }
@@ -834,13 +952,52 @@ final class HouseScanner: NSObject, ObservableObject {
             notifyFeedback.notificationOccurred(.warning)
         }
 
-        // Live coaching hints while scanning
+        // Live coaching hints + 8-sector coverage & dwell-time check while scanning
+        let nowWall = CACurrentMediaTime()
+        let wallDT = lastTickWallTime > 0 ? min(0.25, max(0.0, nowWall - lastTickWallTime)) : 0.1
+        lastTickWallTime = nowWall
+
+        let pitch = asin(max(-1.0, min(1.0, currFwd3D.y)))
+        let isSteady = (speed < 0.26 && angularSpeed < 0.30)
+
         if isScanning {
+            if currentRoomStartPos == nil {
+                currentRoomStartPos = pos
+                currentRoomStartYaw = yaw
+            }
+            let baseYaw = currentRoomStartYaw ?? yaw
+            var relYaw = baseYaw - yaw
+            while relYaw < 0 { relYaw += 2 * .pi }
+            while relYaw >= 2 * .pi { relYaw -= 2 * .pi }
+            let sectorIdx = Int((relYaw / (2 * .pi) * Float(RoomScanQuality.sectorCount)).rounded(.down)) % RoomScanQuality.sectorCount
+
+            var q = roomQuality
+            q.activeSectorIndex = sectorIdx
+            q.isHoldingStill = isSteady
+
+            if case .normal = frame.camera.trackingState {
+                if isSteady {
+                    q.currentHoldSeconds += wallDT
+                    q.steadyDwellSeconds += wallDT
+                    q.sectors[sectorIdx].steadySeconds += wallDT
+                } else {
+                    q.currentHoldSeconds = 0
+                }
+            } else {
+                q.currentHoldSeconds = 0
+            }
+
+            let activeLevel = q.sectors[sectorIdx].level
+            q.needsHoldPrompt = (activeLevel < 2) && (!isSteady || q.currentHoldSeconds < 0.6)
+            roomQuality = q
+
             let ambient = frame.lightEstimate?.ambientIntensity ?? 1000
-            if speed > 0.75 || angularSpeed > 0.75 {
-                coachingHint = "Pan slower for sharp wall textures"
+            if speed > 0.55 || angularSpeed > 0.55 {
+                coachingHint = "Slow down — pan gently for crisp walls"
             } else if ambient < 220 {
-                coachingHint = "Low light — turn on lights for clearer textures"
+                coachingHint = "Low light — turn on lights to prevent smear"
+            } else if let dirHint = q.nextDirectionHint, activeLevel < 2 {
+                coachingHint = dirHint
             } else {
                 coachingHint = nil
             }
@@ -850,7 +1007,7 @@ final class HouseScanner: NSObject, ObservableObject {
             if let lastPt = liveTrail.last {
                 if simd_distance(lastPt, pt2D) > 0.15 {
                     liveTrail.append(pt2D)
-                    if liveTrail.count > 250 { liveTrail.removeFirst() }
+                    if liveTrail.count > 300 { liveTrail.removeFirst() }
                 }
             } else {
                 liveTrail.append(pt2D)
@@ -859,35 +1016,72 @@ final class HouseScanner: NSObject, ObservableObject {
             coachingHint = nil
         }
 
-        // Capture sharp keyframes only while scanning with good tracking and low motion/rotation blur
-        let needsBootstrap = currentRoomFrames.count < 10
-        let maxLinearSpeed: Float = needsBootstrap ? 0.90 : 0.58
-        let maxAngularSpeed: Float = needsBootstrap ? 0.85 : 0.52
-        let maxExposure: TimeInterval = needsBootstrap ? (1.0 / 20.0) : (1.0 / 35.0)
+        // Capture sharp keyframes only while scanning with good tracking, low motion/rotation blur, and short shutter
+        let needsBootstrap = currentRoomFrames.count < 8
+        let maxLinearSpeed: Float = needsBootstrap ? 0.65 : 0.42
+        let maxAngularSpeed: Float = needsBootstrap ? 0.62 : 0.38
+        let maxExposure: TimeInterval = needsBootstrap ? (1.0 / 28.0) : (1.0 / 45.0)
 
         guard isScanning,
-              case .normal = frame.camera.trackingState,
-              speed < maxLinearSpeed,
-              angularSpeed < maxAngularSpeed,
-              frame.camera.exposureDuration <= maxExposure,
-              !isEncodingFrame else { return }
+              case .normal = frame.camera.trackingState else { return }
 
-        if currentRoomStartPos == nil {
-            currentRoomStartPos = pos
-            currentRoomStartYaw = yaw
+        if speed >= maxLinearSpeed || angularSpeed >= maxAngularSpeed {
+            if staleTicks == 0 {
+                roomQuality.skippedMotionFrames += 1
+            }
+            return
         }
 
-        // Spatial + angular diversity check against recent frames
-        let recentWindow = currentRoomFrames.suffix(12)
+        if frame.camera.exposureDuration > maxExposure {
+            if staleTicks == 0 {
+                roomQuality.skippedBlurFrames += 1
+            }
+            return
+        }
+
+        guard !isEncodingFrame else { return }
+
+        // Spatial + angular diversity check against recent frames (relaxed slightly if a sector still needs a sharp frame)
+        let activeSector = roomQuality.activeSectorIndex ?? 0
+        let sectorNeedsFrames = roomQuality.sectors[activeSector].level < 2
+        let minDist: Float = sectorNeedsFrames ? 0.14 : 0.22
+        let minAngleCos: Float = sectorNeedsFrames ? cos(Float.pi / 22) : cos(Float.pi / 15) // ~8° vs ~12°
+        let recentWindow = currentRoomFrames.suffix(16)
         let isTooCloseToRecent = recentWindow.contains { existing in
             let moved = simd_distance(existing.position, pos)
             let dot = simd_dot(existing.forward, currFwd3D)
-            return moved < 0.22 && dot > cos(Float.pi / 15) // ~12 degrees
+            return moved < minDist && dot > minAngleCos
         }
         if isTooCloseToRecent { return }
 
+        // Fast zero-allocation Laplacian sharpness check on the Y luma plane (~0.1 ms)
+        let rawSharpness = Self.computeSharpness(from: frame.capturedImage)
+        let minFloor: Float = needsBootstrap ? 2.5 : 4.2
+        let adaptiveFloor: Float
+        if recentSharpnessWindow.count >= 6 {
+            let sorted = recentSharpnessWindow.sorted()
+            let median = sorted[sorted.count / 2]
+            adaptiveFloor = max(minFloor, median * 0.45)
+        } else {
+            adaptiveFloor = minFloor
+        }
+
+        // Reject motion-blurred / defocused frames before encoding (still allow low-contrast white walls once steady)
+        let verySteadyLowContrast = isSteady && roomQuality.currentHoldSeconds >= 0.9 && rawSharpness >= 1.6
+        if rawSharpness < adaptiveFloor && !verySteadyLowContrast {
+            liveSharpnessOK = false
+            roomQuality.skippedBlurFrames += 1
+            return
+        }
+        liveSharpnessOK = true
+
         // Synchronously copy tiny LiDAR depth map (~96 KB) so we never retain ARDepthData off-thread
         let depthSnapshot = Self.extractDepthMM(from: frame.smoothedSceneDepth?.depthMap ?? frame.sceneDepth?.depthMap)
+        let hasDepth = depthSnapshot != nil
+        let capturedExposure = frame.camera.exposureDuration
+        let capturedPitch = pitch
+        let capturedSector = activeSector
+        let normalizedSharpness = max(0.3, min(3.0, rawSharpness / 14.0))
 
         let pixelBox = UncheckedBox(value: frame.capturedImage)
         let intrinsics = frame.camera.intrinsics
@@ -934,7 +1128,7 @@ final class HouseScanner: NSObject, ObservableObject {
             if let jpeg = context.jpegRepresentation(
                 of: scaled,
                 colorSpace: colorSpace,
-                options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: 0.84]
+                options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: 0.88]
             ) {
                 if (try? jpeg.write(to: fileURL, options: .atomic)) != nil {
                     record = KeyframeRecord(
@@ -948,7 +1142,9 @@ final class HouseScanner: NSObject, ObservableObject {
                         fx: intrinsics[0][0] * sx,
                         fy: intrinsics[1][1] * sy,
                         cx: intrinsics[2][0] * sx,
-                        cy: intrinsics[2][1] * sy
+                        cy: intrinsics[2][1] * sy,
+                        sharpness: normalizedSharpness,
+                        exposureDuration: capturedExposure
                     )
                 }
             }
@@ -968,11 +1164,70 @@ final class HouseScanner: NSObject, ObservableObject {
                     }
                     self.currentRoomFrames.append(record)
                     self.liveFrameCount = self.currentRoomFrames.count
+
+                    self.recentSharpnessWindow.append(rawSharpness)
+                    if self.recentSharpnessWindow.count > 24 {
+                        self.recentSharpnessWindow.removeFirst()
+                    }
+
+                    // Update live room coverage & quality metrics
+                    var q = self.roomQuality
+                    let prevTotal = q.sharpFrames
+                    q.sharpFrames += 1
+                    q.meanSharpness = (q.meanSharpness * Float(prevTotal) + normalizedSharpness) / Float(q.sharpFrames)
+                    if capturedSector < q.sectors.count {
+                        let bonus = hasDepth ? 1 : 0
+                        q.sectors[capturedSector].sharpFrames += max(1, bonus)
+                        q.sectors[capturedSector].bestSharpness = max(q.sectors[capturedSector].bestSharpness, normalizedSharpness)
+                    }
+                    if capturedPitch < -0.32 { q.hasFloorView = true }
+                    if capturedPitch > 0.28 { q.hasCeilingOrUpperView = true }
+                    self.roomQuality = q
                 } else {
                     self.removeFrameFiles(for: record)
                 }
             }
         }
+    }
+
+    /// Computes a fast mean absolute Laplacian sharpness score directly on the Y (luma) plane.
+    private static func computeSharpness(from pixelBuffer: CVPixelBuffer) -> Float {
+        guard CVPixelBufferGetPlaneCount(pixelBuffer) >= 1 else { return 10.0 }
+        CVPixelBufferLockBaseAddress(pixelBuffer, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, .readOnly) }
+
+        guard let base = CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 0) else { return 10.0 }
+        let w = CVPixelBufferGetWidthOfPlane(pixelBuffer, 0)
+        let h = CVPixelBufferGetHeightOfPlane(pixelBuffer, 0)
+        let stride = CVPixelBufferGetBytesPerRowOfPlane(pixelBuffer, 0)
+        guard w > 32, h > 32 else { return 10.0 }
+
+        let yPtr = base.assumingMemoryBound(to: UInt8.self)
+        let stepX = max(4, w / 64)
+        let stepY = max(4, h / 48)
+        let xStart = w / 8
+        let xEnd = w - xStart - stepX
+        let yStart = h / 8
+        let yEnd = h - yStart - stepY
+
+        var sum: Float = 0
+        var count = 0
+        var y = yStart
+        while y < yEnd {
+            let row = y * stride
+            let rowUp = (y - 2) * stride
+            let rowDn = (y + 2) * stride
+            var x = xStart
+            while x < xEnd {
+                let c = Float(yPtr[row + x])
+                let lap = abs(4 * c - Float(yPtr[row + x - 2]) - Float(yPtr[row + x + 2]) - Float(yPtr[rowUp + x]) - Float(yPtr[rowDn + x]))
+                sum += lap
+                count += 1
+                x += stepX
+            }
+            y += stepY
+        }
+        return count > 0 ? (sum / Float(count)) : 10.0
     }
 
     private static func extractDepthMM(from pixelBuffer: CVPixelBuffer?) -> (data: [UInt16], width: Int, height: Int)? {
@@ -1001,18 +1256,30 @@ final class HouseScanner: NSObject, ObservableObject {
         return (out, w, h)
     }
 
+    /// Evicts the least-sharp frame inside the most crowded spatial/angular pair so coverage stays even on long scans.
     private func evictMostRedundantFrame() {
-        guard currentRoomFrames.count > 2 else { return }
+        guard currentRoomFrames.count > 4 else { return }
         var bestIdx = 1
-        var minGap: Float = .greatestFiniteMagnitude
-        for i in 1..<(currentRoomFrames.count - 1) {
-            let a = currentRoomFrames[i - 1]
-            let b = currentRoomFrames[i]
-            let posGap = simd_distance(a.position, b.position)
-            let angGap = 1.0 - max(-1, min(1, simd_dot(a.forward, b.forward)))
-            let combined = posGap + angGap * 1.5
-            if combined < minGap {
-                minGap = combined
+        var minScore: Float = .greatestFiniteMagnitude
+        let count = currentRoomFrames.count
+
+        for i in 1..<(count - 1) {
+            let cur = currentRoomFrames[i]
+            var nearestGap: Float = .greatestFiniteMagnitude
+            // Compare against a strided neighborhood across the whole room (catches loop revisits too)
+            let startJ = max(0, i - 40)
+            let endJ = min(count, i + 40)
+            for j in startJ..<endJ where j != i {
+                let other = currentRoomFrames[j]
+                let posGap = simd_distance(cur.position, other.position)
+                let angGap = 1.0 - max(-1, min(1, simd_dot(cur.forward, other.forward)))
+                let combined = posGap + angGap * 1.6
+                if combined < nearestGap { nearestGap = combined }
+            }
+            // Prefer keeping sharper frames when two views overlap closely
+            let keepValue = nearestGap * (0.65 + 0.35 * min(2.0, cur.sharpness))
+            if keepValue < minScore {
+                minScore = keepValue
                 bestIdx = i
             }
         }
@@ -1024,15 +1291,18 @@ final class HouseScanner: NSObject, ObservableObject {
         guard generation == sessionGeneration else { return }
 
         let capturedFrames = pendingStopFrames
+        let capturedMeshes = pendingStopMeshChunks
         let startPos = pendingStopStartPos
         let startYaw = pendingStopStartYaw
         let postAction = pendingAutoAction
         pendingStopFrames = []
+        pendingStopMeshChunks = []
         pendingAutoAction = .idle
         isAwaitingCaptureStop = false
 
         guard error == nil, let data else {
             for f in capturedFrames { removeFrameFiles(for: f) }
+            for m in capturedMeshes { try? FileManager.default.removeItem(at: m.fileURL(in: meshesDir)) }
             shouldPromptBuildWhenDone = false
             status = "Room scan didn't complete — try again."
             return
@@ -1070,6 +1340,7 @@ final class HouseScanner: NSObject, ObservableObject {
 
                 guard !room.walls.isEmpty, !capturedFrames.isEmpty else {
                     for f in capturedFrames { self.removeFrameFiles(for: f) }
+                    for m in capturedMeshes { try? FileManager.default.removeItem(at: m.fileURL(in: self.meshesDir)) }
                     if !self.isScanning {
                         self.status = "Not enough walls captured — try scanning this room again."
                     }
@@ -1083,6 +1354,7 @@ final class HouseScanner: NSObject, ObservableObject {
                     startPosition: startPos,
                     startYaw: startYaw,
                     frames: capturedFrames,
+                    meshChunks: capturedMeshes,
                     displayName: labelName,
                     previewSegments: Self.extractPreviewSegments(from: room)
                 )

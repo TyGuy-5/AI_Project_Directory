@@ -831,6 +831,325 @@ def godseye_stop():
     return jsonify({"success": res.success, "output": res.output, "error": res.error}), code
 
 
+# ── DeFlock ALPR Map & Searchable Database Routes ───────────
+
+
+def _parse_float_query(name: str, default: float | None = None) -> tuple[float | None, tuple[Response, int] | None]:
+    raw = request.args.get(name)
+    if raw is None or raw == "":
+        return default, None
+    try:
+        val = float(raw)
+    except ValueError:
+        return None, (jsonify({"error": f"Invalid number for '{name}'"}), 400)
+    return val, None
+
+
+@app.route("/deflock")
+def deflock_map():
+    """Serve the dedicated full-screen DeFlock ALPR Surveillance Map & Database HUD."""
+    return render_template("deflock.html")
+
+
+@app.route("/api/deflock/stats")
+def deflock_stats():
+    """Return summary counts, top vendors/operators/states, and sync metadata."""
+    engine = get_engine()
+    with _engine_request_lock:
+        data = engine.deflock.stats()
+    return jsonify(data)
+
+
+@app.route("/api/deflock/search")
+def deflock_search():
+    """Full-text and filtered search across the local DeFlock database."""
+    engine = get_engine()
+    q = (request.args.get("q") or "").strip()
+    manufacturer = (request.args.get("manufacturer") or request.args.get("vendor") or "").strip()
+    operator = (request.args.get("operator") or "").strip()
+    state = (request.args.get("state") or "").strip()
+    city = (request.args.get("city") or "").strip()
+    region = (request.args.get("region") or "").strip()
+
+    limit, err = _parse_int_query("limit", 50, minimum=1, maximum=2000)
+    if err is not None:
+        return err
+    offset, err = _parse_int_query("offset", 0, minimum=0, maximum=1_000_000)
+    if err is not None:
+        return err
+
+    with _engine_request_lock:
+        res = engine.deflock.search(
+            q,
+            manufacturer=manufacturer,
+            operator=operator,
+            state=state,
+            city=city,
+            region=region,
+            limit=limit or 50,
+            offset=offset or 0,
+        )
+    return jsonify(res)
+
+
+@app.route("/api/deflock/nearby")
+def deflock_nearby():
+    """Return ALPR cameras within radius_km of (lat, lon) sorted by distance."""
+    lat, err = _parse_float_query("lat")
+    if err is not None:
+        return err
+    lon, err = _parse_float_query("lon")
+    if err is not None:
+        return err
+    if lat is None or lon is None:
+        return jsonify({"error": "'lat' and 'lon' query parameters are required"}), 400
+    if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+        return jsonify({"error": "'lat'/'lon' out of range"}), 400
+
+    radius_km, err = _parse_float_query("radius_km", 10.0)
+    if err is not None:
+        return err
+    limit, err = _parse_int_query("limit", 50, minimum=1, maximum=500)
+    if err is not None:
+        return err
+    manufacturer = (request.args.get("manufacturer") or request.args.get("vendor") or "").strip()
+    operator = (request.args.get("operator") or "").strip()
+
+    engine = get_engine()
+    with _engine_request_lock:
+        cams = engine.deflock.nearby(
+            lat,
+            lon,
+            radius_km=radius_km if radius_km is not None else 10.0,
+            limit=limit or 50,
+            manufacturer=manufacturer,
+            operator=operator,
+        )
+    return jsonify({"lat": lat, "lon": lon, "radius_km": radius_km, "count": len(cams), "cameras": cams})
+
+
+@app.route("/api/deflock/bbox")
+def deflock_bbox():
+    """Viewport-bounded camera query for map rendering (supports GeoJSON or JSON)."""
+    south, err = _parse_float_query("south")
+    if err is not None:
+        return err
+    west, err = _parse_float_query("west")
+    if err is not None:
+        return err
+    north, err = _parse_float_query("north")
+    if err is not None:
+        return err
+    east, err = _parse_float_query("east")
+    if err is not None:
+        return err
+    if None in (south, west, north, east):
+        return jsonify({"error": "'south', 'west', 'north', and 'east' are required"}), 400
+
+    q = (request.args.get("q") or "").strip()
+    manufacturer = (request.args.get("manufacturer") or request.args.get("vendor") or "").strip()
+    operator = (request.args.get("operator") or "").strip()
+    state = (request.args.get("state") or "").strip()
+    city = (request.args.get("city") or "").strip()
+    region = (request.args.get("region") or "").strip()
+    fmt = (request.args.get("format") or "json").strip().lower()
+
+    limit, err = _parse_int_query("limit", 1500, minimum=1, maximum=5000)
+    if err is not None:
+        return err
+
+    engine = get_engine()
+    with _engine_request_lock:
+        res = engine.deflock.in_bbox(
+            south, west, north, east,
+            query=q,
+            manufacturer=manufacturer,
+            operator=operator,
+            state=state,
+            city=city,
+            region=region,
+            limit=limit or 1500,
+        )
+        if fmt == "geojson":
+            fc = engine.deflock.export_geojson(res["cameras"])
+            fc["metadata"] = {
+                "bbox": res["bbox"],
+                "total_in_bbox": res["total_in_bbox"],
+                "returned": res["returned"],
+                "truncated": res["truncated"],
+            }
+            return jsonify(fc)
+    return jsonify(res)
+
+
+@app.route("/api/deflock/camera/<path:camera_id>")
+def deflock_camera_detail(camera_id: str):
+    """Fetch a single camera record including full OSM tags."""
+    engine = get_engine()
+    with _engine_request_lock:
+        cam = engine.deflock.get_camera(camera_id)
+    if cam is None:
+        return jsonify({"error": f"Camera '{camera_id}' not found"}), 404
+    return jsonify(cam)
+
+
+@app.route("/api/deflock/update", methods=["POST"])
+def deflock_update():
+    """Update the local DeFlock database from bulk GeoJSON or live Overpass bbox."""
+    from jarvis.deflock import DEFAULT_GEOJSON_URL, DEFAULT_OVERPASS_URL, DeFlockUpdateError, DeFlockUpdater
+
+    data, err_resp = _parse_json_body(allow_empty=True)
+    if err_resp is not None:
+        return err_resp
+
+    source = str(data.get("source") or "auto").strip().lower()
+    if source not in ("auto", "geojson", "overpass"):
+        return jsonify({"error": "'source' must be 'auto', 'geojson', or 'overpass'"}), 400
+
+    custom_url = data.get("url")
+    if custom_url is not None and not isinstance(custom_url, str):
+        return jsonify({"error": "'url' must be a string"}), 400
+
+    bbox_tuple: tuple[float, float, float, float] | None = None
+    bbox_raw = data.get("bbox")
+    if bbox_raw is not None:
+        if isinstance(bbox_raw, (list, tuple)) and len(bbox_raw) == 4:
+            try:
+                bbox_tuple = tuple(float(v) for v in bbox_raw)  # type: ignore[assignment]
+            except (TypeError, ValueError):
+                return jsonify({"error": "'bbox' must contain 4 numbers [south, west, north, east]"}), 400
+        elif isinstance(bbox_raw, dict):
+            try:
+                bbox_tuple = (
+                    float(bbox_raw["south"]),
+                    float(bbox_raw["west"]),
+                    float(bbox_raw["north"]),
+                    float(bbox_raw["east"]),
+                )
+            except (KeyError, TypeError, ValueError):
+                return jsonify({"error": "'bbox' object must contain south, west, north, east"}), 400
+        else:
+            return jsonify({"error": "Invalid 'bbox' format"}), 400
+
+    engine = get_engine()
+    updater = DeFlockUpdater(
+        engine.deflock,
+        geojson_url=str(engine.config.get("deflock.geojson_url", DEFAULT_GEOJSON_URL)),
+        overpass_url=str(engine.config.get("deflock.overpass_url", DEFAULT_OVERPASS_URL)),
+        timeout=float(engine.config.get("deflock.timeout_seconds", 45.0)),
+    )
+
+    try:
+        with _engine_request_lock:
+            if source == "overpass":
+                if bbox_tuple is None:
+                    return jsonify({"error": "'bbox' is required when source='overpass'"}), 400
+                result = updater.sync_overpass(bbox_tuple)
+            elif source == "geojson":
+                result = updater.sync_geojson(url=custom_url.strip() if custom_url else None)
+            else:
+                result = updater.sync_auto(bbox=bbox_tuple, url=custom_url.strip() if custom_url else None)
+    except DeFlockUpdateError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 502
+
+    return jsonify({"success": True, **result})
+
+
+@app.route("/api/deflock/import", methods=["POST"])
+def deflock_import():
+    """Import an uploaded GeoJSON/JSON/CSV payload directly into DeFlockStore."""
+    from jarvis.deflock import DeFlockUpdateError, parse_payload
+
+    filename = "upload.json"
+    region = ""
+    replace_all = False
+
+    if "file" in request.files:
+        uploaded = request.files["file"]
+        filename = uploaded.filename or filename
+        raw_bytes = uploaded.read()
+        region = (request.form.get("region") or "").strip()
+        replace_all = (request.form.get("replace_all") or "").strip().lower() in ("1", "true", "yes")
+    else:
+        raw_bytes = request.get_data(cache=True) or b""
+        if not raw_bytes.strip():
+            return jsonify({"error": "Provide a multipart 'file' or raw GeoJSON/JSON/CSV body"}), 400
+        ctype = (request.content_type or "").lower()
+        if "csv" in ctype:
+            filename = "upload.csv"
+        region = (request.args.get("region") or "").strip()
+        replace_all = (request.args.get("replace_all") or "").strip().lower() in ("1", "true", "yes")
+
+    try:
+        records = parse_payload(raw_bytes, filename=filename, region=region)
+    except DeFlockUpdateError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+
+    engine = get_engine()
+    with _engine_request_lock:
+        result = engine.deflock.upsert_cameras(
+            records,
+            source_name="web-import",
+            source_url=filename,
+            region_override=region or None,
+            replace_all=replace_all,
+        )
+    result["fetched_count"] = len(records)
+    return jsonify({"success": True, **result})
+
+
+@app.route("/api/deflock/export")
+def deflock_export():
+    """Export matching cameras as a downloadable GeoJSON FeatureCollection."""
+    q = (request.args.get("q") or "").strip()
+    manufacturer = (request.args.get("manufacturer") or request.args.get("vendor") or "").strip()
+    operator = (request.args.get("operator") or "").strip()
+    state = (request.args.get("state") or "").strip()
+    city = (request.args.get("city") or "").strip()
+    region = (request.args.get("region") or "").strip()
+
+    limit, err = _parse_int_query("limit", 2000, minimum=1, maximum=2000)
+    if err is not None:
+        return err
+
+    engine = get_engine()
+    with _engine_request_lock:
+        res = engine.deflock.search(
+            q,
+            manufacturer=manufacturer,
+            operator=operator,
+            state=state,
+            city=city,
+            region=region,
+            limit=limit or 2000,
+        )
+        fc = engine.deflock.export_geojson(res["cameras"])
+
+    return Response(
+        json.dumps(fc, indent=2, ensure_ascii=False),
+        mimetype="application/geo+json",
+        headers={"Content-Disposition": 'attachment; filename="deflock-cameras.geojson"'},
+    )
+
+
+@app.route("/api/deflock/geocode")
+def deflock_geocode():
+    """Resolve a place name or `lat,lon` string for jumping the DeFlock map."""
+    from jarvis.deflock import DEFAULT_NOMINATIM_URL, DeFlockUpdateError, geocode_place
+
+    q = (request.args.get("q") or "").strip()
+    if not q:
+        return jsonify({"error": "'q' query parameter is required"}), 400
+
+    engine = get_engine()
+    nominatim_url = str(engine.config.get("deflock.nominatim_url", DEFAULT_NOMINATIM_URL))
+    try:
+        res = geocode_place(q, nominatim_url=nominatim_url)
+    except DeFlockUpdateError as exc:
+        return jsonify({"error": str(exc)}), 404
+    return jsonify(res)
+
+
 # ── Main Entrypoint ─────────────────────────────────────────
 
 

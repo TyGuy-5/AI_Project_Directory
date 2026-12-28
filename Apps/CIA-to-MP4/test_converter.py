@@ -17,8 +17,13 @@ import unittest
 from pathlib import Path
 
 from PIL import Image
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 import app as web_app
+from cia_decrypt import (
+    ncch_romfs_initial_ctr,
+    scramble_3ds_key,
+)
 from cia_parser import (
     CIAEncryptedError,
     align_up,
@@ -444,6 +449,142 @@ class TestCIAToMP4(unittest.TestCase):
             rec = web_app._sources.pop(src_data["source_id"], None)
         if rec and rec.get("is_upload"):
             Path(rec["path"]).unlink(missing_ok=True)
+
+    def test_double_encrypted_cia_cbc_and_ctr_roundtrip(self) -> None:
+        """
+        Encrypt a real video inside a synthetic .cia with BOTH:
+          - CIA/TMD AES-128-CBC (using a synthetic TitleKey encrypted under a synthetic CommonKey)
+          - NCCH RomFS AES-128-CTR (using a synthetic KeyX, KeyY, and Generator)
+        Then verify inspect_cia + extract_romfs_file + FFmpeg convert succeed on the fly.
+        """
+        import hashlib
+        import os
+
+        # Generate purely random synthetic test keys (no real Nintendo keys anywhere)
+        fake_gen = os.urandom(16)
+        fake_common_key = os.urandom(16)
+        fake_title_key = os.urandom(16)
+        fake_key_x_2c = os.urandom(16)
+        fake_key_y = os.urandom(16)
+        fake_seed = os.urandom(16)
+        tid_hex = "0004000000BEEF00"
+        tid_be = bytes.fromhex(tid_hex)
+        tid_int = int(tid_hex, 16)
+
+        keys_txt = self.tmp_path / "synthetic_aes_keys.txt"
+        keys_txt.write_text(
+            f"generator={fake_gen.hex().upper()}\n"
+            f"common0={fake_common_key.hex().upper()}\n"
+            f"slot0x2CKeyX={fake_key_x_2c.hex().upper()}\n",
+            encoding="utf-8",
+        )
+
+        # Also test seeddb.bin (9.6+ seed crypto)
+        seeddb = self.tmp_path / "synthetic_seeddb.bin"
+        seed_buf = bytearray(16 + 32)
+        struct.pack_into("<I", seed_buf, 0, 1)
+        struct.pack_into("<Q", seed_buf, 16, tid_int)
+        seed_buf[24:40] = fake_seed
+        seeddb.write_bytes(seed_buf)
+
+        # Build plaintext RomFS containing a real MP4
+        mp4_bytes = self.mp4_path.read_bytes()
+        romfs_plain = bytearray(_build_romfs_ivfc([("video/clip.mp4", mp4_bytes)]))
+
+        # Build NCCH with seed crypto flag (0x20) and NO NoCrypto flag (0x04)
+        romfs_off_mu = 2
+        romfs_rel_start = romfs_off_mu * 0x200
+        ncch = bytearray(romfs_rel_start)
+        ncch[0x00:0x10] = fake_key_y
+        ncch[0x100:0x104] = b"NCCH"
+        struct.pack_into("<I", ncch, 0x104, (romfs_rel_start + len(romfs_plain)) // 0x200)
+        struct.pack_into("<Q", ncch, 0x108, tid_int)
+        struct.pack_into("<H", ncch, 0x112, 2)  # NCCH version 2
+        struct.pack_into("<Q", ncch, 0x118, tid_int)  # program_id
+        ncch[0x18B] = 0x00  # slot 0x2C
+        ncch[0x18F] = 0x20  # seed crypto ON, NoCrypto OFF
+        struct.pack_into("<II", ncch, 0x1B0, romfs_off_mu, len(romfs_plain) // 0x200)
+
+        # Encrypt RomFS with AES-128-CTR using seed-derived KeyY
+        seeded_key_y = hashlib.sha256(fake_key_y + fake_seed).digest()[:16]
+        normal_key = scramble_3ds_key(fake_key_x_2c, seeded_key_y, fake_gen)
+        init_ctr = ncch_romfs_initial_ctr(bytes(ncch), romfs_rel_start)
+        ctr_enc = Cipher(algorithms.AES(normal_key), modes.CTR(init_ctr)).encryptor()
+        romfs_enc = ctr_enc.update(bytes(romfs_plain)) + ctr_enc.finalize()
+        ncch.extend(romfs_enc)
+        _pad_to(ncch, 0x200)
+
+        # Encrypt entire NCCH with AES-128-CBC (content_index = 0)
+        cbc_iv = struct.pack(">H", 0) + b"\x00" * 14
+        cbc_enc = Cipher(algorithms.AES(fake_title_key), modes.CBC(cbc_iv)).encryptor()
+        ncch_cbc = cbc_enc.update(bytes(ncch)) + cbc_enc.finalize()
+
+        # Encrypt TitleKey in Ticket using common0 and IV = title_id_be + 8 zero bytes
+        tk_iv = tid_be + b"\x00" * 8
+        tk_enc = Cipher(algorithms.AES(fake_common_key), modes.CBC(tk_iv)).encryptor()
+        enc_title_key = tk_enc.update(fake_title_key) + tk_enc.finalize()
+
+        sig_size = 0x140
+        ticket = bytearray(sig_size + 0x200)
+        struct.pack_into(">I", ticket, 0, 0x00010004)
+        ticket[sig_size + 0x7F : sig_size + 0x8F] = enc_title_key
+        ticket[sig_size + 0x9C : sig_size + 0xA4] = tid_be
+        ticket[sig_size + 0xB1] = 0  # common key index 0
+
+        tmd = bytearray(sig_size + 0xB04 + 0x30)
+        struct.pack_into(">I", tmd, 0, 0x00010004)
+        tmd[sig_size + 0x4C : sig_size + 0x54] = tid_be
+        struct.pack_into(">H", tmd, sig_size + 0x9E, 1)
+        # content_type bit 0x0001 = encrypted
+        struct.pack_into(">IHHQ", tmd, sig_size + 0xB04, 0, 0, 0x0001, len(ncch_cbc))
+
+        cert = b"C" * 0xA00
+        cia_hdr = bytearray(0x2020)
+        struct.pack_into("<IHHIIIIQ", cia_hdr, 0, 0x2020, 0, 0, len(cert), len(ticket), len(tmd), 0, len(ncch_cbc))
+
+        buf = bytearray()
+        buf.extend(cia_hdr)
+        _pad_to(buf, 64)
+        buf.extend(cert)
+        _pad_to(buf, 64)
+        buf.extend(ticket)
+        _pad_to(buf, 64)
+        buf.extend(tmd)
+        _pad_to(buf, 64)
+        buf.extend(ncch_cbc)
+
+        enc_cia_path = self.tmp_path / "double_encrypted.cia"
+        enc_cia_path.write_bytes(buf)
+
+        # Without keys -> must raise CIAEncryptedError
+        with self.assertRaises(CIAEncryptedError):
+            inspect_cia(enc_cia_path)
+
+        # With synthetic keys + seeddb -> must decrypt transparently and extract exact MP4
+        info = inspect_cia(enc_cia_path, keys_path=keys_txt, seeddb_path=seeddb)
+        self.assertTrue(info.decrypted_on_the_fly)
+        self.assertEqual(len(info.videos), 1)
+        self.assertEqual(info.videos[0].romfs_path, "video/clip.mp4")
+
+        extracted = extract_romfs_file(enc_cia_path, info.videos[0], self.tmp_path / "dec_clip.mp4")
+        self.assertEqual(extracted.read_bytes(), mp4_bytes)
+
+        # Confirm extracted video converts cleanly with FFmpeg
+        out_mp4 = convert_to_mp4(extracted, self.tmp_path / "dec_out.mp4", quality="compact")
+        self.assertTrue(out_mp4.exists())
+        self.assertEqual(probe_media(out_mp4).video_streams[0].codec_name, "h264")
+
+    def test_cli_keys_and_api_keys(self) -> None:
+        cli_path = Path(__file__).parent / "cli.py"
+        res = subprocess.run(["python3", str(cli_path), "keys"], capture_output=True, text=True, check=True)
+        self.assertIn("aes_keys.txt:", res.stdout)
+        self.assertIn("seeddb.bin:", res.stdout)
+
+        client = web_app.app.test_client()
+        kres = client.get("/api/keys")
+        self.assertEqual(kres.status_code, 200)
+        self.assertIn("keyring", kres.get_json())
+        self.assertIn("emulators", kres.get_json())
 
 
 if __name__ == "__main__":

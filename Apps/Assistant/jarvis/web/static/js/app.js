@@ -72,6 +72,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const contextTextarea = document.getElementById("contextTextarea");
   const contextRefreshBtn = document.getElementById("contextRefreshBtn");
   const contextSaveBtn = document.getElementById("contextSaveBtn");
+  const deflockStatsLine = document.getElementById("deflockStatsLine");
+  const deflockSyncBtn = document.getElementById("deflockSyncBtn");
+  const deflockSearchForm = document.getElementById("deflockSearchForm");
+  const deflockQueryInput = document.getElementById("deflockQueryInput");
+  const deflockVendorInput = document.getElementById("deflockVendorInput");
+  const deflockResultsList = document.getElementById("deflockResultsList");
 
   // Tactical Sensor Elements
   const sensorToggleBtn = document.getElementById("sensorToggleBtn");
@@ -348,6 +354,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (activeOpsTab === "audit") loadAudit();
     else if (activeOpsTab === "pair") loadPairStatus();
     else if (activeOpsTab === "dossier") loadDossier();
+    else if (activeOpsTab === "deflock") loadDeflockPanel();
   }
 
   if (opsToggleBtn && opsDrawer) {
@@ -550,6 +557,99 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   if (refreshAuditBtn) refreshAuditBtn.addEventListener("click", loadAudit);
+
+  async function loadDeflockPanel(query = "", vendor = "") {
+    if (!deflockResultsList) return;
+    try {
+      const [statsRes, searchRes] = await Promise.all([
+        fetch("/api/deflock/stats"),
+        fetch(
+          `/api/deflock/search?q=${encodeURIComponent(query)}&manufacturer=${encodeURIComponent(vendor)}&limit=25`
+        ),
+      ]);
+      if (statsRes.ok && deflockStatsLine) {
+        const st = await statsRes.json();
+        const synced = st.last_synced_iso ? st.last_synced_iso.slice(0, 16).replace("T", " ") + "Z" : "never";
+        deflockStatsLine.textContent = `Indexed: ${Number(st.total_cameras || 0).toLocaleString()} cameras · Last sync: ${synced}`;
+      }
+      if (!searchRes.ok) {
+        deflockResultsList.innerHTML = `<div class="ops-desc">DeFlock search failed.</div>`;
+        return;
+      }
+      const data = await searchRes.json();
+      const cams = data.cameras || [];
+      if (!cams.length) {
+        deflockResultsList.innerHTML = `<div class="ops-desc">No matching ALPR cameras. Click SYNC FEED or open the full map to fetch/import data.</div>`;
+        return;
+      }
+      deflockResultsList.innerHTML = "";
+      cams.forEach((cam) => {
+        const row = document.createElement("div");
+        row.className = "ops-item";
+        const main = document.createElement("div");
+        main.className = "ops-item-main";
+        const title = document.createElement("span");
+        title.className = "ops-item-title";
+        title.textContent = `${cam.manufacturer || "ALPR Camera"} [${cam.id}]`;
+        const meta = document.createElement("span");
+        meta.className = "ops-item-meta";
+        const loc = [cam.street, cam.city, cam.state].filter(Boolean).join(", ");
+        const dir = cam.direction_deg !== null && cam.direction_deg !== undefined
+          ? ` · ${Math.round(cam.direction_deg)}° ${cam.direction_cardinal || ""}`
+          : "";
+        meta.textContent = `${Number(cam.lat).toFixed(5)}, ${Number(cam.lon).toFixed(5)}${dir}${loc ? " · " + loc : ""}${cam.operator ? " · op=" + cam.operator : ""}`;
+        main.appendChild(title);
+        main.appendChild(meta);
+        const link = document.createElement("a");
+        link.className = "hud-btn-mini";
+        link.style.textDecoration = "none";
+        link.href = "/deflock";
+        link.textContent = "MAP";
+        row.appendChild(main);
+        row.appendChild(link);
+        deflockResultsList.appendChild(row);
+      });
+    } catch (err) {
+      deflockResultsList.innerHTML = `<div class="ops-desc">Failed to load DeFlock database.</div>`;
+    }
+  }
+
+  if (deflockSearchForm) {
+    deflockSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      loadDeflockPanel(
+        deflockQueryInput ? deflockQueryInput.value.trim() : "",
+        deflockVendorInput ? deflockVendorInput.value.trim() : ""
+      );
+    });
+  }
+
+  if (deflockSyncBtn) {
+    deflockSyncBtn.addEventListener("click", async () => {
+      deflockSyncBtn.disabled = true;
+      deflockSyncBtn.textContent = "SYNCING...";
+      try {
+        const res = await fetch("/api/deflock/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source: "geojson" }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alert(data.error || "DeFlock sync failed. Open the full map to use FETCH VIEW or IMPORT.");
+        }
+        await loadDeflockPanel(
+          deflockQueryInput ? deflockQueryInput.value.trim() : "",
+          deflockVendorInput ? deflockVendorInput.value.trim() : ""
+        );
+      } catch (err) {
+        alert(`DeFlock sync error: ${err.message}`);
+      } finally {
+        deflockSyncBtn.disabled = false;
+        deflockSyncBtn.textContent = "↻ SYNC FEED";
+      }
+    });
+  }
 
   async function loadPairStatus() {
     if (!pairStatusBadge) return;

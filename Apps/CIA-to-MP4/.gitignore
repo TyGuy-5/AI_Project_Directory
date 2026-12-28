@@ -1,6 +1,7 @@
 uploads/
 work/
 output/
+keys/
 __pycache__/
 *.pyc
 .DS_Store

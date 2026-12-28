@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Any, Generator
 
 from ..daemon.scheduler import SchedulerStore, TaskScheduler
+from ..deflock import DeFlockStore
 from ..memory.store import ConversationMemory, LongTermMemory
 from ..security.safety import (
     ActionAuditLog,
@@ -25,6 +26,7 @@ from ..skills import SkillManager
 from ..tools.base import ToolRegistry, ToolResult
 from ..tools.briefing_tools import DailyBriefingTool
 from ..tools.code_tools import CodeDebugTool, CodeSearchTool
+from ..tools.deflock_tools import DeFlockTool
 from ..tools.fetch_tools import WebFetchTool
 from ..tools.file_tools import (
     ChmodTool,
@@ -122,6 +124,7 @@ class JarvisEngine:
         ttl = int(sec.get("confirmation_ttl_seconds", 120))
         self.confirmations = ConfirmationManager(ttl_seconds=ttl)
         self.traces = TraceStore()
+        self.deflock = DeFlockStore()
         self.skills = SkillManager()
         self.skills.discover(self.config.skills_directories)
         self.workflow_runner = WorkflowRunner(engine=self)
@@ -201,6 +204,7 @@ class JarvisEngine:
         self.tools.register(CancelTool(lambda: self))
         self.tools.register(PilotTool())
         self.tools.register(GodsEyeTool())
+        self.tools.register(DeFlockTool(lambda: self))
 
     def _setup_client(self):
         self.client = OllamaClient(
@@ -1086,6 +1090,10 @@ class JarvisEngine:
             pass
         try:
             self.traces.close()
+        except Exception:
+            pass
+        try:
+            self.deflock.close()
         except Exception:
             pass
         try:

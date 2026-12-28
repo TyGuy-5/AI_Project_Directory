@@ -17,6 +17,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <span id="keys-badge" class="badge badge-muted" title="Decryption key status">Keys: Checking…</span>
         <span id="ffmpeg-badge" class="badge badge-muted">Checking FFmpeg…</span>
         <button id="open-output-btn" class="btn btn-secondary" type="button">Open Output Folder</button>
       </div>
@@ -58,6 +59,30 @@
         />
         <button class="btn btn-secondary" type="submit">Inspect Path</button>
       </form>
+
+      <details id="keys-panel" class="keys-panel">
+        <summary>
+          <span>Decryption Setup (Optional — for encrypted retail <code>.cia</code> files)</span>
+          <span id="keys-summary-pill" class="pill">No Keys</span>
+        </summary>
+        <div class="keys-body">
+          <p class="muted">
+            To decrypt encrypted <code>.cia</code> files on the fly without modifying them, provide your own
+            <code>aes_keys.txt</code> (the same file used by <strong>Azahar</strong>, <strong>Citra</strong>,
+            or <strong>Lime3DS</strong> in <code>sysdata/</code>) and optional <code>seeddb.bin</code>.
+            Files are stored strictly locally in <code>Apps/CIA-to-MP4/keys/</code>.
+          </p>
+          <p id="keys-status-text" class="keys-status mono"></p>
+          <div class="keys-actions">
+            <input id="aes-keys-input" type="file" accept=".txt" hidden />
+            <input id="seeddb-input" type="file" accept=".bin" hidden />
+            <button id="upload-aes-keys-btn" class="btn btn-secondary btn-sm" type="button">Import aes_keys.txt</button>
+            <button id="upload-seeddb-btn" class="btn btn-secondary btn-sm" type="button">Import seeddb.bin (optional)</button>
+            <button id="remove-aes-keys-btn" class="btn btn-danger btn-sm hidden" type="button">Remove aes_keys.txt</button>
+          </div>
+          <p id="keys-emu-hint" class="hint"></p>
+        </div>
+      </details>
     </section>
 
     <!-- Step 2: Inspect & Convert -->

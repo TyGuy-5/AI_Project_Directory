@@ -75,8 +75,77 @@ async function checkHealth() {
       el("pick-local-btn").classList.remove("hidden");
     }
     el("output-dir-label").textContent = data.output_dir || "";
+    if (data.decryption) renderDecryptionStatus(data.decryption);
   } catch (err) {
     showAlert("Could not connect to the local server.", "error");
+  }
+}
+
+function renderDecryptionStatus(dec) {
+  const kr = dec.keyring || {};
+  const badge = el("keys-badge");
+  const pill = el("keys-summary-pill");
+  const statusText = el("keys-status-text");
+  const removeBtn = el("remove-aes-keys-btn");
+  const emuHint = el("keys-emu-hint");
+
+  if (kr.loaded && kr.can_decrypt_cia && kr.can_decrypt_ncch) {
+    badge.textContent = "Decrypt Ready";
+    badge.className = "badge badge-ok";
+    pill.textContent = "Ready";
+    pill.className = "pill pill-ok";
+  } else if (kr.loaded) {
+    badge.textContent = "Keys Partial";
+    badge.className = "badge badge-muted";
+    pill.textContent = "Partial";
+    pill.className = "pill pill-warn";
+  } else {
+    badge.textContent = "No Decrypt Keys";
+    badge.className = "badge badge-muted";
+    pill.textContent = "No Keys";
+    pill.className = "pill";
+  }
+
+  const lines = [];
+  if (kr.source_path) {
+    lines.push(`aes_keys.txt: ${kr.source_path} (slots: ${(kr.slots_key_x || []).join(", ") || "none"}, common: ${(kr.common_keys_available || []).join(",") || "none"})`);
+  } else {
+    lines.push("aes_keys.txt: not found (auto-checks keys/, Azahar, Citra, Lime3DS sysdata/)");
+  }
+  if (kr.seeddb_path) {
+    lines.push(`seeddb.bin: ${kr.seeddb_path} (${kr.seed_count} seeds)`);
+  }
+  statusText.textContent = lines.join(" • ");
+
+  const isLocalKey = Boolean(kr.source_path && dec.keys_dir && kr.source_path.startsWith(dec.keys_dir));
+  removeBtn.classList.toggle("hidden", !isLocalKey);
+
+  const emus = dec.emulators || [];
+  if (emus.length) {
+    emuHint.textContent = "Detected emulators: " + emus.map((e) => `${e.name} (aes_keys: ${e.has_aes_keys ? "yes" : "no"})`).join(", ");
+  } else {
+    emuHint.textContent = dec.ctrtool_installed
+      ? "ctrtool detected on PATH."
+      : "No 3DS emulator sysdata folder detected yet — you can import aes_keys.txt directly above.";
+  }
+}
+
+async function uploadKeyFile(file) {
+  if (!file) return;
+  clearAlert();
+  const fd = new FormData();
+  fd.append("file", file);
+  try {
+    const res = await fetch("/api/keys/upload", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      showAlert(data.error || "Failed to import key file.", "error");
+      return;
+    }
+    renderDecryptionStatus(data);
+    showAlert(`Imported ${file.name}. Try dropping your encrypted .cia file again!`, "info");
+  } catch {
+    showAlert("Failed to upload key file.");
   }
 }
 
@@ -245,6 +314,7 @@ function uploadFile(file) {
     }
     if (xhr.status >= 400) {
       showAlert(data.error || "Failed to import file.", data.encrypted ? "warn" : "error");
+      if (data.encrypted) el("keys-panel").open = true;
       return;
     }
     renderSource(data);
@@ -269,6 +339,7 @@ async function inspectLocalPath(rawPath) {
     const data = await res.json();
     if (!res.ok) {
       showAlert(data.error || "Could not inspect file.", data.encrypted ? "warn" : "error");
+      if (data.encrypted) el("keys-panel").open = true;
       return;
     }
     renderSource(data);
@@ -599,6 +670,24 @@ function wireEvents() {
 
   el("convert-btn").addEventListener("click", startConversion);
   el("open-output-btn").addEventListener("click", () => revealInFinder(""));
+  el("upload-aes-keys-btn").addEventListener("click", () => {
+    el("aes-keys-input").value = "";
+    el("aes-keys-input").click();
+  });
+  el("aes-keys-input").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) uploadKeyFile(e.target.files[0]);
+  });
+  el("upload-seeddb-btn").addEventListener("click", () => {
+    el("seeddb-input").value = "";
+    el("seeddb-input").click();
+  });
+  el("seeddb-input").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) uploadKeyFile(e.target.files[0]);
+  });
+  el("remove-aes-keys-btn").addEventListener("click", async () => {
+    const res = await fetch("/api/keys/aes_keys.txt", { method: "DELETE" });
+    if (res.ok) renderDecryptionStatus(await res.json());
+  });
   el("close-modal-btn").addEventListener("click", closePreview);
   document.querySelector("#preview-modal .modal-backdrop").addEventListener("click", closePreview);
   document.addEventListener("keydown", (e) => {

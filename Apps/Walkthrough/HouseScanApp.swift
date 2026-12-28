@@ -359,6 +359,19 @@ struct ScanFlowView: View {
                 }
                 .padding()
 
+                if let pendingAction = scanner.pendingQualityCheckAction {
+                    ScanQualityCheckOverlay(
+                        quality: scanner.roomQuality,
+                        actionTitle: pendingAction == .startNextRoom ? "Save & Next Room Anyway" : "Finish Room Anyway",
+                        onKeepScanning: {
+                            scanner.dismissQualityCheck()
+                        },
+                        onSaveAnyway: {
+                            scanner.requestFinishRoom(then: pendingAction, force: true)
+                        }
+                    )
+                }
+
                 if scanner.isBuildingHouse {
                     buildingOverlay
                 }
@@ -471,21 +484,33 @@ struct ScanFlowView: View {
 
                 Spacer()
 
-                if !scanner.allPreviewWallSegments.isEmpty || scanner.liveTrail.count > 1 {
-                    FloorplanCanvas(
-                        wallSegments: scanner.allPreviewWallSegments,
-                        waypoints: [],
-                        playerPosition: scanner.liveCameraPosition,
-                        playerYaw: scanner.liveCameraYaw,
-                        trail: scanner.liveTrail,
-                        showLabels: false
-                    )
-                    .frame(width: 88, height: 88)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(.white.opacity(0.22), lineWidth: 1)
-                    )
+                HStack(spacing: 8) {
+                    if scanner.isScanning {
+                        ScanCoverageRing(quality: scanner.roomQuality)
+                            .frame(width: 78, height: 78)
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(scanner.roomQuality.isReady ? .green.opacity(0.85) : .white.opacity(0.22), lineWidth: 1.5)
+                            )
+                    }
+
+                    if !scanner.allPreviewWallSegments.isEmpty || scanner.liveTrail.count > 1 {
+                        FloorplanCanvas(
+                            wallSegments: scanner.allPreviewWallSegments,
+                            waypoints: [],
+                            playerPosition: scanner.liveCameraPosition,
+                            playerYaw: scanner.liveCameraYaw,
+                            trail: scanner.liveTrail,
+                            showLabels: false
+                        )
+                        .frame(width: 78, height: 78)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(.white.opacity(0.22), lineWidth: 1)
+                        )
+                    }
                 }
             }
 
@@ -538,24 +563,61 @@ struct ScanFlowView: View {
 
     private var bottomHUD: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 8) {
-                Text(scanner.status)
-                    .font(.subheadline.weight(.medium))
-                    .multilineTextAlignment(.center)
-                if scanner.isScanning {
-                    Text("• \(scanner.liveFrameCount) frames")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+            if scanner.isScanning {
+                let q = scanner.roomQuality
+                VStack(spacing: 5) {
+                    HStack(spacing: 10) {
+                        Label(
+                            q.isReady ? "Room Ready" : (q.needsHoldPrompt ? "Hold Still" : "\(Int((q.score * 100).rounded()))% Scanned"),
+                            systemImage: q.isReady ? "checkmark.seal.fill" : (q.isHoldingStill ? "hand.raised.slash.fill" : "figure.walk")
+                        )
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(q.isReady ? .green : (q.needsHoldPrompt ? .orange : .primary))
+
+                        Text("•")
+                            .foregroundStyle(.secondary)
+
+                        Text("\(q.sharpFrames)/\(RoomScanQuality.requiredSharpFrames) sharp")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(q.sharpFrames >= RoomScanQuality.requiredSharpFrames ? .green : .primary)
+
+                        Text("•")
+                            .foregroundStyle(.secondary)
+
+                        Text(String(format: "%.0fs/%.0fs still", q.steadyDwellSeconds, RoomScanQuality.requiredSteadySeconds))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(q.steadyDwellSeconds >= RoomScanQuality.requiredSteadySeconds ? .green : .primary)
+                    }
+
+                    HStack(spacing: 10) {
+                        MiniCheckLabel(title: "Walls \(q.greenSectorCount)/\(RoomScanQuality.sectorCount)", met: q.greenSectorCount >= RoomScanQuality.requiredGreenSectors)
+                        MiniCheckLabel(title: "Floor", met: q.hasFloorView)
+                        MiniCheckLabel(title: "Upper", met: q.hasCeilingOrUpperView)
+                        if !scanner.liveSharpnessOK {
+                            Label("Blurry", systemImage: "camera.metering.unknown")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.orange)
+                        }
+                    }
                 }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            } else {
+                HStack(spacing: 8) {
+                    Text(scanner.status)
+                        .font(.subheadline.weight(.medium))
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(.ultraThinMaterial, in: Capsule())
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
-            .background(.ultraThinMaterial, in: Capsule())
 
             HStack(spacing: 10) {
                 if scanner.isScanning {
                     Button {
-                        scanner.finishRoom(then: .idle)
+                        scanner.requestFinishRoom(then: .idle)
                     } label: {
                         Image(systemName: "pause.fill")
                             .font(.subheadline.weight(.semibold))
@@ -565,18 +627,21 @@ struct ScanFlowView: View {
                     .accessibilityLabel("Pause after room")
 
                     Button {
-                        scanner.finishRoom(then: .startNextRoom)
+                        scanner.requestFinishRoom(then: .startNextRoom)
                     } label: {
-                        Label("Next Room →", systemImage: "arrow.right.circle.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
+                        Label(
+                            scanner.roomQuality.isReady ? "Next Room →" : "Next Room",
+                            systemImage: scanner.roomQuality.isReady ? "checkmark.circle.fill" : "arrow.right.circle.fill"
+                        )
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.green)
+                    .tint(scanner.roomQuality.isReady ? .green : .orange)
                     .controlSize(.large)
 
                     Button {
-                        scanner.finishRoom(then: .promptBuild)
+                        scanner.requestFinishRoom(then: .promptBuild)
                     } label: {
                         Label("Finish", systemImage: "cube.transparent")
                             .font(.subheadline.weight(.semibold))
@@ -680,4 +745,152 @@ struct CaptureContainer: UIViewRepresentable {
     let view: RoomCaptureView
     func makeUIView(context: Context) -> RoomCaptureView { view }
     func updateUIView(_ uiView: RoomCaptureView, context: Context) {}
+}
+
+private struct MiniCheckLabel: View {
+    let title: String
+    let met: Bool
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: met ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 10))
+                .foregroundStyle(met ? .green : .secondary)
+            Text(title)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(met ? .primary : .secondary)
+        }
+    }
+}
+
+/// 8-sector 360° live coverage radar showing which directions still need slower/steadier scanning.
+private struct ScanCoverageRing: View {
+    let quality: RoomScanQuality
+
+    var body: some View {
+        ZStack {
+            Canvas { context, size in
+                let center = CGPoint(x: size.width * 0.5, y: size.height * 0.5)
+                let radius = min(size.width, size.height) * 0.37
+                let count = quality.sectors.count
+                let sliceDeg = 360.0 / Double(count)
+                let gapDeg = 8.0
+
+                for i in 0..<count {
+                    let sector = quality.sectors[i]
+                    let startDeg = -90.0 + Double(i) * sliceDeg - sliceDeg * 0.5 + gapDeg * 0.5
+                    let endDeg = startDeg + sliceDeg - gapDeg
+
+                    var arc = Path()
+                    arc.addArc(
+                        center: center,
+                        radius: radius,
+                        startAngle: .degrees(startDeg),
+                        endAngle: .degrees(endDeg),
+                        clockwise: false
+                    )
+
+                    let color: Color
+                    switch sector.level {
+                    case 2: color = .green
+                    case 1: color = .yellow
+                    default: color = .red.opacity(0.45)
+                    }
+                    let isActive = (quality.activeSectorIndex == i)
+                    context.stroke(
+                        arc,
+                        with: .color(color),
+                        style: StrokeStyle(lineWidth: isActive ? 7.5 : 5.5, lineCap: .round)
+                    )
+
+                    if isActive {
+                        let midRad = (startDeg + endDeg) * 0.5 * .pi / 180.0
+                        let dot = CGPoint(
+                            x: center.x + CGFloat(cos(midRad)) * (radius + 6.5),
+                            y: center.y + CGFloat(sin(midRad)) * (radius + 6.5)
+                        )
+                        context.fill(
+                            Path(ellipseIn: CGRect(x: dot.x - 2.2, y: dot.y - 2.2, width: 4.4, height: 4.4)),
+                            with: .color(.white)
+                        )
+                    }
+                }
+            }
+
+            VStack(spacing: 0) {
+                Text(quality.isReady ? "OK" : "\(Int((quality.score * 100).rounded()))%")
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(quality.isReady ? .green : .white)
+                Text(quality.isReady ? "ready" : "scan")
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Pre-save quality gate shown when the user tries to leave a room with gaps, low dwell, or blur.
+private struct ScanQualityCheckOverlay: View {
+    let quality: RoomScanQuality
+    let actionTitle: String
+    let onKeepScanning: () -> Void
+    let onSaveAnyway: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.55).ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Scan Quality Check")
+                            .font(.headline)
+                        Text("Score: \(Int((quality.score * 100).rounded()))% — more coverage prevents smeared walls")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 7) {
+                    ForEach(quality.issues, id: \.self) { issue in
+                        HStack(alignment: .top, spacing: 8) {
+                            Image(systemName: "circle.fill")
+                                .font(.system(size: 6))
+                                .foregroundStyle(.orange)
+                                .padding(.top, 5)
+                            Text(issue)
+                                .font(.subheadline)
+                        }
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.secondary.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+
+                HStack(spacing: 10) {
+                    Button(action: onSaveAnyway) {
+                        Text(actionTitle)
+                            .font(.subheadline.weight(.medium))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+
+                    Button(action: onKeepScanning) {
+                        Text("Keep Scanning")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: 380)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .shadow(radius: 20)
+            .padding()
+        }
+    }
 }

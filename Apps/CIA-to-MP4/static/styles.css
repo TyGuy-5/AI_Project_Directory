@@ -343,6 +343,64 @@ h3 {
   margin-top: 14px;
 }
 
+.keys-panel {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 10px 14px;
+}
+
+.keys-panel[open] {
+  border-color: rgba(76, 201, 240, 0.45);
+}
+
+.keys-panel summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+}
+
+.keys-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.keys-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.keys-status {
+  margin: 8px 0;
+  font-size: 0.8rem;
+  color: var(--accent-2);
+  word-break: break-all;
+}
+
+.keys-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.pill-ok {
+  background: rgba(52, 211, 153, 0.16);
+  color: var(--success);
+}
+
+.pill-warn {
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--warning);
+}
+
 .input {
   width: 100%;
   background: var(--bg);

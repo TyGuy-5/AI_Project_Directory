@@ -22,6 +22,7 @@ from urllib.parse import quote
 
 from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 
+from cia_decrypt import LOCAL_KEYS_DIR, detect_decryption_environment, load_aes_keys
 from cia_parser import (
     CIAEncryptedError,
     CIAParseError,
@@ -112,6 +113,8 @@ def _inspect_source_file(file_path: Path, display_name: str, is_upload: bool) ->
             "long_title": info.long_title,
             "publisher": info.publisher,
             "icon_png_base64": info.icon_png_base64,
+            "decrypted_on_the_fly": info.decrypted_on_the_fly,
+            "key_source": info.key_source,
             "warnings": info.warnings,
             "total_romfs_files": len(info.files),
             "non_video_files": [
@@ -339,8 +342,55 @@ def api_health():
             "quality_presets": QUALITY_PRESETS,
             "stereo_modes": STEREO_MODES,
             "is_macos": sys.platform == "darwin",
+            "decryption": detect_decryption_environment(),
         }
     )
+
+
+@app.get("/api/keys")
+def api_keys_status():
+    return jsonify(detect_decryption_environment())
+
+
+@app.post("/api/keys/upload")
+def api_keys_upload():
+    """Save a user-supplied aes_keys.txt or seeddb.bin locally in keys/ (gitignored)."""
+    if "file" not in request.files:
+        return jsonify({"error": "No file uploaded."}), 400
+    f = request.files["file"]
+    if not f.filename:
+        return jsonify({"error": "Empty filename."}), 400
+
+    orig = Path(f.filename).name.lower()
+    LOCAL_KEYS_DIR.mkdir(parents=True, exist_ok=True)
+    if orig.endswith(".bin") or "seeddb" in orig:
+        dest = LOCAL_KEYS_DIR / "seeddb.bin"
+    elif orig.endswith(".txt") or "aes_keys" in orig:
+        dest = LOCAL_KEYS_DIR / "aes_keys.txt"
+    else:
+        return jsonify({"error": "Upload either aes_keys.txt (.txt) or seeddb.bin (.bin)."}), 400
+
+    f.save(str(dest))
+    env = detect_decryption_environment()
+    if dest.name == "aes_keys.txt" and not env["keyring"]["loaded"]:
+        dest.unlink(missing_ok=True)
+        return jsonify(
+            {
+                "error": "No valid 3DS keys were found in that file. "
+                "Expected Citra/Azahar format lines like slot0x2CKeyX=<32 hex chars>."
+            }
+        ), 400
+    return jsonify(env)
+
+
+@app.delete("/api/keys/<name>")
+def api_keys_delete(name: str):
+    if name not in ("aes_keys.txt", "seeddb.bin"):
+        return jsonify({"error": "Invalid key filename."}), 400
+    target = LOCAL_KEYS_DIR / name
+    if target.is_file():
+        target.unlink()
+    return jsonify(detect_decryption_environment())
 
 
 @app.post("/api/upload")

@@ -22,6 +22,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
+from cia_decrypt import (
+    Keyring,
+    PartitionCrypto,
+    decrypt_ticket_title_key,
+    load_aes_keys,
+    ncch_romfs_initial_ctr,
+    ncch_secondary_key_slot,
+)
+
 CHUNK_SIZE = 4 * 1024 * 1024  # 4 MiB streaming buffer
 MEDIA_UNIT = 0x200
 INVALID_OFFSET = 0xFFFFFFFF
@@ -69,6 +78,7 @@ class RomFSFile:
     romfs_path: str         # Relative sanitized POSIX path inside RomFS
     name: str
     is_video: bool
+    crypto: Optional[PartitionCrypto] = None
 
 
 @dataclass
@@ -100,6 +110,8 @@ class CIAInfo:
     videos: list[RomFSFile] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     encrypted: bool = False
+    decrypted_on_the_fly: bool = False
+    key_source: Optional[str] = None
 
 
 def align_up(value: int, alignment: int) -> int:
@@ -235,12 +247,13 @@ def _scan_ncch_partitions(
     return results
 
 
-def _find_romfs_level3(f, romfs_start: int, romfs_end: int) -> Optional[int]:
+def _find_romfs_level3(
+    read_at: Callable[[int, int], bytes], romfs_start: int, romfs_end: int
+) -> Optional[int]:
     """Return absolute offset of RomFS Level 3 header, or None if unreadable/encrypted."""
     if romfs_start + 0x60 > romfs_end:
         return None
-    f.seek(romfs_start)
-    ivfc = f.read(0x60)
+    ivfc = read_at(romfs_start, 0x60)
     if len(ivfc) < 0x60:
         return None
 
@@ -260,9 +273,8 @@ def _find_romfs_level3(f, romfs_start: int, romfs_end: int) -> Optional[int]:
         for rel in candidates:
             abs_off = romfs_start + rel
             if abs_off + 0x28 <= romfs_end:
-                f.seek(abs_off)
-                hdr_len = struct.unpack("<I", f.read(4))[0]
-                if hdr_len == 0x28:
+                hdr_bytes = read_at(abs_off, 4)
+                if len(hdr_bytes) == 4 and struct.unpack("<I", hdr_bytes)[0] == 0x28:
                     return abs_off
         return None
 
@@ -274,18 +286,20 @@ def _find_romfs_level3(f, romfs_start: int, romfs_end: int) -> Optional[int]:
 
 
 def _parse_romfs_files(
-    f,
+    read_at: Callable[[int, int], bytes],
     lvl3_off: int,
     romfs_end: int,
     content_index: int,
     content_id: int,
     ncch_offset: int,
+    crypto: Optional[PartitionCrypto] = None,
 ) -> list[RomFSFile]:
     if lvl3_off + 0x28 > romfs_end:
         return []
 
-    f.seek(lvl3_off)
-    hdr = f.read(0x28)
+    hdr = read_at(lvl3_off, 0x28)
+    if len(hdr) < 0x28:
+        return []
     (
         hdr_len,
         _dir_hash_off,
@@ -310,10 +324,8 @@ def _parse_romfs_files(
     if lvl3_off + file_meta_off + file_meta_len > romfs_end:
         raise CIAParseError("RomFS file metadata extends past partition bounds.")
 
-    f.seek(lvl3_off + dir_meta_off)
-    dir_table = f.read(dir_meta_len)
-    f.seek(lvl3_off + file_meta_off)
-    file_table = f.read(file_meta_len)
+    dir_table = read_at(lvl3_off + dir_meta_off, dir_meta_len)
+    file_table = read_at(lvl3_off + file_meta_off, file_meta_len)
 
     abs_data_base = lvl3_off + file_data_off
     files: list[RomFSFile] = []
@@ -386,6 +398,7 @@ def _parse_romfs_files(
                         romfs_path=rel_path,
                         name=f_name,
                         is_video=ext in VIDEO_EXTENSIONS,
+                        crypto=crypto,
                     )
                 )
             f_off = f_next_sibling
@@ -397,8 +410,17 @@ def _parse_romfs_files(
     return files
 
 
-def inspect_cia(cia_path: str | os.PathLike) -> CIAInfo:
-    """Inspect a .cia file and list its metadata, contents, and embedded files."""
+def inspect_cia(
+    cia_path: str | os.PathLike,
+    keys_path: Optional[str | os.PathLike] = None,
+    seeddb_path: Optional[str | os.PathLike] = None,
+) -> CIAInfo:
+    """
+    Inspect a .cia file and list its metadata, contents, and embedded files.
+    If the .cia is encrypted and a user-supplied `aes_keys.txt` is available
+    (via keys_path, CIA_AES_KEYS, keys/aes_keys.txt, or Citra/Azahar/Lime3DS sysdata),
+    it transparently decrypts headers and RomFS on the fly.
+    """
     path_str = str(Path(cia_path).expanduser().resolve())
     if not os.path.isfile(path_str):
         raise CIAParseError(f"File not found: {path_str}")
@@ -406,6 +428,8 @@ def inspect_cia(cia_path: str | os.PathLike) -> CIAInfo:
     file_size = os.path.getsize(path_str)
     if file_size < 0x2020:
         raise CIAParseError("File is too small to be a valid Nintendo 3DS .cia archive.")
+
+    keyring: Keyring = load_aes_keys(keys_path, seeddb_path)
 
     with open(path_str, "rb") as f:
         header = f.read(0x20)
@@ -430,6 +454,12 @@ def inspect_cia(cia_path: str | os.PathLike) -> CIAInfo:
             raise CIAParseError("CIA content section offset lies beyond end of file.")
 
         info = CIAInfo(path=path_str, file_size=file_size, title_id="")
+
+        # Read Ticket (needed only if CIA/TMD AES-CBC layer is encrypted)
+        ticket_data = b""
+        if ticket_size > 0 and ticket_off + ticket_size <= file_size and ticket_size <= 1024 * 1024:
+            f.seek(ticket_off)
+            ticket_data = f.read(ticket_size)
 
         # Parse TMD
         tmd_chunks: list[tuple[int, int, int, int]] = []
@@ -466,6 +496,9 @@ def inspect_cia(cia_path: str | os.PathLike) -> CIAInfo:
 
         saw_any_ncch = False
         saw_encrypted = False
+        crypto_reasons: list[str] = []
+        decrypted_title_key: Optional[bytes] = None
+        tried_title_key = False
 
         for abs_off, cid, cidx, ctype, csize in partitions:
             if abs_off + 0x200 > file_size:
@@ -473,19 +506,47 @@ def inspect_cia(cia_path: str | os.PathLike) -> CIAInfo:
             f.seek(abs_off)
             ncch_hdr = f.read(0x200)
             tmd_flag_encrypted = bool(ctype & 0x0001)
+            part_crypto: Optional[PartitionCrypto] = None
 
             if ncch_hdr[0x100:0x104] != b"NCCH":
-                # Likely still encrypted at the CIA/TMD AES-CBC layer
-                saw_encrypted = saw_encrypted or tmd_flag_encrypted or True
-                continue
+                # Try CIA/TMD AES-128-CBC decryption using user's aes_keys.txt
+                if tmd_flag_encrypted and ticket_data and keyring.loaded:
+                    if not tried_title_key:
+                        tried_title_key = True
+                        decrypted_title_key, tk_err = decrypt_ticket_title_key(ticket_data, keyring)
+                        if tk_err:
+                            crypto_reasons.append(tk_err)
+                    if decrypted_title_key is not None:
+                        cand_crypto = PartitionCrypto(
+                            part_start=abs_off,
+                            content_index=cidx,
+                            title_key=decrypted_title_key,
+                        )
+                        dec_hdr = cand_crypto.read_partition(f, 0, 0x200)
+                        if dec_hdr[0x100:0x104] == b"NCCH":
+                            ncch_hdr = dec_hdr
+                            part_crypto = cand_crypto
+                            info.decrypted_on_the_fly = True
+                            info.key_source = keyring.source_path
+                        else:
+                            crypto_reasons.append(
+                                "AES-CBC decryption did not reveal a valid NCCH header "
+                                "(check that your aes_keys.txt matches this console/retail region)."
+                            )
+                if ncch_hdr[0x100:0x104] != b"NCCH":
+                    saw_encrypted = True
+                    continue
 
             saw_any_ncch = True
             ncch_tid = f"{struct.unpack_from('<Q', ncch_hdr, 0x108)[0]:016X}"
+            program_id = struct.unpack_from("<Q", ncch_hdr, 0x118)[0]
             if not info.title_id:
                 info.title_id = ncch_tid
             product_code = ncch_hdr[0x150:0x160].rstrip(b"\x00").decode("ascii", errors="replace")
             ncch_flags = ncch_hdr[0x188:0x190]
             no_crypto = bool(ncch_flags[7] & 0x04)
+            fixed_key = bool(ncch_flags[7] & 0x01)
+            seed_crypto = bool(ncch_flags[7] & 0x20)
 
             romfs_off_mu = struct.unpack_from("<I", ncch_hdr, 0x1B0)[0]
             romfs_size_mu = struct.unpack_from("<I", ncch_hdr, 0x1B4)[0]
@@ -504,15 +565,65 @@ def inspect_cia(cia_path: str | os.PathLike) -> CIAInfo:
             )
 
             if has_romfs:
-                romfs_start = abs_off + romfs_off_mu * MEDIA_UNIT
+                romfs_rel_start = romfs_off_mu * MEDIA_UNIT
+                romfs_start = abs_off + romfs_rel_start
                 romfs_end = min(romfs_start + romfs_size_mu * MEDIA_UNIT, file_size)
-                lvl3_off = _find_romfs_level3(f, romfs_start, romfs_end)
+
+                def raw_or_cbc_read(pos_abs: int, length: int, _pc=part_crypto) -> bytes:
+                    if _pc is not None:
+                        return _pc.read_romfs(f, pos_abs, length)
+                    f.seek(pos_abs)
+                    return f.read(length)
+
+                lvl3_off = _find_romfs_level3(raw_or_cbc_read, romfs_start, romfs_end)
+                active_read = raw_or_cbc_read
+
+                # If RomFS isn't plaintext IVFC, try NCCH AES-128-CTR decryption
+                if lvl3_off is None and keyring.loaded:
+                    slot = ncch_secondary_key_slot(ncch_hdr)
+                    key_y = ncch_hdr[0x00:0x10]
+                    normal_key, key_err = keyring.get_ncch_normal_key(
+                        slot=slot,
+                        key_y=key_y,
+                        fixed_key=fixed_key,
+                        seed_crypto=seed_crypto,
+                        program_id=program_id,
+                    )
+                    if normal_key is not None:
+                        init_ctr = ncch_romfs_initial_ctr(ncch_hdr, romfs_rel_start)
+                        cand_romfs_crypto = PartitionCrypto(
+                            part_start=abs_off,
+                            content_index=cidx,
+                            title_key=part_crypto.title_key if part_crypto else None,
+                            romfs_rel_start=romfs_rel_start,
+                            romfs_key=normal_key,
+                            romfs_ctr=init_ctr,
+                        )
+
+                        def ctr_read(pos_abs: int, length: int, _rc=cand_romfs_crypto) -> bytes:
+                            return _rc.read_romfs(f, pos_abs, length)
+
+                        lvl3_try = _find_romfs_level3(ctr_read, romfs_start, romfs_end)
+                        if lvl3_try is not None:
+                            lvl3_off = lvl3_try
+                            part_crypto = cand_romfs_crypto
+                            active_read = ctr_read
+                            info.decrypted_on_the_fly = True
+                            info.key_source = keyring.source_path
+                        else:
+                            crypto_reasons.append(
+                                f"NCCH AES-CTR decryption (slot 0x{slot:02X}) did not reveal a valid IVFC RomFS header."
+                            )
+                    elif key_err:
+                        crypto_reasons.append(key_err)
+
                 if lvl3_off is None:
-                    # Could be encrypted RomFS (trust actual bytes, not just flag)
                     ncch_info.romfs_encrypted = True
                     saw_encrypted = True
                 else:
-                    part_files = _parse_romfs_files(f, lvl3_off, romfs_end, cidx, cid, abs_off)
+                    part_files = _parse_romfs_files(
+                        active_read, lvl3_off, romfs_end, cidx, cid, abs_off, crypto=part_crypto
+                    )
                     ncch_info.file_count = len(part_files)
                     ncch_info.video_count = sum(1 for item in part_files if item.is_video)
                     info.files.extend(part_files)
@@ -522,19 +633,29 @@ def inspect_cia(cia_path: str | os.PathLike) -> CIAInfo:
 
         if not saw_any_ncch and saw_encrypted:
             info.encrypted = True
-            raise CIAEncryptedError(
-                "This .cia file is encrypted (retail AES encryption). "
-                "Decrypt it first (for example, on a 3DS with GodMode9: "
-                "select the .cia → CIA image options → Decrypt file, "
-                "or with batch-cia-3ds-decryptor), then import the decrypted .cia."
-            )
+            detail = " ".join(dict.fromkeys(crypto_reasons))
+            if not keyring.loaded:
+                detail = (
+                    "No aes_keys.txt key file was found. Add your own aes_keys.txt "
+                    "(from Citra, Azahar, Lime3DS sysdata/, or dumped via GodMode9) to enable "
+                    "automatic decryption, or decrypt the .cia first."
+                )
+            raise CIAEncryptedError(f"This .cia file is encrypted (AES-CBC). {detail}")
 
         if not info.files and saw_encrypted:
             info.encrypted = True
+            detail = " ".join(dict.fromkeys(crypto_reasons))
+            if not keyring.loaded:
+                detail = (
+                    "No aes_keys.txt key file was found. Provide your emulator's aes_keys.txt "
+                    "(Citra / Azahar / Lime3DS sysdata/) in the Key Setup panel to decrypt automatically."
+                )
             raise CIAEncryptedError(
-                "The NCCH header was readable, but its RomFS partition is encrypted "
-                "(no IVFC filesystem header found). Decrypt the .cia file first and try again."
+                f"The NCCH header was readable, but its RomFS partition is encrypted. {detail}"
             )
+
+        if info.decrypted_on_the_fly:
+            info.warnings.append("Encrypted .cia decrypted on the fly using your local aes_keys.txt.")
 
         # Sort videos largest-first so the main movie appears first
         info.videos.sort(key=lambda v: v.size, reverse=True)
@@ -547,23 +668,30 @@ def extract_romfs_file(
     dest_path: str | os.PathLike,
     progress_cb: Optional[Callable[[int, int], None]] = None,
 ) -> Path:
-    """Stream a single RomFS file out of a .cia archive to disk."""
+    """Stream (and transparently decrypt, if encrypted) a single RomFS file out of a .cia archive."""
     dest = Path(dest_path)
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     written = 0
     remaining = entry.size
+    crypto = entry.crypto
     with open(cia_path, "rb") as src, open(dest, "wb") as dst:
-        src.seek(entry.romfs_data_offset)
+        abs_pos = entry.romfs_data_offset
+        if crypto is None:
+            src.seek(abs_pos)
         while remaining > 0:
             to_read = min(CHUNK_SIZE, remaining)
-            buf = src.read(to_read)
+            if crypto is not None:
+                buf = crypto.read_romfs(src, abs_pos, to_read)
+            else:
+                buf = src.read(to_read)
             if not buf:
                 raise CIAParseError(
                     f"Unexpected end of .cia while extracting '{entry.romfs_path}' "
                     f"(got {written} of {entry.size} bytes)."
                 )
             dst.write(buf)
+            abs_pos += len(buf)
             written += len(buf)
             remaining -= len(buf)
             if progress_cb:

@@ -139,3 +139,19 @@ skills:
 scheduler:
   poll_interval_seconds: 30
 
+# --- DeFlock ALPR Camera Map & Searchable Database ---
+deflock:
+  # Bulk GeoJSON / gzipped GeoJSON feed sourced from OpenStreetMap ALPR nodes
+  geojson_url: "https://data.dontgetflocked.com/cameras.geojson.gz"
+  # Fallback / viewport Overpass API endpoint
+  overpass_url: "https://overpass-api.de/api/interpreter"
+  # Geocoder for place search on the map
+  nominatim_url: "https://nominatim.openstreetmap.org/search"
+  # HTTP request timeout in seconds
+  timeout_seconds: 45
+  # Max age before considered stale (used by optional scheduled updates)
+  max_age_hours: 24
+  # Auto-sync on startup is off by default so offline runs stay instant;
+  # schedule via: jarvis schedule add cron "0 4 * * *" "/deflock update"
+  auto_update: false
+
