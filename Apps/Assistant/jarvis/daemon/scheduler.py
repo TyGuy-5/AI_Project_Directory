@@ -541,13 +541,34 @@ class TaskScheduler:
 
     def run_due_once(self, now: datetime | None = None) -> list[dict[str, Any]]:
         """Execute all currently due active tasks synchronously and return run summaries."""
-        now_iso = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
+        now_dt = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        now_iso = now_dt.isoformat()
         with self._lock:
             due = self._store.get_due_tasks(now_iso)
         results: list[dict[str, Any]] = []
         for task_dict in due:
             task = ScheduledTask.from_dict(task_dict)
             results.append(self._execute_task(task))
+
+        # Also fire any due commitments/reminders attached to the engine
+        if self._engine is not None and hasattr(self._engine, "commitments"):
+            try:
+                fired = self._engine.commitments.take_due_reminders(now_ms=int(now_dt.timestamp() * 1000))
+                for item in fired:
+                    msg = f"Reminder due: {item['text']}"
+                    if hasattr(self._engine, "_audit"):
+                        self._engine._audit("daemon", "remind", item["id"], msg)
+                    results.append({
+                        "task_id": item["id"],
+                        "prompt": msg,
+                        "success": True,
+                        "result": msg,
+                        "error": "",
+                        "started_at": now_iso,
+                        "finished_at": _now_iso(),
+                    })
+            except Exception:
+                logger.exception("Due commitment poll error")
         return results
 
     def run_task_now(self, task_id: str) -> dict[str, Any]:

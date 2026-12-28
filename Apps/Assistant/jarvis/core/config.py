@@ -204,6 +204,14 @@ class Config:
         return int(self.get("agent.max_steps", 8))
 
     @property
+    def lite_mode(self) -> bool:
+        return bool(self.get("agent.lite_mode", False))
+
+    @property
+    def briefing_auto_daily(self) -> bool:
+        return bool(self.get("briefing.auto_daily", False))
+
+    @property
     def skills_directories(self) -> list[Path]:
         raw_list = self.get("skills.directories", ["skills/builtin", "~/.jarvis/skills"])
         dirs: list[Path] = []

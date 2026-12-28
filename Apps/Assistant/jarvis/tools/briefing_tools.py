@@ -41,8 +41,9 @@ class DailyBriefingTool(Tool):
         # 4. Git Workspace State
         git_state = self._fetch_git_status()
 
-        # 5. Long-term Memory Notes
+        # 5. Long-term Memory Notes & Commitments
         notes_summary = self._fetch_notes_summary()
+        commitments_lines = self._fetch_commitments_summary()
 
         lines = [
             f"════════════════════════════════════════════════════════════════════",
@@ -71,6 +72,10 @@ class DailyBriefingTool(Tool):
             "",
             f"📝 ACTIVE MEMORY & REMINDERS:",
             f"  ↳ {notes_summary}",
+        ])
+        for cline in commitments_lines[:6]:
+            lines.append(f"  • {cline}")
+        lines.extend([
             "",
             f"────────────────────────────────────────────────────────────────────",
             f"All internal systems optimal. Standing by for your directives, Tyler.",
@@ -180,3 +185,13 @@ class DailyBriefingTool(Tool):
                 if facts:
                     return f"{len(facts)} persistent user facts cataloged."
         return "No pending reminders or urgent flags recorded."
+
+    def _fetch_commitments_summary(self) -> list[str]:
+        if self.engine_getter:
+            engine = self.engine_getter()
+            if engine and hasattr(engine, "commitments"):
+                try:
+                    return engine.commitments.briefing_summary()
+                except Exception:
+                    return []
+        return []

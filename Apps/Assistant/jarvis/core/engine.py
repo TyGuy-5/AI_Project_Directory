@@ -15,6 +15,7 @@ from typing import Any, Generator
 
 from ..daemon.scheduler import SchedulerStore, TaskScheduler
 from ..deflock import DeFlockStore
+from ..memory.commitments import CommitmentStore
 from ..memory.store import ConversationMemory, LongTermMemory
 from ..security.safety import (
     ActionAuditLog,
@@ -57,6 +58,16 @@ from ..tools.note_tools import (
     RememberTool,
 )
 from ..tools.pilot_tools import PilotTool
+from ..tools.roamies_tools import (
+    CardTool,
+    CommitmentsTool,
+    DoneTool,
+    FocusTool,
+    LiteModeTool,
+    RemindTool,
+    SnoozeTool,
+    UsageTool,
+)
 from ..tools.system_tools import (
     AudioTool,
     CalculatorTool,
@@ -73,12 +84,16 @@ from ..traces.store import TraceStore
 from ..vision.analyzer import VisionAnalyzer
 from ..voice.audio_manager import AudioManager
 from ..workflow import WorkflowRunner
+from .briefing_tracker import BriefingTracker
 from .config import Config
 from .dispatcher import DirectiveDispatcher
+from .focus import FocusManager
+from .lite import LITE_MAX_AGENT_STEPS, LITE_MAX_TURNS, LITE_TOOLS, lite_system_prompt
 from .loop_guard import LoopGuard, LoopGuardConfig
 from .ollama_client import OllamaClient, OllamaError
 from .paths import get_config_dir
 from .providers import ProviderError, ProviderRouter
+from .usage import UsageLog, estimate_tokens
 
 logger = logging.getLogger(__name__)
 
@@ -100,6 +115,7 @@ class JarvisEngine:
         self.startup_warning: str | None = None
         self.active_model_label: str = self.config.model_name
         self._agent_enabled_override: bool | None = None
+        self.lite_mode: bool = self.config.lite_mode
         self._presence: dict[str, str] = {"look": "orb", "state": "idle"}
 
         self._setup_memory()
@@ -116,6 +132,10 @@ class JarvisEngine:
             max_turns=self.config.max_context_turns,
         )
         self.long_term = LongTermMemory(self.config.memory_dir)
+        self.commitments = CommitmentStore(self.config.memory_dir / "commitments.json")
+        self.usage_log = UsageLog()
+        self.focus = FocusManager()
+        self.briefing_tracker = BriefingTracker()
 
     def _setup_security_and_observability(self):
         sec = self.config.security_settings
@@ -206,6 +226,16 @@ class JarvisEngine:
         self.tools.register(GodsEyeTool())
         self.tools.register(DeFlockTool(lambda: self))
 
+        # Register Roamies-inspired tools (reminders, commitments, usage, focus, lite, cards)
+        self.tools.register(RemindTool(lambda: self))
+        self.tools.register(CommitmentsTool(lambda: self))
+        self.tools.register(DoneTool(lambda: self))
+        self.tools.register(SnoozeTool(lambda: self))
+        self.tools.register(UsageTool(lambda: self))
+        self.tools.register(FocusTool(lambda: self))
+        self.tools.register(LiteModeTool(lambda: self))
+        self.tools.register(CardTool())
+
     def _setup_client(self):
         self.client = OllamaClient(
             host=self.config.ollama_host,
@@ -234,35 +264,58 @@ class JarvisEngine:
         self._setup_system_prompt()
 
     def _setup_system_prompt(self):
-        """Build the full system prompt with persona + tools + running context + skills + facts."""
+        """Build the full system prompt (or compact prompt when Lite Mode is active)."""
         now = datetime.now().strftime("%A, %B %d, %Y — %I:%M %p")
-        prompt = self.config.system_prompt.format(
-            user_title=self.config.user_title,
-            current_time=now,
-        )
+        if self.lite_mode:
+            prompt = lite_system_prompt(self.config.persona_name, self.config.user_title, now)
+            facts = self.long_term.pick_facts("", limit=16)
+            if facts:
+                prompt += "\n\nKnown facts:\n" + "\n".join(f"  - {k}: {v}" for k, v in facts.items())
+            today_items = self.commitments.briefing_summary()
+            if today_items:
+                prompt += "\n\nDue today / overdue:\n" + "\n".join(f"  - {line}" for line in today_items[:6])
+            self.conversation.max_turns = LITE_MAX_TURNS
+        else:
+            prompt = self.config.system_prompt.format(
+                user_title=self.config.user_title,
+                current_time=now,
+            )
 
-        running_context = self.load_running_context()
-        if running_context:
-            prompt += f"\n\n### GLOBAL RUNNING CONTEXT & USER DOSSIER:\n{running_context}\n"
+            running_context = self.load_running_context()
+            if running_context:
+                prompt += f"\n\n### GLOBAL RUNNING CONTEXT & USER DOSSIER:\n{running_context}\n"
 
-        tool_desc = self.tools.tool_descriptions_for_prompt()
-        if tool_desc:
-            prompt += "\n" + tool_desc
+            tool_desc = self.tools.tool_descriptions_for_prompt()
+            if tool_desc:
+                prompt += "\n" + tool_desc
 
-        if self.skills.skill_names():
-            prompt += "\n\n" + self.skills.get_catalog_xml()
+            if self.skills.skill_names():
+                prompt += "\n\n" + self.skills.get_catalog_xml()
 
-        facts = self.long_term.all_facts()
-        if facts:
-            prompt += "\n\nThings you know about the user:\n"
-            for k, v in facts.items():
-                prompt += f"  - {k}: {v}\n"
+            facts = self.long_term.pick_facts(running_context, limit=40)
+            if facts:
+                prompt += "\n\nThings you know about the user:\n"
+                for k, v in facts.items():
+                    prompt += f"  - {k}: {v}\n"
+
+            today_items = self.commitments.briefing_summary()
+            if today_items:
+                prompt += "\n\nOpen reminders / commitments due today or overdue:\n"
+                for line in today_items[:10]:
+                    prompt += f"  - {line}\n"
+            self.conversation.max_turns = self.config.max_context_turns
 
         history = self.conversation._history
         if history and history[0]["role"] == "system":
             history[0]["content"] = prompt
         else:
             self.conversation._history.insert(0, {"role": "system", "content": prompt})
+
+    def set_lite_mode(self, enabled: bool) -> bool:
+        """Enable or disable Lite Mode for small/local models and rebuild prompt."""
+        self.lite_mode = bool(enabled)
+        self._setup_system_prompt()
+        return self.lite_mode
 
     def enable_voice(self):
         """Optionally enable TTS output."""
@@ -369,6 +422,13 @@ class JarvisEngine:
         tool = self.tools.get(name)
         if tool is None:
             return ToolResult(False, "", f"Unknown tool: {tool_name}")
+
+        if self.lite_mode and name not in LITE_TOOLS:
+            return ToolResult(
+                False,
+                "",
+                f"Tool '/{name}' is disabled while Lite Mode is on. Run `/lite off` to restore full tools.",
+            )
 
         if name == "shell":
             hard_block = is_hard_blocked_shell(args)
@@ -686,10 +746,12 @@ class JarvisEngine:
             full_response.append(fallback_msg)
             yield fallback_msg
         else:
+            t_stream = time.time()
             try:
                 for token in self.router.chat_stream(messages):
                     full_response.append(token)
                     yield token
+                self._record_usage(messages, "".join(full_response), t_stream)
             except (OllamaError, ProviderError):
                 fallback_msg = self._offline_response(dispatched, stream_style=True)
                 full_response.append(fallback_msg)
@@ -702,13 +764,29 @@ class JarvisEngine:
         if self.voice and not unattended:
             self.voice.speak(response_text)
 
+    def _record_usage(self, messages: list[dict[str, str]], response: str, started_at: float) -> None:
+        try:
+            in_chars = sum(len(str(m.get("content") or "")) for m in messages)
+            self.usage_log.record(
+                tokens_in=max(1, round(in_chars / 3.8)) if in_chars else 0,
+                tokens_out=estimate_tokens(response),
+                provider=self.router.active_provider,
+                model=self.router.active_model,
+                latency_ms=int((time.time() - started_at) * 1000),
+            )
+        except Exception:
+            pass
+
     def _chat_with_fallback(
         self,
         messages: list[dict[str, str]],
         dispatched: list[tuple[str, str, ToolResult]],
     ) -> str:
+        t0 = time.time()
         try:
-            return self.router.chat(messages)
+            reply = self.router.chat(messages)
+            self._record_usage(messages, reply, t0)
+            return reply
         except (OllamaError, ProviderError):
             return self._offline_response(dispatched, stream_style=False)
 
@@ -748,7 +826,10 @@ class JarvisEngine:
         via_web: bool,
         dispatched: list[tuple[str, str, ToolResult]],
     ) -> tuple[str, list[dict[str, Any]]]:
-        max_steps = min(8, max(1, self.config.agent_max_steps))
+        max_steps = min(
+            LITE_MAX_AGENT_STEPS if self.lite_mode else 8,
+            max(1, self.config.agent_max_steps),
+        )
         self.loop_guard.reset()
         loop_messages = list(messages)
         steps: list[dict[str, Any]] = []
@@ -919,6 +1000,10 @@ class JarvisEngine:
             "scheduler_active": self.scheduler.is_running,
             "pending_confirmations": len(self.confirmations.list_pending()),
             "presence": self.get_presence(),
+            "lite_mode": self.lite_mode,
+            "commitments_today": len([x for x in self.commitments.list_items()["today"] if not x["done"]]),
+            "usage_today": self.usage_log.today(),
+            "focus": self.focus.status(),
         }
 
     def list_providers(self) -> list[dict[str, Any]]:

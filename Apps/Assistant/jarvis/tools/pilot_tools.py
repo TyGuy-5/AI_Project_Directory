@@ -22,7 +22,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from ..security.safety import looks_secret
+from ..security.safety import looks_secret, risky_kind
 from .base import Tool, ToolResult
 
 BLOCKED_SENSITIVE_APPS = (
@@ -322,6 +322,11 @@ class PilotTool(Tool):
             return self._osascript(script, f"scroll: {p['direction']}")
 
         if verb == "click":
+            risk = risky_kind(p["name"])
+            if risk:
+                summary_prefix = f"click [RISKY:{risk}]: "
+            else:
+                summary_prefix = "click: "
             safe_name = _escape_applescript(p["name"])
             script = (
                 'tell application "System Events"\n'
@@ -337,7 +342,7 @@ class PilotTool(Tool):
                 '  end tell\n'
                 'end tell'
             )
-            return self._osascript(script, f"click: {p['name']}")
+            return self._osascript(script, f"{summary_prefix}{p['name']}")
 
         return False, f"Unsupported pilot verb: {verb}"
 

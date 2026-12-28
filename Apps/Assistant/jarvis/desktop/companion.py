@@ -33,17 +33,53 @@ _STOP_RE = re.compile(
     r"^\W*(?:stop|wait|enough|quiet|shut up|cancel|nevermind|never mind)\b\W*$",
     re.I,
 )
+_COMMON_WAKE_WORDS = frozenset({
+    "hello", "there", "okay", "yeah", "thanks", "sorry", "right", "what", "this",
+    "that", "with", "have", "just", "like", "about", "would", "could", "really",
+    "maybe", "guys", "everyone", "everybody", "buddy", "listen", "look",
+    "siri", "alexa", "google",
+})
 
 
-def detect_wake_word(transcript: str) -> tuple[bool, str]:
-    """Check if *transcript* contains the Jarvis wake word and return `(detected, command)`."""
+def clean_wake_name(raw: str) -> tuple[bool, str, str]:
+    """Validate a custom wake word (adapted from Roamies ``wakename.mjs``).
+
+    Returns ``(ok, normalized_name, error_reason)``.
+    Empty/default returns ``(True, "", "")`` meaning reset to ``Jarvis``.
+    """
+    t = re.sub(r"^(?:hey|hi)[\s,]+", "", (raw or "").strip(), flags=re.I)
+    if not t or re.fullmatch(r"jarvis", t, re.I):
+        return True, "", ""
+    if re.search(r"\s", t):
+        return False, "", "Just one word, please, like Jarvis."
+    letters_only = re.sub(r"[^A-Za-z]", "", t)
+    if len(letters_only) != len(t):
+        return False, "", "Letters only, please."
+    if len(letters_only) < 4:
+        return False, "", "At least 4 letters, so it isn't heard by mistake."
+    if len(letters_only) > 20:
+        return False, "", "That's a bit long. 20 letters at most."
+    if letters_only.lower() in _COMMON_WAKE_WORDS:
+        return False, "", f"'{letters_only}' comes up in everyday talk (or wakes another assistant)."
+    return True, letters_only[0].upper() + letters_only[1:].lower(), ""
+
+
+def detect_wake_word(transcript: str, *, wake_name: str = "") -> tuple[bool, str]:
+    """Check if *transcript* contains the wake word and return ``(detected, command)``."""
     raw = (transcript or "").strip()
     if not raw:
         return False, ""
-    m = _WAKE_PREFIX_RE.match(raw)
+    if wake_name and wake_name.lower() != "jarvis":
+        custom_pat = re.escape(wake_name.strip())
+        prefix_re = re.compile(rf"^\W*(?:hey|hi|ok|okay|yo|hello)?[\s,]*{custom_pat}\b[\s,:\-]*", re.I)
+        any_re = re.compile(rf"\b{custom_pat}\b", re.I)
+    else:
+        prefix_re = _WAKE_PREFIX_RE
+        any_re = _WAKE_ANY_RE
+    m = prefix_re.match(raw)
     if m:
         return True, raw[m.end() :].strip()
-    m_any = _WAKE_ANY_RE.search(raw)
+    m_any = any_re.search(raw)
     if m_any:
         after = raw[m_any.end() :].strip(" ,:.-")
         return True, after
@@ -345,6 +381,7 @@ class DesktopCompanion:
 
 __all__ = [
     "DesktopCompanion",
+    "clean_wake_name",
     "detect_wake_word",
     "has_window_server",
     "is_stop_phrase",

@@ -1150,6 +1150,129 @@ def deflock_geocode():
     return jsonify(res)
 
 
+# ── Roamies-Inspired Routes: Commitments, Usage, Focus, Lite ─────
+
+
+@app.route("/api/commitments", methods=["GET", "POST"])
+def api_commitments():
+    """List Today/Later commitments or create a new commitment/reminder."""
+    engine = get_engine()
+    if request.method == "GET":
+        with _engine_request_lock:
+            return jsonify(engine.commitments.list_items())
+
+    data, err_resp = _parse_json_body(allow_empty=False)
+    if err_resp is not None:
+        return err_resp
+    text = str(data.get("text") or "").strip()
+    if not text:
+        return jsonify({"error": "'text' is required"}), 400
+    due = data.get("due")
+    kind = str(data.get("kind") or "reminder").strip().lower()
+    repeat = data.get("repeat") or None
+    try:
+        with _engine_request_lock:
+            item = engine.commitments.add(text, due, kind=kind, repeat=repeat)
+        return jsonify({"item": item, **engine.commitments.list_items()}), 201
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/commitments/<cid>/done", methods=["POST"])
+def api_commitment_done(cid: str):
+    """Mark a commitment/reminder done (advancing repeating series)."""
+    engine = get_engine()
+    with _engine_request_lock:
+        res = engine.commitments.update(cid, status="done")
+    if res is None:
+        return jsonify({"error": f"Commitment '{cid}' not found"}), 404
+    return jsonify({"item": res, **engine.commitments.list_items()})
+
+
+@app.route("/api/commitments/<cid>/snooze", methods=["POST"])
+def api_commitment_snooze(cid: str):
+    """Snooze a reminder by duration (default '10m')."""
+    data, err_resp = _parse_json_body(allow_empty=True)
+    if err_resp is not None:
+        return err_resp
+    until = str((data or {}).get("until") or "10m").strip()
+    engine = get_engine()
+    try:
+        with _engine_request_lock:
+            item = engine.commitments.snooze(until, cid=cid)
+        return jsonify({"item": item, **engine.commitments.list_items()})
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 404
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/commitments/<cid>", methods=["DELETE"])
+def api_commitment_delete(cid: str):
+    """Delete a commitment or reminder."""
+    engine = get_engine()
+    with _engine_request_lock:
+        deleted = engine.commitments.delete(cid)
+    if not deleted:
+        return jsonify({"error": f"Commitment '{cid}' not found"}), 404
+    return jsonify({"deleted": cid, **engine.commitments.list_items()})
+
+
+@app.route("/api/usage", methods=["GET"])
+def api_usage():
+    """Return privacy-preserving token & request usage totals and daily history."""
+    days, err = _parse_int_query("days", 14, minimum=1, maximum=90)
+    if err is not None:
+        return err
+    engine = get_engine()
+    with _engine_request_lock:
+        return jsonify(engine.usage_log.summary_payload(days=days or 14))
+
+
+@app.route("/api/focus", methods=["GET", "POST"])
+def api_focus():
+    """Inspect, start, stop, check, or configure Focus Mode."""
+    engine = get_engine()
+    if request.method == "GET":
+        with _engine_request_lock:
+            return jsonify(engine.focus.status())
+
+    data, err_resp = _parse_json_body(allow_empty=False)
+    if err_resp is not None:
+        return err_resp
+    action = str(data.get("action") or "").strip().lower()
+    with _engine_request_lock:
+        if action == "start":
+            minutes = data.get("minutes", 25)
+            task = str(data.get("task") or "")
+            return jsonify(engine.focus.start(minutes=minutes, task=task))
+        if action == "stop":
+            engine.focus.stop()
+            return jsonify(engine.focus.status())
+        if action == "check":
+            return jsonify(engine.focus.check())
+        if action == "distractions":
+            items = engine.focus.set_distractions(str(data.get("text") or ""))
+            return jsonify({"distractions": items, **engine.focus.status()})
+    return jsonify({"error": "action must be 'start', 'stop', 'check', or 'distractions'"}), 400
+
+
+@app.route("/api/lite", methods=["GET", "POST"])
+def api_lite():
+    """Inspect or toggle Lite Mode for small/local models."""
+    engine = get_engine()
+    if request.method == "GET":
+        return jsonify({"lite_mode": engine.lite_mode})
+    data, err_resp = _parse_json_body(allow_empty=False)
+    if err_resp is not None:
+        return err_resp
+    if "enabled" not in data or not isinstance(data["enabled"], bool):
+        return jsonify({"error": "'enabled' boolean is required"}), 400
+    with _engine_request_lock:
+        state = engine.set_lite_mode(data["enabled"])
+    return jsonify({"lite_mode": state})
+
+
 # ── Main Entrypoint ─────────────────────────────────────────
 
 

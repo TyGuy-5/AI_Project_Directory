@@ -62,7 +62,9 @@
           <span class="value" id="statusFacts">0 STORED</span>
         </div>
         <div class="telemetry-actions">
-          <button id="opsToggleBtn" class="hud-btn" title="Toggle Operations Matrix (Skills, Scheduler, Traces, Audit, Pairing, Dossier, DeFlock)">
+          <span class="stat-badge hidden" id="focusHeaderBadge" title="Active Focus Mode block">FOCUS --:--</span>
+          <button id="liteToggleBtn" class="hud-btn-mini" title="Toggle Lite Mode for small/local models">LITE OFF</button>
+          <button id="opsToggleBtn" class="hud-btn" title="Toggle Operations Matrix (Reminders, Usage, Focus, Skills, Scheduler, Traces, Audit, Pairing, Dossier, DeFlock)">
             <span class="icon">⌘</span> OPS MATRIX
           </button>
           <a href="/deflock" class="hud-btn cyan" title="Open Full-Screen DeFlock ALPR Map & Searchable Database" style="text-decoration:none;">
@@ -101,6 +103,9 @@
       <div class="ops-drawer-header">
         <div class="ops-tabs" role="tablist">
           <button class="ops-tab active" data-tab="skills">SKILLS</button>
+          <button class="ops-tab" data-tab="reminders">REMINDERS</button>
+          <button class="ops-tab" data-tab="usage">USAGE</button>
+          <button class="ops-tab" data-tab="focus">FOCUS</button>
           <button class="ops-tab" data-tab="schedule">SCHEDULER</button>
           <button class="ops-tab" data-tab="traces">TRACES</button>
           <button class="ops-tab" data-tab="audit">SAFETY AUDIT</button>
@@ -119,6 +124,51 @@
             <button id="refreshSkillsBtn" class="hud-btn-mini">↻ REFRESH</button>
           </div>
           <div class="ops-list" id="skillsList">Loading skills...</div>
+        </div>
+
+        <!-- Reminders & Commitments Tab -->
+        <div class="ops-panel hidden" id="tab-reminders">
+          <form class="ops-form" id="reminderForm">
+            <input type="text" id="reminderText" class="hud-input" placeholder="Remind me to... (e.g. Send Alex the draft)" required>
+            <input type="text" id="reminderDue" class="hud-input small" placeholder="in 15m / tomorrow 9am">
+            <select id="reminderRepeat" class="hud-select">
+              <option value="">once</option>
+              <option value="daily">daily</option>
+              <option value="weekdays">weekdays</option>
+              <option value="weekly">weekly</option>
+              <option value="monthly">monthly</option>
+            </select>
+            <button type="submit" class="hud-btn cyan">+ REMIND</button>
+          </form>
+          <div class="ops-list" id="remindersList">Loading commitments...</div>
+        </div>
+
+        <!-- Token Usage Ledger Tab -->
+        <div class="ops-panel hidden" id="tab-usage">
+          <div class="ops-toolbar">
+            <span class="ops-desc" id="usageSummaryLine">Today: -- reqs · -- tokens | 14d: -- tokens</span>
+            <button id="refreshUsageBtn" class="hud-btn-mini">↻ REFRESH</button>
+          </div>
+          <div class="usage-chart" id="usageChart"></div>
+          <div class="ops-desc">Privacy-first ledger (`usage.jsonl`): stores counts and timings only, never message text.</div>
+        </div>
+
+        <!-- Focus Mode Tab -->
+        <div class="ops-panel hidden" id="tab-focus">
+          <form class="ops-form" id="focusStartForm">
+            <input type="number" id="focusMinutes" class="hud-input small" min="5" max="240" value="25">
+            <input type="text" id="focusTask" class="hud-input" placeholder="What are you focusing on?">
+            <button type="submit" class="hud-btn cyan">▶ START</button>
+            <button type="button" id="focusStopBtn" class="hud-btn danger">■ STOP</button>
+          </form>
+          <div class="ops-toolbar">
+            <span class="ops-desc" id="focusStatusLine">Focus Mode inactive.</span>
+            <button type="button" id="focusCheckBtn" class="hud-btn-mini">CHECK NOW</button>
+          </div>
+          <form class="ops-form" id="focusDistractionsForm">
+            <input type="text" id="focusDistractionsInput" class="hud-input" placeholder="youtube.com, reddit.com, Steam, ...">
+            <button type="submit" class="hud-btn-mini">SAVE LIST</button>
+          </form>
         </div>
 
         <!-- Scheduler Tab -->
@@ -270,6 +320,10 @@
     <div class="quick-bar">
       <span class="quick-title">COMMANDS:</span>
       <button class="pill-btn" data-cmd="/briefing">/briefing</button>
+      <button class="pill-btn" data-cmd="/commitments">/commitments</button>
+      <button class="pill-btn" data-cmd="/usage">/usage</button>
+      <button class="pill-btn" data-cmd="/focus status">/focus</button>
+      <button class="pill-btn" data-cmd="/card demo bars">/card</button>
       <button class="pill-btn" data-cmd="/clip">/clip</button>
       <button class="pill-btn" data-cmd="/git status">/git</button>
       <button class="pill-btn" data-cmd="/screen">/screen</button>

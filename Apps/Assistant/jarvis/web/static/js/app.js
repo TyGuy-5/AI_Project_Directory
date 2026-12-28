@@ -79,6 +79,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const deflockVendorInput = document.getElementById("deflockVendorInput");
   const deflockResultsList = document.getElementById("deflockResultsList");
 
+  // Roamies-inspired Elements (Reminders, Usage, Focus, Lite Mode)
+  const liteToggleBtn = document.getElementById("liteToggleBtn");
+  const focusHeaderBadge = document.getElementById("focusHeaderBadge");
+  const reminderForm = document.getElementById("reminderForm");
+  const reminderText = document.getElementById("reminderText");
+  const reminderDue = document.getElementById("reminderDue");
+  const reminderRepeat = document.getElementById("reminderRepeat");
+  const remindersList = document.getElementById("remindersList");
+  const usageSummaryLine = document.getElementById("usageSummaryLine");
+  const usageChart = document.getElementById("usageChart");
+  const refreshUsageBtn = document.getElementById("refreshUsageBtn");
+  const focusStartForm = document.getElementById("focusStartForm");
+  const focusMinutes = document.getElementById("focusMinutes");
+  const focusTask = document.getElementById("focusTask");
+  const focusStopBtn = document.getElementById("focusStopBtn");
+  const focusCheckBtn = document.getElementById("focusCheckBtn");
+  const focusStatusLine = document.getElementById("focusStatusLine");
+  const focusDistractionsForm = document.getElementById("focusDistractionsForm");
+  const focusDistractionsInput = document.getElementById("focusDistractionsInput");
+
   // Tactical Sensor Elements
   const sensorToggleBtn = document.getElementById("sensorToggleBtn");
   const sensorHudPanel = document.getElementById("sensorHudPanel");
@@ -105,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentPresence = { look: "orb", state: "idle" };
   let activeConfirmTokenId = null;
   let activeOpsTab = "skills";
+  let currentLiteMode = false;
 
   // ── Auto-Resize Input ─────────────────────────────────────
   userInput.addEventListener("input", () => {
@@ -301,6 +322,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (data.user_title) userTitle = data.user_title;
       if (data.model) activeModel = data.model;
       if (data.presence) applyPresenceUI(data.presence);
+      if (typeof data.lite_mode === "boolean") applyLiteUI(data.lite_mode);
+      if (data.focus) applyFocusBadge(data.focus);
 
       if (typeof data.pending_confirmations === "number" && data.pending_confirmations > 0) {
         refreshPendingConfirmations();
@@ -349,6 +372,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function loadActiveOpsTab() {
     if (activeOpsTab === "skills") loadSkills();
+    else if (activeOpsTab === "reminders") loadReminders();
+    else if (activeOpsTab === "usage") loadUsage();
+    else if (activeOpsTab === "focus") loadFocus();
     else if (activeOpsTab === "schedule") loadSchedule();
     else if (activeOpsTab === "traces") loadTraces(traceSearchInput ? traceSearchInput.value.trim() : "");
     else if (activeOpsTab === "audit") loadAudit();
@@ -373,6 +399,462 @@ document.addEventListener("DOMContentLoaded", () => {
   opsTabs.forEach((tab) => {
     tab.addEventListener("click", () => switchOpsTab(tab.getAttribute("data-tab")));
   });
+
+  // ── Roamies-Inspired Helpers (Lite, Reminders, Usage, Focus, Visual Cards) ──
+  function applyLiteUI(enabled) {
+    currentLiteMode = Boolean(enabled);
+    if (!liteToggleBtn) return;
+    liteToggleBtn.textContent = currentLiteMode ? "LITE ON" : "LITE OFF";
+    liteToggleBtn.classList.toggle("active-lite", currentLiteMode);
+  }
+
+  if (liteToggleBtn) {
+    liteToggleBtn.addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/lite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ enabled: !currentLiteMode }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          applyLiteUI(data.lite_mode);
+          appendMessage("command", data.lite_mode ? "Lite Mode enabled." : "Lite Mode disabled.");
+        }
+      } catch (err) {}
+    });
+  }
+
+  function applyFocusBadge(st) {
+    if (!focusHeaderBadge) return;
+    if (st && st.active) {
+      const m = Math.floor((st.remainingSeconds || 0) / 60);
+      const s = String((st.remainingSeconds || 0) % 60).padStart(2, "0");
+      focusHeaderBadge.textContent = `FOCUS ${m}:${s}`;
+      focusHeaderBadge.className = "stat-badge green";
+    } else {
+      focusHeaderBadge.className = "stat-badge hidden";
+    }
+  }
+
+  async function loadReminders() {
+    if (!remindersList) return;
+    try {
+      const res = await fetch("/api/commitments");
+      const data = await res.json();
+      const today = data.today || [];
+      const later = data.later || [];
+      remindersList.textContent = "";
+      if (!today.length && !later.length) {
+        const empty = document.createElement("div");
+        empty.className = "ops-desc";
+        empty.textContent = "No active reminders or commitments.";
+        remindersList.appendChild(empty);
+        return;
+      }
+      const addSection = (label, items) => {
+        if (!items.length) return;
+        const head = document.createElement("div");
+        head.className = "rem-section-head";
+        head.textContent = label;
+        remindersList.appendChild(head);
+        items.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = `ops-item${item.done ? " is-done" : ""}${item.overdue ? " is-overdue" : ""}`;
+          const main = document.createElement("div");
+          main.className = "ops-item-main";
+          const title = document.createElement("span");
+          title.className = "ops-item-title";
+          title.textContent = item.text;
+          const meta = document.createElement("span");
+          meta.className = "ops-item-meta";
+          const dueStr = item.due ? new Date(item.due).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "unscheduled";
+          const repStr = item.repeat_label ? ` · ${item.repeat_label}` : "";
+          const ovStr = item.overdue ? " · OVERDUE" : "";
+          meta.textContent = `[${item.id}] ${dueStr}${repStr}${ovStr}`;
+          main.appendChild(title);
+          main.appendChild(meta);
+          const actions = document.createElement("div");
+          actions.className = "telemetry-inline";
+          if (!item.done) {
+            const doneBtn = document.createElement("button");
+            doneBtn.className = "hud-btn-mini";
+            doneBtn.textContent = "✓";
+            doneBtn.title = "Mark done";
+            doneBtn.addEventListener("click", async () => {
+              await fetch(`/api/commitments/${encodeURIComponent(item.id)}/done`, { method: "POST" });
+              loadReminders();
+            });
+            const snzBtn = document.createElement("button");
+            snzBtn.className = "hud-btn-mini";
+            snzBtn.textContent = "+10m";
+            snzBtn.title = "Snooze 10 minutes";
+            snzBtn.addEventListener("click", async () => {
+              await fetch(`/api/commitments/${encodeURIComponent(item.id)}/snooze`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ until: "10m" }),
+              });
+              loadReminders();
+            });
+            actions.appendChild(doneBtn);
+            actions.appendChild(snzBtn);
+          }
+          const delBtn = document.createElement("button");
+          delBtn.className = "hud-btn-mini danger";
+          delBtn.textContent = "✕";
+          delBtn.title = "Delete";
+          delBtn.addEventListener("click", async () => {
+            await fetch(`/api/commitments/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+            loadReminders();
+          });
+          actions.appendChild(delBtn);
+          row.appendChild(main);
+          row.appendChild(actions);
+          remindersList.appendChild(row);
+        });
+      };
+      addSection("TODAY", today);
+      addSection("LATER", later);
+    } catch (err) {
+      remindersList.textContent = "Failed to load reminders.";
+    }
+  }
+
+  if (reminderForm) {
+    reminderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = reminderText.value.trim();
+      if (!text) return;
+      const res = await fetch("/api/commitments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text,
+          due: reminderDue.value.trim() || null,
+          repeat: reminderRepeat.value || null,
+          kind: "reminder",
+        }),
+      });
+      if (res.ok) {
+        reminderText.value = "";
+        reminderDue.value = "";
+        loadReminders();
+      }
+    });
+  }
+
+  async function loadUsage() {
+    if (!usageChart || !usageSummaryLine) return;
+    try {
+      const res = await fetch("/api/usage?days=14");
+      const data = await res.json();
+      const t = data.today || { requests: 0, tokens: 0 };
+      const tot = data.total || { requests: 0, tokens: 0 };
+      usageSummaryLine.textContent = `Today: ${t.requests} reqs · ${Number(t.tokens || 0).toLocaleString()} tokens | 14d: ${tot.requests} reqs · ${Number(tot.tokens || 0).toLocaleString()} tokens`;
+      const hist = data.history || [];
+      const maxTok = Math.max(1, ...hist.map((d) => d.tokens || 0));
+      usageChart.textContent = "";
+      hist.forEach((d) => {
+        const col = document.createElement("div");
+        col.className = "usage-bar-col";
+        col.title = `${d.day}: ${d.requests} reqs, ${Number(d.tokens || 0).toLocaleString()} tokens`;
+        const bar = document.createElement("div");
+        bar.className = "usage-bar";
+        bar.style.height = `${Math.max(3, Math.round(((d.tokens || 0) / maxTok) * 100))}%`;
+        const lbl = document.createElement("span");
+        lbl.className = "usage-bar-label";
+        lbl.textContent = (d.day || "").slice(-2);
+        col.appendChild(bar);
+        col.appendChild(lbl);
+        usageChart.appendChild(col);
+      });
+    } catch (err) {
+      usageSummaryLine.textContent = "Failed to load usage ledger.";
+    }
+  }
+  if (refreshUsageBtn) refreshUsageBtn.addEventListener("click", loadUsage);
+
+  async function loadFocus() {
+    if (!focusStatusLine) return;
+    try {
+      const res = await fetch("/api/focus");
+      const st = await res.json();
+      applyFocusBadge(st);
+      if (focusDistractionsInput && Array.isArray(st.distractions) && !focusDistractionsInput.value) {
+        focusDistractionsInput.value = st.distractions.join(", ");
+      }
+      if (st.active) {
+        const m = Math.floor((st.remainingSeconds || 0) / 60);
+        const s = (st.remainingSeconds || 0) % 60;
+        focusStatusLine.textContent = `ACTIVE: ${m}m ${s}s remaining${st.task ? ` — ${st.task}` : ""} | drifts=${st.drifts || 0}`;
+      } else {
+        focusStatusLine.textContent = `Focus Mode inactive. Tracking ${(st.distractions || []).length} distraction rule(s).`;
+      }
+    } catch (err) {}
+  }
+
+  if (focusStartForm) {
+    focusStartForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await fetch("/api/focus", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "start",
+          minutes: Number(focusMinutes.value) || 25,
+          task: focusTask.value.trim(),
+        }),
+      });
+      loadFocus();
+    });
+  }
+  if (focusStopBtn) {
+    focusStopBtn.addEventListener("click", async () => {
+      await fetch("/api/focus", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "stop" }),
+      });
+      loadFocus();
+    });
+  }
+  if (focusCheckBtn) {
+    focusCheckBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/focus", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "check" }),
+      });
+      const data = await res.json();
+      if (data.nudge) focusStatusLine.textContent = `NUDGE: drifted onto '${data.nudge}'. Return to your task.`;
+      else loadFocus();
+    });
+  }
+  if (focusDistractionsForm) {
+    focusDistractionsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await fetch("/api/focus", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "distractions", text: focusDistractionsInput.value }),
+      });
+      loadFocus();
+    });
+  }
+
+  // Safe DOM renderer for ```jarvis-card fenced JSON blocks (zero eval / zero raw HTML injection)
+  function renderCardBlock(spec) {
+    const card = document.createElement("div");
+    card.className = "jcard";
+    if (spec.title || spec.heading) {
+      const t = document.createElement("div");
+      t.className = "jcard-title";
+      t.textContent = spec.title || spec.heading;
+      card.appendChild(t);
+    }
+    if ((spec.kind === "card" || spec.kind === "note") && spec.text) {
+      const p = document.createElement("div");
+      p.textContent = spec.text;
+      card.appendChild(p);
+    } else if (spec.kind === "list" && Array.isArray(spec.items)) {
+      const list = document.createElement("div");
+      list.className = "jcard-checklist";
+      spec.items.forEach((txt) => {
+        const lbl = document.createElement("label");
+        lbl.className = "jcard-check-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        const sp = document.createElement("span");
+        sp.textContent = txt;
+        lbl.appendChild(cb);
+        lbl.appendChild(sp);
+        list.appendChild(lbl);
+      });
+      card.appendChild(list);
+    } else if (spec.kind === "bars" && Array.isArray(spec.bars)) {
+      const wrap = document.createElement("div");
+      wrap.className = "jcard-bars";
+      const maxVal = Math.max(1, ...spec.bars.map((b) => Math.abs(Number(b.value) || 0)));
+      const unit = spec.unit || "";
+      spec.bars.forEach((b) => {
+        const row = document.createElement("div");
+        row.className = "jcard-bar-row";
+        const lbl = document.createElement("span");
+        lbl.textContent = b.label;
+        const track = document.createElement("div");
+        track.className = "jcard-bar-track";
+        const fill = document.createElement("div");
+        fill.className = `jcard-bar-fill tone-${b.tone || "accent"}`;
+        fill.style.width = `${Math.max(2, Math.round((Math.abs(Number(b.value) || 0) / maxVal) * 100))}%`;
+        track.appendChild(fill);
+        const val = document.createElement("span");
+        val.textContent = `${b.value}${unit}`;
+        row.appendChild(lbl);
+        row.appendChild(track);
+        row.appendChild(val);
+        wrap.appendChild(row);
+      });
+      card.appendChild(wrap);
+    } else if (spec.kind === "table" && Array.isArray(spec.columns)) {
+      const table = document.createElement("table");
+      table.className = "jcard-table";
+      const thead = document.createElement("thead");
+      const htr = document.createElement("tr");
+      spec.columns.forEach((c) => {
+        const th = document.createElement("th");
+        th.textContent = c;
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      (spec.rows || []).forEach((r) => {
+        const tr = document.createElement("tr");
+        r.forEach((cell) => {
+          const td = document.createElement("td");
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      card.appendChild(table);
+    } else if (spec.kind === "timeline" && Array.isArray(spec.events)) {
+      const tl = document.createElement("div");
+      tl.className = "jcard-timeline";
+      spec.events.forEach((ev) => {
+        const item = document.createElement("div");
+        item.className = "jcard-tl-item";
+        const when = document.createElement("span");
+        when.className = "jcard-tl-when";
+        when.textContent = ev.when || "";
+        const txt = document.createElement("span");
+        txt.textContent = ev.text || "";
+        item.appendChild(when);
+        item.appendChild(txt);
+        tl.appendChild(item);
+      });
+      card.appendChild(tl);
+    } else if (spec.kind === "flow" && Array.isArray(spec.nodes)) {
+      const flow = document.createElement("div");
+      flow.className = "jcard-flow";
+      spec.nodes.forEach((n, idx) => {
+        const node = document.createElement("div");
+        node.className = `jcard-node shape-${n.shape || "box"}`;
+        node.textContent = n.text;
+        flow.appendChild(node);
+        if (idx < spec.nodes.length - 1) {
+          const arr = document.createElement("span");
+          arr.className = "jcard-arrow";
+          const lk = (spec.links || []).find((l) => l.from === n.id);
+          arr.textContent = lk && lk.label ? `── ${lk.label} ──▶` : "──▶";
+          flow.appendChild(arr);
+        }
+      });
+      card.appendChild(flow);
+    } else if (spec.kind === "quiz" && Array.isArray(spec.questions)) {
+      const missed = new Set();
+      const scoreLine = document.createElement("div");
+      scoreLine.className = "ops-desc";
+      const renderQuestions = (indices) => {
+        card.querySelectorAll(".jcard-quiz-q, .jcard-quiz-actions").forEach((el) => el.remove());
+        let correct = 0;
+        let answered = 0;
+        scoreLine.textContent = `${indices.length} question(s) — select an answer.`;
+        indices.forEach((qi) => {
+          const q = spec.questions[qi];
+          const box = document.createElement("div");
+          box.className = "jcard-quiz-q";
+          const prompt = document.createElement("div");
+          prompt.textContent = q.text;
+          const opts = document.createElement("div");
+          opts.className = "jcard-quiz-opts";
+          const explain = document.createElement("div");
+          explain.className = "jcard-quiz-explain";
+          let locked = false;
+          q.options.forEach((optText) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "jcard-quiz-opt";
+            btn.textContent = optText;
+            btn.addEventListener("click", () => {
+              if (locked) return;
+              locked = true;
+              answered++;
+              const isOk = optText === q.answer;
+              if (isOk) {
+                correct++;
+                missed.delete(qi);
+                btn.classList.add("correct");
+              } else {
+                missed.add(qi);
+                btn.classList.add("wrong");
+              }
+              explain.textContent = (isOk ? "✓ Correct. " : `✕ Answer: ${q.answer}. `) + (q.explain || "");
+              scoreLine.textContent = `Score: ${correct}/${answered} answered (${indices.length} total)`;
+            });
+            opts.appendChild(btn);
+          });
+          box.appendChild(prompt);
+          box.appendChild(opts);
+          box.appendChild(explain);
+          card.appendChild(box);
+        });
+        const act = document.createElement("div");
+        act.className = "jcard-quiz-actions";
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "hud-btn-mini";
+        retryBtn.textContent = "↻ RETRY MISSED";
+        retryBtn.addEventListener("click", () => {
+          const nextIdx = missed.size ? Array.from(missed) : spec.questions.map((_, i) => i);
+          renderQuestions(nextIdx);
+        });
+        act.appendChild(retryBtn);
+        card.appendChild(act);
+      };
+      card.appendChild(scoreLine);
+      renderQuestions(spec.questions.map((_, i) => i));
+    }
+    return card;
+  }
+
+  function renderMessageContent(bodyElem, rawText) {
+    const text = String(rawText || "");
+    const fenceRe = /```jarvis-card\s*\n([\s\S]*?)\n```/g;
+    if (!fenceRe.test(text)) {
+      bodyElem.textContent = text;
+      return;
+    }
+    fenceRe.lastIndex = 0;
+    bodyElem.textContent = "";
+    let last = 0;
+    let m;
+    while ((m = fenceRe.exec(text)) !== null) {
+      const before = text.slice(last, m.index).trim();
+      if (before) {
+        const pre = document.createElement("div");
+        pre.textContent = before;
+        bodyElem.appendChild(pre);
+      }
+      try {
+        const spec = JSON.parse(m[1]);
+        bodyElem.appendChild(renderCardBlock(spec));
+      } catch (err) {
+        const pre = document.createElement("div");
+        pre.textContent = m[0];
+        bodyElem.appendChild(pre);
+      }
+      last = fenceRe.lastIndex;
+    }
+    const after = text.slice(last).trim();
+    if (after) {
+      const pre = document.createElement("div");
+      pre.textContent = after;
+      bodyElem.appendChild(pre);
+    }
+  }
 
   async function loadSkills() {
     if (!skillsList) return;
@@ -1221,6 +1703,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
+      if (fullResponse) renderMessageContent(bodyElem, fullResponse);
       if (voiceEnabled && fullResponse) {
         speakText(fullResponse);
       } else {
@@ -1270,7 +1753,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function appendMessage(type, content) {
     const senderName = type === "user" ? userTitle.toUpperCase() : "J.A.R.V.I.S.";
     const { card, bodyElem } = createMessageCard(type, senderName);
-    bodyElem.textContent = content;
+    renderMessageContent(bodyElem, content);
     messageFeed.appendChild(card);
     scrollToBottom();
   }

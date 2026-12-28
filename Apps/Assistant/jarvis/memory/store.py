@@ -193,6 +193,51 @@ class LongTermMemory:
                 if self._is_recallable(k)
             }
 
+    def pick_facts(self, context: str = "", limit: int = 40) -> dict[str, str]:
+        """Select the most relevant recallable facts for a prompt (adapted from Roamies ``store.mjs``).
+
+        Keeps the newest 8 facts unconditionally, then fills remaining slots by
+        keyword overlap with *context* broken by recency.
+        """
+        stop = {
+            "the", "and", "or", "but", "for", "with", "are", "was", "were",
+            "this", "that", "your", "his", "her", "its", "our", "their",
+            "what", "how", "when", "where", "why", "can", "does", "just",
+            "like", "about", "from", "have", "has", "had", "will", "would",
+            "should", "could", "not", "yes", "then", "than",
+        }
+
+        def _words(text: str) -> set[str]:
+            import re
+            return {w for w in re.findall(r"[a-z0-9]{3,}", text.lower()) if w not in stop}
+
+        with self._locked():
+            self._facts, self._facts_meta = self._load_facts_unlocked()
+            eligible = {k: v for k, v in self._facts.items() if self._is_recallable(k)}
+            if len(eligible) <= limit:
+                return eligible
+
+            def _updated_ts(k: str) -> str:
+                return str((self._facts_meta.get(k) or {}).get("updated", ""))
+
+            newest = sorted(eligible.keys(), key=_updated_ts, reverse=True)
+            chosen: set[str] = set(newest[:8])
+            ctx_words = _words(context)
+            remaining = [k for k in eligible if k not in chosen]
+            scored = sorted(
+                remaining,
+                key=lambda k: (
+                    len(_words(f"{k} {eligible[k]}") & ctx_words),
+                    _updated_ts(k),
+                ),
+                reverse=True,
+            )
+            for k in scored:
+                if len(chosen) >= limit:
+                    break
+                chosen.add(k)
+            return {k: eligible[k] for k in eligible if k in chosen}
+
     def quarantined_facts(self) -> dict[str, str]:
         """Explicitly inspect quarantined (``untrusted``) facts."""
         with self._locked():

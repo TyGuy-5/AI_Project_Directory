@@ -604,6 +604,9 @@ def needs_tool_confirmation(
 
     if name == "pilot":
         if "--dry-run" not in lower_args and "dry_run" not in lower_args and not lower_args.startswith("dry "):
+            risky = risky_kind(raw_args)
+            if risky:
+                return True, f"Run HIGH-RISK UI action ('{risky}'): /pilot {raw_args}"
             return True, f"Run UI automation action: /pilot {raw_args}"
 
     if name == "mv":
@@ -630,6 +633,34 @@ def needs_tool_confirmation(
     return False, ""
 
 
+# ── Risky UI Click Detection (adapted from Roamies safety.mjs) ───────────
+
+_RISKY_CLICK_RE = re.compile(
+    r"(?:^|[^\w])(delete|remove|erase|destroy|wipe|reset|deactivate|"
+    r"close (?:my |your )?account|"
+    r"cancel (?:my |your |the )?(?:subscription|plan|membership|account|order)|"
+    r"unsubscribe|pay|purchase|buy|place (?:the |your )?order|checkout|check out|"
+    r"confirm (?:payment|order|purchase|transfer)|send|transfer|withdraw|"
+    r"uninstall|empty trash|discard|sign out|log out|logout|format|revoke|publish|"
+    r"eliminar|borrar|pagar|comprar|enviar|supprimer|effacer|payer|acheter|"
+    r"l[oö]schen|entfernen|bezahlen|kaufen|senden)(?![\w])",
+    re.I,
+)
+
+
+def is_risky_click(label: str) -> bool:
+    """Return True if a UI button/control label implies deletion, payment, sending, or sign-out."""
+    return bool(_RISKY_CLICK_RE.search(label or ""))
+
+
+def risky_kind(label: str) -> str | None:
+    """Return the normalized risky-action category (e.g. ``'delete'``, ``'pay'``), or ``None``."""
+    m = _RISKY_CLICK_RE.search(label or "")
+    if not m:
+        return None
+    return re.sub(r"\s+", " ", (m.group(1) or m.group(0)).lower()).strip()
+
+
 __all__ = [
     "ActionAuditLog",
     "ConfirmationManager",
@@ -637,8 +668,10 @@ __all__ = [
     "HIDDEN",
     "PendingConfirmation",
     "is_hard_blocked_shell",
+    "is_risky_click",
     "looks_secret",
     "needs_shell_confirmation",
     "needs_tool_confirmation",
     "redact",
+    "risky_kind",
 ]
