@@ -89,7 +89,7 @@ private final class DepthRenderThrottle: @unchecked Sendable {
 }
 
 private final class PointCloudAccumulator: @unchecked Sendable {
-    private struct VoxelKey: Hashable {
+    nonisolated private struct VoxelKey: Hashable, Sendable {
         let x: Int
         let y: Int
         let z: Int

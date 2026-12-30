@@ -132,12 +132,13 @@ final class OpticalFlickerPlugin: NSObject, ObservableObject, AVCaptureVideoData
             self.readoutMsMirror = defaultReadout
             self.lock.unlock()
 
+            let fpsSnapshot = chosenFPS
             Task { @MainActor [weak self] in
                 guard let self, self.sessionGen == gen, self.session === ses else { return }
-                self.activeFrameRate = chosenFPS
+                self.activeFrameRate = fpsSnapshot
                 self.sensorReadoutMs = defaultReadout
                 self.isActive = true
-                self.statusText = String(format: "Rolling-Shutter FFT @ %.0f fps (1/4000s)", chosenFPS)
+                self.statusText = String(format: "Rolling-Shutter FFT @ %.0f fps (1/4000s)", fpsSnapshot)
                 self.boundContext?.setPluginActive(self.id, isActive: true)
                 SharedCameraQueue.queue.async { ses.startRunning() }
             }
@@ -340,6 +341,7 @@ final class OpticalFlickerPlugin: NSObject, ObservableObject, AVCaptureVideoData
 
         var wave = [Double](repeating: 0, count: 64)
         for i in 0..<64 { wave[i] = Double(rows[(i * h) / 64]) }
+        let waveSnapshot = wave
 
         Task { @MainActor [weak self] in
             guard let self, self.isActive else { return }
@@ -349,7 +351,7 @@ final class OpticalFlickerPlugin: NSObject, ObservableObject, AVCaptureVideoData
             self.riskRating = risk
             self.activeBandLabel = bandLabel
             self.minResolvableShutterHz = minShutterHz
-            self.scanlineWave = wave
+            self.scanlineWave = waveSnapshot
         }
     }
 }
