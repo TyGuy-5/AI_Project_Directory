@@ -89,11 +89,19 @@ private final class DepthRenderThrottle: @unchecked Sendable {
 }
 
 private final class PointCloudAccumulator: @unchecked Sendable {
+    private struct VoxelKey: Hashable {
+        let x: Int
+        let y: Int
+        let z: Int
+    }
+
     private nonisolated let lock = NSLock()
     private nonisolated(unsafe) var isRecording: Bool = false
     private nonisolated(unsafe) var points: [ScannedPoint3D] = []
+    private nonisolated(unsafe) var occupiedVoxels: Set<VoxelKey> = []
     private nonisolated(unsafe) var lastCaptureTime: CFTimeInterval = 0
     private let maxPoints: Int = 140_000
+    private let voxelSizeM: Float = 0.02
 
     nonisolated init() {}
 
@@ -106,6 +114,7 @@ private final class PointCloudAccumulator: @unchecked Sendable {
     nonisolated func clear() {
         lock.lock()
         points.removeAll(keepingCapacity: false)
+        occupiedVoxels.removeAll(keepingCapacity: false)
         lock.unlock()
     }
 
@@ -165,8 +174,11 @@ private final class PointCloudAccumulator: @unchecked Sendable {
         let cy = intrinsics.columns.2.y / scaleY
         let camTransform = frame.camera.transform
 
-        var batch: [ScannedPoint3D] = []
+        var batch: [(VoxelKey, ScannedPoint3D)] = []
+        var frameVoxels: Set<VoxelKey> = []
         batch.reserveCapacity(1600)
+        frameVoxels.reserveCapacity(1600)
+        let invVoxel: Float = 1.0 / voxelSizeM
         let step = 4
 
         for v in stride(from: 0, to: dHeight, by: step) {
@@ -181,6 +193,13 @@ private final class PointCloudAccumulator: @unchecked Sendable {
                 let camZ = -z
 
                 let worldPos = camTransform * SIMD4<Float>(camX, camY, camZ, 1.0)
+                guard worldPos.x.isFinite, worldPos.y.isFinite, worldPos.z.isFinite else { continue }
+                let voxel = VoxelKey(
+                    x: Int(floor(worldPos.x * invVoxel)),
+                    y: Int(floor(worldPos.y * invVoxel)),
+                    z: Int(floor(worldPos.z * invVoxel))
+                )
+                guard frameVoxels.insert(voxel).inserted else { continue }
 
                 var rVal: UInt8 = 180
                 var gVal: UInt8 = 190
@@ -203,14 +222,18 @@ private final class PointCloudAccumulator: @unchecked Sendable {
                     bVal = UInt8(Swift.max(0, Swift.min(255, Int(bF))))
                 }
 
-                batch.append(ScannedPoint3D(x: worldPos.x, y: worldPos.y, z: worldPos.z, r: rVal, g: gVal, b: bVal))
+                batch.append((voxel, ScannedPoint3D(x: worldPos.x, y: worldPos.y, z: worldPos.z, r: rVal, g: gVal, b: bVal)))
             }
         }
 
         lock.lock()
-        let remaining = maxPoints - points.count
-        if remaining > 0 {
-            points.append(contentsOf: batch.prefix(remaining))
+        if isRecording {
+            for (voxel, pt) in batch {
+                guard points.count < maxPoints else { break }
+                if occupiedVoxels.insert(voxel).inserted {
+                    points.append(pt)
+                }
+            }
         }
         let total = points.count
         lock.unlock()

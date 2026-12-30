@@ -341,6 +341,10 @@ final class NetworkDiagnosticsPlugin: NSObject, ObservableObject {
     // MARK: WoL & Subnet Sweep
 
     func sendWakeOnLAN() {
+        #if !MULTICAST_ENABLED
+        wolStatusText = "Blocked: UDP broadcast (255.255.255.255:9) requires Apple's com.apple.developer.networking.multicast entitlement."
+        return
+        #else
         let cleaned = wolMACAddress
             .replacingOccurrences(of: ":", with: "")
             .replacingOccurrences(of: "-", with: "")
@@ -390,6 +394,7 @@ final class NetworkDiagnosticsPlugin: NSObject, ObservableObject {
                 self?.wolStatusText = "WoL timed out (broadcast may need entitlement)"
             }
         }
+        #endif
     }
 
     func toggleSubnetSweep(localIP: String) {

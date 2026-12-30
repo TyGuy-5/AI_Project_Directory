@@ -48,6 +48,8 @@ final class NavigationTrackManager: ObservableObject {
     private var recordTimer: Timer?
     private var navTimer: Timer?
     private var lastPedometerSteps: Int? = nil
+    private var smoothedAltM: Double? = nil
+    private var gainAnchorAltM: Double? = nil
     private let waypointsKey = "iPhoneSensorHub.NavWaypoints.v1"
     weak var sharedContext: SharedSensorContext?
 
@@ -85,9 +87,11 @@ final class NavigationTrackManager: ObservableObject {
         trackPoints.removeAll()
         totalDistanceM = 0
         elevationGainM = 0
+        smoothedAltM = nil
+        gainAnchorAltM = nil
         exportURL = nil
         isRecordingTrack = true
-        gpxStatusText = "Recording GPS track (every 2s, >= 1 m move)..."
+        gpxStatusText = "Recording GPS track (foreground only · 2s, >= 1 m move)..."
         sampleTrackPoint()
         recordTimer?.invalidate()
         recordTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
@@ -119,8 +123,21 @@ final class NavigationTrackManager: ObservableObject {
                 return
             }
             totalDistanceM += d
-            let dAlt = loc.altitude - prev.altM
-            if dAlt > 0.5 && dAlt < 50 { elevationGainM += dAlt }
+        }
+        // EMA-smoothed altitude with 1.5 m hysteresis captures gentle climbs while rejecting GPS vertical jitter.
+        if loc.verticalAccuracy > 0 && loc.verticalAccuracy <= 25.0 {
+            let smoothed = smoothedAltM.map { $0 * 0.75 + loc.altitude * 0.25 } ?? loc.altitude
+            smoothedAltM = smoothed
+            if let anchor = gainAnchorAltM {
+                if smoothed - anchor >= 1.5 {
+                    elevationGainM += smoothed - anchor
+                    gainAnchorAltM = smoothed
+                } else if anchor - smoothed >= 1.5 {
+                    gainAnchorAltM = smoothed
+                }
+            } else {
+                gainAnchorAltM = smoothed
+            }
         }
         trackPoints.append(TrackPoint(
             id: UUID(),

@@ -16,12 +16,17 @@ struct BatchedVibrationFFTView: View {
                     Text(plugin.statusText)
                         .font(.system(size: 10.5, design: .monospaced))
                         .foregroundStyle(LabTheme.secondaryText)
-                        .lineLimit(1)
+                        .lineLimit(2)
                 }
                 Spacer()
-                Button(plugin.isActive ? "Stop" : "Start 800 Hz") { plugin.toggle(context: context) }
-                    .buttonStyle(LabActionButtonStyle(color: plugin.isActive ? LabTheme.crimson : LabTheme.copper, isActive: plugin.isActive))
+                Button(plugin.isActive ? "Stop" : "Unavailable") { plugin.toggle(context: context) }
+                    .buttonStyle(LabActionButtonStyle(color: plugin.isActive ? LabTheme.crimson : LabTheme.slate, isActive: plugin.isActive))
                     .disabled(!plugin.isSupported)
+            }
+            if !plugin.isSupported {
+                Text("Apple presents CMBatchedSensorManager as an Apple Watch feature requiring an active HKWorkoutSession. Use the 100 Hz Vib FFT tab on iPhone.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(LabTheme.amber)
             }
 
             HStack(spacing: 8) {

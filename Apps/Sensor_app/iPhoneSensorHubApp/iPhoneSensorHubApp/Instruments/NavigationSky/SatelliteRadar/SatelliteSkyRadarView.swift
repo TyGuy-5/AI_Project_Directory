@@ -3,9 +3,6 @@ import Darwin
 
 struct SatelliteSkyRadarView: View {
     let satellites: [TrackedSatellite]
-    let phoneAzDeg: Double?
-    let phonePitchDeg: Double
-    let isAligned: Bool
 
     var body: some View {
         Canvas { ctx, size in
@@ -35,10 +32,7 @@ struct SatelliteSkyRadarView: View {
                 let sz: CGFloat = sat.isEmergencyRelay ? 8 : 6
                 ctx.fill(Path(ellipseIn: CGRect(x: pt.x - sz / 2, y: pt.y - sz / 2, width: sz, height: sz)), with: .color(col))
             }
-            if let az = phoneAzDeg {
-                let aimPt = skyPoint(azDeg: az, elDeg: Swift.max(0.0, Swift.min(90.0, phonePitchDeg)))
-                ctx.stroke(Path(ellipseIn: CGRect(x: aimPt.x - 8, y: aimPt.y - 8, width: 16, height: 16)), with: .color(isAligned ? LabTheme.emerald : LabTheme.crimson), lineWidth: 2)
-            }
+            ctx.draw(Text("SIM").font(.system(size: 8.5, weight: .bold, design: .monospaced)).foregroundStyle(LabTheme.crimson.opacity(0.7)), at: CGPoint(x: c.x, y: c.y + rad * 0.42))
         }
     }
 }

@@ -250,9 +250,14 @@ final class AudioSensorManager: ObservableObject {
             let fMax = Swift.min(16000.0, sampleRate * 0.45)
             waterfallMaxFreqHz = fMax
 
-            // Precompute Hann window & FFT setup once outside the audio tap.
+            // Precompute Hann window & exact coherent amplitude normalizer once outside the audio tap.
+            // vDSP_HANN_NORM is energy-normalized (wRMS = 1.0, wMean = sqrt(2/3)), NOT amplitude-normalized (0.5).
+            // Since vDSP_fft_zrip has 2x forward gain, coherent peak = A * sum(w), so scale = 1 / sum(w).
             var hannBuf = [Float](repeating: 0, count: n)
             vDSP_hann_window(&hannBuf, vDSP_Length(n), Int32(vDSP_HANN_NORM))
+            var hannSumVal: Float = 0
+            vDSP_sve(hannBuf, 1, &hannSumVal, vDSP_Length(n))
+            let coherentAmpScale = 1.0 / Swift.max(hannSumVal, 1e-6)
             let hannWindow = hannBuf
             let fftSetupBox = FFTSetupBox(log2n: log2nVal)
 
@@ -328,8 +333,8 @@ final class AudioSensorManager: ObservableObject {
                 let centroidHz = magSum > 1e-6 ? Float(weightedFreqSum / magSum) : 0
                 let sortedPeaks = candidatePeaks.sorted { $0.mag > $1.mag }
 
-                // Scale factor 2 / N corrects vDSP_fft_zrip (2x) * vDSP_HANN_NORM (0.5) coherent amplitude.
-                let ampScale = 2.0 / Float(n)
+                // Exact unity coherent peak scale (1 / sum(w)) for vDSP_fft_zrip + vDSP_HANN_NORM.
+                let ampScale = coherentAmpScale
                 var interpolatedDomHz: Float = 0
                 var top3: [HarmonicPeak] = []
                 for (rank, p) in sortedPeaks.prefix(3).enumerated() {
@@ -358,7 +363,7 @@ final class AudioSensorManager: ObservableObject {
                     bars[b] = Swift.min(Swift.max((db + 80.0) / 70.0, 0.03), 1.0)
                 }
 
-                let wfImg = wfRenderer.ingest(magnitudes: magnitudes, sampleRate: bufSR, fftSize: n, maxFreqHz: bufFMax)
+                let wfImg = wfRenderer.ingest(magnitudes: magnitudes, sampleRate: bufSR, fftSize: n, maxFreqHz: bufFMax, ampScale: coherentAmpScale)
                 let domHz = interpolatedDomHz
                 let peaksSnapshot = top3
                 let barsSnapshot = bars
@@ -576,7 +581,7 @@ private final class AudioWaterfallRenderer: @unchecked Sendable {
         lock.unlock()
     }
 
-    nonisolated func ingest(magnitudes: [Float], sampleRate: Float, fftSize: Int, maxFreqHz: Float) -> UIImage? {
+    nonisolated func ingest(magnitudes: [Float], sampleRate: Float, fftSize: Int, maxFreqHz: Float, ampScale: Float) -> UIImage? {
         let now = CACurrentMediaTime()
         lock.lock()
         let minStep = windowSeconds / Double(cols)
@@ -592,7 +597,6 @@ private final class AudioWaterfallRenderer: @unchecked Sendable {
         let fMin: Float = 50.0
         let fMax = Swift.max(fMin + 100.0, maxFreqHz)
         let logRatio = Darwin.logf(fMax / fMin)
-        let ampScale = 2.0 / Float(fftSize)
 
         var col = [Float](repeating: 0, count: rows)
         for r in 0..<rows {

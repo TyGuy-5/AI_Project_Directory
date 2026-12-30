@@ -9,13 +9,14 @@ struct OpticalFlickerView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(plugin.flickerFreqHz > 0 ? String(format: "%.0f Hz PWM", plugin.flickerFreqHz) : "DC / Flicker-Free")
+                    Text(plugin.flickerFreqHz > 0 ? String(format: "%.1f Hz", plugin.flickerFreqHz) : "DC / Unresolved")
                         .font(.system(size: 17, weight: .bold, design: .monospaced))
                         .monospacedDigit()
                         .foregroundStyle(LabTheme.primaryText)
-                    Text(plugin.statusText)
-                        .font(.system(size: 10.5, design: .monospaced))
+                    Text("\(plugin.statusText) · \(plugin.activeBandLabel)")
+                        .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(LabTheme.secondaryText)
+                        .lineLimit(2)
                 }
                 Spacer()
                 Button(plugin.isActive ? "Stop" : "Measure") { plugin.toggle(context: context) }

@@ -17,15 +17,21 @@ final class BatchedVibrationFFTPlugin: ObservableObject {
     @Published var rmsG: Double = 0
     @Published var peakRPM: Double = 0
     @Published var spectrumBars: [Float] = Array(repeating: 0, count: 64)
-    @Published var statusText: String = "800 Hz Batched IMU Standby"
+    @Published var statusText: String = "watchOS-only API — unavailable on iPhone (use 100 Hz Vib FFT)"
 
     private var streamTask: Task<Void, Never>? = nil
     weak var boundContext: SharedSensorContext?
 
     init() {
-        if #available(iOS 17.0, *) {
+        #if os(watchOS)
+        if #available(watchOS 10.0, *) {
             isSupported = CMBatchedSensorManager.isAccelerometerSupported
         }
+        #else
+        // Apple presents CMBatchedSensorManager as a watchOS workout-session feature
+        // requiring an active HKWorkoutSession; it is not supported for standalone iPhone apps.
+        isSupported = false
+        #endif
     }
 
     func toggle(context: SharedSensorContext) {
@@ -35,10 +41,16 @@ final class BatchedVibrationFFTPlugin: ObservableObject {
 
     func start(context: SharedSensorContext) {
         boundContext = context
-        guard #available(iOS 17.0, *), CMBatchedSensorManager.isAccelerometerSupported else {
-            statusText = "Requires iOS 17+ hardware with batched accelerometer"
+        #if os(watchOS)
+        guard #available(watchOS 10.0, *), CMBatchedSensorManager.isAccelerometerSupported else {
+            statusText = "Requires Apple Watch with an active HKWorkoutSession"
             return
         }
+        #else
+        statusText = "Unavailable on iPhone — CMBatchedSensorManager requires Apple Watch + HKWorkoutSession. Use 100 Hz Vib FFT."
+        return
+        #endif
+        #if os(watchOS)
         pause()
         isActive = true
         statusText = "Streaming 800 Hz hardware batches..."
@@ -54,6 +66,12 @@ final class BatchedVibrationFFTPlugin: ObservableObject {
 
             var hann = [Float](repeating: 0, count: fftN)
             vDSP_hann_window(&hann, vDSP_Length(fftN), Int32(vDSP_HANN_NORM))
+            // Exact coherent & Parseval normalizers for vDSP_HANN_NORM (energy-normalized, wRMS=1.0, wMean=sqrt(2/3)).
+            var hannSum: Float = 0
+            vDSP_sve(hann, 1, &hannSum, vDSP_Length(fftN))
+            var hannSqSum: Float = 0
+            vDSP_svesq(hann, 1, &hannSqSum, vDSP_Length(fftN))
+            let scale = 1.0 / Swift.max(hannSum, 1e-6)
 
             var ringX = [Float](repeating: 0, count: fftN)
             var ringY = [Float](repeating: 0, count: fftN)
@@ -133,7 +151,6 @@ final class BatchedVibrationFFTPlugin: ObservableObject {
                     analyzeAxis(ringY)
                     analyzeAxis(ringZ)
 
-                    let scale = 2.0 / Float(fftN)
                     var bestK = 2
                     var bestPwr: Float = 0
                     var totalPwr: Double = 0
@@ -153,7 +170,8 @@ final class BatchedVibrationFFTPlugin: ObservableObject {
                     let delta = abs(denom) > 1e-6 ? Swift.max(-0.5, Swift.min(0.5, 0.5 * (a - c) / denom)) : 0
                     let domHz = (Double(bestK) + Double(delta)) * fs / Double(fftN)
                     let ampG = Double(Darwin.sqrtf(bestPwr) * scale)
-                    let rms = Darwin.sqrt(totalPwr) * Double(scale) * 0.7071
+                    // Exact Parseval RMS for vDSP_fft_zrip one-sided power (2x forward gain):
+                    let rms = Darwin.sqrt(totalPwr / Swift.max(2.0 * Double(fftN) * Double(hannSqSum), 1e-12))
 
                     // Max-pool 510 bins -> 64 display bars (0 .. fs/2)
                     var bars = [Float](repeating: 0, count: 64)
@@ -188,6 +206,7 @@ final class BatchedVibrationFFTPlugin: ObservableObject {
                 }
             }
         }
+        #endif
     }
 
     func pause() {

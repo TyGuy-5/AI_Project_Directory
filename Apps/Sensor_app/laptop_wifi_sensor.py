@@ -107,8 +107,8 @@ def read_rssi_linux() -> float | None:
     return None
 
 
-def read_ping_proxy(target: str) -> float | None:
-    """Universal fallback: maps router ping RTT jitter to a pseudo-dBm signal."""
+def read_ping_rtt_ms(target: str) -> float | None:
+    """Universal fallback: returns router ping RTT in milliseconds (NOT Wi-Fi RSSI dBm)."""
     system = platform.system().lower()
     cmd = (
         ["ping", "-n", "1", "-w", "500", target]
@@ -121,8 +121,7 @@ def read_ping_proxy(target: str) -> float | None:
         )
         m = re.search(r"time[=<]\s*(\d+(?:\.\d+)?)\s*ms", out, re.IGNORECASE)
         if m:
-            rtt_ms = float(m.group(1))
-            return -40.0 - min(50.0, rtt_ms * 1.5)
+            return float(m.group(1))
     except Exception:
         pass
     return None
@@ -169,20 +168,21 @@ class RSSISignalEngine:
         sigma = max(1.4826 * mad, 0.25)
         return med if abs(val - med) > 3.0 * sigma else val
 
-    def update(self, raw_rssi: float, backend_name: str) -> dict:
+    def update(self, raw_value: float, backend_name: str, metric_unit: str = "dBm") -> dict:
         now = time.time()
         with self.lock:
-            clean_rssi = self._hampel_filter(raw_rssi)
-            # Slowly tracking baseline removes long-term thermal/router drift
+            clean_val = self._hampel_filter(raw_value)
+            # Freeze baseline unless calibrating or room reads EMPTY so a still person is never absorbed!
             if self.baseline_rssi is None:
-                self.baseline_rssi = clean_rssi
-            else:
-                alpha = 0.12 if self.is_calibrating else 0.035
-                self.baseline_rssi = (alpha * clean_rssi) + (
-                    (1.0 - alpha) * self.baseline_rssi
-                )
+                self.baseline_rssi = clean_val
+            elif self.is_calibrating:
+                alpha = 0.12
+                self.baseline_rssi = (alpha * clean_val) + ((1.0 - alpha) * self.baseline_rssi)
+            elif self.state == "EMPTY":
+                alpha = 0.01  # Ultra-slow thermal/router drift tracking only when unoccupied
+                self.baseline_rssi = (alpha * clean_val) + ((1.0 - alpha) * self.baseline_rssi)
 
-            residual = abs(clean_rssi - self.baseline_rssi)
+            residual = abs(clean_val - self.baseline_rssi)
             self.residual_buf.append(residual)
             rms_energy = math.sqrt(
                 sum(r * r for r in self.residual_buf) / len(self.residual_buf)
@@ -243,7 +243,9 @@ class RSSISignalEngine:
             return {
                 "timestamp": now,
                 "backend": backend_name,
-                "rssi": round(clean_rssi, 2),
+                "metric_unit": metric_unit,
+                "rssi": round(clean_val, 2) if metric_unit == "dBm" else None,
+                "rtt_ms": round(clean_val, 2) if metric_unit == "ms" else None,
                 "baseline_rssi": round(self.baseline_rssi, 2),
                 "motion_energy": round(self.smoothed_energy, 4),
                 "z_score": round(self.z_score, 2),
@@ -354,27 +356,31 @@ def sampler_loop(backend: str, interval: float, ping_host: str) -> None:
         if backend == "simulate":
             phase += interval
             walk = max(0.0, math.sin(phase * 0.45)) * (3.5 * math.sin(phase * 3.8))
-            rssi = -54.0 + walk + random.uniform(-0.35, 0.35)
+            val = -54.0 + walk + random.uniform(-0.35, 0.35)
             label = "SIMULATOR"
+            unit = "dBm"
         elif backend == "ping":
-            rssi = read_ping_proxy(ping_host)
-            label = f"PING ({ping_host})"
+            val = read_ping_rtt_ms(ping_host)
+            label = f"PING RTT ({ping_host})"
+            unit = "ms"
         else:
+            unit = "dBm"
             if system == "darwin":
-                rssi = read_rssi_macos()
+                val = read_rssi_macos()
                 label = "macOS Wi-Fi"
             elif system == "windows":
-                rssi = read_rssi_windows()
+                val = read_rssi_windows()
                 label = "Windows Wi-Fi"
             else:
-                rssi = read_rssi_linux()
+                val = read_rssi_linux()
                 label = "Linux Wi-Fi"
-            if rssi is None:
-                rssi = read_ping_proxy(ping_host)
-                label = f"PING FALLBACK ({ping_host})"
+            if val is None:
+                val = read_ping_rtt_ms(ping_host)
+                label = f"PING RTT FALLBACK ({ping_host})"
+                unit = "ms"
 
-        if rssi is not None:
-            frame = engine.update(rssi, label)
+        if val is not None:
+            frame = engine.update(val, label, metric_unit=unit)
             broadcast(frame)
 
         elapsed = time.time() - t0

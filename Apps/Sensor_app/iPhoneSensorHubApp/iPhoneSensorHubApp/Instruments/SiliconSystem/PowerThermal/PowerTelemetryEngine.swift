@@ -16,7 +16,7 @@ final class PowerTelemetryManager: ObservableObject {
     @Published var deviceModelName: String = "iPhone"
     @Published var ratedBatteryWh: Double = 12.70
 
-    @Published var pmuAccessMode: String = "Probing IOKit PMU..."
+    @Published var pmuAccessMode: String = "Public UIDevice / Step Estimator (App Store Safe)"
     @Published var isDirectPMUAvailable: Bool = false
     @Published var voltageV: Double? = nil
     @Published var amperageA: Double? = nil
@@ -84,6 +84,8 @@ final class PowerTelemetryManager: ObservableObject {
     }
 
     private func loadIOKitSymbols() {
+        #if ENABLE_PRIVATE_IOKIT
+        // Opt-in local lab builds only: dlopen on IOKit is private API use and risks App Store rejection.
         let path = "/System/Library/Frameworks/IOKit.framework/IOKit"
         guard let handle = dlopen(path, RTLD_NOW) else {
             pmuAccessMode = "iOS \(UIDevice.current.systemVersion) Sandbox (Step Estimator)"
@@ -102,6 +104,9 @@ final class PowerTelemetryManager: ObservableObject {
         if let sym = dlsym(handle, "IOObjectRelease") {
             fnRelease = unsafeBitCast(sym, to: IOObjectReleaseFn.self)
         }
+        #else
+        pmuAccessMode = "Public API | \(deviceModelName) (\(String(format: "%.2f", ratedBatteryWh)) Wh est.)"
+        #endif
     }
 
     func start() {
@@ -218,6 +223,7 @@ final class PowerTelemetryManager: ObservableObject {
     }
 
     private func queryAppleSmartBattery() -> [String: Any]? {
+        #if ENABLE_PRIVATE_IOKIT
         guard let fnMatching, let fnGetService, let fnCreateProps, let fnRelease else { return nil }
         guard let matching = fnMatching("AppleSmartBattery") else { return nil }
         let service = fnGetService(0, matching)
@@ -228,5 +234,8 @@ final class PowerTelemetryManager: ObservableObject {
         let kr = fnCreateProps(service, &propsRef, kCFAllocatorDefault, 0)
         guard kr == KERN_SUCCESS, let cfDict = propsRef?.takeRetainedValue() else { return nil }
         return cfDict as? [String: Any]
+        #else
+        return nil
+        #endif
     }
 }

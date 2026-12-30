@@ -204,19 +204,31 @@ private nonisolated final class DopplerIQDSP: @unchecked Sendable {
         let binHz = baseFs / Double(fftN)
         let dcCarrier = Swift.max(mags[0], 1e-5)
 
-        // Inspect ±24 bins around DC (±140 Hz -> ±1.23 m/s), ignoring direct leakage within ±2 bins
+        // Inspect ±100 bins around DC (±586 Hz -> ±5.16 m/s at 48 kHz, within ±128 Nyquist),
+        // ignoring direct speaker-to-mic leakage within ±2 bins. Max-pool into 48 display bars.
+        let maxSearchBin = 100
         var bestShiftBin = 0
         var bestMag: Float = 0
-        var display = [Double](repeating: 0, count: 48)
-        for idx in 0..<48 {
-            let signedBin = idx - 24
+        for signedBin in (-maxSearchBin)...maxSearchBin where abs(signedBin) >= 3 {
             let k = (signedBin + fftN) % fftN
             let m = mags[k]
-            display[idx] = Double(Swift.min(1.0, (m / dcCarrier) * 25.0))
-            if abs(signedBin) >= 3 && m > bestMag {
+            if m > bestMag {
                 bestMag = m
                 bestShiftBin = signedBin
             }
+        }
+
+        var display = [Double](repeating: 0, count: 48)
+        let totalBins = maxSearchBin * 2 + 1
+        for idx in 0..<48 {
+            let b0 = -maxSearchBin + (idx * totalBins) / 48
+            let b1 = -maxSearchBin + Swift.max((idx * totalBins) / 48 + 1, ((idx + 1) * totalBins) / 48)
+            var peakBar: Float = 0
+            for signedBin in b0..<Swift.min(b1, maxSearchBin + 1) {
+                let k = (signedBin + fftN) % fftN
+                if mags[k] > peakBar { peakBar = mags[k] }
+            }
+            display[idx] = Double(Swift.min(1.0, (peakBar / dcCarrier) * 25.0))
         }
 
         let detected = bestMag > dcCarrier * 0.015

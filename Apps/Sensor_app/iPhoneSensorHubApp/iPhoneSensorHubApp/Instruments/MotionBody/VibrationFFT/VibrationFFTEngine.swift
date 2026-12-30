@@ -15,11 +15,15 @@ private final class VibFFTBuffer: @unchecked Sendable {
     private nonisolated(unsafe) var lastCompute: CFTimeInterval = 0
     private nonisolated(unsafe) let fftSetup: FFTSetup?
     private nonisolated let hann: [Float]
+    private nonisolated let hannSum: Float
 
     nonisolated init() {
         fftSetup = vDSP_create_fftsetup(vDSP_Length(8), FFTRadix(kFFTRadix2))
         var w = [Float](repeating: 0, count: 256)
         vDSP_hann_window(&w, vDSP_Length(256), Int32(vDSP_HANN_NORM))
+        var s: Float = 0
+        vDSP_sve(w, 1, &s, vDSP_Length(256))
+        hannSum = s
         hann = w
     }
 
@@ -76,8 +80,9 @@ private final class VibFFTBuffer: @unchecked Sendable {
                     }
                 }
             }
-            // Correct 2/N scale for vDSP_fft_zrip (2x) * vDSP_HANN_NORM (0.5)
-            let scale = 2.0 / Float(n)
+            // Exact unity coherent peak scale (1 / sum(w)) for vDSP_fft_zrip + vDSP_HANN_NORM
+            // (vDSP_HANN_NORM is energy-normalized with wMean = sqrt(2/3), NOT 0.5).
+            let scale = 1.0 / Swift.max(hannSum, 1e-6)
             var s = scale
             vDSP_vsmul(mags, 1, &s, &mags, 1, vDSP_Length(half))
             mags[0] = 0

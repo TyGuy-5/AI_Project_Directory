@@ -279,7 +279,8 @@ final class LiDARARMeasurePlugin: NSObject, ObservableObject, ARSessionDelegate 
         data.reserveCapacity(84 + triangles.count * 50)
         for (a, b, c) in triangles {
             guard a < vertices.count, b < vertices.count, c < vertices.count else { continue }
-            let va = vertices[a], vb = vertices[b], vc = vertices[c]
+            // Scale ARKit metres to millimetres for binary STL so 3D-printing slicers import physical size.
+            let va = vertices[a] * 1000.0, vb = vertices[b] * 1000.0, vc = vertices[c] * 1000.0
             let nRaw = simd_cross(vb - va, vc - va)
             let len = simd_length(nRaw)
             let n = (len.isFinite && len > 1e-8) ? (nRaw / len) : SIMD3<Float>(0, 0, 1)

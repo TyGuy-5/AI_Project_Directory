@@ -123,8 +123,8 @@ struct WiFiRSSIRadarView: View {
 
     private var metricsStrip: some View {
         HStack(spacing: 8) {
-            MetricCell(label: "RSSI", value: String(format: "%.1f dBm", plugin.latest.rssi), accent: LabTheme.cobalt)
-            MetricCell(label: "BASE", value: String(format: "%.1f dBm", plugin.latest.baselineRSSI))
+            MetricCell(label: plugin.latest.displayLabel, value: String(format: "%.1f %@", plugin.latest.displayValue, plugin.latest.displayUnit), accent: LabTheme.cobalt)
+            MetricCell(label: "BASE", value: String(format: "%.1f %@", plugin.latest.baselineRSSI, plugin.latest.displayUnit))
             MetricCell(label: "ENERGY", value: String(format: "%.0f%%", plugin.latest.motionEnergy * 100), accent: lightAccent)
             MetricCell(label: "Z-SCORE", value: String(format: "%.1fσ", plugin.latest.zScore), accent: lightAccent)
         }
@@ -208,8 +208,8 @@ private struct WiFiRSSIFullScreenView: View {
                     .frame(height: 160)
 
                 HStack(spacing: 8) {
-                    DarkStatTile(title: "RSSI", value: String(format: "%.1f", plugin.latest.rssi), unit: "dBm", accent: .cyan)
-                    DarkStatTile(title: "BASE", value: String(format: "%.1f", plugin.latest.baselineRSSI), unit: "dBm", accent: .white.opacity(0.7))
+                    DarkStatTile(title: plugin.latest.displayLabel, value: String(format: "%.1f", plugin.latest.displayValue), unit: plugin.latest.displayUnit, accent: .cyan)
+                    DarkStatTile(title: "BASE", value: String(format: "%.1f", plugin.latest.baselineRSSI), unit: plugin.latest.displayUnit, accent: .white.opacity(0.7))
                     DarkStatTile(title: "ENERGY", value: String(format: "%.0f%%", plugin.latest.motionEnergy * 100), unit: "", accent: accent)
                     DarkStatTile(title: "Z-SCORE", value: String(format: "%.1fσ", plugin.latest.zScore), unit: "", accent: accent)
                 }
@@ -314,7 +314,7 @@ private struct RadarScopeCanvas: View {
 
                 VStack {
                     HStack {
-                        Text(String(format: "%.1f dBm", frame.rssi))
+                        Text(String(format: "%.1f %@", frame.displayValue, frame.displayUnit))
                         Spacer()
                         if frame.anomaly {
                             Text("ANOMALY")
@@ -381,7 +381,7 @@ private struct LiveRSSIGraph: View {
                 for (i, s) in samples.enumerated() {
                     let x = 8 + CGFloat(i) * stepX
                     let eY = padTop + plotH * (1.0 - CGFloat(min(1.0, max(0.0, s.motionEnergy))))
-                    let deltaNorm = min(1.0, max(0.0, 0.5 + ((s.rssi - s.baselineRSSI) / 12.0)))
+                    let deltaNorm = min(1.0, max(0.0, 0.5 + ((s.displayValue - s.baselineRSSI) / 12.0)))
                     let rY = padTop + plotH * (1.0 - CGFloat(deltaNorm))
 
                     if i == 0 {
@@ -413,7 +413,7 @@ private struct LiveRSSIGraph: View {
             }
 
             HStack {
-                Text("LIVE SIGNAL GRAPH · ENERGY / RSSI Δ")
+                Text("LIVE SIGNAL GRAPH · ENERGY / SIGNAL Δ")
                     .font(.system(size: 9.5, design: .monospaced).weight(.semibold))
                     .foregroundStyle(.white.opacity(0.65))
                 Spacer()

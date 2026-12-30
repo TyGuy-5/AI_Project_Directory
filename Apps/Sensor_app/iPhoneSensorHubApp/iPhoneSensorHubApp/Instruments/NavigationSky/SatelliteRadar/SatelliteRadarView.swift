@@ -16,32 +16,37 @@ VStack(alignment: .leading, spacing: 12) {
     }
 
     if !compact {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("SIMULATION ONLY — NOT FOR EMERGENCY USE")
+                .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                .foregroundStyle(LabTheme.crimson)
+            Text("Made-up representative LEO/MEO seeds (not live TLE feeds). Do not aim off-grid using this display — use Apple's built-in Emergency SOS via satellite if you need real help.")
+                .font(.system(size: 10))
+                .foregroundStyle(LabTheme.secondaryText)
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LabTheme.crimson.opacity(0.08))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(LabTheme.crimson.opacity(0.35), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+
         Text(satellite.statusText)
-            .font(.system(size: 11, weight: .semibold, design: .monospaced))
-            .foregroundStyle(satellite.isAlignedWithTarget ? LabTheme.emerald : LabTheme.navy)
-        Text("Modeled representative LEO/MEO ephemeris (not live TLE feeds).")
-            .font(.system(size: 10))
-            .foregroundStyle(LabTheme.secondaryText)
+            .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+            .foregroundStyle(LabTheme.navy)
 
         HStack(spacing: 12) {
             SatelliteSkyRadarView(
-                satellites: satellite.trackedSatellites,
-                phoneAzDeg: location.trueHeadingDeg ?? location.magneticHeadingDeg,
-                phonePitchDeg: motion.pitchDeg,
-                isAligned: satellite.isAlignedWithTarget
+                satellites: satellite.trackedSatellites
             )
             .frame(width: 140, height: 140)
 
             VStack(alignment: .leading, spacing: 8) {
                 if let target = satellite.primaryTarget {
-                    MetricCell(label: "PRIMARY TARGET", value: target.name)
-                    MetricCell(label: "AZ / ELEV", value: String(format: "%.0f° / %.0f°", target.azimuthDeg, target.elevationDeg))
-                    MetricCell(label: "SLANT RANGE", value: String(format: "%.0f km", target.slantRangeKm))
+                    MetricCell(label: "SIMULATED SAT", value: target.name)
+                    MetricCell(label: "MODEL AZ / EL", value: String(format: "%.0f° / %.0f°", target.azimuthDeg, target.elevationDeg))
+                    MetricCell(label: "MODEL RANGE", value: String(format: "%.0f km", target.slantRangeKm))
                 } else {
-                    MetricCell(label: "STATUS", value: "Awaiting pass > 5°")
-                }
-                if let delta = satellite.alignmentDeltaDeg {
-                    MetricCell(label: "AIM ERROR", value: String(format: "%.1f°", delta))
+                    MetricCell(label: "STATUS", value: "No pass > 5°")
                 }
             }
         }

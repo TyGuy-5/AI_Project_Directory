@@ -6,7 +6,9 @@ nonisolated struct WiFiRSSIFrame: Codable, Identifiable, Sendable {
     var id: Double { timestamp }
     let timestamp: Double
     let backend: String
-    let rssi: Double
+    let metricUnit: String?
+    let rssi: Double?
+    let rttMs: Double?
     let baselineRSSI: Double
     let motionEnergy: Double
     let zScore: Double
@@ -15,8 +17,14 @@ nonisolated struct WiFiRSSIFrame: Codable, Identifiable, Sendable {
     let calibrating: Bool
     let calibrationProgress: Double
 
+    var displayValue: Double { rssi ?? rttMs ?? 0 }
+    var displayUnit: String { metricUnit ?? (rttMs != nil && rssi == nil ? "ms" : "dBm") }
+    var displayLabel: String { displayUnit == "ms" ? "PING RTT" : "RSSI" }
+
     enum CodingKeys: String, CodingKey {
         case timestamp, backend, rssi, state, anomaly, calibrating
+        case metricUnit = "metric_unit"
+        case rttMs = "rtt_ms"
         case baselineRSSI = "baseline_rssi"
         case motionEnergy = "motion_energy"
         case zScore = "z_score"
@@ -41,7 +49,9 @@ final class WiFiRSSIRadarPlugin: ObservableObject {
     @Published var latest: WiFiRSSIFrame = WiFiRSSIFrame(
         timestamp: 0,
         backend: "OFFLINE",
+        metricUnit: "dBm",
         rssi: -60,
+        rttMs: nil,
         baselineRSSI: -60,
         motionEnergy: 0,
         zScore: 0,
@@ -245,7 +255,9 @@ final class WiFiRSSIRadarPlugin: ObservableObject {
             WiFiRSSIFrame(
                 timestamp: Date().timeIntervalSince1970,
                 backend: "LOCAL SIM",
+                metricUnit: "dBm",
                 rssi: rssi,
+                rttMs: nil,
                 baselineRSSI: -54.0,
                 motionEnergy: energy,
                 zScore: z,

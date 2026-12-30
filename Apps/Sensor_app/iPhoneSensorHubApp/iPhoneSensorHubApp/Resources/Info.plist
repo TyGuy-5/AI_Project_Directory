@@ -8,6 +8,8 @@
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
+		<key>NSAllowsArbitraryLoadsForMedia</key>
+		<true/>
 	</dict>
 	<key>MKDirectionsApplicationSupportedModes</key>
 	<array/>

@@ -286,7 +286,12 @@
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Displays live dual-frequency GPS coordinates, altitude, speed, and compass heading.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL) and 24-band FFT frequency spectrum.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Reads barometer air pressure, relative altitude, and live pedometer step data.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "aves captured Manual Camera and Photonic Long Exposure photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves captured Manual Camera and Photonic Long Exposure photos.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Tests biometric authentication in the Touch & Face ID Lab.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Reads optional HealthKit telemetry samples such as steps, walking metrics, and heart rate.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "HealthKit access is read-only; no health data is written.";
+				INFOPLIST_KEY_NSNearbyInteractionUsageDescription = "Measures precision distance and direction to another UWB-equipped device.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Transcribes live microphone speech in the Audio Intelligence Lab.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -330,7 +335,12 @@
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Displays live dual-frequency GPS coordinates, altitude, speed, and compass heading.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Measures real-time audio loudness (dBFS/SPL) and 24-band FFT frequency spectrum.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Reads barometer air pressure, relative altitude, and live pedometer step data.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "aves captured Manual Camera and Photonic Long Exposure photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves captured Manual Camera and Photonic Long Exposure photos.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Tests biometric authentication in the Touch & Face ID Lab.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Reads optional HealthKit telemetry samples such as steps, walking metrics, and heart rate.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "HealthKit access is read-only; no health data is written.";
+				INFOPLIST_KEY_NSNearbyInteractionUsageDescription = "Measures precision distance and direction to another UWB-equipped device.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Transcribes live microphone speech in the Audio Intelligence Lab.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

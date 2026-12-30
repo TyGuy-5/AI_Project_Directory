@@ -98,18 +98,24 @@ final class DTMFModemPlugin: ObservableObject {
             let sr = fmt.sampleRate
             let state = dsp
 
-            input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] buffer, _ in
+            // Request ~100 ms buffer (within Apple's officially supported 100–400 ms installTap range);
+            // ModemDSPState slices arbitrary incoming frameLengths into exact sample-counted windows.
+            let requestedTapSize = AVAudioFrameCount(max(4096, Int(sr * 0.1)))
+            input.installTap(onBus: 0, bufferSize: requestedTapSize, format: fmt) { [weak self] buffer, _ in
                 guard let self, let ch = buffer.floatChannelData?[0] else { return }
                 let n = Int(buffer.frameLength)
                 guard n > 0 else { return }
                 self.modeLock.lock()
                 let activeMode = self.modeMirror
                 self.modeLock.unlock()
-                if let token = state.process(ptr: ch, count: n, sampleRate: sr, mode: activeMode) {
+                let tokens = state.processAll(ptr: ch, count: n, sampleRate: sr, mode: activeMode)
+                if !tokens.isEmpty {
+                    let joined = tokens.joined()
+                    let last = tokens.last ?? ""
                     Task { @MainActor [weak self] in
                         guard let self, self.opGeneration == gen, self.isListening else { return }
-                        self.lastDetectedSymbol = token
-                        self.decodedText += token
+                        self.lastDetectedSymbol = last
+                        self.decodedText += joined
                         if self.decodedText.count > 80 {
                             self.decodedText = String(self.decodedText.suffix(80))
                         }
@@ -275,12 +281,13 @@ private nonisolated final class ModemTXBox: @unchecked Sendable {
 
 private nonisolated final class ModemDSPState: @unchecked Sendable {
     private let lock = NSLock()
+    private var sampleBuf: [Float] = []
     private var lastDTMF: String = ""
-    private var cooldown: Int = 0
+    private var cooldownSamples: Int = 0
     private var fskBits: [Int] = []
     private var fskInFrame: Bool = false
-    private var toneHighFrames: Int = 0
-    private var toneLowFrames: Int = 0
+    private var toneHighSamples: Int = 0
+    private var toneLowSamples: Int = 0
     private var morsePattern: String = ""
 
     private let rowFreqs = [697.0, 770.0, 852.0, 941.0]
@@ -303,19 +310,21 @@ private nonisolated final class ModemDSPState: @unchecked Sendable {
 
     func reset() {
         lock.lock(); defer { lock.unlock() }
-        lastDTMF = ""; cooldown = 0
+        sampleBuf.removeAll(keepingCapacity: true)
+        lastDTMF = ""; cooldownSamples = 0
         fskBits.removeAll(); fskInFrame = false
-        toneHighFrames = 0; toneLowFrames = 0; morsePattern = ""
+        toneHighSamples = 0; toneLowSamples = 0; morsePattern = ""
     }
 
     // Exact-frequency Goertzel normalized by (count^2) so thresholds are independent of buffer size!
-    private func goertzelNorm(ptr: UnsafePointer<Float>, count: Int, targetHz: Double, sampleRate: Double) -> Double {
+    private func goertzelNorm(arr: [Float], start: Int, count: Int, targetHz: Double, sampleRate: Double) -> Double {
         guard count > 0, sampleRate > 0 else { return 0 }
         let omega = 2.0 * Double.pi * targetHz / sampleRate
         let coeff = 2.0 * cos(omega)
         var q0 = 0.0, q1 = 0.0, q2 = 0.0
-        for i in 0..<count {
-            q0 = coeff * q1 - q2 + Double(ptr[i])
+        let end = start + count
+        for i in start..<end {
+            q0 = coeff * q1 - q2 + Double(arr[i])
             q2 = q1
             q1 = q0
         }
@@ -323,76 +332,95 @@ private nonisolated final class ModemDSPState: @unchecked Sendable {
         return max(0.0, pwr) / Double(count * count)
     }
 
-    func process(ptr: UnsafePointer<Float>, count: Int, sampleRate: Double, mode: AudioModemMode) -> String? {
-        guard count > 0 else { return nil }
+    // Sample-count-timed decoder: slices arbitrary AVAudioPCMBuffer sizes into exact DSP windows
+    // so DTMF, Morse, and FSK timing remain accurate even if iOS delivers 100–400 ms tap buffers.
+    func processAll(ptr: UnsafePointer<Float>, count: Int, sampleRate: Double, mode: AudioModemMode) -> [String] {
+        guard count > 0, sampleRate > 0 else { return [] }
         lock.lock(); defer { lock.unlock() }
+
+        for i in 0..<count { sampleBuf.append(ptr[i]) }
+        var emitted: [String] = []
+        var offset = 0
+
+        let chunkSize: Int
         switch mode {
-        case .dtmf:
-            if cooldown > 0 { cooldown -= 1 }
-            let rowPwr = rowFreqs.map { goertzelNorm(ptr: ptr, count: count, targetHz: $0, sampleRate: sampleRate) }
-            let colPwr = colFreqs.map { goertzelNorm(ptr: ptr, count: count, targetHz: $0, sampleRate: sampleRate) }
-            guard let rMax = rowPwr.enumerated().max(by: { $0.element < $1.element }),
-                  let cMax = colPwr.enumerated().max(by: { $0.element < $1.element }) else { return nil }
-            let totalEnergy = rowPwr.reduce(0, +) + colPwr.reduce(0, +)
-            guard rMax.element > 0.0004 && cMax.element > 0.0004 && (rMax.element + cMax.element) > totalEnergy * 0.65 else {
-                lastDTMF = ""
-                return nil
-            }
-            let ch = grid[rMax.offset][cMax.offset]
-            if ch != lastDTMF || cooldown == 0 {
-                lastDTMF = ch
-                cooldown = 6
-                return ch
-            }
-            return nil
-
-        case .morse:
-            let p750 = goertzelNorm(ptr: ptr, count: count, targetHz: 750.0, sampleRate: sampleRate)
-            if p750 > 0.0012 {
-                toneHighFrames += 1
-                toneLowFrames = 0
-                return nil
-            } else {
-                toneLowFrames += 1
-                if toneHighFrames > 0 {
-                    // At 1024/48kHz (~21ms/frame): 70ms dot ≈ 3 frames, 210ms dash ≈ 10 frames -> threshold 6
-                    morsePattern += (toneHighFrames >= 6 ? "-" : ".")
-                    toneHighFrames = 0
-                }
-                if toneLowFrames >= 8 && !morsePattern.isEmpty {
-                    let decoded = morseDecode[morsePattern] ?? "(\(morsePattern))"
-                    morsePattern = ""
-                    return decoded
-                }
-                return nil
-            }
-
-        case .fsk:
-            let p1200 = goertzelNorm(ptr: ptr, count: count, targetHz: 1200.0, sampleRate: sampleRate)
-            let p2200 = goertzelNorm(ptr: ptr, count: count, targetHz: 2200.0, sampleRate: sampleRate)
-            guard max(p1200, p2200) > 0.0008 else { return nil }
-            let bit = p1200 >= p2200 ? 1 : 0
-            if !fskInFrame {
-                if bit == 0 { // start bit
-                    fskInFrame = true
-                    fskBits.removeAll()
-                }
-                return nil
-            }
-            fskBits.append(bit)
-            if fskBits.count == 9 { // 8 data bits + 1 stop bit
-                let stopBit = fskBits.removeLast()
-                fskInFrame = false
-                guard stopBit == 1 else { fskBits.removeAll(); return nil }
-                var byte: UInt8 = 0
-                for i in 0..<8 { byte |= UInt8(fskBits[i] << i) }
-                fskBits.removeAll()
-                if byte >= 32 && byte < 127 {
-                    return String(UnicodeScalar(byte))
-                }
-                return String(format: "[%02X]", byte)
-            }
-            return nil
+        case .dtmf:  chunkSize = max(128, Int(sampleRate * 0.020)) // 20 ms exact window
+        case .morse: chunkSize = max(128, Int(sampleRate * 0.010)) // 10 ms exact window
+        case .fsk:   chunkSize = 1024                              // Matches TX bitSamples = 1024
         }
+
+        while offset + chunkSize <= sampleBuf.count {
+            switch mode {
+            case .dtmf:
+                if cooldownSamples > 0 { cooldownSamples = max(0, cooldownSamples - chunkSize) }
+                let rowPwr = rowFreqs.map { goertzelNorm(arr: sampleBuf, start: offset, count: chunkSize, targetHz: $0, sampleRate: sampleRate) }
+                let colPwr = colFreqs.map { goertzelNorm(arr: sampleBuf, start: offset, count: chunkSize, targetHz: $0, sampleRate: sampleRate) }
+                if let rMax = rowPwr.enumerated().max(by: { $0.element < $1.element }),
+                   let cMax = colPwr.enumerated().max(by: { $0.element < $1.element }) {
+                    let totalEnergy = rowPwr.reduce(0, +) + colPwr.reduce(0, +)
+                    if rMax.element > 0.0004 && cMax.element > 0.0004 && (rMax.element + cMax.element) > totalEnergy * 0.65 {
+                        let ch = grid[rMax.offset][cMax.offset]
+                        if ch != lastDTMF || cooldownSamples == 0 {
+                            lastDTMF = ch
+                            cooldownSamples = Int(sampleRate * 0.120) // 120 ms debounce in samples
+                            emitted.append(ch)
+                        }
+                    } else {
+                        lastDTMF = ""
+                    }
+                }
+
+            case .morse:
+                let p750 = goertzelNorm(arr: sampleBuf, start: offset, count: chunkSize, targetHz: 750.0, sampleRate: sampleRate)
+                let dashThresholdSamples = Int(sampleRate * 0.140) // 70 ms dot vs 210 ms dash -> 140 ms split
+                let charGapSamples = Int(sampleRate * 0.160)       // 160 ms gap flushes character
+                if p750 > 0.0012 {
+                    toneHighSamples += chunkSize
+                    toneLowSamples = 0
+                } else {
+                    toneLowSamples += chunkSize
+                    if toneHighSamples > 0 {
+                        morsePattern += (toneHighSamples >= dashThresholdSamples ? "-" : ".")
+                        toneHighSamples = 0
+                    }
+                    if toneLowSamples >= charGapSamples && !morsePattern.isEmpty {
+                        emitted.append(morseDecode[morsePattern] ?? "(\(morsePattern))")
+                        morsePattern = ""
+                    }
+                }
+
+            case .fsk:
+                let p1200 = goertzelNorm(arr: sampleBuf, start: offset, count: chunkSize, targetHz: 1200.0, sampleRate: sampleRate)
+                let p2200 = goertzelNorm(arr: sampleBuf, start: offset, count: chunkSize, targetHz: 2200.0, sampleRate: sampleRate)
+                if max(p1200, p2200) > 0.0008 {
+                    let bit = p1200 >= p2200 ? 1 : 0
+                    if !fskInFrame {
+                        if bit == 0 { // start bit
+                            fskInFrame = true
+                            fskBits.removeAll()
+                        }
+                    } else {
+                        fskBits.append(bit)
+                        if fskBits.count == 9 { // 8 data bits + 1 stop bit
+                            let stopBit = fskBits.removeLast()
+                            fskInFrame = false
+                            if stopBit == 1 {
+                                var byte: UInt8 = 0
+                                for i in 0..<8 { byte |= UInt8(fskBits[i] << i) }
+                                if byte >= 32 && byte < 127 {
+                                    emitted.append(String(UnicodeScalar(byte)))
+                                } else {
+                                    emitted.append(String(format: "[%02X]", byte))
+                                }
+                            }
+                            fskBits.removeAll()
+                        }
+                    }
+                }
+            }
+            offset += chunkSize
+        }
+        if offset > 0 { sampleBuf.removeFirst(offset) }
+        return emitted
     }
 }

@@ -17,7 +17,7 @@ extension WiFiRSSIRadarPlugin: InstrumentPlugin {
             isPassiveSafe: false,
             infoOverview: "Streams Hampel-filtered Wi-Fi RSSI, slow baseline detrending, RMS motion energy, robust Z-score, and hysteretic room state (EMPTY / STILL / MOTION / ACTIVE) over Server-Sent Events from your laptop running laptop_wifi_sensor.py (port 8731). Detects presence and coarse motion — including someone crossing behind a thin interior wall along the laptop-to-router line. Breathing rate, heart rate, and skeletal pose physically require multi-subcarrier CSI hardware and are intentionally omitted.",
             hardwareSource: "Companion laptop Wi-Fi radio (macOS/Windows/Linux or ping RTT fallback) via HTTP SSE + URLSession.bytes",
-            usageTips: "Run `python3 laptop_wifi_sensor.py` (from Apps/Sensor_app/) or add `--simulate` / `--backend ping`. Disable VPNs, enter the printed IP:8731, tap Connect, and stay still 6–10 s until CALIBRATING clears to EMPTY. Tap the radar scope for Full-Screen Mode."
+            usageTips: "Run `python3 laptop_wifi_sensor.py` (from Apps/Sensor_app/) or add `--backend simulate` / `--backend ping`. Disable VPNs, enter the printed IP:8731, tap Connect, and stay still 6–10 s until CALIBRATING clears to EMPTY. Tap the radar scope for Full-Screen Mode."
         )
     }
 

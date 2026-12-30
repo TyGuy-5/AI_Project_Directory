@@ -49,9 +49,14 @@ final class EMFAnomalyEngine: ObservableObject {
 
         motion.subscribeDeviceMotion(ownerID: "instrument.emfAnomaly") { [weak self] data in
             guard let self, self.isMagScopeActive else { return }
-            let x = data.magneticField.field.x
-            let y = data.magneticField.field.y
-            let z = data.magneticField.field.z
+            let raw = data.magneticField.field
+            // Rotate device-frame magnetic vector into the world frame via R^T
+            // (CoreMotion's rotationMatrix maps world/reference -> device), so rotating
+            // the phone in Earth's uniform field does not trigger false Vector ΔXYZ anomalies.
+            let m = data.attitude.rotationMatrix
+            let x = m.m11 * raw.x + m.m21 * raw.y + m.m31 * raw.z
+            let y = m.m12 * raw.x + m.m22 * raw.y + m.m32 * raw.z
+            let z = m.m13 * raw.x + m.m23 * raw.y + m.m33 * raw.z
             let totalMag = Darwin.sqrt(x * x + y * y + z * z)
 
             if !self.hasMagBaseline {
@@ -82,7 +87,7 @@ final class EMFAnomalyEngine: ObservableObject {
                 // Orientation-independent: rotating in Earth's uniform field leaves |B| unchanged
                 metric = abs(signedScalar)
             case .vector:
-                // Directional vector difference for stationary bench measurements
+                // World-frame directional vector difference (orientation-compensated)
                 metric = Darwin.sqrt(dx * dx + dy * dy + dz * dz)
             }
 
@@ -107,10 +112,16 @@ final class EMFAnomalyEngine: ObservableObject {
 
     func zeroMagBaseline() {
         guard let m = sharedContext?.motion else { return }
-        magBaseX = m.magX
-        magBaseY = m.magY
-        magBaseZ = m.magZ
-        magBaseScalarUT = Darwin.sqrt(m.magX * m.magX + m.magY * m.magY + m.magZ * m.magZ)
+        if let rm = m.attitudeMatrix {
+            magBaseX = rm.m11 * m.magX + rm.m21 * m.magY + rm.m31 * m.magZ
+            magBaseY = rm.m12 * m.magX + rm.m22 * m.magY + rm.m32 * m.magZ
+            magBaseZ = rm.m13 * m.magX + rm.m23 * m.magY + rm.m33 * m.magZ
+        } else {
+            magBaseX = m.magX
+            magBaseY = m.magY
+            magBaseZ = m.magZ
+        }
+        magBaseScalarUT = Darwin.sqrt(magBaseX * magBaseX + magBaseY * magBaseY + magBaseZ * magBaseZ)
         hasMagBaseline = true
         baselineSamples.removeAll()
         magDeltaX = 0; magDeltaY = 0; magDeltaZ = 0

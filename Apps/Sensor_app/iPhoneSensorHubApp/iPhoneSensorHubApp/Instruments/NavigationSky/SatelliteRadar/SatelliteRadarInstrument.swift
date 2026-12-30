@@ -10,8 +10,8 @@ final class SatelliteRadarInstrument: InstrumentPlugin {
 
     let descriptor = InstrumentDescriptor(
         id: "instrument.satelliteRadar",
-        title: "Satellite Link & Orbital Radar",
-        subtitle: "Off-grid readiness, sky-azimuth radar",
+        title: "Satellite Readiness & Orbital Sim",
+        subtitle: "Off-grid check & simulated sky plot (not live TLE)",
         symbol: "antenna.radiowaves.left.and.right.circle",
         accentHex: 0x1F3B85,
         category: .navigationSky,
@@ -20,9 +20,9 @@ final class SatelliteRadarInstrument: InstrumentPlugin {
         permissions: [.locationWhenInUse],
         requirements: [],
         isPassiveSafe: false,
-        infoOverview: "Monitors off-grid cellular loss and hardware satellite eligibility, paired with a polar sky-azimuth aiming radar displaying modeled Globalstar LEO and GPS/Galileo MEO geometry.",
-        hardwareSource: "NWPathMonitor | CoreTelephony | Modeled Orbital Polar Radar",
-        usageTips: "Orbital positions use representative seeds rather than live TLE feeds."
+        infoOverview: "Checks hardware satellite SOS eligibility and cellular off-grid status alongside a SIMULATION-ONLY polar sky plot built from representative orbital seeds (not live TLE feeds). Aiming guidance is intentionally removed so simulated positions cannot mislead off-grid users.",
+        hardwareSource: "NWPathMonitor | CoreTelephony | Simulated Orbital Plot",
+        usageTips: "NOT FOR EMERGENCY USE. If you need real satellite messaging or Emergency SOS off-grid, use iOS Settings / Control Center's built-in Satellite Connection Assistant."
     )
 
     init(satellite: SatelliteRadarManager, location: LocationHub, motion: MotionHub, cellular: CellularIPEngine) {

@@ -20,9 +20,7 @@ final class SatelliteRadarManager: ObservableObject {
     @Published var hardwareModelLabel: String = "iPhone"
     @Published var trackedSatellites: [TrackedSatellite] = []
     @Published var primaryTarget: TrackedSatellite? = nil
-    @Published var alignmentDeltaDeg: Double? = nil
-    @Published var isAlignedWithTarget: Bool = false
-    @Published var statusText: String = "Computing overhead orbital geometry..."
+    @Published var statusText: String = "SIMULATION ONLY — Representative orbital demo (not for emergency use)"
 
     private struct OrbitalSeed {
         let id: String
@@ -124,26 +122,13 @@ final class SatelliteRadarManager: ObservableObject {
         visible.sort { $0.elevationDeg > $1.elevationDeg }
         trackedSatellites = visible
         primaryTarget = visible.first(where: { $0.isEmergencyRelay }) ?? visible.first
+        _ = phoneAzDeg
+        _ = phonePitchDeg
 
-        if let target = primaryTarget, let az = phoneAzDeg {
-            let rawAzDiff = abs(target.azimuthDeg - az)
-            let azDiff = Swift.min(rawAzDiff, 360.0 - rawAzDiff)
-            let aimPitch = Swift.max(0.0, Swift.min(90.0, phonePitchDeg))
-            let elDiff = abs(target.elevationDeg - aimPitch)
-            let combined = Darwin.sqrt((azDiff * azDiff) + (elDiff * elDiff))
-            alignmentDeltaDeg = combined
-            isAlignedWithTarget = combined <= 14.0
-            statusText = isAlignedWithTarget
-                ? "Clear Sky Window Aligned with \(target.name)"
-                : String(format: "Aim toward Az %.0f deg / El %.0f deg (%@)", target.azimuthDeg, target.elevationDeg, target.name)
-        } else if primaryTarget == nil {
-            alignmentDeltaDeg = nil
-            isAlignedWithTarget = false
-            statusText = "No modeled satellites above 5 deg elevation right now"
+        if let target = primaryTarget {
+            statusText = String(format: "SIMULATION ONLY — %@ (model Az %.0f° / El %.0f°; not live TLE)", target.name, target.azimuthDeg, target.elevationDeg)
         } else {
-            alignmentDeltaDeg = nil
-            isAlignedWithTarget = false
-            statusText = "Awaiting compass heading for satellite aiming"
+            statusText = "SIMULATION ONLY — No modeled satellites above 5° right now"
         }
     }
 }

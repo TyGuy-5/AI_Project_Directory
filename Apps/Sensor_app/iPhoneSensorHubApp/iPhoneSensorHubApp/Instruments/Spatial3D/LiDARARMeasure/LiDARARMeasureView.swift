@@ -63,7 +63,7 @@ struct LiDARARMeasureView: View {
                     }
                     HStack(spacing: 6) {
                         ForEach(MeshExportFormat.allCases) { fmt in
-                            Button(fmt.rawValue) { plugin.exportMesh(format: fmt) }
+                            Button(fmt == .stl ? "STL (mm)" : fmt.rawValue) { plugin.exportMesh(format: fmt) }
                                 .buttonStyle(LabActionButtonStyle(color: LabTheme.cobalt))
                                 .disabled(plugin.isExporting || plugin.anchorCount == 0)
                         }

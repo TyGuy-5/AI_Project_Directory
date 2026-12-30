@@ -23,7 +23,7 @@ struct EMFAnomalyView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(format: "|ΔB| = %.1f µT", engine.magAnomalyUT))
                         .font(.system(size: 16, weight: .bold, design: .monospaced))
-                        .foregroundStyle(engine.magAnomalyUT > 60 ? LabTheme.crimson : LabTheme.teal)
+                        .foregroundStyle(engine.magAnomalyUT > 80.0 ? LabTheme.crimson : (engine.magAnomalyUT > 25.0 ? LabTheme.amber : LabTheme.teal))
                     Text(engine.magStatusText).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(LabTheme.secondaryText)
                 }
                 Spacer()
