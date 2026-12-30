@@ -198,6 +198,7 @@ final class NavigationTrackManager: ObservableObject {
         let iso = ISO8601DateFormatter()
         var xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
         xml += "<gpx version=\"1.1\" creator=\"iPhoneSensorHub\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n"
+        xml += "  <metadata><desc>\(xmlEscape(CalibrationStore.shared.stampHeaderComment()))</desc></metadata>\n"
         for wp in waypoints {
             xml += String(format: "  <wpt lat=\"%.6f\" lon=\"%.6f\"><ele>%.1f</ele><name>%@</name><time>%@</time></wpt>\n", wp.lat, wp.lon, wp.altM, xmlEscape(wp.name), iso.string(from: wp.createdAt))
         }

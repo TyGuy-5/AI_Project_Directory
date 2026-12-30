@@ -73,6 +73,36 @@ enum InstrumentTag: String, CaseIterable, Hashable, Sendable {
     case hardware
 }
 
+/// Trust tier distinguishing reference-checked core instruments from experimental or simulated ones.
+enum ValidationTier: String, Sendable {
+    case validated = "Validated"
+    case experimental = "Experimental"
+    case simulation = "Simulation"
+
+    static let validatedIDs: Set<String> = [
+        "plugin.spiritLevel",
+        "plugin.imuEmf",
+        "plugin.vibrationFFT",
+        "plugin.acousticFFT",
+        "plugin.atomicTime",
+        "plugin.gnssGlobe",
+        "plugin.gpxTrack",
+        "plugin.lightMeter",
+        "plugin.opticalFlicker",
+        "plugin.dspSelfTest"
+    ]
+
+    static let simulationIDs: Set<String> = [
+        "plugin.satelliteRadar"
+    ]
+
+    static func tier(for id: String) -> ValidationTier {
+        if simulationIDs.contains(id) { return .simulation }
+        if validatedIDs.contains(id) { return .validated }
+        return .experimental
+    }
+}
+
 /// Pure-Foundation metadata describing an instrument plugin.
 struct InstrumentDescriptor: Identifiable, Sendable {
     let id: String                       // stable, used by LayoutStore v6
@@ -89,6 +119,10 @@ struct InstrumentDescriptor: Identifiable, Sendable {
     let infoOverview: String
     let hardwareSource: String
     let usageTips: String
+
+    var validationTier: ValidationTier {
+        ValidationTier.tier(for: id)
+    }
 }
 
 /// Groups multiple independent InstrumentPlugins into a single tabbed dashboard card.

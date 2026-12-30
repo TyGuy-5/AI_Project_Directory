@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import UIKit
 import ScriptKit
 
 /// Composition root: instantiates and wires Platform hubs, Instrument engines,
@@ -96,6 +97,7 @@ final class AppEnvironment: ObservableObject {
             SpiritLevelInstrument(motion: motion),
             IMUEMFScopeInstrument(motion: motion, logLibrary: logLibrary),
             VibrationFFTInstrument(engine: vibrationFFT),
+            MachineHealthPlugin(vibrationFFT: vibrationFFT),
             BatchedVibrationFFTPlugin(),
             GamepadIMUPlugin(),
             EMFAnomalyInstrument(engine: emfAnomaly),
@@ -141,6 +143,7 @@ final class AppEnvironment: ObservableObject {
             NetworkDiagnosticsPlugin(),
             MDNSInspectorPlugin(),
             MultipeerArrayPlugin(),
+            TwoPhonePhysicsSyncPlugin(),
 
             // Silicon & System
             PowerThermalInstrument(power: power, temperature: temperature, location: location),
@@ -154,6 +157,10 @@ final class AppEnvironment: ObservableObject {
             // Data & Tools
             ScriptWorkbenchPlugin(),
             AnomalyLoggerPlugin(),
+            TriggerBuilderPlugin(),
+            ExperimentNotebookPlugin(),
+            CalibrationCenterPlugin(),
+            DSPSelfTestPlugin(),
             TelemetryStreamerPlugin(),
             LocalDataViewerInstrument(logLibrary: logLibrary)
         ]
@@ -210,6 +217,38 @@ final class AppEnvironment: ObservableObject {
         sharedContext.torchIsActiveProvider = { [weak flashlight] in
             flashlight?.isAnyTorchModeActive ?? false
         }
+        ScriptFileStore.configureTorchHandler { [weak flashlight] level in
+            Task { @MainActor [weak flashlight] in
+                guard let flashlight else { return }
+                if level > 0.01 {
+                    if !flashlight.isAnyTorchModeActive {
+                        flashlight.toggleTorch()
+                    }
+                } else {
+                    flashlight.stopAll()
+                }
+            }
+            return true
+        }
+        ScriptFileStore.configureHapticHandler { style in
+            Task { @MainActor in
+                switch style.lowercased() {
+                case "success":
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                case "warning":
+                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                case "error":
+                    UINotificationFeedbackGenerator().notificationOccurred(.error)
+                case "light":
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                case "heavy":
+                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                default:
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                }
+            }
+            return true
+        }
 
         layout.syncDescriptors(registry.descriptors)
         refreshSatelliteGeometry()
@@ -220,6 +259,7 @@ final class AppEnvironment: ObservableObject {
         let motionActive = motion.isActive
         let lidarActive = optical.mode == .lidarAR
         let luxActive = optical.mode == .lightMeter || optical.mode == .photometerSweep
+        let cal = CalibrationStore.shared
         return TelemetrySample(
             timestampISO: recorder.isoTimestamp(for: atomicTime.atomicDate),
             offsetMs: atomicTime.offsetMs,
@@ -233,10 +273,10 @@ final class AppEnvironment: ObservableObject {
             totalG: motionActive ? motion.totalG : nil,
             vibG: motionActive ? motion.userVibrationG : nil,
             magUT: motionActive ? motion.magMagnitudeUT : nil,
-            pressureHPa: motionActive ? motion.pressureKPa.map { $0 * 10.0 } : nil,
+            pressureHPa: motionActive ? motion.pressureKPa.map { cal.applyBarometer($0 * 10.0) } : nil,
             lidarCenterM: lidarActive ? optical.centerDistanceM : nil,
-            mainLux: luxActive ? optical.lensReadings["back-wide"]?.lux : nil,
-            estSPL: audioFFT.isActive ? audioFFT.estimatedSPL : nil,
+            mainLux: luxActive ? optical.lensReadings["back-wide"].map { cal.applyLux($0.lux) } : nil,
+            estSPL: audioFFT.isActive ? cal.applySPL(audioFFT.estimatedSPL) : nil,
             cpuPct: compute.totalCPUPct,
             netDownKBps: compute.netDownKBps,
             liveHz: compute.liveRefreshHz

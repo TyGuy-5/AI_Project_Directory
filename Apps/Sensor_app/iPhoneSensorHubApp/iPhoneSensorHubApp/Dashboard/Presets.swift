@@ -3,6 +3,7 @@ import Foundation
 /// Tag-query presets — no hardcoded instrument ID lists.
 enum DashboardPreset: String, CaseIterable, Identifiable, Sendable {
     case allSensors = "All Instruments"
+    case validatedCore = "Validated Core"
     case fieldNav = "Field & Navigation"
     case opticalPhoto = "Optics, LiDAR & Camera"
     case rfHardware = "RF, Network & Hardware"
@@ -13,7 +14,7 @@ enum DashboardPreset: String, CaseIterable, Identifiable, Sendable {
     /// An instrument matches when it carries at least one tag in `anyOfTags` (or all if nil).
     var anyOfTags: Set<InstrumentTag>? {
         switch self {
-        case .allSensors:   return nil
+        case .allSensors, .validatedCore: return nil
         case .fieldNav:     return [.field, .navigation]
         case .opticalPhoto: return [.optics, .imaging, .spatial]
         case .rfHardware:   return [.wireless, .network, .audio, .silicon, .hardware]
@@ -29,6 +30,9 @@ enum DashboardPreset: String, CaseIterable, Identifiable, Sendable {
     }
 
     func matches(_ descriptor: InstrumentDescriptor) -> Bool {
+        if self == .validatedCore {
+            return descriptor.validationTier == .validated
+        }
         guard let anyOfTags else { return true }
         return !descriptor.tags.isDisjoint(with: anyOfTags)
     }

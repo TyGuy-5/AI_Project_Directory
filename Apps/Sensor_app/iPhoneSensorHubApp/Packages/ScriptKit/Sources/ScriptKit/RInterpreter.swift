@@ -868,6 +868,20 @@ public nonisolated final class RInterpreter {
             return .none
         case "list.files":
             return .array(ScriptFileStore.listFiles(in: .data).map { .string($0.name) })
+        case "sensor_read":
+            let snap = ScriptFileStore.readLiveSensors()
+            if let key = args.first?.displayString, !key.isEmpty {
+                return .double(snap[key] ?? .nan)
+            }
+            var d: [String: ScriptValue] = [:]
+            for (k, v) in snap { d[k] = .double(v) }
+            return .dict(d)
+        case "torch":
+            let lvl = args.first?.asDouble ?? 1.0
+            return .bool(ScriptFileStore.setTorch(level: lvl))
+        case "haptic":
+            let style = args.first?.displayString ?? "medium"
+            return .bool(ScriptFileStore.triggerHaptic(style: style))
         case "plot":
             let ys = toDoubles(args.count >= 2 ? args[1] : (args.first ?? .none))
             let xs = args.count >= 2 ? toDoubles(args[0]) : (0..<ys.count).map(Double.init)

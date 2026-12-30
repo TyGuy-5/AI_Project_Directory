@@ -530,10 +530,24 @@ public nonisolated enum ScriptFileStore {
     }
 
     private static var _liveSensorProvider: @Sendable () -> [String: Double] = { [:] }
+    private static var _torchHandler: @Sendable (Double) -> Bool = { _ in false }
+    private static var _hapticHandler: @Sendable (String) -> Bool = { _ in false }
 
     public static func configureLiveSensorProvider(_ provider: @escaping @Sendable () -> [String: Double]) {
         providerLock.lock()
         _liveSensorProvider = provider
+        providerLock.unlock()
+    }
+
+    public static func configureTorchHandler(_ handler: @escaping @Sendable (Double) -> Bool) {
+        providerLock.lock()
+        _torchHandler = handler
+        providerLock.unlock()
+    }
+
+    public static func configureHapticHandler(_ handler: @escaping @Sendable (String) -> Bool) {
+        providerLock.lock()
+        _hapticHandler = handler
         providerLock.unlock()
     }
 
@@ -542,6 +556,22 @@ public nonisolated enum ScriptFileStore {
         let provider = _liveSensorProvider
         providerLock.unlock()
         return provider()
+    }
+
+    @discardableResult
+    public static func setTorch(level: Double) -> Bool {
+        providerLock.lock()
+        let handler = _torchHandler
+        providerLock.unlock()
+        return handler(Swift.max(0.0, Swift.min(1.0, level)))
+    }
+
+    @discardableResult
+    public static func triggerHaptic(style: String) -> Bool {
+        providerLock.lock()
+        let handler = _hapticHandler
+        providerLock.unlock()
+        return handler(style)
     }
 
     public static func scriptsDirectoryURL() -> URL {

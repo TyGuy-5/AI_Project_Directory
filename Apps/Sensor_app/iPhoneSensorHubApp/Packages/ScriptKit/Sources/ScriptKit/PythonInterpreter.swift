@@ -1468,6 +1468,12 @@ public nonisolated final class PythonInterpreter {
             var dict: [String: ScriptValue] = [:]
             for (k, v) in snap { dict[k] = .double(v) }
             return .dict(dict)
+        case "torch":
+            let lvl = args.first?.asDouble ?? (args.first?.isTruthy == true ? 1.0 : 0.0)
+            return .bool(ScriptFileStore.setTorch(level: lvl))
+        case "haptic":
+            let style = args.first?.displayString ?? "medium"
+            return .bool(ScriptFileStore.triggerHaptic(style: style))
         case "sleep_ms":
             let ms = Swift.max(1, Swift.min(5000, Int(args.first?.asDouble ?? 10)))
             Thread.sleep(forTimeInterval: Double(ms) / 1000.0)

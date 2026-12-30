@@ -1047,6 +1047,18 @@ public nonisolated final class CInterpreter {
                 debug.emitStdout(f.name + "\n")
             }
             return .int(ScriptFileStore.listFiles(in: .data).count)
+        case "sensor_read":
+            let snap = ScriptFileStore.readLiveSensors()
+            if let key = args.first?.displayString, !key.isEmpty {
+                return .double(snap[key] ?? .nan)
+            }
+            return .double(snap["total_g"] ?? snap.values.first ?? .nan)
+        case "torch":
+            let lvl = args.first?.asDouble ?? 1.0
+            return .int(ScriptFileStore.setTorch(level: lvl) ? 1 : 0)
+        case "haptic":
+            let style = args.first?.displayString ?? "medium"
+            return .int(ScriptFileStore.triggerHaptic(style: style) ? 1 : 0)
         default:
             throw ScriptRuntimeError("Undefined C function '\(name)'", line: line)
         }

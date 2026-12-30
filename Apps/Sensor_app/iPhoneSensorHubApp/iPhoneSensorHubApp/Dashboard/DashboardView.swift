@@ -339,13 +339,20 @@ struct DashboardView: View {
             case .single(let id):
                 if let plugin = registry.plugin(for: id) {
                     let unsatisfied = PermissionService.unsatisfiedRequirements(for: plugin.descriptor.requirements)
+                    let tierBadge: String? = {
+                        switch plugin.descriptor.validationTier {
+                        case .validated: return "VAL"
+                        case .simulation: return "SIM"
+                        case .experimental: return nil
+                        }
+                    }()
                     DashboardTileView(
                         title: plugin.title,
                         subtitle: unsatisfied.isEmpty ? plugin.category.rawValue : "Needs \(unsatisfied[0].displayName)",
                         symbol: plugin.icon,
                         isActive: isInstrumentActive(plugin),
                         isUnavailable: !unsatisfied.isEmpty,
-                        badgeText: nil
+                        badgeText: tierBadge
                     )
                 }
             }
@@ -761,6 +768,22 @@ private struct InstrumentDetailView: View {
             }
 
             if let plugin = activePlugin {
+                let tier = plugin.descriptor.validationTier
+                let tierColor: Color = tier == .validated ? LabTheme.emerald : (tier == .simulation ? LabTheme.crimson : LabTheme.slate)
+                HStack(spacing: 6) {
+                    Text(tier.rawValue.uppercased())
+                        .font(.caption2.monospaced().weight(.bold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(tierColor.opacity(0.12))
+                        .foregroundStyle(tierColor)
+                        .clipShape(Capsule())
+                    Text(plugin.hardwareSource)
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(LabTheme.secondaryText)
+                        .lineLimit(1)
+                    Spacer()
+                }
                 plugin.makeBody(compact: false, context: context)
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)

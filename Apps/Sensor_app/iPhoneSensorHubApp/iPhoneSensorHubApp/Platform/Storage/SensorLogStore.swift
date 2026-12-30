@@ -67,7 +67,8 @@ final class TelemetryRecorderManager: ObservableObject {
         let stamp = Int(Date().timeIntervalSince1970)
         let dir = LocalLogLibraryManager.logsDirectoryURL()
 
-        var csv = "timestamp,offset_ms,battery_pct,net_watts,lat,lon,alt_m,speed_mps,heading_deg,total_g,vib_g,mag_ut,pressure_hpa,lidar_m,main_lux,est_spl,cpu_pct,net_down_kbps,live_hz\n"
+        var csv = CalibrationStore.shared.stampHeaderComment() + "\n"
+        csv += "timestamp,offset_ms,battery_pct,net_watts,lat,lon,alt_m,speed_mps,heading_deg,total_g,vib_g,mag_ut,pressure_hpa,lidar_m,main_lux,est_spl,cpu_pct,net_down_kbps,live_hz\n"
         for sample in samples {
             csv += csvRow(for: sample) + "\n"
         }
@@ -77,9 +78,14 @@ final class TelemetryRecorderManager: ObservableObject {
         }
 
         let jsonURL = dir.appendingPathComponent("sensor_hub_\(stamp).json")
+        struct StampedTelemetryExport: Encodable {
+            let calibration: CalibrationStore.Offsets
+            let samples: [TelemetrySample]
+        }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        if let jsonData = try? encoder.encode(samples),
+        let payload = StampedTelemetryExport(calibration: CalibrationStore.shared.offsets, samples: samples)
+        if let jsonData = try? encoder.encode(payload),
            (try? jsonData.write(to: jsonURL)) != nil {
             jsonFileURL = jsonURL
         }
@@ -341,7 +347,10 @@ final class LocalLogLibraryManager: ObservableObject {
 
     private func parseCSV(url: URL) -> ParsedDataset? {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        let rawLines = text.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        let rawLines = text.components(separatedBy: .newlines).filter {
+            let trimmed = $0.trimmingCharacters(in: .whitespaces)
+            return !trimmed.isEmpty && !trimmed.hasPrefix("#")
+        }
         guard rawLines.count >= 2 else { return nil }
 
         let headers = splitCSVLine(rawLines[0])
@@ -406,8 +415,16 @@ final class LocalLogLibraryManager: ObservableObject {
 
     private func parseJSON(url: URL) -> ParsedDataset? {
         guard let data = try? Data(contentsOf: url),
-              let raw = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]],
-              !raw.isEmpty else { return nil }
+              let parsedObj = try? JSONSerialization.jsonObject(with: data) else { return nil }
+        let raw: [[String: Any]]
+        if let arr = parsedObj as? [[String: Any]] {
+            raw = arr
+        } else if let env = parsedObj as? [String: Any], let arr = env["samples"] as? [[String: Any]] {
+            raw = arr
+        } else {
+            return nil
+        }
+        guard !raw.isEmpty else { return nil }
 
         var allKeysSet = Set<String>()
         for obj in raw {
